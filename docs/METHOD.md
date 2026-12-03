@@ -13,7 +13,14 @@ For each organisation, the [curated list](../data/organisations) gives:
 
 For mail domains, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
 
-When several organisations share a host (every government department's website is on www.gov.uk), we probe it once and show the result for each of them, marked "shared".
+When several organisations share a host (every government department's website is on www.gov.uk), we probe it once and show the result for each of them, marked "shared". The list must mark such a host `"shared": true` for every organisation that uses it, or validation fails.
+
+A host can also be run by someone other than the organisation even when only one organisation on our list uses it, for example online banking that a small bank buys from a hosted banking platform. The list can say so with two optional fields on the host:
+
+- `operator`: the name of whoever actually runs it (for www.gov.uk, the Government Digital Service, or GDS)
+- `operator_source`: a public `https` page that shows this. It is required whenever `operator` is set.
+
+Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
 For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
 
@@ -57,7 +64,9 @@ This is worked out at assessment time from raw data, never stored as a conclusio
 3. **Network owner (ASN).** We look up who announces the address using Team Cymru's public IP-to-ASN service. Addresses on networks that only run CDN services (for example Cloudflare AS13335, Akamai AS20940, Fastly AS54113) count as CDN.
 4. **Large clouds are treated with care.** Amazon, Microsoft, Google and Oracle run both CDN services and ordinary customer servers on the same networks. An address there counts as the organisation's own **only if** the homepage request succeeded and showed no CDN headers. Otherwise it's Unknown.
 
-Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act.
+5. **Hosted platforms.** Some services are bought ready-made and run entirely by the provider, who chooses the encryption settings for every customer. We recognise a short list of these from the host's own name or its DNS alias: Microsoft Entra ID and Azure AD B2C (`login.microsoftonline.com`, `*.b2clogin.com`, `*.ciamlogin.com`), Okta (`*.okta.com`, `*.okta-emea.com`), Auth0 (`*.auth0.com`) and Salesforce (`*.my.salesforce.com`, `*.my.site.com`, `*.force.com`, `*.siteforce.com`). Each is in the providers' own instructions to customers. These are labelled **hosted platform** and treated like a CDN. This check comes first, before the CDN checks.
+
+Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act. A hosted platform that isn't on the short list above will look like **own** unless the organisation list names its operator (section 1). If you know of one, please [tell us](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
 
 For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such.
 
@@ -71,14 +80,35 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 |---|---|
 | Level 1 | Every web address (website, login, API) supports TLS 1.3, and none accepts TLS 1.0 or 1.1 |
 | Level 2 | The main website accepts post-quantum key exchange |
-| Level 3 | At least one web address **not** behind a CDN accepts it |
+| Level 3 | At least one web address **the organisation runs itself** accepts it (see "Shared and hosted platforms" below) |
 | Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
 
+### Shared and hosted platforms
+
+The levels must not give an organisation credit for work someone else did. Three kinds of host are run by someone else:
+
+- a **CDN** (section 4)
+- a **hosted platform** (section 4, item 5)
+- a **shared host** (marked `"shared": true` in the list, or probed for more than one organisation in that run) or a host with an **operator** named in the list (section 1)
+
+How each level treats them:
+
+| Level | CDN | Hosted platform | Shared host, or operator named |
+|---|---|---|---|
+| 1 (basics) | Counts | Counts | Counts. Visitors use it, so outdated encryption there matters. The reason names the platform. |
+| 2 (main website) | Counts, and the reason names the CDN | Counts, and the reason names the platform | Counts, but the reason says this step describes the shared platform, not the organisation. For example: "The main website, www.gov.uk, is a shared platform run by Government Digital Service, so this step describes that platform, not Department for Work and Pensions itself". |
+| 3 (own servers) | Counts as **no** | Counts as **no** | **Left out** entirely. It never counts for anyone. |
+| 4 (everywhere) | Counts | Counts | Counts. Visitors really are protected there. |
+
+For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. By contrast, an organisation whose own hosts are all behind a CDN or a hosted platform does stop at level 2: we checked its hosts, and the protection comes from the provider.
+
+The "Where post-quantum protection comes from" figures on the dashboard follow the same rule. A post-quantum host is counted as "on a shared or hosted platform" if it is a hosted platform, shared, or has a named operator, unless it is behind a CDN, in which case it is counted under the CDN.
+
 Accepting connections without forward secrecy is reported separately and doesn't affect the level. It's common for compatibility reasons, and counting it would put most organisations at level 0 for something unrelated to quantum risk.
 
-An organisation that puts everything behind a CDN can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
+An organisation that puts everything behind a CDN or a hosted platform can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
 
 ## 6. Politeness
 
