@@ -59,7 +59,7 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 ## Data quality rules
 
 - **A curated, version-controlled list.** Every organisation names the official register it came from: the [GOV.UK organisations API](https://www.gov.uk/api/organisations), the NHS [Organisation Data Service](https://digital.nhs.uk/services/organisation-data-service), or the Bank of England's [lists of banks and building societies](https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate). Every address we check names the public page that shows it belongs to that organisation. The list is checked automatically, and a missing source stops the scan.
-- **Raw results first.** Each scan stores what was actually observed (DNS answers, network owner, selected response headers, the outcome of every connection attempt) in [`data/raw`](data/raw). Levels are derived from that raw data, so when the rules improve, the whole history is recomputed rather than mixed.
+- **Raw results first.** Each scan stores what was actually observed (DNS answers, network owner, selected response headers, the outcome of every connection attempt) on the [`scan-results` branch](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/scan-results/data/raw), kept apart from the code so the main branch stays small. Levels are derived from that raw data, so when the rules improve, the whole history is recomputed rather than mixed.
 - **Repeated over time.** Scans run daily, and the dashboard shows the history.
 - **Polite connections only.** Every connection is an ordinary one of the kind a browser or mail server makes. We limit how many hosts we contact at once and pause between connections to the same host. The scanner identifies itself and links back here.
 - **Open about limits.** See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
@@ -90,7 +90,7 @@ internal/scan/        runs the probes politely; reads and writes raw results
 internal/assess/      turns raw results into levels; never touches the network
 internal/dashboard/   builds the static website
 data/organisations/   the curated list, one file per sector
-data/raw/             raw scan results, one file per run
+data/raw/             local scan output (published runs live on the scan-results branch)
 docs/                 method and limitations
 ```
 

@@ -94,6 +94,8 @@ A full web check is seven handshakes and one homepage request per host, spread o
 
 ## 7. Files
 
+Published runs are kept on the [`scan-results` branch](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/scan-results/data/raw) of the repository, under `data/raw`. Running the scanner yourself writes to `data/raw` in your own copy.
+
 - `data/raw/<year>/<run-id>.run.json` holds the run details: when, scanner version, where it ran, whether port 25 was open, and the settings above.
 - `data/raw/<year>/<run-id>.jsonl` holds one line per address with everything observed.
 - The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.

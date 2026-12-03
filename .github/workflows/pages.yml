@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "data/**"
+      - "data/organisations/**"
       - "internal/**"
       - "cmd/**"
   workflow_run:
@@ -31,7 +31,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go run ./cmd/pqtracker build -out site
+      - name: Fetch raw results from the scan-results branch
+        run: |
+          mkdir -p results/data/raw
+          if git ls-remote --exit-code --heads origin scan-results >/dev/null; then
+            git fetch --depth=1 origin scan-results
+            git --work-tree=results checkout FETCH_HEAD -- data/raw
+            git reset -q
+          fi
+      - run: go run ./cmd/pqtracker build -raw results/data/raw -out site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

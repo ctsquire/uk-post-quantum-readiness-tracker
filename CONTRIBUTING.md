@@ -20,7 +20,7 @@ make check     # gofmt, go vet, golangci-lint, tests with the race detector, lis
 
 - Reference the issue (`Closes #12`).
 - New behaviour needs a test. Scanner behaviour is tested against real local TLS and SMTP servers (see `internal/probe/probe_test.go`), not mocks of the TLS library.
-- Never change files in `data/raw`. They are the record of what was observed. If an assessment rule is wrong, fix the rule in `internal/assess` and every past scan is recomputed.
+- Never change published raw results (the `scan-results` branch). They are the record of what was observed. If an assessment rule is wrong, fix the rule in `internal/assess` and every past scan is recomputed.
 - Every host added to `data/organisations` needs a public `https` source showing it belongs to that organisation.
 - Write for a non-specialist reader in user-facing text and docs. Explain a technical term the first time it appears.
 
