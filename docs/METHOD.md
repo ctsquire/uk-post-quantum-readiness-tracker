@@ -1,0 +1,101 @@
+# How we measure
+
+This page describes exactly what the scanner does and how results become levels. If the code and this page ever disagree, that's a bug. Please [open an issue](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues).
+
+## 1. What we connect to
+
+For each organisation, the [curated list](../data/organisations) gives:
+
+- one **website** host (the main public site)
+- any **login** hosts (for example online banking or a citizen sign-in service)
+- any **API** hosts (published addresses other software connects to)
+- any **mail domains** (the part after the @ in its email addresses)
+
+For mail domains, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
+
+When several organisations share a host (every government department's website is on www.gov.uk), we probe it once and show the result for each of them, marked "shared".
+
+For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
+
+## 2. The probes
+
+A **probe** is one ordinary connection setup (a "TLS handshake") in which we offer the server a deliberately narrow set of options. The server's answer then tells us one specific thing.
+
+| Probe | We offer | A completed handshake means |
+|---|---|---|
+| `baseline` | TLS 1.2–1.3, with post-quantum preferred and classic methods as fallback (what a current browser sends) | The server works with an ordinary modern client |
+| `pq_only` | TLS 1.3 with **only** X25519MLKEM768 | The server supports hybrid post-quantum key exchange |
+| `tls13_classical` | TLS 1.3 with only classic key exchange | The server supports TLS 1.3 |
+| `tls12_fs` | TLS 1.2 with only forward-secret cipher suites | The server supports TLS 1.2 with forward secrecy |
+| `tls12_nofs` | TLS 1.2 with only RSA key exchange (no forward secrecy) | The server accepts connections without forward secrecy |
+| `tls11`, `tls10` | Only that retired version | The server still accepts a retired version |
+
+Mail servers get only `baseline`, `pq_only` and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+
+For websites we also make **one ordinary request** for the homepage. We don't follow redirects. We keep only a fixed list of response headers that show which CDN or load balancer answered, plus two security headers. We never store cookies or headers that reveal software versions.
+
+We record the certificates the server sends and check them separately against standard trusted roots for the host name. A bad certificate is reported as such. It never hides the key-exchange result.
+
+## 3. How each handshake ends
+
+| Outcome | Meaning | Treated as |
+|---|---|---|
+| `accepted` | Handshake completed | Yes |
+| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No |
+| `closed` | The server dropped the connection without explanation | No, **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
+| `error` | Couldn't connect, timed out, DNS failure, or a problem before encryption started | Unknown |
+| `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
+
+Each probe that ends in `error` or `closed` is retried once after a pause.
+
+## 4. Who handles the connection
+
+This is worked out at assessment time from raw data, never stored as a conclusion. The evidence is checked in this order:
+
+1. **DNS alias.** If the host's canonical name points into a known CDN (for example `*.cdn.cloudflare.net`, `*.edgekey.net` for Akamai, `*.fastly.net`, `*.cloudfront.net`, `*.azurefd.net`), it's that CDN.
+2. **Response headers.** CDNs stamp their own headers, for example `CF-Ray` (Cloudflare), `X-Amz-Cf-Id` (CloudFront), `X-Azure-Ref` (Azure Front Door), `Akamai-GRN` (Akamai), `X-Served-By` with `X-Timer` (Fastly), and `Via: … google` (Google's front end).
+3. **Network owner (ASN).** We look up who announces the address using Team Cymru's public IP-to-ASN service. Addresses on networks that only run CDN services (for example Cloudflare AS13335, Akamai AS20940, Fastly AS54113) count as CDN.
+4. **Large clouds are treated with care.** Amazon, Microsoft, Google and Oracle run both CDN services and ordinary customer servers on the same networks. An address there counts as the organisation's own **only if** the homepage request succeeded and showed no CDN headers. Otherwise it's Unknown.
+
+Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act.
+
+For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such.
+
+## 5. From endpoints to levels
+
+For each address we derive: reachable, post-quantum, TLS 1.3, retired TLS accepted, no-forward-secrecy accepted, encrypted (mail only: STARTTLS offered), certificate key, post-quantum certificate seen, certificate valid. Each is yes, no or unknown.
+
+Levels then climb in order. A definite **no** stops the climb. An **unknown** stops it too and marks the result "at least" (≥).
+
+| To reach | Test |
+|---|---|
+| Level 1 | Every web address (website, login, API) supports TLS 1.3, and none accepts TLS 1.0 or 1.1 |
+| Level 2 | The main website accepts post-quantum key exchange |
+| Level 3 | At least one web address **not** behind a CDN accepts it |
+| Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
+
+If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
+
+Accepting connections without forward secrecy is reported separately and doesn't affect the level. It's common for compatibility reasons, and counting it would put most organisations at level 0 for something unrelated to quantum risk.
+
+An organisation that puts everything behind a CDN can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
+
+## 6. Politeness
+
+| Setting | Daily scan |
+|---|---|
+| Hosts probed at once | 8 |
+| Pause between connections to the same host | 1 second |
+| Handshake timeout | 10 seconds (45 seconds for mail servers, which sometimes delay their greeting) |
+| Retries | 1 |
+| Identification | HTTP User-Agent names the project and links here; mail servers are greeted with `EHLO pqtracker.invalid` |
+
+A full web check is seven handshakes and one homepage request per host, spread over about ten seconds.
+
+## 7. Files
+
+- `data/raw/<year>/<run-id>.run.json` holds the run details: when, scanner version, where it ran, whether port 25 was open, and the settings above.
+- `data/raw/<year>/<run-id>.jsonl` holds one line per address with everything observed.
+- The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.
+
+The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing.

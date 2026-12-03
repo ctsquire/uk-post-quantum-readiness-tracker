@@ -1,0 +1,49 @@
+name: Daily scan
+
+# Runs every day in the early morning UK time, and on demand. Raw results are
+# committed to data/raw so every published number can be traced and
+# recomputed.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Scan just this organisation id (leave blank for all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Validate the organisation list
+        run: go run ./cmd/pqtracker validate
+      - name: Scan
+        env:
+          PQTRACKER_VANTAGE: "GitHub Actions ubuntu-24.04 runner"
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          args=(-concurrency 8 -gap 1s -timeout 10s -retries 1)
+          if [ -n "$ONLY" ]; then args+=(-only "$ONLY" -out "$RUNNER_TEMP/raw" ); fi
+          go run -ldflags "-X main.version=${GITHUB_SHA::7}" ./cmd/pqtracker scan "${args[@]}"
+      - name: Commit raw results
+        if: github.event.inputs.only == ''
+        run: |
+          git config user.name "pqtracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw
+          git commit -m "Daily scan $(date -u +%Y-%m-%d)" || echo "nothing to commit"
+          git push

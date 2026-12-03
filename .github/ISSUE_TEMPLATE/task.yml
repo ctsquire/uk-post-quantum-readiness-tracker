@@ -1,0 +1,23 @@
+name: Work item
+description: A piece of work, sized so one person (or one Claude chat) can pick it up and finish it
+labels: [task]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, in plain English
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Links to code, docs and decisions a newcomer needs
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist that can be verified
+    validations:
+      required: true

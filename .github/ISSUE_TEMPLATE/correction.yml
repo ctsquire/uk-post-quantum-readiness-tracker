@@ -1,0 +1,42 @@
+name: Correction request
+description: Something about an organisation is wrong or out of date
+title: "Correction: <organisation name>"
+labels: [correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Corrections are reviewed by a person. We change the organisation list (which hosts we check), never a measured result: if a result looks wrong, we re-scan and keep both the old and new raw data.
+  - type: input
+    id: org
+    attributes:
+      label: Organisation
+      description: Name as shown on the dashboard
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - A host we check is not this organisation's (or is out of date)
+        - We are missing a login, API or mail address
+        - The result looks wrong
+        - The organisation is missing, closed or merged
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and evidence
+      description: Please link to a public page that shows the correct information (for example, the organisation's own website or an official register).
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Security
+      options:
+        - label: I have not included any passwords, private keys, internal host names or other sensitive information.
+          required: true

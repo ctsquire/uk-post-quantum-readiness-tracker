@@ -1,0 +1,60 @@
+{
+  "sector": "nhs-trusts",
+  "description": "NHS trusts in England. Source list: NHS Organisation Data Service (ODS), primary role RO197 (NHS trust). Each trust's ODS record includes its website, which is used as the source for the website host.",
+  "organisations": [
+    {
+      "id": "guys-and-st-thomas-nhs-foundation-trust",
+      "name": "Guy's and St Thomas' NHS Foundation Trust",
+      "register": {
+        "name": "NHS Organisation Data Service",
+        "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJ1",
+        "identifier": "ODS RJ1",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.guysandstthomas.nhs.uk",
+          "role": "website",
+          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJ1"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "manchester-university-nhs-foundation-trust",
+      "name": "Manchester University NHS Foundation Trust",
+      "register": {
+        "name": "NHS Organisation Data Service",
+        "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/R0A",
+        "identifier": "ODS R0A",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "mft.nhs.uk",
+          "role": "website",
+          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/R0A"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "university-college-london-hospitals-nhs-foundation-trust",
+      "name": "University College London Hospitals NHS Foundation Trust",
+      "register": {
+        "name": "NHS Organisation Data Service",
+        "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RRV",
+        "identifier": "ODS RRV",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.uclh.nhs.uk",
+          "role": "website",
+          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RRV"
+        }
+      ],
+      "mail_domains": []
+    }
+  ]
+}
