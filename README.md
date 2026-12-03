@@ -91,7 +91,7 @@ internal/assess/      turns raw results into levels; never touches the network
 internal/dashboard/   builds the static website
 data/organisations/   the curated list, one file per sector
 data/raw/             raw scan results, one file per run
-docs/                 method, limitations, backlog
+docs/                 method and limitations
 ```
 
 ## How work is organised
