@@ -4,10 +4,13 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"net"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -211,4 +214,255 @@ func TestPort25BlockedMakesMailSkipped(t *testing.T) {
 			t.Fatalf("mail probe should be skipped, got %+v", p)
 		}
 	}
+}
+
+// hostLog records every connection the local servers for one simulated host
+// accept, so tests can count connections and check that they never overlap
+// and are spaced out.
+type hostLog struct {
+	mu      sync.Mutex
+	open    int
+	maxOpen int
+	conns   []connEvent // in the order they were accepted
+}
+
+type connEvent struct {
+	kind       string // "tls" (a probe), "http" (the homepage request) or "smtp" (EHLO seen)
+	start, end time.Time
+}
+
+func (l *hostLog) begin() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.open++
+	if l.open > l.maxOpen {
+		l.maxOpen = l.open
+	}
+	l.conns = append(l.conns, connEvent{kind: "tls", start: time.Now()})
+	return len(l.conns) - 1
+}
+
+func (l *hostLog) finish(i int, kind string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.open--
+	l.conns[i].end = time.Now()
+	if kind != "" {
+		l.conns[i].kind = kind
+	}
+}
+
+func (l *hostLog) snapshot() (conns []connEvent, maxOpen int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]connEvent(nil), l.conns...), l.maxOpen
+}
+
+func (l *hostLog) count(kind string) int {
+	conns, _ := l.snapshot()
+	n := 0
+	for _, c := range conns {
+		if c.kind == kind {
+			n++
+		}
+	}
+	return n
+}
+
+// serveLogged is serveTLS with every connection written to log.
+func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			i := log.begin()
+			go func(c net.Conn) {
+				kind := ""
+				defer func() { _ = c.Close(); log.finish(i, kind) }()
+				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
+				if smtp {
+					r := bufio.NewReader(c)
+					_, _ = fmt.Fprint(c, "220 mx ESMTP\r\n")
+					if l, _ := r.ReadString('\n'); !strings.HasPrefix(l, "EHLO") {
+						return
+					}
+					kind = "smtp"
+					_, _ = fmt.Fprint(c, "250-mx\r\n250 STARTTLS\r\n")
+					if l, _ := r.ReadString('\n'); !strings.HasPrefix(l, "STARTTLS") {
+						return
+					}
+					_, _ = fmt.Fprint(c, "220 go\r\n")
+				}
+				tc := tls.Server(c, cfg)
+				if err := tc.Handshake(); err != nil {
+					return
+				}
+				if smtp {
+					return
+				}
+				// A probe closes straight after the handshake; the homepage
+				// request sends GET.
+				buf := make([]byte, 4096)
+				if n, _ := tc.Read(buf); strings.HasPrefix(string(buf[:n]), "GET ") {
+					kind = "http"
+					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+				}
+			}(c)
+		}
+	}()
+	return ln.Addr().String()
+}
+
+// checkPolite fails if two connections to one host overlapped, or if any
+// connection started less than half of gap after the previous one ended. (Half,
+// because the server notices a close slightly after the client makes it.)
+func checkPolite(t *testing.T, name string, log *hostLog, gap time.Duration) {
+	t.Helper()
+	conns, maxOpen := log.snapshot()
+	if maxOpen != 1 {
+		t.Errorf("%s: %d connections were open at once, want 1", name, maxOpen)
+	}
+	for i := 1; i < len(conns); i++ {
+		if pause := conns[i].start.Sub(conns[i-1].end); pause < gap/2 {
+			t.Errorf("%s: connection %d (%s) started %v after connection %d (%s) ended, want about %v",
+				name, i, conns[i].kind, pause, i-1, conns[i-1].kind, gap)
+		}
+	}
+}
+
+func politeScanner(dialer mapDialer, res fakeResolver, pool *x509.CertPool, gap time.Duration) *Scanner {
+	return &Scanner{
+		Config: Config{Concurrency: 8, PerHostGap: gap, HandshakeTimeout: 3 * time.Second,
+			SMTPTimeout: 3 * time.Second, Retries: 0, UserAgent: "test", HeloName: "probe.test",
+			Port25Target: "port25.test:25", Vantage: "test"},
+		Dialer: dialer, Resolver: res, Roots: pool,
+	}
+}
+
+// A web host listed under two roles, and an MX host shared by two mail
+// domains (as hosted mail-security services are), are each contacted once
+// per run, one connection at a time, and the result is attributed to every
+// endpoint that uses them.
+func TestSharedHostsProbedOnce(t *testing.T) {
+	const gap = 100 * time.Millisecond
+	cert, pool := testpki.Cert(t, "ecdsa", "www.shared.test", "mx.hosted.test")
+	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
+	var web, mail hostLog
+	dialer := mapDialer{m: map[string]string{
+		"192.0.2.10:443": serveLogged(t, cfg, false, &web),
+		"192.0.2.20:25":  serveLogged(t, cfg, true, &mail),
+		"port25.test:25": serveTLS(t, cfg, true),
+	}}
+	res := fakeResolver{
+		hosts: map[string]string{"www.shared.test": "192.0.2.10", "mx.hosted.test": "192.0.2.20"},
+		mx: map[string][]*net.MX{
+			"a.test": {{Host: "mx.hosted.test.", Pref: 10}},
+			"b.test": {{Host: "MX.hosted.test.", Pref: 5}},
+		},
+	}
+	list := []orgs.Organisation{
+		{ID: "a", Endpoints: []orgs.Endpoint{{Host: "www.shared.test", Role: result.RoleWebsite}},
+			MailDomains: []orgs.Domain{{Domain: "a.test"}}},
+		{ID: "b", Endpoints: []orgs.Endpoint{{Host: "www.shared.test", Role: result.RoleLogin}},
+			MailDomains: []orgs.Domain{{Domain: "b.test"}}},
+	}
+	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
+
+	// Connections actually made.
+	if n, h := web.count("tls"), web.count("http"); n != 7 || h != 1 {
+		t.Errorf("web host: %d probe connections and %d homepage requests, want 7 and 1 (once, not once per role)", n, h)
+	}
+	if n := mail.count("smtp"); n != 3 {
+		t.Errorf("MX host: %d SMTP conversations, want 3 (once, not once per mail domain)", n)
+	}
+	if conns, _ := web.snapshot(); len(conns) == 0 || conns[len(conns)-1].kind != "http" {
+		t.Errorf("the homepage request should be the last web connection: %+v", conns)
+	}
+	checkPolite(t, "web host", &web, gap)
+	checkPolite(t, "MX host", &mail, gap)
+
+	// Records: one per endpoint, each attributed to its own organisation.
+	if len(recs) != 4 {
+		t.Fatalf("got %d records, want 4", len(recs))
+	}
+	got := map[string]result.Record{}
+	for _, r := range recs {
+		got[string(r.Role)+"|"+r.Host+"|"+r.MailFor+"|"+strings.Join(r.OrgIDs, ",")] = r
+	}
+	pairs := [][2]string{
+		{"website|www.shared.test||a", "login|www.shared.test||b"},
+		{"mail|mx.hosted.test|a.test|a", "mail|mx.hosted.test|b.test|b"},
+	}
+	for _, p := range pairs {
+		r1, ok1 := got[p[0]]
+		r2, ok2 := got[p[1]]
+		if !ok1 || !ok2 {
+			t.Fatalf("missing record %q or %q in %v", p[0], p[1], keys(got))
+		}
+		if len(r1.Probes) == 0 || r1.ProbeByName(result.ProbePQOnly).Outcome != result.OutcomeAccepted {
+			t.Errorf("%s: pq_only should be accepted: %+v", p[0], r1.Probes)
+		}
+		if !reflect.DeepEqual(r1.Probes, r2.Probes) || !reflect.DeepEqual(r1.DNS, r2.DNS) || r1.StartedAt != r2.StartedAt {
+			t.Errorf("%s and %s should carry the same observations", p[0], p[1])
+		}
+	}
+	if www := got["website|www.shared.test||a"]; www.HTTP == nil || www.HTTP.Status != 200 {
+		t.Errorf("homepage: %+v", www.HTTP)
+	}
+	if mx := got["mail|mx.hosted.test|b.test|b"]; mx.SMTP == nil || !mx.SMTP.STARTTLSOffered || mx.Port != 25 {
+		t.Errorf("mail record: %+v", mx)
+	}
+
+	// Each organisation assesses from its own records.
+	for _, o := range list {
+		a := assess.ForOrg(o, recs)
+		if len(a.Endpoints) != 2 {
+			t.Errorf("org %s: %d endpoints assessed, want 2 (one web, one mail)", o.ID, len(a.Endpoints))
+		}
+	}
+}
+
+// A host that is both a web host and an MX host gets its web probes, the
+// homepage request and its SMTP conversations from one worker, in turn.
+func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
+	const gap = 100 * time.Millisecond
+	cert, pool := testpki.Cert(t, "ecdsa", "mail.org.test")
+	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
+	var host hostLog // both listeners stand for the same host
+	dialer := mapDialer{m: map[string]string{
+		"192.0.2.30:443": serveLogged(t, cfg, false, &host),
+		"192.0.2.30:25":  serveLogged(t, cfg, true, &host),
+		"port25.test:25": serveTLS(t, cfg, true),
+	}}
+	res := fakeResolver{
+		hosts: map[string]string{"mail.org.test": "192.0.2.30"},
+		mx:    map[string][]*net.MX{"org.test": {{Host: "mail.org.test.", Pref: 10}}},
+	}
+	list := []orgs.Organisation{{ID: "org",
+		Endpoints:   []orgs.Endpoint{{Host: "mail.org.test", Role: result.RoleAPI}},
+		MailDomains: []orgs.Domain{{Domain: "org.test"}}}}
+	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
+	if len(recs) != 2 {
+		t.Fatalf("got %d records, want 2", len(recs))
+	}
+	if n, h, m := host.count("tls"), host.count("http"), host.count("smtp"); n != 7 || h != 1 || m != 3 {
+		t.Errorf("got %d probe connections, %d homepage requests and %d SMTP conversations, want 7, 1 and 3", n, h, m)
+	}
+	checkPolite(t, "host", &host, gap)
+}
+
+func keys(m map[string]result.Record) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
 }

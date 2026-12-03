@@ -13,7 +13,13 @@ For each organisation, the [curated list](../data/organisations) gives:
 
 For mail domains, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
 
-When several organisations share a host (every government department's website is on www.gov.uk), we probe it once and show the result for each of them, marked "shared".
+We probe each **host name** once per run, however many times it appears on the list, and show the result everywhere it is used:
+
+- When several organisations share a host (every government department's website is on www.gov.uk), the result is shown for each of them, marked "shared".
+- When one host is listed under more than one role (for example as both a website and a login), it is probed once and the result is shown under each role.
+- When several mail domains use the same mail server, that server is probed once. This is common: hosted email-security services such as Mimecast and Proofpoint receive mail for hundreds of organisations through the same few servers. The result is shown for every domain that uses it.
+
+The raw results still hold one line per address and role, or per mail domain and mail server, so each organisation's result can be read on its own. Lines that came from the same host in the same run carry identical observations, because they come from the same connections.
 
 For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
 
@@ -84,13 +90,15 @@ An organisation that puts everything behind a CDN can't pass level 2 on this sca
 
 | Setting | Daily scan |
 |---|---|
-| Hosts probed at once | 8 |
+| Hosts probed at once | 8 (different hosts; one host is never probed by two of these at the same time) |
 | Pause between connections to the same host | 1 second |
 | Handshake timeout | 10 seconds (45 seconds for mail servers, which sometimes delay their greeting) |
 | Retries | 1 |
 | Identification | HTTP User-Agent names the project and links here; mail servers are greeted with `EHLO pqtracker.invalid` |
 
-A full web check is seven handshakes and one homepage request per host, spread over about ten seconds.
+All the connections to one host name are made one after another, never side by side, with the pause above between each one. The order is: the web probes, then the homepage request, then (if the host is also a mail server) the mail probes. A full web check is seven handshakes and one homepage request per host, spread over about ten seconds. A mail server gets three mail conversations per run, whichever and however many mail domains it serves.
+
+The pause applies to a host *name*. Two different names that lead to the same server (for example two mail server names a hosting company points at one machine) are treated as different hosts, so they can be probed at the same time.
 
 ## 7. Files
 
