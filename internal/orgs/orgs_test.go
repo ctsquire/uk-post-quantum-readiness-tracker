@@ -1,7 +1,6 @@
 package orgs
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -82,9 +81,6 @@ func TestSharedHostsMustBeMarked(t *testing.T) {
 
 func TestRepositoryDataIsValid(t *testing.T) {
 	dir := filepath.Join("..", "..", "data", "organisations")
-	if _, err := os.Stat(dir); err != nil {
-		t.Skip("no data directory")
-	}
 	if _, err := LoadDir(dir); err != nil {
 		t.Fatal(err)
 	}

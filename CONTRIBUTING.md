@@ -2,20 +2,20 @@
 
 ## How work is organised
 
-Every piece of work is a GitHub issue, written so it can be picked up cold:
+Every piece of work is a [GitHub issue](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues), written so it can be picked up cold:
 
-- **Goal**: what should be true afterwards, in plain English.
-- **Context**: links to the code, docs and decisions needed. Don't assume the reader has seen any earlier discussion.
-- **Done when**: a checklist someone else can verify.
+- **Why**: the problem, in plain English.
+- **What to do**: steps, files and sources, with links. Don't assume the reader has seen any earlier discussion.
+- **Done means**: a checklist someone else can verify, including a passing CI run.
+- **Depends on**: other issues that must be finished first.
 
-One issue, one branch, one pull request. That way a person or a fresh Claude chat can take an issue and finish it without the history of other conversations. If work turns up something new, open a new issue rather than widening the current one.
-
-The first batch of issues is drafted in [docs/backlog](docs/backlog). `scripts/create-issues.sh` creates them on GitHub (it needs the GitHub CLI, signed in).
+One issue, one branch (`issue-<N>-<short-name>`), one pull request that says `Closes #N`. Every pull request is reviewed by someone, or a fresh Claude chat, that didn't write it. Only the maintainer merges. If work turns up something new, open a new issue rather than widening the current one.
 
 ## Before opening a pull request
 
 ```sh
 make check     # gofmt, go vet, golangci-lint, tests with the race detector, list validation
+               # (CI also fails if any test is skipped)
 ```
 
 - Reference the issue (`Closes #12`).

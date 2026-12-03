@@ -2,7 +2,7 @@
 
 A public, daily check of how far UK banks and building societies, central government departments and NHS trusts have moved to encryption that will stay safe once large quantum computers exist. The aim is to measure this honestly, without overstating it.
 
-**Status:** early. The scanner, the readiness levels, the dashboard and the automation work and are tested. The organisation list is a small checked sample of six organisations while the full list of about 300 is built (see [the backlog](#how-work-is-organised)).
+**Status:** early. The scanner, the readiness levels, the dashboard and the automation work and are tested. The organisation list is a small checked sample of six organisations while the full list of about 300 is built ([issues #3–#5](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues)).
 
 ---
 
@@ -96,11 +96,11 @@ docs/                 method, limitations, backlog
 
 ## How work is organised
 
-All work is tracked as GitHub issues. Each issue is self-contained: goal, context and a "done when" checklist. That means one person, or one fresh Claude chat, can pick up an issue and finish it without needing the history of other conversations. The starting backlog is in [docs/backlog](docs/backlog). See [CONTRIBUTING.md](CONTRIBUTING.md).
+All work is tracked as [GitHub issues](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues). Each issue is self-contained (why, what to do, what "done" means, and what it depends on), so one person or one fresh Claude chat can pick it up and finish it without the history of other conversations. Every pull request is reviewed by someone who didn't write it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Possible later phase
 
-Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?".
+Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?". Tracked in [issue #11](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/11).
 
 ## Licence
 
