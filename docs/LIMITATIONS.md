@@ -1,0 +1,23 @@
+# What this can't tell you
+
+Please read this before quoting a result.
+
+**It only sees the outside.** We see what any visitor on the internet sees. Internal systems, links between organisations, staff VPNs, and data stored on disk are all invisible to us. An organisation can be well advanced internally and still score low here, or the reverse.
+
+**It only sees what is on our list.** Level 4 means "everything we check", not "everything the organisation runs". If our list misses an organisation's main login site, so does the result. The list is curated and sourced so that gaps can be found and fixed. Please [tell us](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
+
+**"Via a CDN" doesn't tell us about the next connection.** When a CDN handles the visitor's connection, it then makes a second connection onwards to the organisation's servers. We can't see that second connection. It might be post-quantum, classic, or (rarely) unencrypted.
+
+**Telling a CDN from the organisation's own server is evidence-based, not certain.** We use DNS aliases, response headers and network ownership (see [METHOD.md](METHOD.md#4-who-handles-the-connection)). A CDN that adds no headers and uses its customers' addresses could be missed. Where the evidence is weak we say Unknown rather than guess.
+
+**One address, one place, one moment.** We test one address per host, from one location, once a day. Large services run many servers behind one name. A gradual roll-out can mean some of them support post-quantum and others don't on the day.
+
+**"Supports" isn't always "uses".** We check whether a server *will* agree to post-quantum key exchange when that's all we offer. With browsers that offer both, almost all such servers do pick post-quantum. But a server's own preferences can occasionally lead it to pick a classic method.
+
+**We test one post-quantum method.** That method is X25519MLKEM768, the one browsers use today. Servers offering only other hybrid methods would show as "no". This is rare today and is tracked in [issue #7](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/7).
+
+**Post-quantum certificates are effectively invisible to a normal client.** A server that has both a classic and a post-quantum certificate will show the classic one to a client that doesn't ask for the other, as browsers don't yet. So "no post-quantum certificate seen" means "none shown to an ordinary visitor", not "none exists".
+
+**Mail checks depend on where the scan runs.** Mail servers are reached on port 25, which many cloud platforms block for outgoing connections. Each run tests this first. If it's blocked, every mail result for that run is Unknown, not "not ready". Whether GitHub's own runners allow port 25 is checked by a [separate workflow](../.github/workflows/port25-check.yml).
+
+**Unknown means unknown.** Timeouts, blocks and errors are never counted as "not ready". Repeated unknowns for one organisation usually mean our scanner is being blocked. That's worth a correction request, not a conclusion.

@@ -1,0 +1,38 @@
+name: Port 25 check
+
+# Answers one question early: can GitHub-hosted runners reach mail servers
+# on port 25? Many cloud platforms block it. If it is blocked, mail results
+# from the daily scan are recorded as unknown and mail needs another
+# vantage point (see docs/LIMITATIONS.md).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/port25-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Try well-known mail servers (Google and Microsoft)
+        run: |
+          {
+            echo "## Outbound port 25 from a GitHub-hosted runner"
+            echo
+            for t in gmail-smtp-in.l.google.com:25 alt1.gmail-smtp-in.l.google.com:25 hotmail-com.olc.protection.outlook.com:25; do
+              if out=$(go run ./cmd/pqtracker port25 -target "$t" 2>&1); then
+                echo "- \`$t\`: **open**"
+              else
+                echo "- \`$t\`: **blocked or unreachable**"
+              fi
+              echo '  ```'; echo "$out" | sed 's/^/  /'; echo '  ```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"

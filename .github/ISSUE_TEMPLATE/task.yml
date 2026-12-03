@@ -1,0 +1,32 @@
+name: Work item
+description: A self-contained piece of work that a new session can pick up from the issue alone
+labels: [task]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Plain-English motivation. What problem, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+      description: Concrete steps, files, approach, and sources to follow (with links).
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      description: Checkable outcomes, including tests and a passing CI run with quoted output.
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issue numbers, or "Nothing. Start here."
+    validations:
+      required: true

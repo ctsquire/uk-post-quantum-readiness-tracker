@@ -1,0 +1,228 @@
+package assess
+
+import (
+	"testing"
+
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
+)
+
+type o = result.Outcome
+
+const (
+	acc = result.OutcomeAccepted
+	rej = result.OutcomeRejected
+	cls = result.OutcomeClosed
+	er  = result.OutcomeError
+)
+
+// web builds a web record. probes: baseline, pq_only, tls13_classical, tls10, tls11.
+func web(host string, role result.Role, base, pq, t13, t10, t11 o, term string) result.Record {
+	r := result.Record{
+		Host: host, Role: role, OrgIDs: []string{"org"},
+		DNS: result.DNS{Probed: "192.0.2.1"},
+		Probes: []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: base, Version: "TLS 1.3"},
+			{Name: result.ProbePQOnly, Outcome: pq},
+			{Name: result.ProbeTLS13Classic, Outcome: t13},
+			{Name: result.ProbeTLS12NoFS, Outcome: rej},
+			{Name: result.ProbeTLS10, Outcome: t10},
+			{Name: result.ProbeTLS11, Outcome: t11},
+		},
+		HTTP: &result.HTTP{Status: 200, Headers: map[string]string{}},
+	}
+	switch term {
+	case "cdn":
+		r.Network = &result.Network{ASN: 13335, Name: "CLOUDFLARENET"}
+	case "own":
+		r.Network = &result.Network{ASN: 64500, Name: "EXAMPLE-BANK"}
+	case "unknown":
+		r.Network = &result.Network{}
+	}
+	switch {
+	case base != acc:
+		r.Probes[0].Version = ""
+	case t13 != acc && pq != acc:
+		r.Probes[0].Version = "TLS 1.2"
+	}
+	return r
+}
+
+func mailRec(host string, starttls bool, base, pq o) result.Record {
+	return result.Record{
+		Host: host, Role: result.RoleMail, MailFor: "org.test", OrgIDs: []string{"org"},
+		Network: &result.Network{ASN: 64500, Name: "EXAMPLE"},
+		SMTP:    &result.SMTP{Banner: "mx ESMTP", STARTTLSOffered: starttls},
+		Probes: []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: base}, {Name: result.ProbePQOnly, Outcome: pq},
+			{Name: result.ProbeTLS13Classic, Outcome: base},
+		},
+	}
+}
+
+func org(mail bool) orgs.Organisation {
+	o := orgs.Organisation{ID: "org", Name: "Org", Sector: orgs.SectorBanks,
+		Endpoints: []orgs.Endpoint{{Host: "www.org.test", Role: result.RoleWebsite}, {Host: "login.org.test", Role: result.RoleLogin}}}
+	if mail {
+		o.MailDomains = []orgs.Domain{{Domain: "org.test"}}
+	}
+	return o
+}
+
+func TestLadder(t *testing.T) {
+	good := func(h string, r result.Role, term string) result.Record {
+		return web(h, r, acc, acc, acc, rej, rej, term)
+	}
+	classical := func(h string, r result.Role, term string) result.Record {
+		return web(h, r, acc, rej, acc, rej, rej, term)
+	}
+	cases := []struct {
+		name    string
+		mail    bool
+		recs    []result.Record
+		level   int // -1 = nil
+		atLeast bool
+	}{
+		{"TLS 1.0 on login host is level 0", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "cdn"),
+			web("login.org.test", result.RoleLogin, acc, rej, acc, acc, rej, "own"),
+		}, 0, false},
+		{"no TLS 1.3 is level 0", false, []result.Record{
+			web("www.org.test", result.RoleWebsite, acc, rej, rej, rej, rej, "own"),
+		}, 0, false},
+		{"modern but classical is level 1", false, []result.Record{
+			classical("www.org.test", result.RoleWebsite, "own"), classical("login.org.test", result.RoleLogin, "own"),
+		}, 1, false},
+		{"PQ only via CDN is level 2", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "cdn"), classical("login.org.test", result.RoleLogin, "own"),
+		}, 2, false},
+		{"PQ on own login server is level 3; no mail listed so at least", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "cdn"), good("login.org.test", result.RoleLogin, "own"),
+		}, 3, true},
+		{"PQ everywhere including mail is level 4", true, []result.Record{
+			good("www.org.test", result.RoleWebsite, "cdn"), good("login.org.test", result.RoleLogin, "own"),
+			mailRec("mx1.org.test", true, acc, acc),
+		}, 4, false},
+		{"mail without STARTTLS stops at 3", true, []result.Record{
+			good("www.org.test", result.RoleWebsite, "own"), good("login.org.test", result.RoleLogin, "own"),
+			mailRec("mx1.org.test", false, er, er),
+		}, 3, false},
+		{"website unreachable gives no level", false, []result.Record{
+			web("www.org.test", result.RoleWebsite, er, er, er, er, er, "own"),
+		}, -1, false},
+		{"PQ probe timed out gives at-least-1, never 'not ready'", false, []result.Record{
+			web("www.org.test", result.RoleWebsite, acc, er, acc, rej, rej, "own"),
+		}, 1, true},
+		{"login host timed out: cannot confirm level 1", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "own"),
+			web("login.org.test", result.RoleLogin, er, er, er, er, er, "own"),
+		}, -1, false},
+		{"PQ refusal by hang-up counts as no only when baseline worked", false, []result.Record{
+			web("www.org.test", result.RoleWebsite, acc, cls, acc, rej, rej, "own"),
+		}, 1, false},
+		{"PQ on host with unknown operator: at least 2", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "unknown"),
+		}, 2, true},
+		{"mail blocked at vantage point: at least 3", true, []result.Record{
+			good("www.org.test", result.RoleWebsite, "own"),
+			{Host: "mx.org.test", Role: result.RoleMail, OrgIDs: []string{"org"}, Probes: []result.Probe{
+				{Name: result.ProbeBaseline, Outcome: result.OutcomeSkipped},
+				{Name: result.ProbePQOnly, Outcome: result.OutcomeSkipped},
+			}},
+		}, 3, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			a := ForOrg(org(c.mail), c.recs)
+			if c.level == -1 {
+				if a.Level != nil {
+					t.Fatalf("want no level, got %d (%v)", *a.Level, a.Reasons)
+				}
+				return
+			}
+			if a.Level == nil {
+				t.Fatalf("want level %d, got none (%v)", c.level, a.Reasons)
+			}
+			if *a.Level != c.level || a.AtLeast != c.atLeast {
+				t.Fatalf("got level %d at-least=%v, want %d at-least=%v; reasons %v", *a.Level, a.AtLeast, c.level, c.atLeast, a.Reasons)
+			}
+			if len(a.Reasons) == 0 {
+				t.Fatal("reasons must always be given")
+			}
+		})
+	}
+}
+
+func TestClosedWithoutBaselineIsUnknown(t *testing.T) {
+	r := web("www.org.test", result.RoleWebsite, er, cls, cls, cls, cls, "own")
+	e := ForEndpoint(r)
+	if e.PQ != tri.Unknown || e.Legacy != tri.Unknown || e.Reachable != tri.Unknown {
+		t.Fatalf("%+v", e)
+	}
+}
+
+func TestClassifyWeb(t *testing.T) {
+	cases := []struct {
+		name string
+		rec  result.Record
+		kind TerminatorKind
+		prov string
+	}{
+		{"cname wins", result.Record{DNS: result.DNS{CNAME: "www.x.edgekey.net"}, Network: &result.Network{ASN: 64500}}, KindCDN, "Akamai"},
+		{"cloudfront header in AWS", result.Record{Network: &result.Network{ASN: 16509},
+			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"x-amz-cf-id": "abc"}}}, KindCDN, "Amazon CloudFront"},
+		{"AWS without CDN headers is own", result.Record{Network: &result.Network{ASN: 16509},
+			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"server": "awselb/2.0"}}}, KindOwn, "AWS load balancer"},
+		{"AWS with no HTTP is unknown", result.Record{Network: &result.Network{ASN: 16509}, HTTP: &result.HTTP{Error: "timeout"}}, KindUnknown, "Amazon"},
+		{"cloudflare ASN", result.Record{Network: &result.Network{ASN: 13335}}, KindCDN, "Cloudflare"},
+		{"fastly headers", result.Record{Network: &result.Network{ASN: 64500},
+			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"x-served-by": "cache-lhr7300-LHR", "x-timer": "S1"}}}, KindCDN, "Fastly"},
+		{"own network", result.Record{Network: &result.Network{ASN: 64500, Name: "BANK"}}, KindOwn, "BANK"},
+		{"no ASN", result.Record{}, KindUnknown, ""},
+	}
+	for _, c := range cases {
+		got := ClassifyWeb(c.rec)
+		if got.Kind != c.kind || got.Provider != c.prov {
+			t.Errorf("%s: got %+v", c.name, got)
+		}
+	}
+}
+
+func TestClassifyMail(t *testing.T) {
+	got := ClassifyMail(result.Record{Host: "org-test.mail.protection.outlook.com"})
+	if got.Kind != KindMailProvider || got.Provider != "Microsoft 365" {
+		t.Errorf("%+v", got)
+	}
+	got = ClassifyMail(result.Record{Host: "eu-smtp-inbound-1.mimecast.com"})
+	if got.Provider != "Mimecast" {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestSummariseCountsSharedHostOnce(t *testing.T) {
+	a := orgs.Organisation{ID: "a", Name: "A", Sector: orgs.SectorCentralGov,
+		Endpoints: []orgs.Endpoint{{Host: "www.gov.test", Role: result.RoleWebsite, Shared: true}}}
+	b := a
+	b.ID, b.Name = "b", "B"
+	r := web("www.gov.test", result.RoleWebsite, acc, acc, acc, rej, rej, "cdn")
+	r.OrgIDs = []string{"a", "b"}
+	s := Summarise([]orgs.Organisation{a, b}, result.Run{RunID: "x"}, []result.Record{r})
+	if s.Edge.Total != 1 || s.Edge.PQViaCDN != 1 {
+		t.Fatalf("edge = %+v", s.Edge)
+	}
+	if s.Counts["all"][2] != 2 {
+		t.Fatalf("counts = %v", s.Counts)
+	}
+	if !s.Orgs[0].Endpoints[0].Shared {
+		t.Fatal("shared flag lost")
+	}
+	// An organisation added after the run is unknown, not level 0.
+	c := a
+	c.ID, c.Name = "c", "C"
+	c.Endpoints = []orgs.Endpoint{{Host: "www.c.test", Role: result.RoleWebsite}}
+	s = Summarise([]orgs.Organisation{c}, result.Run{RunID: "x"}, []result.Record{r})
+	if s.Orgs[0].Level != nil || s.Counts["all"][LevelUnknown] != 1 {
+		t.Fatalf("new org should have no level: %+v", s.Orgs[0])
+	}
+}

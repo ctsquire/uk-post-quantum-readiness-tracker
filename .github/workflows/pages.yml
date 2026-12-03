@@ -1,0 +1,55 @@
+name: Publish dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/organisations/**"
+      - "internal/**"
+      - "cmd/**"
+  workflow_run:
+    workflows: ["Daily scan"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Fetch raw results from the scan-results branch
+        run: |
+          mkdir -p results/data/raw
+          if git ls-remote --exit-code --heads origin scan-results >/dev/null; then
+            git fetch --depth=1 origin scan-results
+            git --work-tree=results checkout FETCH_HEAD -- data/raw
+            git reset -q
+          fi
+      - run: go run ./cmd/pqtracker build -raw results/data/raw -out site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

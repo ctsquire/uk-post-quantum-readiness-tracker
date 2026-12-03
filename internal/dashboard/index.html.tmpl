@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK post-quantum readiness tracker</title>
+<style>
+:root {
+  --surface: #ffffff; --ink: #1d1d1f; --ink-2: #555a61; --rule: #e3e5e8; --panel: #f6f7f9;
+  --l0: #84b9f3; --l1: #519ced; --l2: #257de0; --l3: #1b64be; --l4: #0e3d7e; --lu: #c9ccd1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919; --ink: #ececec; --ink-2: #a7abb1; --rule: #33363a; --panel: #222427;
+    --l0: #1757ac; --l1: #338ced; --l2: #6aabf1; --l3: #9dc8f7; --l4: #cce3fd; --lu: #4a4d52;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 1.8rem; margin: 0 0 4px; }
+h2 { font-size: 1.25rem; margin: 40px 0 8px; }
+p, li { max-width: 72ch; }
+.sub { color: var(--ink-2); margin: 0 0 16px; }
+.note { background: var(--panel); border-left: 4px solid var(--l2); padding: 12px 16px; border-radius: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
+.tile .n { font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .k { color: var(--ink-2); font-size: .9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 12px; font-size: .9rem; color: var(--ink-2); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.bar-row { display: grid; grid-template-columns: 240px 1fr 48px; gap: 12px; align-items: center; margin: 8px 0; }
+.bar-row .name { font-size: .95rem; }
+.bar-row .tot { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; }
+.bar { display: flex; gap: 2px; height: 28px; }
+.seg { background: var(--c); height: 100%; min-width: 0; color: #fff; font-size: .8rem; display: flex;
+  align-items: center; justify-content: center; font-variant-numeric: tabular-nums; cursor: default; }
+.seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
+.seg.lu, .seg.l0, .seg.l1 { color: #0b1b33; }
+@media (prefers-color-scheme: dark) { .seg { color: #0b1b33; } .seg.l0, .seg.lu { color: #fff; } }
+.seg:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 10px;
+  border-radius: 6px; font-size: .85rem; display: none; z-index: 10; max-width: 280px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+td.num { font-variant-numeric: tabular-nums; }
+.lv { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lv::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.t-yes { font-weight: 600; } .t-unknown { color: var(--ink-2); font-style: italic; }
+details summary { cursor: pointer; }
+details .inner { padding: 8px 0 8px 12px; }
+tr.detail td { padding-top: 0; }
+tr.detail summary { color: var(--ink-2); font-size: .85rem; }
+tr:has(+ tr.detail) td { border-bottom: none; }
+.small { font-size: .85rem; color: var(--ink-2); }
+ol.levels li { margin: 4px 0; }
+a { color: var(--l3); }
+@media (prefers-color-scheme: dark) { a { color: var(--l3); } }
+@media (max-width: 720px) { .bar-row { grid-template-columns: 1fr; } .scroll { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>UK post-quantum readiness tracker</h1>
+<p class="sub">How ready are UK banks, government departments and NHS trusts for encryption that stays safe against future quantum computers?</p>
+
+<p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. We show that separately from what an organisation has done on its own servers, logins, APIs and email. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
+
+{{if not .Latest}}
+<p><strong>No scans have run yet.</strong> The first daily scan will appear here.</p>
+{{else}}
+<p class="small">Latest scan: {{.Latest.Date}} · {{.OrgCount}} organisations · scanned from {{.Latest.Vantage}}{{if .Latest.Port25.Checked}} · mail checks {{if .Latest.Port25.Open}}ran{{else}}could not run (port 25 blocked where the scan ran), so every mail result is Unknown{{end}}{{end}}</p>
+
+<h2>Where post-quantum protection comes from</h2>
+<p class="small">Counted over distinct web addresses we check (a shared address such as www.gov.uk counts once).</p>
+<div class="tiles">
+  <div class="tile"><div class="n">{{.Latest.Edge.Total}}</div><div class="k">web addresses checked</div></div>
+  <div class="tile"><div class="n">{{.Latest.Edge.PQViaCDN}}</div><div class="k">quantum-safe, via a CDN ({{pctOf .Latest.Edge.PQViaCDN .Latest.Edge.Total}}%)</div></div>
+  <div class="tile"><div class="n">{{.Latest.Edge.PQOwn}}</div><div class="k">quantum-safe on the organisation's own servers ({{pctOf .Latest.Edge.PQOwn .Latest.Edge.Total}}%)</div></div>
+  <div class="tile"><div class="n">{{.Latest.Edge.NotPQ}}</div><div class="k">not quantum-safe ({{pctOf .Latest.Edge.NotPQ .Latest.Edge.Total}}%)</div></div>
+  <div class="tile"><div class="n">{{add .Latest.Edge.Unknown .Latest.Edge.PQUnknownWho}}</div><div class="k">unknown (couldn't measure, or couldn't tell who runs the server)</div></div>
+</div>
+
+<h2>Readiness levels by sector</h2>
+<div class="legend" aria-hidden="true">
+  {{range $i, $n := .Levels}}<span style="--c: var(--l{{$i}})">Level {{$i}}: {{$n}}</span>{{end}}
+  <span style="--c: var(--lu)">No level (couldn't measure)</span>
+</div>
+{{range .Bars}}
+<div class="bar-row">
+  <div class="name">{{.Name}}</div>
+  <div class="bar" role="img" aria-label="{{.Name}}: {{range .Segments}}{{.Label}} {{.Count}}; {{end}}">
+    {{range .Segments}}{{if gt .Count 0}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}" style="--c: var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}}); flex: {{.Count}} 1 0" data-tip="{{.Label}}: {{.Count}} ({{pct .Percent}}%)">{{if ge .Percent 6.0}}{{.Count}}{{end}}</div>{{end}}{{end}}
+  </div>
+  <div class="tot">{{.Total}}</div>
+</div>
+{{end}}
+
+<h2>What the levels mean</h2>
+<ol class="levels" start="0">
+  <li><strong>Outdated encryption.</strong> At least one web address still accepts TLS 1.0 or 1.1 (retired versions of the protocol that secures web connections), or doesn't support TLS 1.3, the version post-quantum protection needs.</li>
+  <li><strong>Modern, not quantum-safe.</strong> Every web address uses modern TLS, but the main website does not accept post-quantum key exchange.</li>
+  <li><strong>Quantum-safe only via a CDN.</strong> The main website accepts post-quantum key exchange, but only where a CDN handles the connection.</li>
+  <li><strong>Quantum-safe on its own servers.</strong> At least one web address that isn't behind a CDN accepts post-quantum key exchange.</li>
+  <li><strong>Quantum-safe everywhere we check.</strong> Every listed website, login, API and mail server accepts it.</li>
+</ol>
+<p class="small">"≥ 2" means at least level 2: we couldn't check the next level up. "Key exchange" is how the two ends of a connection agree a secret key; post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
+
+<h2>Organisations</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Organisation</th><th>Level</th><th>Website</th><th>Login</th><th>API</th><th>Email</th><th>TLS 1.3 everywhere</th><th>Old TLS accepted</th><th>Certificate keys</th></tr></thead>
+<tbody>
+{{range .Latest.Orgs}}
+<tr>
+  <td><strong>{{.Name}}</strong><div class="small">{{sector .Sector}}</div></td>
+  <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
+  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}</td>
+  <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.AllWebTLS13}}">{{tri .Coverage.AllWebTLS13}}</td>
+  <td class="{{triClass .Coverage.AnyLegacyTLS}}">{{tri .Coverage.AnyLegacyTLS}}</td>
+  <td>{{join .Coverage.CertKeys ", "}}</td>
+</tr>
+<tr class="detail"><td colspan="9"><details><summary>Why {{if .Level}}level {{level .}}{{else}}no level{{end}}, and each address checked</summary><div class="inner">
+    <ul>{{range .Reasons}}<li>{{.}}</li>{{end}}</ul>
+    <table>
+      <thead><tr><th>Address</th><th>Use</th><th>Post-quantum</th><th>TLS 1.3</th><th>Handled by</th><th>Certificate</th></tr></thead>
+      <tbody>{{range .Endpoints}}<tr>
+        <td>{{.Host}}{{if .MailFor}} <span class="small">(mail for {{.MailFor}})</span>{{end}}{{if .Shared}} <span class="small">(shared)</span>{{end}}</td>
+        <td>{{.Role}}</td>
+        <td class="{{triClass .PQ}}">{{tri .PQ}}</td>
+        <td class="{{triClass .TLS13}}">{{tri .TLS13}}</td>
+        <td>{{.Terminator.Kind}}{{if .Terminator.Provider}}: {{.Terminator.Provider}}{{end}}<div class="small">{{.Terminator.Evidence}}</div></td>
+        <td>{{.CertKey}}{{if eq (tri .CertValid) "No"}} <span class="small">(not valid for this name)</span>{{end}}</td>
+      </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{end}}</tbody>
+    </table>
+  </div></details></td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+
+<h2>History</h2>
+<p class="small">Number of organisations at each level, per scan. Earlier scans are re-assessed with today's rules, so this table always compares like with like.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Scan</th>{{range $i, $n := .Levels}}<th>Level {{$i}}</th>{{end}}<th>No level</th></tr></thead>
+<tbody>{{range .History}}<tr><td>{{.Date}}</td>{{range (index .Counts "all")}}<td class="num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
+</table>
+</div>
+{{end}}
+
+<h2>About this data</h2>
+<p>Every number here is derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/main/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/main/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+(function () {
+  var tip = document.getElementById("tip");
+  document.querySelectorAll("[data-tip]").forEach(function (el) {
+    el.addEventListener("mousemove", function (e) {
+      tip.textContent = el.getAttribute("data-tip");
+      tip.style.display = "block";
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 290) + "px";
+      tip.style.top = (e.clientY + 14) + "px";
+    });
+    el.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  });
+})();
+</script>
+</body>
+</html>

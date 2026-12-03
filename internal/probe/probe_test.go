@@ -1,0 +1,347 @@
+package probe
+
+import (
+	"bufio"
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/testpki"
+)
+
+const testHost = "test.example"
+
+// tlsServer starts a TLS server with cfg that completes handshakes and
+// then closes. It returns host and port.
+func tlsServer(t *testing.T, cfg *tls.Config) (string, int) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func(c net.Conn) {
+				defer func() { _ = c.Close() }()
+				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
+				tc := tls.Server(c, cfg)
+				_ = tc.Handshake()
+			}(c)
+		}
+	}()
+	return split(t, ln.Addr().String())
+}
+
+func split(t *testing.T, addr string) (string, int) {
+	t.Helper()
+	h, p, err := net.SplitHostPort(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := strconv.Atoi(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h, n
+}
+
+func newProber(t *testing.T, cfg *tls.Config) *Prober {
+	t.Helper()
+	return &Prober{
+		Dialer: &net.Dialer{}, Timeout: 3 * time.Second, Retries: 0,
+		Roots: cfg.ClientCAs, // set by callers to the trusting pool
+		Sleep: func(ctx context.Context, _ time.Duration) error { return ctx.Err() },
+	}
+}
+
+func outcomes(out Output) map[string]result.Outcome {
+	m := map[string]result.Outcome{}
+	for _, p := range out.Probes {
+		m[p.Name] = p.Outcome
+	}
+	return m
+}
+
+func TestWebProbesAgainstConfiguredServers(t *testing.T) {
+	ecCert, ecPool := testpki.Cert(t, "ecdsa", testHost)
+	rsaCert, rsaPool := testpki.Cert(t, "rsa", testHost)
+
+	cases := []struct {
+		name string
+		cfg  *tls.Config
+		want map[string]result.Outcome
+	}{
+		{
+			name: "modern server with post-quantum (Go default)",
+			cfg:  &tls.Config{Certificates: []tls.Certificate{ecCert}, MinVersion: tls.VersionTLS12, ClientCAs: ecPool},
+			want: map[string]result.Outcome{
+				result.ProbeBaseline: result.OutcomeAccepted, result.ProbePQOnly: result.OutcomeAccepted,
+				result.ProbeTLS13Classic: result.OutcomeAccepted, result.ProbeTLS12FS: result.OutcomeAccepted,
+				result.ProbeTLS11: result.OutcomeRejected, result.ProbeTLS10: result.OutcomeRejected,
+			},
+		},
+		{
+			name: "modern server, classical key exchange only",
+			cfg: &tls.Config{Certificates: []tls.Certificate{ecCert}, MinVersion: tls.VersionTLS12, ClientCAs: ecPool,
+				CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}},
+			want: map[string]result.Outcome{
+				result.ProbeBaseline: result.OutcomeAccepted, result.ProbePQOnly: result.OutcomeRejected,
+				result.ProbeTLS13Classic: result.OutcomeAccepted,
+			},
+		},
+		{
+			name: "TLS 1.2 only server",
+			cfg: &tls.Config{Certificates: []tls.Certificate{ecCert}, MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS12,
+				ClientCAs: ecPool},
+			want: map[string]result.Outcome{
+				result.ProbeBaseline: result.OutcomeAccepted, result.ProbePQOnly: result.OutcomeRejected,
+				result.ProbeTLS13Classic: result.OutcomeRejected, result.ProbeTLS12FS: result.OutcomeAccepted,
+			},
+		},
+		{
+			name: "legacy server accepting TLS 1.0 and RSA key exchange",
+			cfg: &tls.Config{Certificates: []tls.Certificate{rsaCert}, MinVersion: tls.VersionTLS10, MaxVersion: tls.VersionTLS12,
+				ClientCAs: rsaPool,
+				CipherSuites: []uint16{
+					tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
+					tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_AES_128_CBC_SHA,
+				}},
+			want: map[string]result.Outcome{
+				result.ProbeBaseline: result.OutcomeAccepted, result.ProbePQOnly: result.OutcomeRejected,
+				result.ProbeTLS12NoFS: result.OutcomeAccepted, result.ProbeTLS11: result.OutcomeAccepted,
+				result.ProbeTLS10: result.OutcomeAccepted,
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ip, port := tlsServer(t, tc.cfg)
+			p := newProber(t, tc.cfg)
+			out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, WebSpecs(), nil)
+			got := outcomes(out)
+			for name, want := range tc.want {
+				if got[name] != want {
+					t.Errorf("%s: got %s, want %s (%s)", name, got[name], want, errOf(out, name))
+				}
+			}
+			if len(out.Certs) == 0 {
+				t.Fatal("no certificate captured")
+			}
+			if out.Verify == nil || !out.Verify.Valid {
+				t.Errorf("certificate should verify against the test root: %+v", out.Verify)
+			}
+		})
+	}
+}
+
+func errOf(out Output, name string) string {
+	for _, p := range out.Probes {
+		if p.Name == name {
+			return p.Error
+		}
+	}
+	return ""
+}
+
+func TestBaselineReportsTLS13(t *testing.T) {
+	c, pool := testpki.Cert(t, "ecdsa", testHost)
+	cfg := &tls.Config{Certificates: []tls.Certificate{c}, ClientCAs: pool, MinVersion: tls.VersionTLS12}
+	ip, port := tlsServer(t, cfg)
+	out := newProber(t, cfg).Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, MailSpecs()[:1], nil)
+	if out.Probes[0].Version != "TLS 1.3" {
+		t.Fatalf("version = %q", out.Probes[0].Version)
+	}
+	if out.Certs[0].KeyAlgorithm != "ECDSA" || out.Certs[0].Curve != "P-256" {
+		t.Fatalf("cert = %+v", out.Certs[0])
+	}
+}
+
+func TestUnreachableIsErrorNotRejected(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ip, port := split(t, ln.Addr().String())
+	_ = ln.Close() // nothing listening now
+	p := &Prober{Dialer: &net.Dialer{}, Timeout: time.Second, Retries: 1,
+		Sleep: func(context.Context, time.Duration) error { return nil }}
+	out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, WebSpecs(), nil)
+	for _, pr := range out.Probes {
+		if pr.Outcome != result.OutcomeError {
+			t.Errorf("%s: got %s, want error", pr.Name, pr.Outcome)
+		}
+		if pr.Attempts != 2 {
+			t.Errorf("%s: attempts = %d, want 2 (one retry)", pr.Name, pr.Attempts)
+		}
+	}
+}
+
+func TestServerThatHangsUpIsClosed(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			// Read the ClientHello, then drop the connection.
+			buf := make([]byte, 512)
+			_, _ = c.Read(buf)
+			_ = c.Close()
+		}
+	}()
+	ip, port := split(t, ln.Addr().String())
+	p := &Prober{Dialer: &net.Dialer{}, Timeout: 2 * time.Second}
+	out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, MailSpecs()[:2], nil)
+	for _, pr := range out.Probes {
+		if pr.Outcome != result.OutcomeClosed {
+			t.Errorf("%s: got %s (%s), want closed", pr.Name, pr.Outcome, pr.Error)
+		}
+	}
+}
+
+func TestTimeoutIsError(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			defer func() { _ = c.Close() }() // never answer
+		}
+	}()
+	ip, port := split(t, ln.Addr().String())
+	p := &Prober{Dialer: &net.Dialer{}, Timeout: 300 * time.Millisecond}
+	out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, MailSpecs()[:1], nil)
+	if out.Probes[0].Outcome != result.OutcomeError {
+		t.Fatalf("got %s, want error", out.Probes[0].Outcome)
+	}
+}
+
+func TestClassify(t *testing.T) {
+	cases := []struct {
+		err  error
+		want result.Outcome
+	}{
+		{nil, result.OutcomeAccepted},
+		{&net.OpError{Op: "remote error", Err: tls.AlertError(40)}, result.OutcomeRejected},
+		{errors.New("tls: server selected unsupported protocol version 303"), result.OutcomeRejected},
+		{io.EOF, result.OutcomeClosed},
+		{fmt.Errorf("read: %w", io.ErrUnexpectedEOF), result.OutcomeClosed},
+		{errDial{errors.New("connection refused")}, result.OutcomeError},
+		{errPreamble{io.EOF}, result.OutcomeError}, // EOF before TLS is never a TLS refusal
+		{context.DeadlineExceeded, result.OutcomeError},
+		{errors.New("something odd"), result.OutcomeError},
+	}
+	for _, c := range cases {
+		if got, _ := Classify(c.err); got != c.want {
+			t.Errorf("Classify(%v) = %s, want %s", c.err, got, c.want)
+		}
+	}
+}
+
+// smtpServer speaks just enough SMTP to reach STARTTLS.
+func smtpServer(t *testing.T, cfg *tls.Config, offerTLS bool) (string, int) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func(c net.Conn) {
+				defer func() { _ = c.Close() }()
+				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
+				r := bufio.NewReader(c)
+				_, _ = fmt.Fprint(c, "220-mx.test ESMTP\r\n220 ready\r\n")
+				line, _ := r.ReadString('\n')
+				if !strings.HasPrefix(line, "EHLO ") {
+					return
+				}
+				if offerTLS {
+					_, _ = fmt.Fprint(c, "250-mx.test\r\n250-SIZE 1000\r\n250 STARTTLS\r\n")
+				} else {
+					_, _ = fmt.Fprint(c, "250-mx.test\r\n250 SIZE 1000\r\n")
+					return
+				}
+				if line, _ = r.ReadString('\n'); strings.TrimSpace(line) != "STARTTLS" {
+					return
+				}
+				_, _ = fmt.Fprint(c, "220 go ahead\r\n")
+				_ = tls.Server(c, cfg).Handshake()
+			}(c)
+		}
+	}()
+	return split(t, ln.Addr().String())
+}
+
+func TestSMTPSTARTTLS(t *testing.T) {
+	c, pool := testpki.Cert(t, "ecdsa", "mx.test")
+	cfg := &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12,
+		CurvePreferences: []tls.CurveID{tls.X25519}}
+	ip, port := smtpServer(t, cfg, true)
+	info := &result.SMTP{}
+	p := &Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second, Roots: pool}
+	out := p.Run(context.Background(), Target{Host: "mx.test", IP: ip, Port: port}, MailSpecs(), SMTPPreamble("probe.test", info))
+	got := outcomes(out)
+	if got[result.ProbeBaseline] != result.OutcomeAccepted || got[result.ProbePQOnly] != result.OutcomeRejected {
+		t.Fatalf("outcomes = %v", got)
+	}
+	if !info.STARTTLSOffered || info.Banner != "mx.test ESMTP" {
+		t.Fatalf("smtp info = %+v", info)
+	}
+}
+
+func TestSMTPWithoutSTARTTLS(t *testing.T) {
+	c, _ := testpki.Cert(t, "ecdsa", "mx.test")
+	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, false)
+	info := &result.SMTP{}
+	p := &Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second}
+	out := p.Run(context.Background(), Target{Host: "mx.test", IP: ip, Port: port}, MailSpecs()[:1], SMTPPreamble("probe.test", info))
+	if out.Probes[0].Outcome != result.OutcomeError {
+		t.Fatalf("got %s", out.Probes[0].Outcome)
+	}
+	if info.STARTTLSOffered || info.Banner == "" || info.Error != "" {
+		t.Fatalf("smtp info = %+v", info)
+	}
+}
+
+func TestPort25Open(t *testing.T) {
+	c, _ := testpki.Cert(t, "ecdsa", "mx.test")
+	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, true)
+	res := Port25Open(context.Background(), &net.Dialer{}, net.JoinHostPort(ip, strconv.Itoa(port)), time.Second)
+	if !res.Open {
+		t.Fatalf("expected open: %+v", res)
+	}
+	res = Port25Open(context.Background(), &net.Dialer{}, "127.0.0.1:1", time.Second)
+	if res.Open || res.Error == "" {
+		t.Fatalf("expected closed: %+v", res)
+	}
+}

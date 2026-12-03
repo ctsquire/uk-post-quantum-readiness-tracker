@@ -1,0 +1,29 @@
+{
+  "sector": "banks-and-building-societies",
+  "description": "UK banks and building societies authorised to take deposits. Source list: the Prudential Regulation Authority's monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
+  "organisations": [
+    {
+      "id": "nationwide-building-society",
+      "name": "Nationwide Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 106078",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.nationwide.co.uk",
+          "role": "website",
+          "source": "https://www.nationwide.co.uk/business/terms-and-conditions"
+        },
+        {
+          "host": "onlinebanking.nationwide.co.uk",
+          "role": "login",
+          "source": "https://www.nationwide.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    }
+  ]
+}

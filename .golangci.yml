@@ -1,0 +1,43 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - exhaustive
+    - gocritic
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: false
+    misspell:
+      locale: UK
+      ignore-rules:
+        - organization # Go standard library field names (pkix.Name.Organization)
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: unused-parameter
+    gosec:
+      excludes:
+        - G104 # unhandled errors on Close are deliberate and marked with _
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx, revive, unparam, prealloc]
+formatters:
+  enable:
+    - gofmt
+    - goimports
