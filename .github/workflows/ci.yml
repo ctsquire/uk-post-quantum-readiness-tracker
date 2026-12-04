@@ -1,9 +1,13 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      revision:
+        description: Dashboard source commit to validate
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -14,6 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision || github.sha }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -43,4 +49,6 @@ jobs:
       - name: Validate the organisation list
         run: go run ./cmd/pqtracker validate
       - name: Build the dashboard from stored results
-        run: go run ./cmd/pqtracker build -out site
+        run: |
+          go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out site
+          jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json

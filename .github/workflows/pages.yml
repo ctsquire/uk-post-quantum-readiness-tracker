@@ -3,42 +3,54 @@ name: Publish dashboard
 on:
   push:
     branches: [main]
-    paths:
-      - "data/organisations/**"
-      - "internal/**"
-      - "cmd/**"
-  workflow_run:
-    workflows: ["Daily scan"]
-    types: [completed]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.main.outputs.revision }}
+    steps:
+      # A saved scan or rerun may be older than main. Resolve main once,
+      # inside the publication lock, so CI and Pages use the same revision.
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+  ci:
+    needs: source
+    uses: ./.github/workflows/ci.yml
+    with:
+      revision: ${{ needs.source.outputs.revision }}
   build:
+    needs: [source, ci]
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ needs.source.outputs.revision }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Fetch raw results from the scan-results branch
         run: |
-          mkdir -p results/data/raw
-          if git ls-remote --exit-code --heads origin scan-results >/dev/null; then
-            git fetch --depth=1 origin scan-results
-            git --work-tree=results checkout FETCH_HEAD -- data/raw
-            git reset -q
-          fi
+          git fetch --depth=1 origin refs/heads/scan-results
+          git worktree add --detach results FETCH_HEAD
+          compgen -G 'results/data/raw/*/*.run.json' > /dev/null
       - run: go run ./cmd/pqtracker build -raw results/data/raw -out site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
@@ -46,6 +58,9 @@ jobs:
           path: site
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
