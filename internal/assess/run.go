@@ -23,7 +23,8 @@ type RunSummary struct {
 }
 
 // EdgeStats is the headline "where does post-quantum come from" split,
-// counted over distinct web hosts (shared hosts counted once).
+// counted once per web hostname across all roles and organisations in a run.
+// Conflicting headline observations for a host put it in Unknown.
 type EdgeStats struct {
 	Total        int `json:"total"`
 	PQViaCDN     int `json:"pq_via_cdn"`
@@ -71,16 +72,38 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 			}
 		}
 	}
+	type webHost struct {
+		pq    tri.State
+		kind  TerminatorKind
+		owner string // first recorded owner, to detect sharing across roles
+	}
+	hosts := map[string]webHost{}
 	for _, r := range records {
 		if r.Role == result.RoleMail {
 			continue
 		}
 		e := ForEndpoint(r)
-		notOwn := others[r.Host] || len(r.OrgIDs) > 1
+		h, seen := hosts[r.Host]
+		if !seen {
+			h.pq, h.kind = e.PQ, e.Terminator.Kind
+		} else if h.pq != e.PQ || (h.pq == tri.Yes && h.kind != e.Terminator.Kind) {
+			h.pq = tri.Unknown
+		}
+		for _, id := range r.OrgIDs {
+			if h.owner == "" {
+				h.owner = id
+			} else if h.owner != id {
+				others[r.Host] = true
+			}
+		}
+		hosts[r.Host] = h
+	}
+	for host, h := range hosts {
+		notOwn := others[host]
 		s.Edge.Total++
-		switch e.PQ {
+		switch h.pq {
 		case tri.Yes:
-			switch e.Terminator.Kind {
+			switch h.kind {
 			case KindCDN:
 				s.Edge.PQViaCDN++
 			case KindHostedPlatform:

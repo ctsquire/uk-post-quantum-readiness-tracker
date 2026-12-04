@@ -120,6 +120,36 @@ func TestSharedInRawRecordIsShared(t *testing.T) {
 	wantLevel(t, oa, 2, false)
 }
 
+func TestEdgeCountsEachWebHostOnce(t *testing.T) {
+	records := []result.Record{
+		pqRec("own.test", result.RoleWebsite, "own", "a"),
+		pqRec("own.test", result.RoleLogin, "own", "a"),
+		pqRec("shared.test", result.RoleWebsite, "own", "a"),
+		pqRec("shared.test", result.RoleLogin, "own", "b"),
+		pqRec("cdn.test", result.RoleWebsite, "cdn", "a", "b"),
+		mailRec("own.test", true, acc, rej),
+	}
+	want := EdgeStats{Total: 3, PQOwn: 1, PQPlatform: 1, PQViaCDN: 1}
+	if got := Summarise(nil, result.Run{}, records).Edge; got != want {
+		t.Fatalf("edge = %+v, want %+v", got, want)
+	}
+}
+
+func TestEdgeConflictsStayUnknown(t *testing.T) {
+	site := pqRec("host.test", result.RoleWebsite, "own", "a")
+	for _, other := range []result.Record{
+		classicRec("host.test", result.RoleLogin, "own", "a"),
+		pqRec("host.test", result.RoleLogin, "cdn", "a"),
+	} {
+		for _, records := range [][]result.Record{{site, other, site}, {other, site, site}} {
+			want := EdgeStats{Total: 1, Unknown: 1}
+			if got := Summarise(nil, result.Run{}, records).Edge; got != want {
+				t.Errorf("edge = %+v, want %+v", got, want)
+			}
+		}
+	}
+}
+
 // A department whose website is www.gov.uk: level 2 describes GOV.UK, and
 // the reason says so. With nothing of its own listed, level 3 can't be
 // checked, which is a gap in the list, not "not ready".
