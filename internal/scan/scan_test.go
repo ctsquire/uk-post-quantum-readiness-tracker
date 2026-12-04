@@ -220,10 +220,11 @@ func TestPort25BlockedMakesMailSkipped(t *testing.T) {
 // accept, so tests can count connections and check that they never overlap
 // and are spaced out.
 type hostLog struct {
-	mu      sync.Mutex
-	open    int
-	maxOpen int
-	conns   []connEvent // in the order they were accepted
+	handlers sync.WaitGroup // each accepted connection finishes recording before assertions
+	mu       sync.Mutex
+	open     int
+	maxOpen  int
+	conns    []connEvent // in the order they were accepted
 }
 
 type connEvent struct {
@@ -284,7 +285,9 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 				return
 			}
 			i := log.begin()
+			log.handlers.Add(1)
 			go func(c net.Conn) {
+				defer log.handlers.Done()
 				kind := ""
 				defer func() { _ = c.Close(); log.finish(i, kind) }()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
@@ -376,7 +379,9 @@ func TestSharedHostsProbedOnce(t *testing.T) {
 	}
 	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
 
-	// Connections actually made.
+	// The client can finish its final handshake before the server records it.
+	web.handlers.Wait()
+	mail.handlers.Wait()
 	if n, h := web.count("tls"), web.count("http"); n != 7 || h != 1 {
 		t.Errorf("web host: %d probe connections and %d homepage requests, want 7 and 1 (once, not once per role)", n, h)
 	}
@@ -450,6 +455,7 @@ func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
 		Endpoints:   []orgs.Endpoint{{Host: "mail.org.test", Role: result.RoleAPI}},
 		MailDomains: []orgs.Domain{{Domain: "org.test"}}}}
 	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
+	host.handlers.Wait()
 	if len(recs) != 2 {
 		t.Fatalf("got %d records, want 2", len(recs))
 	}
