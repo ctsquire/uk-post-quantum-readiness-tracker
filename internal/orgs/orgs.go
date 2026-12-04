@@ -63,8 +63,20 @@ type Endpoint struct {
 	Host   string      `json:"host"`
 	Role   result.Role `json:"role"`
 	Source string      `json:"source"` // URL where this host is published as belonging to the organisation
-	Shared bool        `json:"shared,omitempty"`
-	Note   string      `json:"note,omitempty"`
+	// Shared marks a host that more than one listed organisation uses (such
+	// as www.gov.uk). A shared host never counts as the organisation's own
+	// server when levels are worked out.
+	Shared bool `json:"shared,omitempty"`
+	// Operator, if set, names who actually runs the host when that is not
+	// the organisation itself: a shared platform such as GOV.UK (run by the
+	// Government Digital Service) or a hosted service many organisations
+	// buy, such as a banking or sign-in platform. Optional. A host with an
+	// operator never counts as the organisation's own server. OperatorSource
+	// is the public https page that shows who runs it, and is required
+	// whenever Operator is set.
+	Operator       string `json:"operator,omitempty"`
+	OperatorSource string `json:"operator_source,omitempty"`
+	Note           string `json:"note,omitempty"`
 }
 
 // Domain is a mail domain (the part after @ in the organisation's addresses).
@@ -174,6 +186,14 @@ func Validate(list []Organisation) []error {
 			}
 			if !httpsURL(e.Source) {
 				bad(o, "host %q: source must be an https URL showing where the host is published", e.Host)
+			}
+			switch {
+			case strings.TrimSpace(e.Operator) != "" && !httpsURL(e.OperatorSource):
+				bad(o, "host %q: operator_source must be an https URL showing who runs the host", e.Host)
+			case e.Operator != strings.TrimSpace(e.Operator):
+				bad(o, "host %q: operator has leading or trailing spaces", e.Host)
+			case strings.TrimSpace(e.Operator) == "" && e.OperatorSource != "":
+				bad(o, "host %q: operator_source is set but operator is empty", e.Host)
 			}
 		}
 		if websites != 1 {

@@ -17,6 +17,8 @@
           "role": "website",
           "source": "https://www.gov.uk/api/organisations/department-for-work-pensions",
           "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
           "note": "GOV.UK is run by the Government Digital Service and shared by all departments."
         }
       ],
@@ -37,6 +39,8 @@
           "role": "website",
           "source": "https://www.gov.uk/api/organisations/hm-revenue-customs",
           "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
           "note": "GOV.UK is run by the Government Digital Service and shared by all departments."
         },
         {

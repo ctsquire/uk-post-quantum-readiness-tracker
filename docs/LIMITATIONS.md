@@ -10,6 +10,8 @@ Please read this before quoting a result.
 
 **Telling a CDN from the organisation's own server is evidence-based, not certain.** We use DNS aliases, response headers and network ownership (see [METHOD.md](METHOD.md#4-who-handles-the-connection)). A CDN that adds no headers and uses its customers' addresses could be missed. Where the evidence is weak we say Unknown rather than guess.
 
+**We can't always tell who runs a server.** A hosted platform (a service bought ready-made, such as a sign-in or online-banking platform) can look exactly like an organisation's own server from outside. We recognise a short list of well-known platforms from their DNS names, and the organisation list can name who runs a host. A platform we don't know about will be counted as the organisation's own, which could credit it with level 3 for the platform's work. Shared hosts such as www.gov.uk never count as any organisation's own server, so a department whose only listed host is www.gov.uk shows "≥ 2" until its own services are added to the list. See [METHOD.md](METHOD.md#shared-and-hosted-platforms).
+
 **One address, one place, one moment.** We test one address per host, from one location, once a day. Large services run many servers behind one name. A gradual roll-out can mean some of them support post-quantum and others don't on the day.
 
 **"Supports" isn't always "uses".** We check whether a server *will* agree to post-quantum key exchange when that's all we offer. With browsers that offer both, almost all such servers do pick post-quantum. But a server's own preferences can occasionally lead it to pick a classic method.
