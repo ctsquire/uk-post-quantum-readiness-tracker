@@ -56,12 +56,25 @@ We record the certificates the server sends and check them separately against st
 | Outcome | Meaning | Treated as |
 |---|---|---|
 | `accepted` | Handshake completed | Yes |
-| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No |
+| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No, except for the retired-version probes (see below) |
 | `closed` | The server dropped the connection without explanation | No, **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
 | `error` | Couldn't connect, timed out, DNS failure, or a problem before encryption started | Unknown |
 | `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
 
 Each probe that ends in `error` or `closed` is retried once after a pause.
+
+When the server refuses with a **TLS alert** (a short coded message saying why it is ending the handshake), the raw record keeps the alert's name as listed in the [IANA TLS Alerts registry](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-6), for example `protocol_version` or `handshake_failure`. The raw record only says which alert arrived. What it means is decided at assessment time.
+
+**Retired versions (`tls10`, `tls11`) need a closer look.** Our scanner is built on Go's TLS library, which can't offer some old cipher suites (the "recipes" for encryption that client and server must agree on). It has never had the `DHE` family, Camellia or SEED, for example. A server that still accepts TLS 1.0, but only with one of those, will refuse our offer. That refusal says nothing about whether TLS 1.0 is switched off. So for these two probes a refusal counts as **No** only when it shows the version itself was refused:
+
+| The server… | Treated as |
+|---|---|
+| sent the `protocol_version` alert ("I don't support that version") | No |
+| answered with a different version from the one we offered | No |
+| sent any other alert, such as `handshake_failure` ("we have nothing in common", which may only mean our cipher suites) | Unknown, with the reason shown |
+| refused in a run made before alert names were recorded (raw format version 1) | Unknown, with the reason shown |
+
+Hang-ups (`closed`) on these probes are still read as in the table above. Other probes are unaffected: for them, a refusal of what we offered is exactly the answer we're after.
 
 ## 4. Who handles the connection
 
@@ -140,4 +153,9 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 - `data/raw/<year>/<run-id>.jsonl` holds one line per address with everything observed.
 - The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.
 
-The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing.
+The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.
+
+| `schema` | Change |
+|---|---|
+| 1 | First published format |
+| 2 | Each probe records the name of the TLS alert the server sent (`alert`), if any |

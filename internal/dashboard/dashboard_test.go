@@ -33,8 +33,8 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 		Probes: []result.Probe{
 			{Name: result.ProbeBaseline, Outcome: result.OutcomeAccepted, Version: "TLS 1.3"},
 			{Name: result.ProbePQOnly, Outcome: result.OutcomeAccepted},
-			{Name: result.ProbeTLS10, Outcome: result.OutcomeRejected},
-			{Name: result.ProbeTLS11, Outcome: result.OutcomeRejected},
+			{Name: result.ProbeTLS10, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
+			{Name: result.ProbeTLS11, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
 		}}
 	s := assess.Summarise([]orgs.Organisation{o}, result.Run{RunID: "2026-12-07T030000Z", Vantage: "test"}, []result.Record{rec})
 	dir := t.TempDir()

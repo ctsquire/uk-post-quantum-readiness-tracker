@@ -64,9 +64,53 @@ func definite(p *result.Probe, baselineOK bool) tri.State {
 	}
 }
 
+// retiredNames are the versions the retired-version probes offer, for
+// reasons shown to readers.
+var retiredNames = map[string]string{
+	result.ProbeTLS10: "TLS 1.0",
+	result.ProbeTLS11: "TLS 1.1",
+}
+
+// retired interprets a tls10 or tls11 probe, and says why if the answer is
+// unknown.
+//
+// Go's TLS client cannot offer every old cipher suite (it has never had the
+// "DHE" family, Camellia or SEED, for example). A server that still accepts
+// TLS 1.0, but only with one of those, refuses our offer. So a refusal is
+// only a definite "no" when it shows the version itself was refused:
+//
+//   - the server sent the protocol_version alert, which means "I don't
+//     support the version you asked for"; or
+//   - the server answered with a different version from the one we offered
+//     (Go reports "server selected unsupported protocol version").
+//
+// Any other refusal, such as handshake_failure ("we have nothing in
+// common", which may only mean our cipher suites), is unknown. Records
+// written before the alert was stored (schema 1) have no alert name, so
+// their alert refusals are unknown too. Outcomes other than rejected are
+// read as for every other probe (see definite).
+func retired(p *result.Probe, baselineOK bool) (tri.State, string) {
+	if p == nil || p.Outcome != result.OutcomeRejected {
+		return definite(p, baselineOK), ""
+	}
+	if p.Alert == "protocol_version" ||
+		strings.Contains(p.Error, "server selected unsupported protocol version") {
+		return tri.No, ""
+	}
+	version := retiredNames[p.Name]
+	if p.Alert != "" {
+		return tri.Unknown, fmt.Sprintf("%s: refused with the %s alert, not protocol_version, "+
+			"so it may only mean none of the cipher suites we can offer was acceptable, not that %s is switched off",
+			p.Name, p.Alert, version)
+	}
+	return tri.Unknown, fmt.Sprintf("%s: refused, but no alert name was recorded (older scan, or a refusal without an alert), "+
+		"so we can't tell whether %s itself was refused", p.Name, version)
+}
+
 // ForEndpoint derives an Endpoint from one record.
 func ForEndpoint(r result.Record) Endpoint {
 	e := Endpoint{Host: r.Host, Role: r.Role, MailFor: r.MailFor}
+	var legacyWhy []string // why "still accepts TLS 1.0/1.1" is unknown, if it is
 	if r.Role == result.RoleMail {
 		e.Terminator = ClassifyMail(r)
 	} else {
@@ -100,10 +144,12 @@ func ForEndpoint(r result.Record) Endpoint {
 		}
 	} else {
 		e.Encrypted = tri.Unknown
-		e.Legacy = tri.Or(
-			definite(r.ProbeByName(result.ProbeTLS10), baseOK),
-			definite(r.ProbeByName(result.ProbeTLS11), baseOK),
-		)
+		t10, why10 := retired(r.ProbeByName(result.ProbeTLS10), baseOK)
+		t11, why11 := retired(r.ProbeByName(result.ProbeTLS11), baseOK)
+		e.Legacy = tri.Or(t10, t11)
+		if e.Legacy == tri.Unknown {
+			legacyWhy = []string{why10, why11}
+		}
 		e.NoFS = definite(r.ProbeByName(result.ProbeTLS12NoFS), baseOK)
 	}
 	// A server that refuses the baseline but accepts TLS 1.0 is reachable
@@ -128,7 +174,7 @@ func ForEndpoint(r result.Record) Endpoint {
 	if r.Verify != nil {
 		e.CertValid = tri.FromBool(r.Verify.Valid)
 	}
-	e.Unknowns = explainUnknowns(r)
+	e.Unknowns = explainUnknowns(r, legacyWhy...)
 	return e
 }
 
@@ -157,7 +203,8 @@ func keyLabel(c result.CertInfo) string {
 
 // explainUnknowns lists distinct reasons for unknown results so readers
 // can see "timed out" rather than a bare blank.
-func explainUnknowns(r result.Record) []string {
+// extra holds reasons worked out elsewhere in assess; empty ones are ignored.
+func explainUnknowns(r result.Record, extra ...string) []string {
 	seen := map[string]bool{}
 	var out []string
 	add := func(s string) {
@@ -174,6 +221,9 @@ func explainUnknowns(r result.Record) []string {
 		if p.Outcome == result.OutcomeError || p.Outcome == result.OutcomeSkipped {
 			add(p.Name + ": " + shorten(p.Error))
 		}
+	}
+	for _, s := range extra {
+		add(s)
 	}
 	sort.Strings(out)
 	return out
