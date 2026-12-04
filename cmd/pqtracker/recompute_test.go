@@ -13,10 +13,10 @@ import (
 )
 
 // Issue #12: rule changes are applied by recomputing every stored run from
-// its raw files. This test stores two runs in the raw format as written
-// before the rule change (schema 1, no new fields), builds the site, and
-// checks that (a) the raw files are byte-for-byte unchanged and (b) both
-// runs are assessed with the new shared-host rule.
+// its raw files. This test stores two runs in the raw format (schema 2;
+// the shared-host rule added no raw fields), builds the site, and checks
+// that (a) the raw files are byte-for-byte unchanged and (b) both runs are
+// assessed with the new shared-host rule.
 
 const recomputeOrgs = `{
   "sector": "central-government",
@@ -47,9 +47,12 @@ const recomputeOrgs = `{
 
 // rawRun returns run metadata and records for one stored run. www.gov.uk
 // is deliberately shown on a non-CDN network with post-quantum on, which
-// under the old rule gave every department using it level 3.
+// under the old rule gave every department using it level 3. The TLS 1.0
+// and 1.1 probes are refused with the protocol_version alert, so the basics
+// are a definite pass (see issue #13: a refusal without that alert is
+// unknown).
 func rawRun(id, day string, taxPQ string) (meta, jsonl string) {
-	meta = `{"schema":1,"run_id":"` + id + `","started_at":"` + day + `T03:00:00Z","finished_at":"` + day + `T03:05:00Z",` +
+	meta = `{"schema":2,"run_id":"` + id + `","started_at":"` + day + `T03:00:00Z","finished_at":"` + day + `T03:05:00Z",` +
 		`"scanner_version":"0.1.0","go_version":"go1.24.0","vantage":"test","port25":{"checked":true,"open":false},` +
 		`"settings":{"concurrency":8,"per_host_gap":"1s","handshake_timeout":"10s","retries":1,"user_agent":"test"},"endpoints":2}`
 	probes := func(pq string) string {
@@ -57,11 +60,11 @@ func rawRun(id, day string, taxPQ string) (meta, jsonl string) {
 			`{"name":"pq_only","outcome":"` + pq + `","attempts":1,"duration_ms":10},` +
 			`{"name":"tls13_classical","outcome":"accepted","attempts":1,"duration_ms":10},` +
 			`{"name":"tls12_nofs","outcome":"rejected","attempts":1,"duration_ms":10},` +
-			`{"name":"tls11","outcome":"rejected","attempts":1,"duration_ms":10},` +
-			`{"name":"tls10","outcome":"rejected","attempts":1,"duration_ms":10}]`
+			`{"name":"tls11","outcome":"rejected","alert":"protocol_version","attempts":1,"duration_ms":10},` +
+			`{"name":"tls10","outcome":"rejected","alert":"protocol_version","attempts":1,"duration_ms":10}]`
 	}
 	rec := func(host, role, orgIDs, pq string) string {
-		return `{"schema":1,"run_id":"` + id + `","org_ids":` + orgIDs + `,"host":"` + host + `","port":443,"role":"` + role + `",` +
+		return `{"schema":2,"run_id":"` + id + `","org_ids":` + orgIDs + `,"host":"` + host + `","port":443,"role":"` + role + `",` +
 			`"started_at":"` + day + `T03:00:01Z","dns":{"addresses":["192.0.2.10"],"probed_ip":"192.0.2.10"},` +
 			`"network":{"asn":64500,"as_name":"EXAMPLE-HOSTING","source":"test"},` +
 			`"http":{"status":200,"headers":{"server":"nginx"}},"probes":` + probes(pq) + `}`
