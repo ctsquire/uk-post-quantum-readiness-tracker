@@ -45,7 +45,7 @@
         {
           "host": "www.365online.com",
           "role": "login",
-          "source": "https://www.bankofirelanduk.com/?p=49928",
+          "source": "https://www.bankofirelanduk.com/online-banking/365-online-and-mobile/",
           "shared": true,
           "note": "365 online. Bank of Ireland in the Republic of Ireland uses the same login site (https://www.bankofireland.com/help-centre/faq/log-365-online), so results are not specific to the UK bank."
         }
@@ -549,7 +549,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "App-only: Chase UK's site links only to its app, and its current account services page (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service. No web login is listed."
+      "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
     },
     {
       "id": "leeds-building-society",
@@ -1286,7 +1286,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "App-only: the society's site says \"We do not currently have the facility for you to access your savings account online\"; accounts are reached through its app."
+      "notes": "App-only: the society's savings FAQs (https://www.thetipton.co.uk/savings/savings-faqs/) say \"We do not currently have the facility for you to access your savings account online\"; accounts are reached through its app."
     },
     {
       "id": "tsb-bank",
