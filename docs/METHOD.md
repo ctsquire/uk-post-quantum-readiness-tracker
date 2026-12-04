@@ -21,14 +21,16 @@ We probe each **host name** once per run, however many times it appears on the l
 
 The raw results still hold one line per address and role, or per mail domain and mail server, so each organisation's result can be read on its own. Lines that came from the same host in the same run carry identical observations, because they come from the same connections.
 
-A host used by more than one organisation must be marked `"shared": true` for every organisation that uses it, or validation fails.
+A host used by more than one organisation on our list must be marked `"shared": true` for every organisation that uses it, or validation fails.
 
 A host can also be run by someone other than the organisation even when only one organisation on our list uses it, for example online banking that a small bank buys from a hosted banking platform. The list can say so with two optional fields on the host:
 
 - `operator`: the name of whoever actually runs it (for www.gov.uk, the Government Digital Service, or GDS)
 - `operator_source`: a public `https` page that shows this. It is required whenever `operator` is set.
 
-**Group companies.** A host run by the organisation's own corporate group (its parent company or a sister company) counts as the organisation's own, even if other group companies that aren't on our list use it too. For example, Bank of Ireland UK's online banking is run by the Bank of Ireland group and also used by Bank of Ireland in the Republic of Ireland. Changing it is a decision the group makes for itself, not one a supplier makes for all its customers. So don't mark such a host `shared` (that is only for a host used by more than one organisation **on our list**) and don't give it an `operator`. Say in its `note` that the group runs it. If two organisations on our list share it, it must still be marked `shared`, and then it doesn't count towards level 3 for either.
+**Group companies.** A host run by the organisation's own corporate group (its parent company, a subsidiary or a sister company) counts as the organisation's own, even if other group companies that aren't on our list use it too. For example, Bank of Ireland UK's online banking is run by the Bank of Ireland group and also used by Bank of Ireland in the Republic of Ireland. Changing it is a decision the group makes for itself, not one a supplier makes for all its customers. So don't mark such a host `shared` (that is only for a host used by more than one organisation **on our list**) and don't give it an `operator`. Say in its `note` that the group runs it, with a public page showing the organisation is part of that group. If two organisations on our list share it, it must still be marked `shared`, and then it doesn't count towards level 3 for either. We are deliberately cautious here: one host shared by two listed organisations can't show which of them acted, so neither gets level 3 from it, even when their group runs it. This also keeps `shared` a plain fact that validation can check. Group companies on our list that use different host names (for example two brands of one banking group, each with its own login address) are each judged on their own hosts.
+
+This rule is only for companies in one corporate group. For public bodies, treat a host run by another public body as having an `operator`. That covers an agency's site run by its parent department, NHS trusts that share IT run by one of them or by a hospital group, and services such as GOV.UK One Login run by the Government Digital Service.
 
 Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
@@ -102,6 +104,8 @@ The levels must not give an organisation credit for work someone else did. Three
 - a **hosted platform** (section 4, item 1)
 - a **shared host** (marked `"shared": true` in the list, or probed for more than one organisation in that run) or a host with an **operator** named in the list (section 1)
 
+A host run by the organisation's own corporate group is not one of these. It counts as the organisation's own (section 1, "Group companies").
+
 How each level treats them:
 
 | Level | CDN | Hosted platform | Shared host, or operator named |
@@ -111,7 +115,7 @@ How each level treats them:
 | 3 (own servers) | Counts as **no** | Counts as **no** | **Left out** entirely. It never counts for anyone. |
 | 4 (everywhere) | Counts | Counts | Counts. Visitors really are protected there. |
 
-Because level 2 still depends on the main website, a shared website matters for everyone on it. If GOV.UK stopped accepting post-quantum key exchange, every department whose website is www.gov.uk would stop at level 1, even one whose own login is post-quantum. That reflects what its visitors would get.
+Because level 2 still depends on the main website, a shared website matters for everyone on it. If GOV.UK stopped accepting post-quantum key exchange, every department whose website is www.gov.uk would stop at level 1 at most, even one whose own login is post-quantum. That reflects what its visitors would get.
 
 For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. By contrast, an organisation whose own hosts are all behind a CDN or a hosted platform does stop at level 2: we checked its hosts, and the protection comes from the provider.
 
