@@ -26,6 +26,14 @@ const (
 	// itself, including cloud load balancers that need a setting changed to
 	// enable post-quantum.
 	KindOwn TerminatorKind = "own"
+	// KindHostedPlatform: a hosted service that many organisations use and
+	// whose provider runs and configures the servers, such as a hosted
+	// sign-in platform. As with a CDN, post-quantum support here is
+	// switched on by the provider, so it does not count as the
+	// organisation's own work. Recognised only from the short list in
+	// hostedPlatformSuffixes; the organisation list can also name the
+	// operator of a host directly (see orgs.Endpoint.Operator).
+	KindHostedPlatform TerminatorKind = "hosted-platform"
 	// KindMailProvider: a hosted email or email-security service
 	// (Microsoft 365, Google Workspace, Mimecast, Proofpoint...).
 	KindMailProvider TerminatorKind = "mail-provider"
@@ -58,6 +66,29 @@ var cdnCNAMESuffixes = []suffixRule{
 	{".github.io", "GitHub Pages"},
 	{".b-cdn.net", "Bunny CDN"},
 	{".sucuri.net", "Sucuri"},
+}
+
+// hostedPlatformSuffixes: a host whose own name, or whose DNS alias, ends in
+// one of these is served by that hosted platform. Kept short and limited to
+// services whose own documentation tells customers to use these names:
+//
+//   - Microsoft Entra ID sign-in and Azure AD B2C tenants (<tenant>.b2clogin.com):
+//     https://learn.microsoft.com/azure/active-directory-b2c/b2clogin
+//   - Okta (<org>.okta.com; custom domains point at <org>.customdomains.okta.com):
+//     https://developer.okta.com/docs/guides/custom-url-domain/main/
+//   - Auth0 (<tenant>.<region>.auth0.com; custom domains point at
+//     ...edge.tenants.auth0.com):
+//     https://auth0.com/docs/customize/custom-domains/auth0-managed-certificates
+//   - Salesforce (my.salesforce.com, my.site.com and force.com sites; custom
+//     domains point at ...live.siteforce.com):
+//     https://help.salesforce.com/s/articleView?id=sf.domain_name_enhanced.htm
+var hostedPlatformSuffixes = []suffixRule{
+	{"login.microsoftonline.com", "Microsoft Entra ID"},
+	{".b2clogin.com", "Azure AD B2C"}, {".ciamlogin.com", "Microsoft Entra External ID"},
+	{".okta.com", "Okta"}, {".okta-emea.com", "Okta"},
+	{".auth0.com", "Auth0"},
+	{".my.salesforce.com", "Salesforce"}, {".my.site.com", "Salesforce"},
+	{".force.com", "Salesforce"}, {".siteforce.com", "Salesforce"},
 }
 
 // cdnASNs: networks that only (or almost only) run shared edge services.
@@ -137,8 +168,15 @@ func headerCDN(h map[string]string) (string, bool) {
 }
 
 // ClassifyWeb decides who terminates TLS for an HTTPS endpoint.
-// Order of evidence: DNS alias, then response headers, then network owner.
+// Order of evidence: a known hosted platform's host name or DNS alias, then
+// a CDN's DNS alias, then response headers, then network owner.
 func ClassifyWeb(r result.Record) Terminator {
+	if p, ok := matchSuffix(r.Host, hostedPlatformSuffixes); ok {
+		return Terminator{Kind: KindHostedPlatform, Provider: p, Evidence: "host name " + r.Host}
+	}
+	if p, ok := matchSuffix(r.DNS.CNAME, hostedPlatformSuffixes); ok {
+		return Terminator{Kind: KindHostedPlatform, Provider: p, Evidence: "DNS alias " + r.DNS.CNAME}
+	}
 	if p, ok := matchSuffix(r.DNS.CNAME, cdnCNAMESuffixes); ok {
 		return Terminator{Kind: KindCDN, Provider: p, Evidence: "DNS alias " + r.DNS.CNAME}
 	}

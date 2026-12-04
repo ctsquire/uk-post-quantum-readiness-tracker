@@ -106,6 +106,7 @@ func (p *Prober) runOne(ctx context.Context, target Target, spec Spec, preamble 
 		var err error
 		state, raw, err = p.handshake(ctx, target, spec, preamble)
 		pr.Outcome, pr.Error = Classify(err)
+		pr.Alert = RemoteAlert(err)
 		if state != nil {
 			pr.Version = tls.VersionName(state.Version)
 			pr.CipherSuite = tls.CipherSuiteName(state.CipherSuite)

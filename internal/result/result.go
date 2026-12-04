@@ -11,7 +11,23 @@ import "time"
 
 // SchemaVersion is bumped whenever the raw record format changes in a way a
 // reader must know about. Readers reject versions they do not understand.
-const SchemaVersion = 1
+//
+// History:
+//
+//	1: first published format.
+//	2: Probe.Alert added (the name of the TLS alert the server sent).
+//	   Version 1 records have no Alert; assess treats anything that needs
+//	   it as unknown.
+const SchemaVersion = 2
+
+// MinSchemaVersion is the oldest raw format this code still reads. Older
+// published runs are never rewritten, so readers keep accepting them.
+const MinSchemaVersion = 1
+
+// SchemaSupported reports whether a stored run with schema v can be read.
+func SchemaSupported(v int) bool {
+	return v >= MinSchemaVersion && v <= SchemaVersion
+}
 
 // Role says what an endpoint is for.
 type Role string
@@ -147,9 +163,15 @@ type Probe struct {
 	Version     string  `json:"version,omitempty"`
 	CipherSuite string  `json:"cipher_suite,omitempty"`
 	ALPN        string  `json:"alpn,omitempty"`
-	Error       string  `json:"error,omitempty"`
-	Attempts    int     `json:"attempts"`
-	DurationMS  int64   `json:"duration_ms"`
+	// Alert is the name of the TLS alert the server sent to end the
+	// handshake, as listed in the IANA "TLS Alerts" registry (for example
+	// "protocol_version" or "handshake_failure"). Empty when the server sent
+	// no alert, and in records older than schema 2. It is an observation
+	// only: what an alert means for a given probe is decided in assess.
+	Alert      string `json:"alert,omitempty"`
+	Error      string `json:"error,omitempty"`
+	Attempts   int    `json:"attempts"`
+	DurationMS int64  `json:"duration_ms"`
 }
 
 // CertInfo describes one certificate the server sent, leaf first.
