@@ -189,7 +189,24 @@ var funcs = template.FuncMap{
 		return fmt.Sprintf("%.0f", 100*float64(n)/float64(total))
 	},
 	"add":   func(a, b int) int { return a + b },
-	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQOwn + e.PQUnknownWho },
+	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQPlatform + e.PQOwn + e.PQUnknownWho },
+	// sitePlatform says when the main website is not the organisation's
+	// own: "shared platform" only if it really is shared between listed
+	// organisations, otherwise who the list says runs it.
+	"sitePlatform": func(o assess.Org) string {
+		for _, e := range o.Endpoints {
+			if e.Role != "website" {
+				continue
+			}
+			switch {
+			case e.Shared:
+				return "shared platform"
+			case e.Operator != "":
+				return "run by " + e.Operator
+			}
+		}
+		return ""
+	},
 	"siteCDN": func(o assess.Org) string {
 		for _, e := range o.Endpoints {
 			if e.Role == "website" && e.Terminator.Kind == assess.KindCDN {

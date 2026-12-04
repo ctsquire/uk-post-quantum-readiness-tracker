@@ -88,8 +88,8 @@ func readRun(metaPath string) (StoredRun, error) {
 	if err := strictUnmarshal(b, &sr.Run); err != nil {
 		return sr, err
 	}
-	if sr.Run.Schema != result.SchemaVersion {
-		return sr, fmt.Errorf("schema %d not supported (want %d)", sr.Run.Schema, result.SchemaVersion)
+	if !result.SchemaSupported(sr.Run.Schema) {
+		return sr, fmt.Errorf("schema %d not supported (want %d to %d)", sr.Run.Schema, result.MinSchemaVersion, result.SchemaVersion)
 	}
 	f, err := os.Open(strings.TrimSuffix(metaPath, ".run.json") + ".jsonl") //nolint:gosec // path comes from our own glob
 	if err != nil {

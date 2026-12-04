@@ -1,7 +1,808 @@
 {
   "sector": "banks-and-building-societies",
-  "description": "UK banks and building societies authorised to take deposits. Source list: the Prudential Regulation Authority's monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
+  "description": "UK banks and building societies authorised to take deposits. Selection rule: (1) every building society on the Prudential Regulation Authority's (PRA) list of building societies; (2) every bank incorporated in the UK, on the PRA's list of banks, that runs a brand in the latest independent personal current account service quality survey (Ipsos, August 2026: the 17 largest providers in Great Britain and the 12 largest in Northern Ireland, surveyed at the request of the Competition and Markets Authority; https://www.ipsos.com/en-uk/personal-banking-service-quality). Rule (2) is a checkable stand-in for 'UK banks that the public bank with online'. It leaves out, for now, smaller current account banks, savings-only banks, private banks, branches of overseas banks and wholesale-only banks. One entry per authorised firm: other brands of the same firm are listed as extra login hosts with a note. Source lists: the PRA's monthly lists of banks and building societies (Bank of England), checked on 3 December 2026. Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
   "organisations": [
+    {
+      "id": "aib-group-uk",
+      "name": "AIB Group (UK) p.l.c.",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 122088",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.aibni.co.uk",
+          "role": "website",
+          "source": "https://www.aibni.co.uk/"
+        },
+        {
+          "host": "onlinebanking.firsttrustbank.co.uk",
+          "role": "login",
+          "source": "https://www.aibni.co.uk/personallogin",
+          "note": "AIB (NI) personal online banking. The host keeps the name of First Trust Bank, AIB's former Northern Ireland brand."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brand: AIB (NI), personal banking in Northern Ireland."
+    },
+    {
+      "id": "bank-of-ireland-uk",
+      "name": "Bank of Ireland (UK) plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 512956",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.bankofirelanduk.com",
+          "role": "website",
+          "source": "https://www.bankofirelanduk.com/personal/"
+        },
+        {
+          "host": "www.365online.com",
+          "role": "login",
+          "source": "https://www.bankofirelanduk.com/online-banking/365-online-and-mobile/",
+          "note": "365 online. Run by the Bank of Ireland group; Bank of Ireland in the Republic of Ireland (not on our list) uses the same login site (https://www.bankofireland.com/help-centre/faq/log-365-online). Bank of Ireland (UK) plc is part of the Bank of Ireland group (https://www.bankofireland.com/about-bank-of-ireland/bank-of-ireland-uk/). Group-run, so counted as the bank's own (docs/METHOD.md section 1)."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "bank-of-scotland",
+      "name": "Bank of Scotland plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 169628",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.bankofscotland.co.uk",
+          "role": "website",
+          "source": "https://www.bankofscotland.co.uk/search-results.html"
+        },
+        {
+          "host": "online.bankofscotland.co.uk",
+          "role": "login",
+          "source": "https://www.bankofscotland.co.uk/"
+        },
+        {
+          "host": "www.halifax-online.co.uk",
+          "role": "login",
+          "source": "https://www.halifax.co.uk/",
+          "note": "Halifax online banking. Halifax is a division of Bank of Scotland plc."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brands: Bank of Scotland and Halifax (www.halifax.co.uk). Part of Lloyds Banking Group."
+    },
+    {
+      "id": "barclays-bank-uk",
+      "name": "Barclays Bank UK PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 759676",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.barclays.co.uk",
+          "role": "website",
+          "source": "https://barclays.co.uk/important-information"
+        },
+        {
+          "host": "bank.barclays.co.uk",
+          "role": "login",
+          "source": "https://barclays.co.uk/help/online-banking/login/how-to"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "bath-building-society",
+      "name": "Bath Investment & Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206026",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.bathbuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.bathbuildingsociety.co.uk/personal-savings/help-support/faqs"
+        },
+        {
+          "host": "bathonline.bathbuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://www.bathbuildingsociety.co.uk/personal-savings/help-support/faqs"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "beverley-building-society",
+      "name": "Beverley Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206064",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "beverleybs.co.uk",
+          "role": "website",
+          "source": "https://beverleybs.co.uk/"
+        },
+        {
+          "host": "beverleyonline.beverleybs.co.uk",
+          "role": "login",
+          "source": "https://beverleybs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "buckinghamshire-building-society",
+      "name": "Buckinghamshire Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206022",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.bucksbs.co.uk",
+          "role": "website",
+          "source": "https://www.bucksbs.co.uk/"
+        },
+        {
+          "host": "mybbsaccounts.bucksbs.co.uk",
+          "role": "login",
+          "source": "https://www.bucksbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "cambridge-building-society",
+      "name": "Cambridge Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 157223",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.cambridgebs.co.uk",
+          "role": "website",
+          "source": "https://www.cambridgebs.co.uk/"
+        },
+        {
+          "host": "yourcambridge.cambridgebs.co.uk",
+          "role": "login",
+          "source": "https://www.cambridgebs.co.uk/",
+          "note": "The homepage 'Login' link (www.cambridgebs.co.uk/login) redirects here."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "chorley-building-society",
+      "name": "The Chorley and District Building Society (Chorley Building Society)",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206023",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.chorleybs.co.uk",
+          "role": "website",
+          "source": "https://www.chorleybs.co.uk/chorley-online"
+        },
+        {
+          "host": "online.chorleybs.co.uk",
+          "role": "login",
+          "source": "https://www.chorleybs.co.uk/chorley-online",
+          "note": "Chorley Online."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "co-operative-bank",
+      "name": "The Co-operative Bank p.l.c.",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 121885",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.co-operativebank.co.uk",
+          "role": "website",
+          "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"
+        },
+        {
+          "host": "bank.co-operativebank.co.uk",
+          "role": "login",
+          "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"
+        },
+        {
+          "host": "bank.smile.co.uk",
+          "role": "login",
+          "source": "https://www.smile.co.uk",
+          "note": "smile online banking. smile is a brand of The Co-operative Bank."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brands: The Co-operative Bank and smile (www.smile.co.uk)."
+    },
+    {
+      "id": "coventry-building-society",
+      "name": "Coventry Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 150892",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.coventrybuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.coventrybuildingsociety.co.uk/"
+        },
+        {
+          "host": "secure.coventrybuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://www.coventrybuildingsociety.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "cumberland-building-society",
+      "name": "Cumberland Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 106074",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.cumberland.co.uk",
+          "role": "website",
+          "source": "https://www.cumberland.co.uk/"
+        },
+        {
+          "host": "banking.cumberland.co.uk",
+          "role": "login",
+          "source": "https://www.cumberland.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "darlington-building-society",
+      "name": "Darlington Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 205895",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.darlington.co.uk",
+          "role": "website",
+          "source": "https://www.darlington.co.uk/savings-account-search/"
+        },
+        {
+          "host": "connect.online.darlington.co.uk",
+          "role": "login",
+          "source": "https://www.darlington.co.uk/darlingtonline/",
+          "note": "Darlingtonline."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "dudley-building-society",
+      "name": "Dudley Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 161294",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.dudleybuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://dudleybuildingsociety.co.uk/"
+        },
+        {
+          "host": "connect.dudleybuildingsocietyonline.co.uk",
+          "role": "login",
+          "source": "https://dudleybuildingsociety.co.uk/",
+          "note": "The 'My Account' link."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "earl-shilton-building-society",
+      "name": "Earl Shilton Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206078",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.esbs.co.uk",
+          "role": "website",
+          "source": "https://www.esbs.co.uk/"
+        },
+        {
+          "host": "online.esbs.co.uk",
+          "role": "login",
+          "source": "https://www.esbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "ecology-building-society",
+      "name": "Ecology Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 162090",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.ecology.co.uk",
+          "role": "website",
+          "source": "https://www.ecology.co.uk/"
+        },
+        {
+          "host": "online.ecology.co.uk",
+          "role": "login",
+          "source": "https://www.ecology.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "family-building-society",
+      "name": "National Counties Building Society (Family Building Society)",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206080",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.familybuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.familybuildingsociety.co.uk/savings/online-service-login-register"
+        },
+        {
+          "host": "online.familybuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://www.familybuildingsociety.co.uk/savings/online-service-login-register"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "furness-building-society",
+      "name": "Furness Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 159624",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.furnessbs.co.uk",
+          "role": "website",
+          "source": "https://www.furnessbs.co.uk/digital"
+        },
+        {
+          "host": "esavings.furnessbs.co.uk",
+          "role": "login",
+          "source": "https://www.furnessbs.co.uk/digital"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "hanley-economic-building-society",
+      "name": "Hanley Economic Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206024",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.thehanley.co.uk",
+          "role": "website",
+          "source": "https://www.thehanley.co.uk/policies/terms-and-conditions"
+        },
+        {
+          "host": "mybanking.thehanley.co.uk",
+          "role": "login",
+          "source": "https://www.thehanley.co.uk/online-banking"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "harpenden-building-society",
+      "name": "Harpenden Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 157260",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.harpendenbs.co.uk",
+          "role": "website",
+          "source": "https://www.harpendenbs.co.uk/"
+        },
+        {
+          "host": "online.harpendenbs.co.uk",
+          "role": "login",
+          "source": "https://www.harpendenbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "hinckley-rugby-building-society",
+      "name": "Hinckley and Rugby Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206043",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.hrbs.co.uk",
+          "role": "website",
+          "source": "https://www.hrbs.co.uk/the-society/governance"
+        },
+        {
+          "host": "online.hrbs.co.uk",
+          "role": "login",
+          "source": "https://www.hrbs.co.uk/hr-online"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "hsbc-uk-bank",
+      "name": "HSBC UK Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 765112",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.hsbc.co.uk",
+          "role": "website",
+          "source": "https://www.hsbc.co.uk/legal/important-notes/"
+        },
+        {
+          "host": "www.firstdirect.com",
+          "role": "login",
+          "source": "https://www.firstdirect.com/ways-to-bank/online-banking/",
+          "note": "first direct website and online banking. first direct is a division of HSBC UK Bank plc."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "HSBC UK personal online banking starts on www.hsbc.co.uk itself, so it has no separate login host. Brands: HSBC UK and first direct. M&S Bank is also a trading name of HSBC UK Bank plc and is not yet listed."
+    },
+    {
+      "id": "jp-morgan-europe-chase",
+      "name": "J.P. Morgan Europe Limited (Chase UK)",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 124579",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.chase.co.uk",
+          "role": "website",
+          "source": "https://www.chase.co.uk/gb/en/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
+    },
+    {
+      "id": "leeds-building-society",
+      "name": "Leeds Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 164992",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.leedsbuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.leedsbuildingsociety.co.uk/legal-notice"
+        },
+        {
+          "host": "access.leedsbuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://www.leedsbuildingsociety.co.uk/legal-notice"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "leek-building-society",
+      "name": "Leek United Building Society (Leek Building Society)",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 100014",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.leekbs.co.uk",
+          "role": "website",
+          "source": "https://www.leekbs.co.uk/savings/leek-online/"
+        },
+        {
+          "host": "online.leekbs.co.uk",
+          "role": "login",
+          "source": "https://leekbs.co.uk"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "lloyds-bank",
+      "name": "Lloyds Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 119278",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.lloydsbank.com",
+          "role": "website",
+          "source": "https://www.lloydsbank.com/"
+        },
+        {
+          "host": "online.lloydsbank.co.uk",
+          "role": "login",
+          "source": "https://www.lloydsbank.com/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "loughborough-building-society",
+      "name": "Loughborough Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 157258",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.theloughborough.co.uk",
+          "role": "website",
+          "source": "https://theloughborough.co.uk/legal"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "No online account access found: accounts are run in branch, by post and by passbook."
+    },
+    {
+      "id": "mansfield-building-society",
+      "name": "The Mansfield Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206049",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.mansfieldbs.co.uk",
+          "role": "website",
+          "source": "https://www.mansfieldbs.co.uk/"
+        },
+        {
+          "host": "clickmansfield.mansfieldbs.co.uk",
+          "role": "login",
+          "source": "https://www.mansfieldbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "market-harborough-building-society",
+      "name": "Market Harborough Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206041",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "mhbs.co.uk",
+          "role": "website",
+          "source": "https://mhbs.co.uk/"
+        },
+        {
+          "host": "online.mhbs.co.uk",
+          "role": "login",
+          "source": "https://mhbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "marsden-building-society",
+      "name": "Marsden Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206050",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.themarsden.co.uk",
+          "role": "website",
+          "source": "https://www.themarsden.co.uk/savings"
+        },
+        {
+          "host": "esavings.themarsden.co.uk",
+          "role": "login",
+          "source": "https://www.themarsden.co.uk/savings"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "melton-building-society",
+      "name": "Melton Mowbray Building Society (The Melton)",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 106184",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.themelton.co.uk",
+          "role": "website",
+          "source": "https://www.themelton.co.uk/about-us/corporate-information/annual-report-and-accounts"
+        },
+        {
+          "host": "dob-mbs.fusionessencecloud.com",
+          "role": "login",
+          "source": "https://themelton.co.uk/",
+          "note": "Run on a software supplier's domain (fusionessencecloud.com), not the society's own."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "metro-bank",
+      "name": "Metro Bank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 488982",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.metrobankonline.co.uk",
+          "role": "website",
+          "source": "https://www.metrobankonline.co.uk/"
+        },
+        {
+          "host": "personal.metrobankonline.co.uk",
+          "role": "login",
+          "source": "https://www.metrobankonline.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "monmouthshire-building-society",
+      "name": "Monmouthshire Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206052",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.monbs.com",
+          "role": "website",
+          "source": "https://www.monbs.com/savings"
+        },
+        {
+          "host": "myaccounts.monbs.com",
+          "role": "login",
+          "source": "https://www.monbs.com/savings",
+          "note": "My Accounts."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "monzo-bank",
+      "name": "Monzo Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 730427",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "monzo.com",
+          "role": "website",
+          "source": "https://monzo.com/current-account/personal"
+        },
+        {
+          "host": "web.monzo.com",
+          "role": "login",
+          "source": "https://monzo.com/current-account/personal",
+          "note": "The 'Web app login' link. A limited web view; full banking is in the app."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Mainly an app bank. The web app offers limited access only."
+    },
     {
       "id": "nationwide-building-society",
       "name": "Nationwide Building Society",
@@ -21,9 +822,589 @@
           "host": "onlinebanking.nationwide.co.uk",
           "role": "login",
           "source": "https://www.nationwide.co.uk/"
+        },
+        {
+          "host": "internet-banking.ib.apps.virginmoney.com",
+          "role": "login",
+          "source": "https://uk.virginmoney.com/service/clydesdale-or-yorkshire-bank-customers/",
+          "note": "Virgin Money internet banking. Virgin Money's business transferred from Clydesdale Bank to Nationwide on 2 April 2026 (https://uk.virginmoney.com/downloads/pdf/nationwide-transfer/your-questions-answered.pdf)."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brands: Nationwide and, since 2 April 2026, Virgin Money (uk.virginmoney.com)."
+    },
+    {
+      "id": "natwest",
+      "name": "National Westminster Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 121878",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.natwest.com",
+          "role": "website",
+          "source": "https://www.natwest.com/website-terms-and-conditions.html"
+        },
+        {
+          "host": "www.onlinebanking.natwest.com",
+          "role": "login",
+          "source": "https://www.natwest.com/online-banking.html"
+        },
+        {
+          "host": "www.anytimebanking.ulsterbank.co.uk",
+          "role": "login",
+          "source": "https://www.ulsterbank.co.uk/ways-to-bank/online-banking.html",
+          "note": "Ulster Bank (Northern Ireland) online banking. Ulster Bank's site says it is a business name of National Westminster Bank Plc."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brands: NatWest and, in Northern Ireland, Ulster Bank (www.ulsterbank.co.uk). Part of NatWest Group."
+    },
+    {
+      "id": "newbury-building-society",
+      "name": "Newbury Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206077",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.newbury.co.uk",
+          "role": "website",
+          "source": "https://www.newbury.co.uk/savings/"
+        },
+        {
+          "host": "myaccounts.newbury.co.uk",
+          "role": "login",
+          "source": "https://www.newbury.co.uk/savings/"
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "newcastle-building-society",
+      "name": "Newcastle Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 156058",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "newcastle.co.uk",
+          "role": "website",
+          "source": "https://newcastle.co.uk/legal-information"
+        },
+        {
+          "host": "online.newcastle.co.uk",
+          "role": "login",
+          "source": "https://newcastle.co.uk/savings"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "northern-bank-danske",
+      "name": "Northern Bank Limited (Danske Bank)",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 122261",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "danskebank.co.uk",
+          "role": "website",
+          "source": "https://danskebank.co.uk/personal?tab=1"
+        },
+        {
+          "host": "ebank.danskebank.co.uk",
+          "role": "login",
+          "source": "https://danskebank.co.uk/personal?tab=1"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Trades as Danske Bank in Northern Ireland."
+    },
+    {
+      "id": "nottingham-building-society",
+      "name": "Nottingham Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 200785",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.thenottingham.com",
+          "role": "website",
+          "source": "https://www.thenottingham.com/"
+        },
+        {
+          "host": "nottingham-building-society.my.site.com",
+          "role": "login",
+          "source": "https://www.thenottingham.com/",
+          "note": "Run on Salesforce's my.site.com domain, not the society's own."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "penrith-building-society",
+      "name": "Penrith Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 164473",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "penrithbs.co.uk",
+          "role": "website",
+          "source": "https://penrithbs.co.uk/"
+        },
+        {
+          "host": "secure.penrithbuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://penrithbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "principality-building-society",
+      "name": "Principality Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 155998",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.principality.co.uk",
+          "role": "website",
+          "source": "https://www.principality.co.uk/en/Your-Account"
+        },
+        {
+          "host": "online.principality.co.uk",
+          "role": "login",
+          "source": "https://www.principality.co.uk/en/Your-Account"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "progressive-building-society",
+      "name": "Progressive Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 161841",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "theprogressive.com",
+          "role": "website",
+          "source": "https://theprogressive.com/"
+        },
+        {
+          "host": "digital.theprogressive.com",
+          "role": "login",
+          "source": "https://theprogressive.com/"
+        },
+        {
+          "host": "business.theprogressive.com",
+          "role": "login",
+          "source": "https://theprogressive.com/",
+          "note": "The 'Business Login' link."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "royal-bank-of-scotland",
+      "name": "The Royal Bank of Scotland plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 114724",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.rbs.co.uk",
+          "role": "website",
+          "source": "https://rbs.co.uk/website-terms-and-FSCS.html"
+        },
+        {
+          "host": "www.digitalbanking.rbs.co.uk",
+          "role": "login",
+          "source": "https://www.rbs.co.uk/ways-to-bank/register-for-digital-banking.html"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Part of NatWest Group."
+    },
+    {
+      "id": "saffron-building-society",
+      "name": "Saffron Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 100015",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.saffronbs.co.uk",
+          "role": "website",
+          "source": "https://www.saffronbs.co.uk/savings/tips-tools-support/important-information"
+        },
+        {
+          "host": "savingsonline.saffronbs.co.uk",
+          "role": "login",
+          "source": "https://www.saffronbs.co.uk/online-login"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "santander-uk",
+      "name": "Santander UK plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 106054",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.santander.co.uk",
+          "role": "website",
+          "source": "https://www.santander.co.uk/personal/support/ways-to-bank/online-banking"
+        },
+        {
+          "host": "retail.santander.co.uk",
+          "role": "login",
+          "source": "https://www.santander.co.uk/personal/support/ways-to-bank/online-banking"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "scottish-building-society",
+      "name": "Scottish Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206034",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.scottishbs.co.uk",
+          "role": "website",
+          "source": "https://www.scottishbs.co.uk/"
+        },
+        {
+          "host": "fop.scottishbs.co.uk",
+          "role": "login",
+          "source": "https://www.scottishbs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "skipton-building-society",
+      "name": "Skipton Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 153706",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.skipton.co.uk",
+          "role": "website",
+          "source": "https://www.skipton.co.uk/savings"
+        },
+        {
+          "host": "secure.skipton.co.uk",
+          "role": "login",
+          "source": "https://www.skipton.co.uk/savings"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "stafford-railway-building-society",
+      "name": "The Stafford Railway Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206063",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "srbs.co.uk",
+          "role": "website",
+          "source": "https://srbs.co.uk/savings/savings-faq/"
+        },
+        {
+          "host": "online.srbs.co.uk",
+          "role": "login",
+          "source": "https://www.srbs.co.uk/",
+          "note": "SRBS Online."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "starling-bank",
+      "name": "Starling Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 730166",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.starlingbank.com",
+          "role": "website",
+          "source": "https://www.starlingbank.com"
+        },
+        {
+          "host": "app.starlingbank.com",
+          "role": "login",
+          "source": "https://www.starlingbank.com",
+          "note": "Online banking in a web browser."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "suffolk-building-society",
+      "name": "Suffolk Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 104875",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.suffolkbuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.suffolkbuildingsociety.co.uk/"
+        },
+        {
+          "host": "connect.online.suffolkbuildingsociety.co.uk",
+          "role": "login",
+          "source": "https://www.suffolkbuildingsociety.co.uk/",
+          "note": "The 'My account' link."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "swansea-building-society",
+      "name": "Swansea Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 206066",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.swansea-bs.co.uk",
+          "role": "website",
+          "source": "https://www.swansea-bs.co.uk/"
+        },
+        {
+          "host": "myaccounts.swansea-bs.co.uk",
+          "role": "login",
+          "source": "https://www.swansea-bs.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "teachers-building-society",
+      "name": "Teachers' Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 156580",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.teachersbuildingsociety.co.uk",
+          "role": "website",
+          "source": "https://www.teachersbuildingsociety.co.uk/savings"
+        },
+        {
+          "host": "online.teachersbs.co.uk",
+          "role": "login",
+          "source": "https://www.teachersbuildingsociety.co.uk/savings",
+          "note": "The 'Member login' link."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The main site has moved from www.teachersbs.co.uk to www.teachersbuildingsociety.co.uk; the member login still uses the older domain."
+    },
+    {
+      "id": "tipton-coseley-building-society",
+      "name": "Tipton and Coseley Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 159601",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.thetipton.co.uk",
+          "role": "website",
+          "source": "https://thetipton.co.uk/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "App-only: the society's savings FAQs (https://www.thetipton.co.uk/savings/savings-faqs/) say \"We do not currently have the facility for you to access your savings account online\"; accounts are reached through its app."
+    },
+    {
+      "id": "tsb-bank",
+      "name": "TSB Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 191240",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.tsb.co.uk",
+          "role": "website",
+          "source": "https://www.tsb.co.uk/online-banking"
+        },
+        {
+          "host": "internetbanking.tsb.co.uk",
+          "role": "login",
+          "source": "https://www.tsb.co.uk/online-banking"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "vernon-building-society",
+      "name": "Vernon Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 195475",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.thevernon.co.uk",
+          "role": "website",
+          "source": "https://www.thevernon.co.uk/terms-and-conditions/"
+        },
+        {
+          "host": "onlineservices.thevernon.co.uk",
+          "role": "login",
+          "source": "https://thevernon.co.uk/help-centre/online-services-help"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "west-bromwich-building-society",
+      "name": "West Bromwich Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 104877",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.westbrom.co.uk",
+          "role": "website",
+          "source": "https://www.westbrom.co.uk/faqs/account-access/savings-portal/where-can-i-access-the-online-savings-portal"
+        },
+        {
+          "host": "apps.westbrom.co.uk",
+          "role": "login",
+          "source": "https://www.westbrom.co.uk/log-in",
+          "note": "Savings portal."
+        },
+        {
+          "host": "account.mortgages.westbrom.co.uk",
+          "role": "login",
+          "source": "https://www.westbrom.co.uk/log-in",
+          "note": "Mortgage portal for existing borrowers."
+        },
+        {
+          "host": "www.westbromwebsave.co.uk",
+          "role": "login",
+          "source": "https://www.westbrom.co.uk/faqs/savings/websave/where-can-i-find-websave-help-and-faqs",
+          "note": "WeBSave, the society's online savings brand."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "yorkshire-building-society",
+      "name": "Yorkshire Building Society",
+      "register": {
+        "name": "PRA list of building societies (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 106085",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.ybs.co.uk",
+          "role": "website",
+          "source": "https://ybs.co.uk/online-redesign"
+        },
+        {
+          "host": "online.ybs.co.uk",
+          "role": "login",
+          "source": "https://www.ybs.co.uk/help/nandp-registration",
+          "note": "Online banking for Yorkshire Building Society and Norwich & Peterborough members."
+        },
+        {
+          "host": "savings.ybs.co.uk",
+          "role": "login",
+          "source": "https://ybs.co.uk/online-redesign",
+          "note": "The 'My account' link."
+        },
+        {
+          "host": "online.thechelsea.co.uk",
+          "role": "login",
+          "source": "https://www.ybs.co.uk/web/thechelsea/help/online",
+          "note": "Chelsea Building Society online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Brands: Yorkshire Building Society, Chelsea Building Society and Norwich & Peterborough."
     }
   ]
 }

@@ -67,7 +67,7 @@ a { color: var(--l3); }
 <h1>UK post-quantum readiness tracker</h1>
 <p class="sub">How ready are UK banks, government departments and NHS trusts for encryption that stays safe against future quantum computers?</p>
 
-<p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. We show that separately from what an organisation has done on its own servers, logins, APIs and email. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
+<p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. The same goes for shared platforms: most government departments' websites are on GOV.UK, run by the Government Digital Service, and some sign-in pages run on hosted platforms that many organisations buy. We show all of that separately from what an organisation has done on its own servers, logins, APIs and email. Shared and hosted platforms count towards "everywhere we check", because visitors really are protected there, but never as an organisation's own servers. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
 
 {{if not .Latest}}
 <p><strong>No scans have run yet.</strong> The first daily scan will appear here.</p>
@@ -79,6 +79,7 @@ a { color: var(--l3); }
 <div class="tiles">
   <div class="tile"><div class="n">{{.Latest.Edge.Total}}</div><div class="k">web addresses checked</div></div>
   <div class="tile"><div class="n">{{.Latest.Edge.PQViaCDN}}</div><div class="k">quantum-safe, via a CDN ({{pctOf .Latest.Edge.PQViaCDN .Latest.Edge.Total}}%)</div></div>
+  <div class="tile"><div class="n">{{.Latest.Edge.PQPlatform}}</div><div class="k">quantum-safe, on a shared or hosted platform ({{pctOf .Latest.Edge.PQPlatform .Latest.Edge.Total}}%)</div></div>
   <div class="tile"><div class="n">{{.Latest.Edge.PQOwn}}</div><div class="k">quantum-safe on the organisation's own servers ({{pctOf .Latest.Edge.PQOwn .Latest.Edge.Total}}%)</div></div>
   <div class="tile"><div class="n">{{.Latest.Edge.NotPQ}}</div><div class="k">not quantum-safe ({{pctOf .Latest.Edge.NotPQ .Latest.Edge.Total}}%)</div></div>
   <div class="tile"><div class="n">{{add .Latest.Edge.Unknown .Latest.Edge.PQUnknownWho}}</div><div class="k">unknown (couldn't measure, or couldn't tell who runs the server)</div></div>
@@ -103,8 +104,8 @@ a { color: var(--l3); }
 <ol class="levels" start="0">
   <li><strong>Outdated encryption.</strong> At least one web address still accepts TLS 1.0 or 1.1 (retired versions of the protocol that secures web connections), or doesn't support TLS 1.3, the version post-quantum protection needs.</li>
   <li><strong>Modern, not quantum-safe.</strong> Every web address uses modern TLS, but the main website does not accept post-quantum key exchange.</li>
-  <li><strong>Quantum-safe only via a CDN.</strong> The main website accepts post-quantum key exchange, but only where a CDN handles the connection.</li>
-  <li><strong>Quantum-safe on its own servers.</strong> At least one web address that isn't behind a CDN accepts post-quantum key exchange.</li>
+  <li><strong>Quantum-safe only via a CDN.</strong> The main website accepts post-quantum key exchange, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation.</li>
+  <li><strong>Quantum-safe on its own servers.</strong> At least one web address that the organisation runs itself accepts post-quantum key exchange. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count here. An address run by the organisation's own corporate group does count.</li>
   <li><strong>Quantum-safe everywhere we check.</strong> Every listed website, login, API and mail server accepts it.</li>
 </ol>
 <p class="small">"≥ 2" means at least level 2: we couldn't check the next level up. "Key exchange" is how the two ends of a connection agree a secret key; post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
@@ -118,7 +119,7 @@ a { color: var(--l3); }
 <tr>
   <td><strong>{{.Name}}</strong><div class="small">{{sector .Sector}}</div></td>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
-  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}</td>
+  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}{{with sitePlatform .}} <span class="small">({{.}})</span>{{end}}</td>
   <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
@@ -131,7 +132,7 @@ a { color: var(--l3); }
     <table>
       <thead><tr><th>Address</th><th>Use</th><th>Post-quantum</th><th>TLS 1.3</th><th>Handled by</th><th>Certificate</th></tr></thead>
       <tbody>{{range .Endpoints}}<tr>
-        <td>{{.Host}}{{if .MailFor}} <span class="small">(mail for {{.MailFor}})</span>{{end}}{{if .Shared}} <span class="small">(shared)</span>{{end}}</td>
+        <td>{{.Host}}{{if .MailFor}} <span class="small">(mail for {{.MailFor}})</span>{{end}}{{if .Shared}} <span class="small">(shared)</span>{{end}}{{with .Operator}} <span class="small">(run by {{.}})</span>{{end}}</td>
         <td>{{.Role}}</td>
         <td class="{{triClass .PQ}}">{{tri .PQ}}</td>
         <td class="{{triClass .TLS13}}">{{tri .TLS13}}</td>

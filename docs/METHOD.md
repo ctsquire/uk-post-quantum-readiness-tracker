@@ -13,7 +13,26 @@ For each organisation, the [curated list](../data/organisations) gives:
 
 For mail domains, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
 
-When several organisations share a host (every government department's website is on www.gov.uk), we probe it once and show the result for each of them, marked "shared".
+We probe each **host name** once per run, however many times it appears on the list, and show the result everywhere it is used:
+
+- When several organisations share a host (every government department's website is on www.gov.uk), the result is shown for each of them, marked "shared".
+- When one host is listed under more than one role (for example as both a website and a login), it is probed once and the result is shown under each role.
+- When several mail domains use the same mail server, that server is probed once. This is common: hosted email-security services such as Mimecast and Proofpoint receive mail for hundreds of organisations through the same few servers. The result is shown for every domain that uses it.
+
+The raw results still hold one line per address and role, or per mail domain and mail server, so each organisation's result can be read on its own. Lines that came from the same host in the same run carry identical observations, because they come from the same connections.
+
+A host used by more than one organisation on our list must be marked `"shared": true` for every organisation that uses it, or validation fails.
+
+A host can also be run by someone other than the organisation even when only one organisation on our list uses it, for example online banking that a small bank buys from a hosted banking platform. The list can say so with two optional fields on the host:
+
+- `operator`: the name of whoever actually runs it (for www.gov.uk, the Government Digital Service, or GDS)
+- `operator_source`: a public `https` page that shows this. It is required whenever `operator` is set.
+
+**Group companies.** A host run by the organisation's own corporate group (its parent company, a subsidiary or a sister company) counts as the organisation's own, even if other group companies that aren't on our list use it too. For example, Bank of Ireland UK's online banking is run by the Bank of Ireland group and also used by Bank of Ireland in the Republic of Ireland. Changing it is a decision the group makes for itself, not one a supplier makes for all its customers. So don't mark such a host `shared` (that is only for a host used by more than one organisation **on our list**) and don't give it an `operator`. Say in its `note` that the group runs it, with a public page showing the organisation is part of that group. If two organisations on our list share it, it must still be marked `shared`, and then it doesn't count towards level 3 for either. We are deliberately cautious here: one host shared by two listed organisations can't show which of them acted, so neither gets level 3 from it, even when their group runs it. This also keeps `shared` a plain fact that validation can check. Group companies on our list that use different host names (for example two brands of one banking group, each with its own login address) are each judged on their own hosts.
+
+This rule is only for companies in one corporate group. For public bodies, treat a host run by another public body as having an `operator`. That covers an agency's site run by its parent department, a trust whose IT is run by another trust or by a hospital group, and services such as GOV.UK One Login run by the Government Digital Service.
+
+Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
 For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
 
@@ -41,23 +60,37 @@ We record the certificates the server sends and check them separately against st
 | Outcome | Meaning | Treated as |
 |---|---|---|
 | `accepted` | Handshake completed | Yes |
-| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No |
+| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No, except for the retired-version probes (see below) |
 | `closed` | The server dropped the connection without explanation | No, **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
 | `error` | Couldn't connect, timed out, DNS failure, or a problem before encryption started | Unknown |
 | `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
 
 Each probe that ends in `error` or `closed` is retried once after a pause.
 
+When the server refuses with a **TLS alert** (a short coded message saying why it is ending the handshake), the raw record keeps the alert's name as listed in the [IANA TLS Alerts registry](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-6), for example `protocol_version` or `handshake_failure`. The raw record only says which alert arrived. What it means is decided at assessment time.
+
+**Retired versions (`tls10`, `tls11`) need a closer look.** Our scanner is built on Go's TLS library, which can't offer some old cipher suites (the "recipes" for encryption that client and server must agree on). It has never had the `DHE` family, Camellia or SEED, for example. A server that still accepts TLS 1.0, but only with one of those, will refuse our offer. That refusal says nothing about whether TLS 1.0 is switched off. So for these two probes a refusal counts as **No** only when it shows the version itself was refused:
+
+| The server… | Treated as |
+|---|---|
+| sent the `protocol_version` alert ("I don't support that version") | No |
+| answered with a different version from the one we offered | No |
+| sent any other alert, such as `handshake_failure` ("we have nothing in common", which may only mean our cipher suites) | Unknown, with the reason shown |
+| refused in a run made before alert names were recorded (raw format version 1) | Unknown, with the reason shown |
+
+Hang-ups (`closed`) on these probes are still read as in the table above. Other probes are unaffected: for them, a refusal of what we offered is exactly the answer we're after.
+
 ## 4. Who handles the connection
 
 This is worked out at assessment time from raw data, never stored as a conclusion. The evidence is checked in this order:
 
-1. **DNS alias.** If the host's canonical name points into a known CDN (for example `*.cdn.cloudflare.net`, `*.edgekey.net` for Akamai, `*.fastly.net`, `*.cloudfront.net`, `*.azurefd.net`), it's that CDN.
-2. **Response headers.** CDNs stamp their own headers, for example `CF-Ray` (Cloudflare), `X-Amz-Cf-Id` (CloudFront), `X-Azure-Ref` (Azure Front Door), `Akamai-GRN` (Akamai), `X-Served-By` with `X-Timer` (Fastly), and `Via: … google` (Google's front end).
-3. **Network owner (ASN).** We look up who announces the address using Team Cymru's public IP-to-ASN service. Addresses on networks that only run CDN services (for example Cloudflare AS13335, Akamai AS20940, Fastly AS54113) count as CDN.
-4. **Large clouds are treated with care.** Amazon, Microsoft, Google and Oracle run both CDN services and ordinary customer servers on the same networks. An address there counts as the organisation's own **only if** the homepage request succeeded and showed no CDN headers. Otherwise it's Unknown.
+1. **Hosted platforms.** Some services are bought ready-made and run entirely by the provider, who chooses the encryption settings for every customer. We recognise a short list of these from the host's own name or its DNS alias: Microsoft Entra ID and Azure AD B2C (`login.microsoftonline.com`, `*.b2clogin.com`, `*.ciamlogin.com`), Okta (`*.okta.com`, `*.okta-emea.com`), Auth0 (`*.auth0.com`) and Salesforce (`*.my.salesforce.com`, `*.my.site.com`, `*.force.com`, `*.siteforce.com`). Each is in the providers' own instructions to customers. These are labelled **hosted platform** and treated like a CDN.
+2. **DNS alias.** If the host's canonical name points into a known CDN (for example `*.cdn.cloudflare.net`, `*.edgekey.net` for Akamai, `*.fastly.net`, `*.cloudfront.net`, `*.azurefd.net`), it's that CDN.
+3. **Response headers.** CDNs stamp their own headers, for example `CF-Ray` (Cloudflare), `X-Amz-Cf-Id` (CloudFront), `X-Azure-Ref` (Azure Front Door), `Akamai-GRN` (Akamai), `X-Served-By` with `X-Timer` (Fastly), and `Via: … google` (Google's front end).
+4. **Network owner (ASN).** We look up who announces the address using Team Cymru's public IP-to-ASN service. Addresses on networks that only run CDN services (for example Cloudflare AS13335, Akamai AS20940, Fastly AS54113) count as CDN.
+5. **Large clouds are treated with care.** Amazon, Microsoft, Google and Oracle run both CDN services and ordinary customer servers on the same networks. An address there counts as the organisation's own **only if** the homepage request succeeded and showed no CDN headers. Otherwise it's Unknown.
 
-Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act.
+Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act. A hosted platform that isn't on the short list above will look like **own** unless the organisation list names its operator (section 1). If you know of one, please [tell us](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
 
 For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such.
 
@@ -71,26 +104,53 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 |---|---|
 | Level 1 | Every web address (website, login, API) supports TLS 1.3, and none accepts TLS 1.0 or 1.1 |
 | Level 2 | The main website accepts post-quantum key exchange |
-| Level 3 | At least one web address **not** behind a CDN accepts it |
+| Level 3 | At least one web address **the organisation runs itself** accepts it (see "Shared and hosted platforms" below) |
 | Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
 
+### Shared and hosted platforms
+
+The levels must not give an organisation credit for work someone else did. Three kinds of host are run by someone else:
+
+- a **CDN** (section 4)
+- a **hosted platform** (section 4, item 1)
+- a **shared host** (marked `"shared": true` in the list, or probed for more than one organisation in that run) or a host with an **operator** named in the list (section 1)
+
+A host run by the organisation's own corporate group is not one of these. It counts as the organisation's own (section 1, "Group companies").
+
+How each level treats them:
+
+| Level | CDN | Hosted platform | Shared host, or operator named |
+|---|---|---|---|
+| 1 (basics) | Counts | Counts | Counts. Visitors use it, so outdated encryption there matters. The reason names the platform. |
+| 2 (main website) | Counts, and the reason names the CDN | Counts, and the reason names the platform | Counts, but the reason says this step describes the shared platform, not the organisation. For example: "The main website, www.gov.uk, is a shared platform run by Government Digital Service, so this step describes that platform, not Department for Work and Pensions itself". |
+| 3 (own servers) | Counts as **no** | Counts as **no** | **Left out** entirely. It never counts for anyone. |
+| 4 (everywhere) | Counts | Counts | Counts. Visitors really are protected there. |
+
+Because level 2 still depends on the main website, a shared website matters for everyone on it. If GOV.UK stopped accepting post-quantum key exchange, every department whose website is www.gov.uk would stop at level 1 at most, even one whose own login is post-quantum. That reflects what its visitors would get.
+
+For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. By contrast, an organisation whose own hosts are all behind a CDN or a hosted platform does stop at level 2: we checked its hosts, and the protection comes from the provider.
+
+The "Where post-quantum protection comes from" figures on the dashboard follow the same rule. A post-quantum host is counted as "on a shared or hosted platform" if it is a hosted platform, shared, or has a named operator, unless it is behind a CDN, in which case it is counted under the CDN.
+
 Accepting connections without forward secrecy is reported separately and doesn't affect the level. It's common for compatibility reasons, and counting it would put most organisations at level 0 for something unrelated to quantum risk.
 
-An organisation that puts everything behind a CDN can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
+An organisation that puts everything behind a CDN or a hosted platform can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
 
 ## 6. Politeness
 
 | Setting | Daily scan |
 |---|---|
-| Hosts probed at once | 8 |
+| Hosts probed at once | 8 (different hosts; one host is never probed by two of these at the same time) |
 | Pause between connections to the same host | 1 second |
 | Handshake timeout | 10 seconds (45 seconds for mail servers, which sometimes delay their greeting) |
 | Retries | 1 |
 | Identification | HTTP User-Agent names the project and links here; mail servers are greeted with `EHLO pqtracker.invalid` |
 
-A full web check is seven handshakes and one homepage request per host, spread over about ten seconds.
+All the connections to one host name are made one after another, never side by side, with the pause above between each one. The order is: the web probes, then the homepage request, then (if the host is also a mail server) the mail probes. A full web check is seven handshakes and one homepage request per host, spread over about ten seconds. A mail server gets three mail conversations per run, whichever and however many mail domains it serves.
+
+The pause applies to a host *name*. Two different names that lead to the same server (for example two mail server names a hosting company points at one machine) are treated as different hosts, so they can be probed at the same time.
 
 ## 7. Files
 
@@ -100,4 +160,9 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 - `data/raw/<year>/<run-id>.jsonl` holds one line per address with everything observed.
 - The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.
 
-The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing.
+The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.
+
+| `schema` | Change |
+|---|---|
+| 1 | First published format |
+| 2 | Each probe records the name of the TLS alert the server sent (`alert`), if any |

@@ -27,6 +27,7 @@ type RunSummary struct {
 type EdgeStats struct {
 	Total        int `json:"total"`
 	PQViaCDN     int `json:"pq_via_cdn"`
+	PQPlatform   int `json:"pq_via_platform"` // hosted platform, shared host, or operator named in the list (not behind a CDN)
 	PQOwn        int `json:"pq_own"`
 	PQUnknownWho int `json:"pq_terminator_unknown"`
 	NotPQ        int `json:"not_pq"`
@@ -60,21 +61,42 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		}
 		return s.Orgs[i].Name < s.Orgs[j].Name
 	})
+	// Hosts that some organisation's list entry marks as shared or run by
+	// someone else.
+	others := map[string]bool{}
+	for _, o := range list {
+		for _, e := range o.Endpoints {
+			if e.Shared || e.Operator != "" {
+				others[e.Host] = true
+			}
+		}
+	}
 	for _, r := range records {
 		if r.Role == result.RoleMail {
 			continue
 		}
 		e := ForEndpoint(r)
+		notOwn := others[r.Host] || len(r.OrgIDs) > 1
 		s.Edge.Total++
 		switch e.PQ {
 		case tri.Yes:
 			switch e.Terminator.Kind {
 			case KindCDN:
 				s.Edge.PQViaCDN++
+			case KindHostedPlatform:
+				s.Edge.PQPlatform++
 			case KindOwn:
-				s.Edge.PQOwn++
+				if notOwn {
+					s.Edge.PQPlatform++
+				} else {
+					s.Edge.PQOwn++
+				}
 			case KindMailProvider, KindUnknown:
-				s.Edge.PQUnknownWho++
+				if notOwn {
+					s.Edge.PQPlatform++
+				} else {
+					s.Edge.PQUnknownWho++
+				}
 			}
 		case tri.No:
 			s.Edge.NotPQ++

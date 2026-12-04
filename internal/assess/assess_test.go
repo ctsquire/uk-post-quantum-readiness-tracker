@@ -32,6 +32,13 @@ func web(host string, role result.Role, base, pq, t13, t10, t11 o, term string) 
 		},
 		HTTP: &result.HTTP{Status: 200, Headers: map[string]string{}},
 	}
+	// A modern server refuses a retired version with the protocol_version
+	// alert; see retired() in endpoint.go.
+	for i := 4; i <= 5; i++ {
+		if r.Probes[i].Outcome == rej {
+			r.Probes[i].Alert = "protocol_version"
+		}
+	}
 	switch term {
 	case "cdn":
 		r.Network = &result.Network{ASN: 13335, Name: "CLOUDFLARENET"}

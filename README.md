@@ -43,8 +43,8 @@ Each organisation gets one of five levels. Each level requires every level below
 |---|---|---|
 | 0 | Outdated encryption | Some address we check still accepts TLS 1.0/1.1, or doesn't support TLS 1.3. |
 | 1 | Modern, not quantum-safe | Every address uses modern TLS, but the main website doesn't accept post-quantum key exchange. |
-| 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. |
-| 3 | Quantum-safe on its own servers | At least one address that isn't behind a CDN accepts it. |
+| 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation. |
+| 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 
 "Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test for **X25519MLKEM768**, the hybrid method browsers use today. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
@@ -52,6 +52,7 @@ Each organisation gets one of five levels. Each level requires every level below
 Two rules keep the levels honest:
 
 - **"Unknown" is never "not ready".** If a connection timed out or failed, the result is Unknown. If we couldn't check a level, the organisation is shown as "at least" the level below, for example "≥ 2". If we couldn't even check level 1, no level is given.
+- **No credit for someone else's work.** A shared platform such as GOV.UK, run by the Government Digital Service for every department, or a hosted sign-in platform, can switch post-quantum on for all its customers at once. That protects visitors, so it counts towards "everywhere we check", but it never counts as an organisation's own servers.
 - **The level never hides the detail.** The website, login, API, email, foundations and certificate results are shown separately next to it.
 
 The exact rules are in [docs/METHOD.md](docs/METHOD.md).
