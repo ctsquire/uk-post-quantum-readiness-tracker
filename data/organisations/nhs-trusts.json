@@ -1,6 +1,6 @@
 {
   "sector": "nhs-trusts",
-  "description": "NHS trusts in England. Source list: NHS Organisation Data Service (ODS), primary role RO197 (NHS trust). On 2026-12-04 the ODS list of active RO197 organisations returned 247 records. 45 of them have a legal end date in their ODS record (they have merged into, or been replaced by, another trust) and 3 are in Wales, so they are left out. The remaining 199 trusts are listed here. Each trust's ODS record is the source for its website host; where the record has no website, or lists a domain the trust no longer uses, the host comes from the trust's own site and the endpoint's note says so. Mail domains are not listed yet: many trusts use NHSmail (nhs.net), a national service shared by the whole NHS, and a trust's own mail domain is only added once its MX records and a public page showing addresses at it have been checked.",
+  "description": "NHS trusts in England. Source list: NHS Organisation Data Service (ODS), primary role RO197 (NHS trust). On 2026-12-04 the ODS list of active RO197 organisations returned 247 records. 45 of them have a legal end date in their ODS record (they have merged into, or been replaced by, another trust) and 3 are in Wales, so they are left out. The remaining 199 trusts are listed here. Each trust's ODS record is the source for its website host; where the record has no website, or lists a domain the trust no longer uses, the host comes from the trust's own site and the endpoint's note says so. A trust mail domain is listed where a public trust page publishes an address on that domain and the domain has MX records. Many trusts use NHSmail (nhs.net), a national service shared by the whole NHS.",
   "organisations": [
     {
       "id": "airedale-nhs-foundation-trust",
@@ -145,7 +145,20 @@
           "note": "The ODS record has no website. Host taken from the trust's own corporate information page."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "bedfordhospital.nhs.uk",
+          "source": "https://www.bedfordshirehospitals.nhs.uk/"
+        },
+        {
+          "domain": "bedsft.nhs.uk",
+          "source": "https://www.bedfordshirehospitals.nhs.uk/corporate-information/freedom-of-information/"
+        },
+        {
+          "domain": "ldh.nhs.uk",
+          "source": "https://www.bedfordshirehospitals.nhs.uk/"
+        }
+      ]
     },
     {
       "id": "berkshire-healthcare-nhs-foundation-trust",
@@ -230,9 +243,10 @@
       },
       "endpoints": [
         {
-          "host": "www.bfwh.nhs.uk",
+          "host": "www.blackpoolteachinghospitals.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXL"
+          "source": "https://www.blackpoolteachinghospitals.nhs.uk/contact-us",
+          "note": "The ODS host, www.bfwh.nhs.uk, timed out during verification. The trust publishes its contact details on the current host."
         }
       ],
       "mail_domains": []
@@ -560,7 +574,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RX4"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "cntw.nhs.uk",
+          "source": "https://www.cntw.nhs.uk/about-us/contact-us/feedback"
+        }
+      ]
     },
     {
       "id": "dartford-and-gravesham-nhs-trust",
@@ -758,7 +777,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXR"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "elht.nhs.uk",
+          "source": "https://elht.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "east-london-nhs-foundation-trust",
@@ -794,7 +818,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RX9"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "emas.nhs.uk",
+          "source": "https://www.emas.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "east-of-england-ambulance-service-nhs-trust",
@@ -812,7 +841,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RYC"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "eastamb.nhs.uk",
+          "source": "https://www.eastamb.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "east-of-england-community-health-and-care-nhs-trust",
@@ -827,8 +861,8 @@
         {
           "host": "www.eastofenglandcommunityhealthandcare.nhs.uk",
           "role": "website",
-          "source": "https://en.wikipedia.org/wiki/East_of_England_Community_Health_and_Care_NHS_Trust",
-          "note": "The ODS record has no website and no official page giving one could be read. Host taken from Wikipedia; the site itself refuses automated fetches, so this needs a person to confirm."
+          "source": "https://www.eastofenglandcommunityhealthandcare.nhs.uk/",
+          "note": "The ODS record has no website. The trust's homepage names the trust and confirms the host."
         }
       ],
       "mail_domains": []
@@ -849,7 +883,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RDE"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "esneft.nhs.uk",
+          "source": "https://www.esneft.nhs.uk/"
+        }
+      ]
     },
     {
       "id": "east-sussex-healthcare-nhs-trust",
@@ -934,9 +973,10 @@
       },
       "endpoints": [
         {
-          "host": "www.qegateshead.nhs.uk",
+          "host": "www.gatesheadhealth.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RR7"
+          "source": "https://www.gatesheadhealth.nhs.uk/",
+          "note": "ODS lists www.qegateshead.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -957,7 +997,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RLT"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "geh.nhs.uk",
+          "source": "https://www.geh.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "gloucestershire-health-and-care-nhs-foundation-trust",
@@ -975,7 +1020,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RTQ"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "ghc.nhs.uk",
+          "source": "https://foi.ghc.nhs.uk/wp-content/uploads/2025/08/C.-diff-patient-leaflet.pdf"
+        }
+      ]
     },
     {
       "id": "gloucestershire-hospitals-nhs-foundation-trust",
@@ -1011,7 +1061,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RP4"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "gosh.nhs.uk",
+          "source": "https://www.gosh.nhs.uk/press-office/"
+        }
+      ]
     },
     {
       "id": "great-western-hospitals-nhs-foundation-trust",
@@ -1047,7 +1102,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXV"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "gmmh.nhs.uk",
+          "source": "https://www.gmmh.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "guys-and-st-thomas-nhs-foundation-trust",
@@ -1102,7 +1162,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RN5"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "hhft.nhs.uk",
+          "source": "https://www.hampshirehospitals.nhs.uk/about-us/nhs-constitution"
+        }
+      ]
     },
     {
       "id": "harrogate-and-district-nhs-foundation-trust",
@@ -1205,9 +1270,10 @@
       },
       "endpoints": [
         {
-          "host": "www.hey.nhs.uk",
+          "host": "www.hull.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RWA"
+          "source": "https://www.hull.nhs.uk/",
+          "note": "ODS lists www.hey.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -1282,7 +1348,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RGP"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "jpaget.nhs.uk",
+          "source": "https://www.jpaget.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "kent-and-medway-mental-health-nhs-trust",
@@ -1295,9 +1366,10 @@
       },
       "endpoints": [
         {
-          "host": "www.kmpt.nhs.uk",
+          "host": "www.kentmedwaymentalhealth.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXY"
+          "source": "https://www.kentmedwaymentalhealth.nhs.uk/",
+          "note": "ODS lists www.kmpt.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -1391,7 +1463,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RW5"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "lscft.nhs.uk",
+          "source": "https://www.lscft.nhs.uk/pals"
+        }
+      ]
     },
     {
       "id": "lancashire-teaching-hospitals-nhs-foundation-trust",
@@ -1409,7 +1486,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXN"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "lthtr.nhs.uk",
+          "source": "https://www.lancsteachinghospitals.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "leeds-and-york-partnership-nhs-foundation-trust",
@@ -1553,7 +1635,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RBQ"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "lhch.nhs.uk",
+          "source": "https://www.lhch.nhs.uk/work-contact-us"
+        }
+      ]
     },
     {
       "id": "liverpool-university-hospitals-nhs-foundation-trust",
@@ -1566,13 +1653,21 @@
       },
       "endpoints": [
         {
-          "host": "www.rlbuht.nhs.uk",
+          "host": "www.uhliverpool.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/REM",
-          "note": "ODS lists www.rlbuht.nhs.uk, the domain of the former Royal Liverpool and Broadgreen trust. The trust now appears to publish on www.uhliverpool.nhs.uk (the University Hospitals of Liverpool Group site), but no page there names this trust, so the ODS host is kept until a person confirms."
+          "source": "https://www.uhliverpool.nhs.uk/about-us/become-member",
+          "shared": true,
+          "operator": "NHS University Hospitals of Liverpool Group",
+          "operator_source": "https://www.uhliverpool.nhs.uk/about-us/become-member",
+          "note": "ODS lists www.rlbuht.nhs.uk, which redirects to the group website shared by member trusts."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "liverpoolft.nhs.uk",
+          "source": "https://www.uhliverpool.nhs.uk/freedom-of-information-requests-luhft"
+        }
+      ]
     },
     {
       "id": "liverpool-womens-nhs-foundation-trust",
@@ -1585,9 +1680,13 @@
       },
       "endpoints": [
         {
-          "host": "www.liverpoolwomens.nhs.uk",
+          "host": "www.uhliverpool.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/REP"
+          "source": "https://www.uhliverpool.nhs.uk/about-us/become-member",
+          "shared": true,
+          "operator": "NHS University Hospitals of Liverpool Group",
+          "operator_source": "https://www.uhliverpool.nhs.uk/about-us/become-member",
+          "note": "ODS lists www.liverpoolwomens.nhs.uk, which redirects to the group website shared by member trusts."
         }
       ],
       "mail_domains": []
@@ -1662,7 +1761,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/R0A"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "mft.nhs.uk",
+          "source": "https://mft.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "medway-nhs-foundation-trust",
@@ -1754,7 +1858,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RBT"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "mcht.nhs.uk",
+          "source": "https://www.mcht.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "mid-yorkshire-teaching-nhs-trust",
@@ -1790,7 +1899,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RRE"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "mpft.nhs.uk",
+          "source": "https://www.mpft.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "milton-keynes-university-hospital-nhs-foundation-trust",
@@ -1808,7 +1922,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RD8"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "mkuh.nhs.uk",
+          "source": "https://www.mkuh.nhs.uk/contactus"
+        }
+      ]
     },
     {
       "id": "moorfields-eye-hospital-nhs-foundation-trust",
@@ -1826,7 +1945,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RP6"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "moorfields.nhs.uk",
+          "source": "https://www.moorfields.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "norfolk-and-norwich-university-hospitals-nhs-foundation-trust",
@@ -1844,7 +1968,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RM1"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nnuh.nhs.uk",
+          "source": "https://www.nnuh.nhs.uk/patients-visitors/help-support/pals/"
+        }
+      ]
     },
     {
       "id": "norfolk-and-suffolk-nhs-foundation-trust",
@@ -1917,7 +2046,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RX6"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "neas.nhs.uk",
+          "source": "https://www.neas.nhs.uk/join-team-neas/about-us/contact-us"
+        }
+      ]
     },
     {
       "id": "north-east-london-nhs-foundation-trust",
@@ -2008,7 +2142,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RX7"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nwas.nhs.uk",
+          "source": "https://www.nwas.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "north-west-anglia-nhs-foundation-trust",
@@ -2081,7 +2220,12 @@
           "note": "ODS lists www.srft.nhs.uk, the domain of the former Salford Royal trust. The trust's current site is used instead."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nca.nhs.uk",
+          "source": "https://www.northerncarealliance.nhs.uk/research-education/library/contactus"
+        }
+      ]
     },
     {
       "id": "northern-lincolnshire-and-goole-nhs-foundation-trust",
@@ -2117,7 +2261,16 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RTF"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nhct.nhs.uk",
+          "source": "https://www.northumbria.nhs.uk/our-services/childrens-services/childrens-mental-health-services/camhs"
+        },
+        {
+          "domain": "northumbria-healthcare.nhs.uk",
+          "source": "https://www.northumbria.nhs.uk/our-services/childrens-services/childrens-mental-health-services/camhs"
+        }
+      ]
     },
     {
       "id": "nottingham-university-hospitals-nhs-trust",
@@ -2153,7 +2306,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RHA"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nottshc.nhs.uk",
+          "source": "https://www.nottinghamshirehealthcare.nhs.uk/patient-advice-and-liaison-service/"
+        }
+      ]
     },
     {
       "id": "online-nhs-trust",
@@ -2190,7 +2348,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RNU"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "oxfordhealth.nhs.uk",
+          "source": "https://oxfordhealth.nhs.uk/support-advice/pals/"
+        }
+      ]
     },
     {
       "id": "oxford-university-hospitals-nhs-foundation-trust",
@@ -2208,7 +2371,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RTH"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "ouh.nhs.uk",
+          "source": "https://www.ouh.nhs.uk/patient-guide/feedback/pals/"
+        }
+      ]
     },
     {
       "id": "oxleas-nhs-foundation-trust",
@@ -2316,7 +2484,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RHW"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "royalberkshire.nhs.uk",
+          "source": "https://www.royalberkshire.nhs.uk/contact-us"
+        }
+      ]
     },
     {
       "id": "royal-cornwall-hospitals-nhs-trust",
@@ -2329,9 +2502,10 @@
       },
       "endpoints": [
         {
-          "host": "www.royalcornwall.nhs.uk",
+          "host": "royalcornwallhospitals.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/REF"
+          "source": "https://royalcornwallhospitals.nhs.uk/",
+          "note": "ODS lists www.royalcornwall.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -2587,7 +2761,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RYE"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "scas.nhs.uk",
+          "source": "https://www.scas.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "south-east-coast-ambulance-service-nhs-foundation-trust",
@@ -2605,7 +2784,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RYD"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "secamb.nhs.uk",
+          "source": "https://www.secamb.nhs.uk/how-we-do-it/freedom-of-information/publication-scheme/"
+        }
+      ]
     },
     {
       "id": "south-london-and-maudsley-nhs-foundation-trust",
@@ -2677,7 +2861,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJC"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "swft.nhs.uk",
+          "source": "https://www.swft.nhs.uk/"
+        }
+      ]
     },
     {
       "id": "south-west-london-and-st-georges-mental-health-nhs-trust",
@@ -2713,7 +2902,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXG"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "swyt.nhs.uk",
+          "source": "https://www.southwestyorkshire.nhs.uk/about-us-2/research/contact-us/"
+        }
+      ]
     },
     {
       "id": "south-western-ambulance-service-nhs-foundation-trust",
@@ -2731,7 +2925,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RYF"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "swast.nhs.uk",
+          "source": "https://www.swast.nhs.uk/comments-concerns-and-complaints"
+        }
+      ]
     },
     {
       "id": "st-georges-university-hospitals-nhs-foundation-trust",
@@ -2785,7 +2984,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXX"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "sabp.nhs.uk",
+          "source": "https://www.sabp.nhs.uk/research/contact-us"
+        }
+      ]
     },
     {
       "id": "surrey-and-sussex-healthcare-nhs-trust",
@@ -2852,9 +3056,10 @@
       },
       "endpoints": [
         {
-          "host": "www.tamesidehospital.nhs.uk",
+          "host": "tamesideandglossopicft.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RMP"
+          "source": "https://tamesideandglossopicft.nhs.uk/",
+          "note": "ODS lists www.tamesidehospital.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -3201,7 +3406,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RHM"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "uhs.nhs.uk",
+          "source": "https://www.uhs.nhs.uk/contact"
+        }
+      ]
     },
     {
       "id": "university-hospitals-birmingham-nhs-foundation-trust",
@@ -3287,9 +3497,10 @@
       },
       "endpoints": [
         {
-          "host": "www.leicestershospitals.nhs.uk",
+          "host": "www.uhleicester.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RWE"
+          "source": "https://www.uhleicester.nhs.uk/hospitals/",
+          "note": "ODS lists www.leicestershospitals.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -3328,7 +3539,16 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJE"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "uhnm.nhs.uk",
+          "source": "https://www.uhnm.nhs.uk/about-us/regulatory-information/freedom-of-information-publication-scheme/foi-information/"
+        },
+        {
+          "domain": "uhns.nhs.uk",
+          "source": "https://www.uhnm.nhs.uk/contact-us/"
+        }
+      ]
     },
     {
       "id": "university-hospitals-plymouth-nhs-trust",
@@ -3419,7 +3639,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RKL"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "westlondon.nhs.uk",
+          "source": "https://www.westlondon.nhs.uk/contact"
+        }
+      ]
     },
     {
       "id": "west-midlands-ambulance-service-university-nhs-foundation-trust",
@@ -3455,7 +3680,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RGR"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "wsh.nhs.uk",
+          "source": "https://www.wsh.nhs.uk/contact-and-feedback/pals"
+        }
+      ]
     },
     {
       "id": "whittington-health-nhs-trust",
@@ -3486,9 +3716,10 @@
       },
       "endpoints": [
         {
-          "host": "www.wirralct.nhs.uk",
+          "host": "www.wchc.nhs.uk",
           "role": "website",
-          "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RY7"
+          "source": "https://www.wchc.nhs.uk/contact/",
+          "note": "ODS lists www.wirralct.nhs.uk, which redirects to the trust's current website."
         }
       ],
       "mail_domains": []
@@ -3545,7 +3776,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RRF"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "wwl.nhs.uk",
+          "source": "https://www.wwl.nhs.uk/"
+        }
+      ]
     },
     {
       "id": "wye-valley-nhs-trust",
@@ -3563,7 +3799,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RLQ"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "wvt.nhs.uk",
+          "source": "https://www.wyevalley.nhs.uk/contact-us/contact-us.aspx"
+        }
+      ]
     },
     {
       "id": "york-and-scarborough-teaching-hospitals-nhs-foundation-trust",
