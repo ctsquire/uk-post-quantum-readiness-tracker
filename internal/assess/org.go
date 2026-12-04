@@ -60,9 +60,10 @@ type Coverage struct {
 	// out entirely. It is unknown if no host of the organisation's own is
 	// listed (HasOwnWeb false).
 
-	// WebsiteShared: the main website is shared with other organisations or
-	// run by someone else, so its result describes that platform.
-	WebsiteShared bool `json:"website_shared"`
+	// WebsiteRunByOthers: the main website is shared with other listed
+	// organisations or has a named operator, so its result describes that
+	// platform rather than the organisation.
+	WebsiteRunByOthers bool `json:"website_run_by_others"`
 	// HasOwnWeb: at least one listed web host is neither shared nor run by
 	// someone else, so level 3 can be checked.
 	HasOwnWeb bool `json:"has_own_web_listed"`
@@ -127,7 +128,7 @@ func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Cove
 	}
 	if website != nil {
 		c.WebsitePQ = website.PQ
-		c.WebsiteShared = runByOthers(*website)
+		c.WebsiteRunByOthers = runByOthers(*website)
 		switch website.Terminator.Kind {
 		case KindCDN:
 			c.WebsiteViaCDN = tri.Yes

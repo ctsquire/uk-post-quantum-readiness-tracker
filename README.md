@@ -43,7 +43,7 @@ Each organisation gets one of five levels. Each level requires every level below
 |---|---|---|
 | 0 | Outdated encryption | Some address we check still accepts TLS 1.0/1.1, or doesn't support TLS 1.3. |
 | 1 | Modern, not quantum-safe | Every address uses modern TLS, but the main website doesn't accept post-quantum key exchange. |
-| 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. |
+| 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation. |
 | 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, or shared with other organisations (such as www.gov.uk) don't count. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 

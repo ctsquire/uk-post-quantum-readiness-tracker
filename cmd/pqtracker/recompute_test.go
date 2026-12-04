@@ -28,7 +28,7 @@ const recomputeOrgs = `{
       "register": {"name": "GOV.UK organisations API", "url": "https://www.gov.uk/api/organisations/department-for-work-pensions", "identifier": "department-for-work-pensions", "checked": "2026-12-03"},
       "endpoints": [
         {"host": "www.gov.uk", "role": "website", "source": "https://www.gov.uk/api/organisations/department-for-work-pensions", "shared": true,
-         "operator": "Government Digital Service", "operator_source": "https://www.gov.uk/government/organisations/government-digital-service"}
+         "operator": "Government Digital Service", "operator_source": "https://www.gov.uk/help/about-govuk"}
       ],
       "mail_domains": []
     },
