@@ -30,7 +30,7 @@ func classicRec(host string, role result.Role, term string, owners ...string) re
 func dept(id, name string, extra ...orgs.Endpoint) orgs.Organisation {
 	return orgs.Organisation{ID: id, Name: name, Sector: orgs.SectorCentralGov,
 		Endpoints: append([]orgs.Endpoint{{Host: "www.gov.uk", Role: result.RoleWebsite, Shared: true,
-			Operator: "Government Digital Service", OperatorSource: "https://www.gov.uk/government/organisations/government-digital-service"}}, extra...)}
+			Operator: "Government Digital Service", OperatorSource: "https://www.gov.uk/help/about-govuk"}}, extra...)}
 }
 
 func find(t *testing.T, s RunSummary, id string) Org {
@@ -139,7 +139,7 @@ func TestGovUKWebsiteReasonNamesSharedPlatform(t *testing.T) {
 
 			d := find(t, s, "dwp")
 			wantLevel(t, d, 2, true)
-			if !d.Coverage.WebsiteShared || d.Coverage.HasOwnWeb || d.Coverage.OwnServerPQ != tri.Unknown {
+			if !d.Coverage.WebsiteRunByOthers || d.Coverage.HasOwnWeb || d.Coverage.OwnServerPQ != tri.Unknown {
 				t.Fatalf("coverage = %+v", d.Coverage)
 			}
 			wantReason(t, d, 1, "www.gov.uk", "shared platform run by Government Digital Service",

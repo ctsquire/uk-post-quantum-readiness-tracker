@@ -74,8 +74,12 @@ var cdnCNAMESuffixes = []suffixRule{
 //
 //   - Microsoft Entra ID sign-in and Azure AD B2C tenants (<tenant>.b2clogin.com):
 //     https://learn.microsoft.com/azure/active-directory-b2c/b2clogin
+//   - Microsoft Entra External ID tenants (<tenant>.ciamlogin.com):
+//     https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain
 //   - Okta (<org>.okta.com; custom domains point at <org>.customdomains.okta.com):
 //     https://developer.okta.com/docs/guides/custom-url-domain/main/
+//     and Okta's EMEA cells (<org>.okta-emea.com):
+//     https://developer.okta.com/docs/concepts/okta-organizations/
 //   - Auth0 (<tenant>.<region>.auth0.com; custom domains point at
 //     ...edge.tenants.auth0.com):
 //     https://auth0.com/docs/customize/custom-domains/auth0-managed-certificates

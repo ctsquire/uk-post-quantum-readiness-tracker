@@ -105,7 +105,7 @@ a { color: var(--l3); }
   <li><strong>Outdated encryption.</strong> At least one web address still accepts TLS 1.0 or 1.1 (retired versions of the protocol that secures web connections), or doesn't support TLS 1.3, the version post-quantum protection needs.</li>
   <li><strong>Modern, not quantum-safe.</strong> Every web address uses modern TLS, but the main website does not accept post-quantum key exchange.</li>
   <li><strong>Quantum-safe only via a CDN.</strong> The main website accepts post-quantum key exchange, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation.</li>
-  <li><strong>Quantum-safe on its own servers.</strong> At least one web address that the organisation runs itself accepts post-quantum key exchange. Addresses behind a CDN, on a hosted platform, or shared with other organisations (such as www.gov.uk) don't count here.</li>
+  <li><strong>Quantum-safe on its own servers.</strong> At least one web address that the organisation runs itself accepts post-quantum key exchange. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count here. An address run by the organisation's own corporate group does count.</li>
   <li><strong>Quantum-safe everywhere we check.</strong> Every listed website, login, API and mail server accepts it.</li>
 </ol>
 <p class="small">"≥ 2" means at least level 2: we couldn't check the next level up. "Key exchange" is how the two ends of a connection agree a secret key; post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
@@ -119,7 +119,7 @@ a { color: var(--l3); }
 <tr>
   <td><strong>{{.Name}}</strong><div class="small">{{sector .Sector}}</div></td>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
-  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}{{if .Coverage.WebsiteShared}} <span class="small">(shared platform)</span>{{end}}</td>
+  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}{{with sitePlatform .}} <span class="small">({{.}})</span>{{end}}</td>
   <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
