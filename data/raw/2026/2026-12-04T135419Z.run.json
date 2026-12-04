@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "run_id": "2026-12-04T135419Z",
+  "started_at": "2026-12-04T13:54:19.968050469Z",
+  "finished_at": "2026-12-04T13:57:53.194167853Z",
+  "scanner_version": "88f6933",
+  "go_version": "go1.24.13",
+  "vantage": "GitHub Actions ubuntu-24.04 runner",
+  "org_list_commit": "88f69339fa04f5f0379dd37142e0ed088463cb54",
+  "port25": {
+    "checked": false,
+    "open": false
+  },
+  "settings": {
+    "concurrency": 8,
+    "per_host_gap": "1s",
+    "handshake_timeout": "10s",
+    "retries": 1,
+    "user_agent": "Mozilla/5.0 (compatible; uk-post-quantum-readiness-tracker/88f6933; +https://github.com/ctsquire/uk-post-quantum-readiness-tracker)"
+  },
+  "endpoints": 127
+}
