@@ -44,7 +44,7 @@ Each organisation gets one of five levels. Each level requires every level below
 | 0 | Outdated encryption | Some address we check still accepts TLS 1.0/1.1, or doesn't support TLS 1.3. |
 | 1 | Modern, not quantum-safe | Every address uses modern TLS, but the main website doesn't accept post-quantum key exchange. |
 | 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation. |
-| 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
+| 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 
 "Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test for **X25519MLKEM768**, the hybrid method browsers use today. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.

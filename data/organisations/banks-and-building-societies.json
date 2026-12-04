@@ -46,7 +46,7 @@
           "host": "www.365online.com",
           "role": "login",
           "source": "https://www.bankofirelanduk.com/online-banking/365-online-and-mobile/",
-          "note": "365 online. Run by the Bank of Ireland group; Bank of Ireland in the Republic of Ireland (not on our list) uses the same login site (https://www.bankofireland.com/help-centre/faq/log-365-online). Bank of Ireland (UK) plc is part of the Bank of Ireland group (https://www.bankofireland.com/about-bank-of-ireland/bank-of-ireland-uk). Group-run, so counted as the bank's own (docs/METHOD.md section 1)."
+          "note": "365 online. Run by the Bank of Ireland group; Bank of Ireland in the Republic of Ireland (not on our list) uses the same login site (https://www.bankofireland.com/help-centre/faq/log-365-online). Bank of Ireland (UK) plc is part of the Bank of Ireland group (https://www.bankofireland.com/about-bank-of-ireland/bank-of-ireland-uk/). Group-run, so counted as the bank's own (docs/METHOD.md section 1)."
         }
       ],
       "mail_domains": []
