@@ -43,13 +43,16 @@ A **probe** is one ordinary connection setup (a "TLS handshake") in which we off
 | Probe | We offer | A completed handshake means |
 |---|---|---|
 | `baseline` | TLS 1.2–1.3, with post-quantum preferred and classic methods as fallback (what a current browser sends) | The server works with an ordinary modern client |
-| `pq_only` | TLS 1.3 with **only** X25519MLKEM768 | The server supports hybrid post-quantum key exchange |
+| `pq_only` | TLS 1.3 with **only** X25519MLKEM768 | The server supports that hybrid post-quantum key exchange |
+| `pq_p256_mlkem768`, `pq_p384_mlkem1024` | TLS 1.3 with only the named hybrid group | The server supports that hybrid group |
 | `tls13_classical` | TLS 1.3 with only classic key exchange | The server supports TLS 1.3 |
 | `tls12_fs` | TLS 1.2 with only forward-secret cipher suites | The server supports TLS 1.2 with forward secrecy |
 | `tls12_nofs` | TLS 1.2 with only RSA key exchange (no forward secrecy) | The server accepts connections without forward secrecy |
 | `tls11`, `tls10` | Only that retired version | The server still accepts a retired version |
 
-Mail servers get only `baseline`, `pq_only` and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+
+The raw result records the negotiated key exchange group as `key_exchange` when the TLS library reports it. A successful baseline using a tested hybrid group or any successful hybrid-only probe establishes support. A negative assessment requires all three hybrid probes to be negative; a missing or inconclusive probe leaves it Unknown unless another observation establishes support. Older records have no new probes and therefore cannot establish a negative for all three. The baseline is Go's default offer, not a promise to reproduce every browser's preferences.
 
 For websites we also make **one ordinary request** for the homepage. We don't follow redirects. We keep only a fixed list of response headers that show which CDN or load balancer answered, plus two security headers. We never store cookies or headers that reveal software versions.
 
@@ -148,7 +151,7 @@ An organisation that puts everything behind a CDN or a hosted platform can't pas
 | Retries | 1 |
 | Identification | HTTP User-Agent names the project and links here; mail servers are greeted with `EHLO pqtracker.invalid` |
 
-All the connections to one host name are made one after another, never side by side, with the pause above between each one. The order is: the web probes, then the homepage request, then (if the host is also a mail server) the mail probes. A full web check is seven handshakes and one homepage request per host, spread over about ten seconds. A mail server gets three mail conversations per run, whichever and however many mail domains it serves.
+All the connections to one host name are made one after another, never side by side, with the pause above between each one. The order is: the web probes, then the homepage request, then (if the host is also a mail server) the mail probes. A full web check is nine handshakes and one homepage request per host, spread over about ten seconds. A mail server gets five mail conversations per run, whichever and however many mail domains it serves.
 
 The pause applies to a host *name*. Two different names that lead to the same server (for example two mail server names a hosting company points at one machine) are treated as different hosts, so they can be probed at the same time.
 
