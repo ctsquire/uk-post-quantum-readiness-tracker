@@ -103,6 +103,15 @@ All work is tracked as [GitHub issues](https://github.com/ctsquire/uk-post-quant
 
 Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?". Tracked in [issue #11](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/11).
 
+To review the NHS trust list against the NHS Organisation Data Service (ODS), run
+`go run ./cmd/pqtracker import nhs` from the repository root. It fetches each
+record in turn and prints JSON with new candidate entries, listed trusts that
+have ended, and website differences. A blank ODS website means no website was
+listed. Review the candidates and sources by hand; the command does not edit the
+curated list. It also fetches listed trusts absent from the ODS search so their
+closure can be checked.
+
+
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Data in `data/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
