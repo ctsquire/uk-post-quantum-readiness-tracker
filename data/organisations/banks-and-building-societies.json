@@ -1,6 +1,6 @@
 {
   "sector": "banks-and-building-societies",
-  "description": "UK banks and building societies authorised to take deposits. Selection rule: (1) every building society on the Prudential Regulation Authority's (PRA) list of building societies; (2) every bank incorporated in the UK, on the PRA's list of banks, that runs a brand in the latest independent personal current account service quality survey (Ipsos, August 2026: the 17 largest providers in Great Britain and the 12 largest in Northern Ireland, surveyed at the request of the Competition and Markets Authority; https://www.ipsos.com/en-uk/personal-banking-service-quality). Rule (2) is a checkable stand-in for 'UK banks that the public bank with online'. It leaves out, for now, smaller current account banks, savings-only banks, private banks, branches of overseas banks and wholesale-only banks. One entry per authorised firm: other brands of the same firm are listed as extra login hosts with a note. Source lists: the PRA's monthly lists of banks and building societies (Bank of England), checked on 3 December 2026. Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
+  "description": "WORK IN PROGRESS: this list is being extended and does not yet include every qualifying bank. The intended selection is every building society on the PRA list and UK-incorporated banks on the PRA list that offer personal current or savings accounts to the public, excluding private banks with wealth or invitation requirements, overseas branches and wholesale-only banks. One entry per authorised firm; other brands are additional endpoints. Source: PRA monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
   "organisations": [
     {
       "id": "aib-group-uk",
@@ -26,6 +26,49 @@
       ],
       "mail_domains": [],
       "notes": "Brand: AIB (NI), personal banking in Northern Ireland."
+    },
+    {
+      "id": "aldermore-bank",
+      "name": "Aldermore Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204503",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.aldermore.co.uk",
+          "role": "website",
+          "source": "https://www.aldermore.co.uk/login-centre/"
+        },
+        {
+          "host": "secure.aldermoresavings.co.uk",
+          "role": "login",
+          "source": "https://www.aldermore.co.uk/login-centre/",
+          "note": "Personal savings internet banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "atom-bank",
+      "name": "Atom Bank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 661960",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.atombank.co.uk",
+          "role": "website",
+          "source": "https://www.atombank.co.uk/terms/web/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings accounts are managed in the app: https://www.atombank.co.uk/savings/instant-saver/."
     },
     {
       "id": "bank-of-ireland-uk",
@@ -438,6 +481,54 @@
       "mail_domains": []
     },
     {
+      "id": "gatehouse-bank",
+      "name": "Gatehouse Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 475346",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "gatehousebank.com",
+          "role": "website",
+          "source": "https://gatehousebank.com/personal/savings"
+        },
+        {
+          "host": "gatehousebanksavings.com",
+          "role": "login",
+          "source": "https://gatehousebank.com/personal/savings/savings-log-in",
+          "note": "Personal savings login."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "hampshire-trust-bank",
+      "name": "Hampshire Trust Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204601",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.htb.co.uk",
+          "role": "website",
+          "source": "https://www.htb.co.uk/welcome-to-our-online-portal/"
+        },
+        {
+          "host": "banking.htb.co.uk",
+          "role": "login",
+          "source": "https://www.htb.co.uk/welcome-to-our-online-portal/",
+          "note": "Personal savings portal."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "hanley-economic-building-society",
       "name": "Hanley Economic Building Society",
       "register": {
@@ -526,6 +617,12 @@
           "role": "login",
           "source": "https://www.firstdirect.com/ways-to-bank/online-banking/",
           "note": "first direct website and online banking. first direct is a division of HSBC UK Bank plc."
+        },
+        {
+          "host": "www7.marksandspencer.com",
+          "role": "login",
+          "source": "https://bank.marksandspencer.com/",
+          "note": "M&S Bank online banking; M&S Bank is a division of HSBC UK Bank plc: https://bank.marksandspencer.com/legal-information/website-terms-and-conditions/."
         }
       ],
       "mail_domains": [],
@@ -549,6 +646,25 @@
       ],
       "mail_domains": [],
       "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
+    },
+    {
+      "id": "kroo-bank",
+      "name": "Kroo Bank Ltd",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 953772",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "kroo.com",
+          "role": "website",
+          "source": "https://kroo.com/current-account/key-information"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The personal current account is managed in the app: https://production.kroo.com/documents/current-account-terms-and-conditions.html."
     },
     {
       "id": "leeds-building-society",
@@ -958,6 +1074,61 @@
       "mail_domains": []
     },
     {
+      "id": "onesavings-bank",
+      "name": "OneSavings Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 530504",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.kentreliance.co.uk",
+          "role": "website",
+          "source": "https://www.kentreliance.co.uk/"
+        },
+        {
+          "host": "online.kentreliance.co.uk",
+          "role": "login",
+          "source": "https://www.kentreliance.co.uk/login",
+          "note": "Kent Reliance login using a user identification number."
+        },
+        {
+          "host": "onlineservices.kentreliance.co.uk",
+          "role": "login",
+          "source": "https://www.kentreliance.co.uk/login",
+          "note": "Kent Reliance login using a username."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Kent Reliance is a trading name of OneSavings Bank plc."
+    },
+    {
+      "id": "paragon-bank",
+      "name": "Paragon Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 604551",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.paragonbank.co.uk",
+          "role": "website",
+          "source": "https://www.paragonbank.co.uk/savings"
+        },
+        {
+          "host": "online.paragonbank.co.uk",
+          "role": "login",
+          "source": "https://www.paragonbank.co.uk/savings",
+          "note": "Personal savings login."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "penrith-building-society",
       "name": "Penrith Building Society",
       "register": {
@@ -1126,6 +1297,30 @@
       "mail_domains": []
     },
     {
+      "id": "secure-trust-bank",
+      "name": "Secure Trust Bank Public Limited Company",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204550",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.securetrustbank.com",
+          "role": "website",
+          "source": "https://www.securetrustbank.com/savings/existing-customers/internet-banking"
+        },
+        {
+          "host": "onlinebanking.securetrustbank.com",
+          "role": "login",
+          "source": "https://www.securetrustbank.com/savings/existing-customers/internet-banking",
+          "note": "Savings internet banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "skipton-building-society",
       "name": "Skipton Building Society",
       "register": {
@@ -1244,6 +1439,25 @@
       "mail_domains": []
     },
     {
+      "id": "tandem-bank",
+      "name": "Tandem Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204479",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.tandem.co.uk",
+          "role": "website",
+          "source": "https://www.tandem.co.uk/about"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Savings accounts are app-only: https://www.tandem.co.uk/about."
+    },
+    {
       "id": "teachers-building-society",
       "name": "Teachers' Building Society",
       "register": {
@@ -1306,6 +1520,30 @@
           "host": "internetbanking.tsb.co.uk",
           "role": "login",
           "source": "https://www.tsb.co.uk/online-banking"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "united-trust-bank",
+      "name": "United Trust Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204463",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.utbank.co.uk",
+          "role": "website",
+          "source": "https://www.utbank.co.uk/deposits/personal/"
+        },
+        {
+          "host": "onlinebanking.utbankdeposits.co.uk",
+          "role": "login",
+          "source": "https://www.utbank.co.uk/deposits/online-banking/",
+          "note": "The online banking login link redirects from www.utbankdeposits.co.uk to this host."
         }
       ],
       "mail_domains": []
@@ -1405,6 +1643,30 @@
       ],
       "mail_domains": [],
       "notes": "Brands: Yorkshire Building Society, Chelsea Building Society and Norwich & Peterborough."
+    },
+    {
+      "id": "zopa-bank",
+      "name": "Zopa Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 800542",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.zopa.com",
+          "role": "website",
+          "source": "https://www.zopa.com/"
+        },
+        {
+          "host": "home.zopa.com",
+          "role": "login",
+          "source": "https://www.zopa.com/",
+          "note": "Savings accounts have limited website access; see https://www.zopa.com/help/article/the-app-isn-t-working-how-can-i-view-my-savings-and-withdraw-money."
+        }
+      ],
+      "mail_domains": []
     }
   ]
 }
