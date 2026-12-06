@@ -158,6 +158,9 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	dir := fs.String("orgs", "data/organisations", "directory of organisation files")
 	raw := fs.String("raw", "data/raw", "directory of raw results")
 	out := fs.String("out", "site", "output directory for the website")
+	buildCommit := fs.String("build-commit", "", "commit of the scoring and dashboard code")
+	orgCommit := fs.String("org-commit", "", "commit of the organisation list used for assessment")
+	rawCommit := fs.String("raw-commit", "", "commit of the raw history")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -173,7 +176,13 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	for _, r := range runs {
 		sums = append(sums, assess.Summarise(list, r.Run, r.Records))
 	}
-	if err := dashboard.Build(*out, sums, dashboard.Options{RepoURL: repoURL}); err != nil {
+	opt := dashboard.Options{
+		RepoURL: repoURL,
+		Build: assess.BuildSource{
+			Release: version, BuildCommit: *buildCommit, OrgListCommit: *orgCommit, RawCommit: *rawCommit,
+		},
+	}
+	if err := dashboard.Build(*out, sums, opt); err != nil {
 		return err
 	}
 	_, err = fmt.Fprintf(stdout, "built %s from %d runs\n", *out, len(runs))

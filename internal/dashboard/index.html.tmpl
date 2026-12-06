@@ -157,13 +157,23 @@ a { color: var(--l3); }
 <div class="scroll">
 <table>
 <thead><tr><th>Scan</th>{{range $i, $n := .Levels}}<th>Level {{$i}}</th>{{end}}<th>No level</th></tr></thead>
-<tbody>{{range .History}}<tr><td>{{.Date}} <span class="small">{{.RunID}}</span></td>{{range (index .Counts "all")}}<td class="num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
+<tbody>{{range .History}}<tr><td>{{.Date}} <a class="small" href="data/runs/{{.RunID}}.json">{{.RunID}}</a></td>{{range (index .Counts "all")}}<td class="num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
 </table>
 </div>
 {{end}}
 
 <h2>About this data</h2>
-<p>Every number here is derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/main/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/main/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>. Read the <a href="{{.Opt.RepoURL}}/blob/main/docs/CORRECTIONS.md">corrections and opt-out policy</a> and <a href="{{.Opt.RepoURL}}/blob/main/SECURITY.md">security and disclosure policy</a> before sharing sensitive information.</p>
+<dl class="small" style="overflow-wrap: anywhere">
+  {{with .Latest}}
+  <dt>Latest raw run</dt><dd>{{.RunID}} · <a href="data/runs/{{.RunID}}.json">Download assessed results</a></dd>
+  <dt>Scanner version</dt><dd>{{or .ScannerVersion "Unavailable"}}</dd>
+  <dt>Organisation register used to scan</dt><dd>{{or .ScanOrgListCommit "Unavailable"}}</dd>
+  {{end}}
+  {{with .Opt.Build.BuildCommit}}<dt>Scoring and dashboard build ({{$.Opt.Build.Release}})</dt><dd><a href="{{$.Opt.RepoURL}}/commit/{{.}}">{{.}}</a></dd>{{end}}
+  {{with .Opt.Build.OrgListCommit}}<dt>Organisation register used to score</dt><dd><a href="{{$.Opt.RepoURL}}/tree/{{.}}/data/organisations">{{.}}</a></dd>{{end}}
+  {{with .Opt.Build.RawCommit}}<dt>Raw history revision</dt><dd><a href="{{$.Opt.RepoURL}}/tree/{{.}}/data/raw">{{.}}</a></dd>{{end}}
+</dl>
+<p>Every number here is derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>. Read the <a href="{{.Opt.RepoURL}}/blob/main/docs/CORRECTIONS.md">corrections and opt-out policy</a> and <a href="{{.Opt.RepoURL}}/blob/main/SECURITY.md">security and disclosure policy</a> before sharing sensitive information.</p>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>

@@ -40,9 +40,10 @@ var SectorNames = map[string]string{
 
 var sectorOrder = []string{orgs.SectorBanks, orgs.SectorCentralGov, orgs.SectorNHSTrusts, "all"}
 
-// Options configure links shown on the page.
+// Options configure the published source information and links.
 type Options struct {
 	RepoURL string
+	Build   assess.BuildSource
 }
 
 type segment struct {
@@ -87,8 +88,12 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	p := page{Opt: opt, History: runs, Levels: assess.LevelNames}
+	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
+		return err
+	}
 	if len(runs) > 0 {
 		latest := runs[len(runs)-1]
+		latest.BuildSource = opt.Build
 		p.Latest = &latest
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
@@ -100,6 +105,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	for _, r := range runs {
+		r.BuildSource = opt.Build
 		for _, b := range bars(r) {
 			if b.Name == SectorNames["all"] {
 				p.HistoryBars = append(p.HistoryBars, historyBar{r.Date, r.RunID, b})
@@ -110,13 +116,17 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	type histRow struct {
+		assess.ScanSource
+		assess.BuildSource
 		RunID  string `json:"run_id"`
 		Date   string `json:"date"`
 		Counts [6]int `json:"level_counts_all"`
 	}
 	hist := make([]histRow, 0, len(runs))
 	for _, r := range runs {
-		hist = append(hist, histRow{RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"]})
+		hist = append(hist, histRow{
+			RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"], ScanSource: r.ScanSource, BuildSource: opt.Build,
+		})
 	}
 	if err := writeJSON(filepath.Join(outDir, "data", "history.json"), hist); err != nil {
 		return err
@@ -297,6 +307,7 @@ func writeCSV(path string, s assess.RunSummary) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
 	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed"}}
+	rows[0] = append(rows[0], "scanner_version", "scan_org_list_commit", "release", "build_commit", "org_list_commit", "raw_commit")
 	for _, o := range s.Orgs {
 		c := o.Coverage
 		level := ""
@@ -304,6 +315,8 @@ func writeCSV(path string, s assess.RunSummary) error {
 			level = strconv.Itoa(*o.Level)
 		}
 		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb)})
+		rows[len(rows)-1] = append(rows[len(rows)-1],
+			s.ScannerVersion, s.ScanOrgListCommit, s.Release, s.BuildCommit, s.OrgListCommit, s.RawCommit)
 	}
 	if err := w.WriteAll(rows); err != nil {
 		return err

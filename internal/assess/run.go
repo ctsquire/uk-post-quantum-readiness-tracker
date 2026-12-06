@@ -11,8 +11,25 @@ import (
 // LevelUnknown is the bucket index used for "no level" in counts.
 const LevelUnknown = 5
 
+// BuildSource identifies the inputs used to assess raw observations.
+type BuildSource struct {
+	Release       string `json:"release,omitempty"`
+	BuildCommit   string `json:"build_commit,omitempty"`
+	OrgListCommit string `json:"org_list_commit,omitempty"`
+	RawCommit     string `json:"raw_commit,omitempty"`
+}
+
+// ScanSource is the provenance stored with an individual raw run. Older runs
+// can lack an organisation list revision.
+type ScanSource struct {
+	ScannerVersion    string `json:"scanner_version,omitempty"`
+	ScanOrgListCommit string `json:"scan_org_list_commit,omitempty"`
+}
+
 // RunSummary is everything derived from one stored run.
 type RunSummary struct {
+	ScanSource
+	BuildSource
 	RunID   string            `json:"run_id"`
 	Date    string            `json:"date"`
 	Vantage string            `json:"vantage"`
@@ -40,7 +57,8 @@ type EdgeStats struct {
 // come out as unknown, never as "not ready".
 func Summarise(list []orgs.Organisation, run result.Run, records []result.Record) RunSummary {
 	s := RunSummary{
-		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
+		ScanSource: ScanSource{ScannerVersion: run.ScannerVersion, ScanOrgListCommit: run.OrgListCommit},
+		RunID:      run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
 		Vantage: run.Vantage, Port25: run.Port25, Counts: map[string][6]int{},
 	}
 	for _, o := range list {
