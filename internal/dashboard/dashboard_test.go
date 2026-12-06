@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -74,6 +75,46 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 	}
 }
 
+func TestOrganisationDisclosures(t *testing.T) {
+	two, zero := 2, 0
+	run := assess.RunSummary{RunID: "2026-12-06T133651Z"}
+	cases := []struct {
+		id, name string
+		level    *int
+		atLeast  bool
+		want     string
+	}{
+		{"allica", "Allica Bank Limited", &two, false, "level 2"},
+		{"atom", "Atom Bank PLC", &two, false, "level 2"},
+		{"minimum", "Minimum", &two, true, "at least level 2"},
+		{"zero", "Zero", &zero, false, "level 0"},
+		{"unknown", "Unknown", nil, false, "no level"},
+	}
+	for _, tc := range cases {
+		run.Orgs = append(run.Orgs, assess.Org{ID: tc.id, Name: tc.name, Level: tc.level, AtLeast: tc.atLeast})
+	}
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	index, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(index)
+	for _, tc := range cases {
+		for _, want := range []string{
+			`<th scope="row"><strong><a href="org/` + tc.id + `.html">` + tc.name + `</a>`,
+			`<details><summary>Why ` + tc.name + ` has ` + tc.want + `, and each address checked</summary>`,
+			`<table aria-label="Addresses checked for ` + tc.name + ` in run ` + run.RunID + `">`,
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("index missing %q", want)
+			}
+		}
+	}
+}
+
 func TestHistoryPagesAndCSV(t *testing.T) {
 	o := assess.Org{ID: "example", Name: `  <script>bad</script>, "Trust"`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
 	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
@@ -122,54 +163,64 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	}
 }
 
-func TestCSVLiteralText(t *testing.T) {
-	level := 2
-	org := assess.Org{ID: "example", Name: " \t=1+1, \"example\"", Sector: "@sector", Level: &level, AtLeast: true}
-	org.Coverage.CertKeys = []string{"+key", "other"}
-	run := assess.RunSummary{
-		RunID: "2026-12-01T030000Z", Date: "-date", Orgs: []assess.Org{org},
-		ScanSource:  assess.ScanSource{ScannerVersion: "\u00a0@scanner", ScanOrgListCommit: "=revision"},
-		BuildSource: assess.BuildSource{Release: "+release", BuildCommit: "-build", OrgListCommit: "@list", RawCommit: "\n=raw"},
+func TestOrganisationLinkShowsLatestAssessmentFirst(t *testing.T) {
+	run := func(id, date, reason string, level *int) assess.RunSummary {
+		return assess.RunSummary{RunID: id, Date: date, Orgs: []assess.Org{{
+			ID: "example", Name: "Example Trust", Level: level, Reasons: []string{reason},
+		}}}
 	}
-	dir := t.TempDir()
-	if err := Build(dir, []assess.RunSummary{run}, Options{Build: run.BuildSource}); err != nil {
-		t.Fatal(err)
+	runs := []assess.RunSummary{
+		run("2026-12-04T090000Z", "2026-12-04", "No measurements available.", nil),
+		run("2026-12-06T090000Z", "2026-12-06", "The connection timed out.", nil),
+		run("2026-12-06T133651Z", "2026-12-06", "The website accepted a post-quantum connection.", new(2)),
 	}
-	read := func(path string) []byte {
-		t.Helper()
-		b, err := os.ReadFile(filepath.Join(dir, "data", path))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return b
-	}
-	rows, err := csv.NewReader(strings.NewReader(string(read("latest.csv")))).ReadAll()
-	if err != nil || len(rows) != 2 {
-		t.Fatalf("CSV rows = %v, error = %v", rows, err)
-	}
-	cells := map[string]string{}
-	for i, header := range rows[0] {
-		cells[header] = rows[1][i]
-	}
-	for field, want := range map[string]string{
-		"run_id": run.RunID, "date": "'-date", "id": "example", "name": "'" + org.Name,
-		"sector": "'@sector", "cert_keys": "'+key; other", "scanner_version": "'\u00a0@scanner",
-		"scan_org_list_commit": "'=revision", "release": "'+release", "build_commit": "'-build",
-		"org_list_commit": "'@list", "raw_commit": "'\n=raw", "level": "2", "at_least": "true",
-		"has_api_listed": "false",
-	} {
-		if cells[field] != want {
-			t.Errorf("%s = %q, want %q", field, cells[field], want)
-		}
-	}
-	for _, path := range []string{"latest.json", "runs/" + run.RunID + ".json"} {
-		var got assess.RunSummary
-		if err := json.Unmarshal(read(path), &got); err != nil {
-			t.Fatal(err)
-		}
-		if !reflect.DeepEqual(got, run) {
-			t.Errorf("%s did not preserve the run: %+v", path, got)
-		}
+	for name, history := range map[string][]assess.RunSummary{"multiple": runs, "single": runs[2:]} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := Build(dir, history, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			read := func(path string) string {
+				t.Helper()
+				b, err := os.ReadFile(filepath.Join(dir, path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return string(b)
+			}
+			index := read("index.html")
+			latest := history[len(history)-1]
+			for _, want := range []string{"Latest raw run</dt><dd>" + latest.RunID, ">2</span>", "<li>" + latest.Orgs[0].Reasons[0] + "</li>"} {
+				if !strings.Contains(index, want) {
+					t.Errorf("dashboard missing %q", want)
+				}
+			}
+			link := regexp.MustCompile(`<a href="([^"]+)">Example Trust</a>`).FindStringSubmatch(index)
+			if link == nil {
+				t.Fatal("dashboard missing organisation link")
+			}
+			var rows []string
+			for row := range strings.SplitSeq(read(link[1]), "<tr>") {
+				if strings.Contains(row, `class="lv"`) {
+					rows = append(rows, row)
+				}
+			}
+			if len(rows) != len(history) {
+				t.Fatalf("found %d assessment rows, want %d", len(rows), len(history))
+			}
+			for i, row := range rows {
+				want := history[len(history)-1-i]
+				level := "No level"
+				if want.Orgs[0].Level != nil {
+					level = "2"
+				}
+				for _, field := range []string{">" + want.Date + "<", want.RunID, ">" + level + ":", "<li>" + want.Orgs[0].Reasons[0] + "</li>"} {
+					if !strings.Contains(row, field) {
+						t.Errorf("assessment row %d missing %q", i+1, field)
+					}
+				}
+			}
+		})
 	}
 }
 
@@ -276,5 +327,56 @@ func TestRejectUnsafeRunID(t *testing.T) {
 	}
 	if files, err := os.ReadDir(site); err != nil || len(files) != 0 {
 		t.Fatalf("failed render left outputs: %v, %v", files, err)
+	}
+}
+
+func TestCSVLiteralText(t *testing.T) {
+	level := 2
+	org := assess.Org{ID: "example", Name: " \t=1+1, \"example\"", Sector: "@sector", Level: &level, AtLeast: true}
+	org.Coverage.CertKeys = []string{"+key", "other"}
+	run := assess.RunSummary{
+		RunID: "2026-12-01T030000Z", Date: "-date", Orgs: []assess.Org{org},
+		ScanSource:  assess.ScanSource{ScannerVersion: "\u00a0@scanner", ScanOrgListCommit: "=revision"},
+		BuildSource: assess.BuildSource{Release: "+release", BuildCommit: "-build", OrgListCommit: "@list", RawCommit: "\n=raw"},
+	}
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{Build: run.BuildSource}); err != nil {
+		t.Fatal(err)
+	}
+	read := func(path string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join(dir, "data", path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	rows, err := csv.NewReader(strings.NewReader(string(read("latest.csv")))).ReadAll()
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("CSV rows = %v, error = %v", rows, err)
+	}
+	cells := map[string]string{}
+	for i, header := range rows[0] {
+		cells[header] = rows[1][i]
+	}
+	for field, want := range map[string]string{
+		"run_id": run.RunID, "date": "'-date", "id": "example", "name": "'" + org.Name,
+		"sector": "'@sector", "cert_keys": "'+key; other", "scanner_version": "'\u00a0@scanner",
+		"scan_org_list_commit": "'=revision", "release": "'+release", "build_commit": "'-build",
+		"org_list_commit": "'@list", "raw_commit": "'\n=raw", "level": "2", "at_least": "true",
+		"has_api_listed": "false",
+	} {
+		if cells[field] != want {
+			t.Errorf("%s = %q, want %q", field, cells[field], want)
+		}
+	}
+	for _, path := range []string{"latest.json", "runs/" + run.RunID + ".json"} {
+		var got assess.RunSummary
+		if err := json.Unmarshal(read(path), &got); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, run) {
+			t.Errorf("%s did not preserve the run: %+v", path, got)
+		}
 	}
 }
