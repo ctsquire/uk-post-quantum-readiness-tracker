@@ -13,20 +13,21 @@ import (
 
 // These phrases are both the wire values and the labels shown to readers.
 const (
-	Timeout    = "connection timed out"
-	Cancelled  = "operation cancelled"
-	Refused    = "connection refused"
-	Reset      = "connection reset"
-	Closed     = "connection closed"
-	DNS        = "DNS lookup failed"
-	NoAddress  = "no address available"
-	NoMX       = "no MX records"
-	Port25     = "port 25 is blocked where this scan ran"
-	Connect    = "could not connect"
-	HTTP       = "HTTP request failed"
-	SMTP       = "SMTP greeting or negotiation failed"
-	NoSTARTTLS = "server does not offer STARTTLS"
-	Alert      = "TLS alert"
+	Timeout         = "connection timed out"
+	Cancelled       = "operation cancelled"
+	Refused         = "connection refused"
+	Reset           = "connection reset"
+	Closed          = "connection closed"
+	DNS             = "DNS lookup failed"
+	NoAddress       = "no address available"
+	NoPublicAddress = "no eligible public IP address"
+	NoMX            = "no MX records"
+	Port25          = "port 25 is blocked where this scan ran"
+	Connect         = "could not connect"
+	HTTP            = "HTTP request failed"
+	SMTP            = "SMTP greeting or negotiation failed"
+	NoSTARTTLS      = "server does not offer STARTTLS"
+	Alert           = "TLS alert"
 	// Older readers recognise this wording as an explicit version refusal.
 	Version       = "server selected unsupported protocol version"
 	Negotiation   = "TLS negotiation refused"
@@ -68,7 +69,7 @@ func FromError(err error, fallback string) string {
 // phrases leave this function, even when a historic message includes a URL.
 func ForDisplay(message, fallback string) string {
 	switch message {
-	case Timeout, Cancelled, Refused, Reset, Closed, DNS, NoAddress, NoMX, Port25,
+	case Timeout, Cancelled, Refused, Reset, Closed, DNS, NoAddress, NoPublicAddress, NoMX, Port25,
 		Connect, HTTP, SMTP, NoSTARTTLS, Alert, Version, Negotiation, Handshake, NonTLS, NetworkRecord,
 		ErrSMTPLineLimit.Error(), ErrSMTPReplyLimit.Error():
 		return message

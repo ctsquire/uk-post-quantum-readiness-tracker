@@ -27,6 +27,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/bankreview"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/dashboard"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/netinfo"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
@@ -223,13 +224,13 @@ func cmdDiscover(ctx context.Context, args []string, stdout io.Writer) error {
 	if *host == "" {
 		return errors.New("-host is required")
 	}
-	addrs, err := net.DefaultResolver.LookupHost(ctx, *host)
-	if err != nil || len(addrs) == 0 {
-		return fmt.Errorf("resolve %s: %w", *host, err)
+	dns := netinfo.Resolve(ctx, net.DefaultResolver, *host)
+	if dns.Probed == "" {
+		return fmt.Errorf("resolve %s: %s", *host, dns.Error)
 	}
 	f := &probe.HTTPFetcher{Dialer: &net.Dialer{}, Timeout: 15 * time.Second,
 		UserAgent: fmt.Sprintf(userAgent, version), MaxBody: 2 << 20}
-	h, page := f.Fetch(ctx, *host, addrs[0], 443)
+	h, page := f.Fetch(ctx, *host, dns.Probed, 443)
 	if h.Error != "" {
 		return errors.New(h.Error)
 	}

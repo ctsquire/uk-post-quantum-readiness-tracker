@@ -36,7 +36,7 @@ This rule is only for companies in one corporate group. For public bodies, treat
 
 Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
-For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
+For websites and mail exchangers, we use the first public IPv4 address returned by DNS, or the first public IPv6 address if there is no eligible IPv4 address. We treat IPv4-mapped addresses as IPv4 and exclude private, local and special-purpose address space. The network-owner lookup and every connection to that host use the selected address for the run. If no address qualifies, the probes are skipped and readiness remains unknown.
 
 ## 2. The probes
 
@@ -193,7 +193,7 @@ Connection diagnostics use the existing `error` string on DNS, network ownership
 | Stage | Possible reasons |
 |---|---|
 | Transport | `connection timed out`, `operation cancelled`, `connection refused`, `connection reset`, `connection closed`, `could not connect` |
-| Lookup or skipped probe | `DNS lookup failed`, `network ownership record unavailable`, `no address available`, `no MX records`, `port 25 is blocked where this scan ran` |
+| Lookup or skipped probe | `DNS lookup failed`, `network ownership record unavailable`, `no address available`, `no eligible public IP address`, `no MX records`, `port 25 is blocked where this scan ran` |
 | Web or mail conversation | `HTTP request failed`, `SMTP greeting or negotiation failed`, `server does not offer STARTTLS`, `SMTP reply line exceeds 512 bytes`, `SMTP reply exceeds 16 KiB` |
 | TLS | `TLS alert`, `server selected unsupported protocol version`, `TLS negotiation refused`, `invalid TLS record`, `TLS handshake failed` |
 
