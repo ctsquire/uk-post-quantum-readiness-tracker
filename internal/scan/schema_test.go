@@ -1,6 +1,8 @@
 package scan
 
 import (
+	"compress/gzip"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -77,7 +79,17 @@ func TestAlertSurvivesWriteAndRead(t *testing.T) {
 	if got := runs[0].Records[0].Probes[0].Alert; got != "handshake_failure" {
 		t.Fatalf("alert = %q after round trip", got)
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "2026", run.RunID+".jsonl"))
+	f, err := os.Open(filepath.Join(dir, "2026", run.RunID+".jsonl.gz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = gz.Close() }()
+	b, err := io.ReadAll(gz)
 	if err != nil {
 		t.Fatal(err)
 	}
