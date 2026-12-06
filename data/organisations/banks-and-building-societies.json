@@ -52,6 +52,30 @@
       "mail_domains": []
     },
     {
+      "id": "al-rayan-bank",
+      "name": "Al Rayan Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 229148",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.alrayanbank.co.uk",
+          "role": "website",
+          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account"
+        },
+        {
+          "host": "digital.alrayanbank.co.uk",
+          "role": "login",
+          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "atom-bank",
       "name": "Atom Bank PLC",
       "register": {
@@ -239,6 +263,31 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "charter-court-financial-services",
+      "name": "Charter Court Financial Services Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 494549",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.chartersavingsbank.co.uk",
+          "role": "website",
+          "source": "https://www.chartersavingsbank.co.uk/"
+        },
+        {
+          "host": "online.chartersavingsbank.co.uk",
+          "role": "login",
+          "source": "https://www.chartersavingsbank.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Charter Savings Bank is a trading name of Charter Court Financial Services Limited: https://www.chartersavingsbank.co.uk/legal/trust-account-privacy-notice."
     },
     {
       "id": "chorley-building-society",
@@ -626,7 +675,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "HSBC UK personal online banking starts on www.hsbc.co.uk itself, so it has no separate login host. Brands: HSBC UK and first direct. M&S Bank is also a trading name of HSBC UK Bank plc and is not yet listed."
+      "notes": "HSBC UK personal online banking starts on www.hsbc.co.uk itself, so it has no separate login host. Brands: HSBC UK, first direct and M&S Bank."
     },
     {
       "id": "jp-morgan-europe-chase",
@@ -646,6 +695,54 @@
       ],
       "mail_domains": [],
       "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
+    },
+    {
+      "id": "investec-bank",
+      "name": "Investec Bank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 172330",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.investec.com",
+          "role": "website",
+          "source": "https://www.investec.com/en_gb/help/individuals/investec-online/help-with-logging-in.html"
+        },
+        {
+          "host": "savings.secure.investec.com",
+          "role": "login",
+          "source": "https://www.investec.com/en_gb/help/individuals/investec-online/help-with-logging-in.html",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "julian-hodge-bank",
+      "name": "Julian Hodge Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204439",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "hodgebank.co.uk",
+          "role": "website",
+          "source": "https://hodgebank.co.uk/savings/online-banking/"
+        },
+        {
+          "host": "mysavings.hodgebank.co.uk",
+          "role": "login",
+          "source": "https://hodgebank.co.uk/savings/online-banking/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
     },
     {
       "id": "kroo-bank",
@@ -1228,6 +1325,30 @@
       "notes": "Part of NatWest Group."
     },
     {
+      "id": "rci-bank-uk",
+      "name": "RCI Bank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 815220",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.rcibank.co.uk",
+          "role": "website",
+          "source": "https://www.rcibank.co.uk/"
+        },
+        {
+          "host": "secure.rcibank.co.uk",
+          "role": "login",
+          "source": "https://www.rcibank.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "saffron-building-society",
       "name": "Saffron Building Society",
       "register": {
@@ -1316,6 +1437,30 @@
           "role": "login",
           "source": "https://www.securetrustbank.com/savings/existing-customers/internet-banking",
           "note": "Savings internet banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "shawbrook-bank",
+      "name": "Shawbrook Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204574",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.shawbrook.co.uk",
+          "role": "website",
+          "source": "https://www.shawbrook.co.uk/log-in/"
+        },
+        {
+          "host": "login.savings.shawbrook.co.uk",
+          "role": "login",
+          "source": "https://www.shawbrook.co.uk/log-in/",
+          "note": "Personal savings online banking."
         }
       ],
       "mail_domains": []
@@ -1500,6 +1645,30 @@
       ],
       "mail_domains": [],
       "notes": "App-only: the society's savings FAQs (https://www.thetipton.co.uk/savings/savings-faqs/) say \"We do not currently have the facility for you to access your savings account online\"; accounts are reached through its app."
+    },
+    {
+      "id": "triodos-bank-uk",
+      "name": "Triodos Bank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 817008",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.triodos.co.uk",
+          "role": "website",
+          "source": "https://www.triodos.co.uk/"
+        },
+        {
+          "host": "banking.triodos.co.uk",
+          "role": "login",
+          "source": "https://www.triodos.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
     },
     {
       "id": "tsb-bank",
