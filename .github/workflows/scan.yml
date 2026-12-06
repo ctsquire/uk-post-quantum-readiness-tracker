@@ -54,6 +54,9 @@ jobs:
         if: steps.production.outputs.revision != ''
         working-directory: source
         run: go run ./cmd/pqtracker validate -orgs ../data/organisations
+      - name: Prepare inventory for collection
+        if: steps.production.outputs.revision != ''
+        run: python3 scripts/prepare_scan_inventory.py data/organisations "$RUNNER_TEMP/scan-orgs"
       - name: Prepare the scan-results branch
         if: steps.production.outputs.revision != '' && inputs.only == ''
         run: |
@@ -83,7 +86,7 @@ jobs:
           args=(-concurrency 8 -gap 1s -timeout 10s -retries 1)
           if [ -n "$ONLY" ]; then out="$RUNNER_TEMP/raw"; args+=(-only "$ONLY"); fi
           go run -ldflags "-X main.version=$TAG+$REVISION" ./cmd/pqtracker scan \
-            -orgs ../data/organisations -org-commit "$INVENTORY" -out "$out" "${args[@]}"
+            -orgs "$RUNNER_TEMP/scan-orgs" -org-commit "$INVENTORY" -out "$out" "${args[@]}"
       - name: Commit raw results to scan-results
         id: store
         if: steps.production.outputs.revision != '' && inputs.only == ''
