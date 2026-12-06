@@ -8,8 +8,6 @@ The December PRA table contains 145 UK-incorporated firms. Each was matched by F
 | --- | --- |
 | Melli Bank plc (207380) | Its [AML statement](https://www.mellibank.com/File/DownloadComplianceFiles?filename=AMLandCFTStatementofMelliBankPlc.pdf) mentions personal customers but does not establish a current public deposit offering. |
 | Persia International Bank Plc (208020) | [2025 accounts](https://find-and-update.company-information.service.gov.uk/company/04218020/filing-history/MzQ3OTMzNTI0NWFkaXF6a2N4/document) describe mainly commercial banking, without resolving public personal account availability. |
-| Philippine National Bank (Europe) Plc (204532) | Its [account-opening page](https://www.pnb.com.ph/card/pnb-europe-video-conference) needs confirmation of the deposit-holding entity; do not attribute a Philippine parent account to the UK firm. |
-| TD Bank Europe Limited (165556) | [Notice](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/tdbel-privacy-notice.pdf) concerns the separate TD N.V. retail closure, and does not settle TD Bank Europe's current activities. |
 
 The following included entries also have source or access gaps: Bank of Ceylon (general deposit login), BPI Europe (direct login), FCMB (conflicting online-banking statements), HBL (new login host), Methodist Chapel Aid (online access), National Bank of Egypt UK (direct login), and Reliance (login host). Brown Shipley, Morgan Stanley and NBE UK have third-party evidence of a public Raisin offer but a current bank-owned page for that specific offer was not found. Third-party platform login sources identify the platform, while the bank relationship is sourced separately in the organisation notes. Check these gaps before treating the host inventory as exhaustive.
 
@@ -37,3 +35,6 @@ The following firms are excluded on the available evidence of private wealth res
 | Standard Chartered Bank (114276) | [Private-banking terms](https://www.sc.com/en/uploads/sites/66/content/docs/pvb-uk-guide-to-our-terms-and-conditions.pdf) identify a Jersey booking centre; check for another qualifying offer by this entity. |
 | Unity Trust Bank Plc (204570) | Its [eligibility page](https://www.unity.co.uk/help/understanding-our-eligibility-criteria/) describes organisational accounts; confirm whether any personal savings product exists. |
 | VTB Capital plc (144003) | The [firm](https://vtbcplc.com/) says it is in administration. Confirm whether any public personal deposit offer remains. |
+| TD Bank Europe Limited (165556) | Excluded: [TD’s 2024 group disclosure](https://www.sec.gov/Archives/edgar/data/947263/000110465925020238/tm252651d1_ex99-6.htm) says its principal strategic purpose is holding liquid assets for the North American group, rather than describing a public retail banking operation. |
+
+Philippine National Bank (Europe) is provisionally included: its [group account-opening page](https://www.pnb.com.ph/card/pnb-europe-video-conference) describes a deposit account with PNB Europe, but confirmation of the booking entity and a personal deposit login remains advisable because the page also describes Philippine remittance arrangements.

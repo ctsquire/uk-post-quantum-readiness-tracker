@@ -2402,6 +2402,25 @@
       "notes": "Personal deposits managed through Raisin and Flagstone, as described on the bank savings page."
     },
     {
+      "id": "philippine-national-bank-europe",
+      "name": "Philippine National Bank (Europe) Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204532",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.pnb.com.ph",
+          "role": "website",
+          "source": "https://www.pnb.com.ph/card/pnb-europe-video-conference"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The group describes a deposit account with PNB Europe for UK-resident Filipinos and former Filipinos. Confirm the booking entity in the account-opening kit because the page also discusses remittances to the Philippines; no personal deposit login host was verified."
+    },
+    {
       "id": "principality-building-society",
       "name": "Principality Building Society",
       "register": {
@@ -3381,16 +3400,10 @@
           "host": "savings.zenith-bank.co.uk",
           "role": "website",
           "source": "https://savings.zenith-bank.co.uk/faqs"
-        },
-        {
-          "host": "ibank.zenith-bank.co.uk",
-          "role": "login",
-          "source": "https://www.zenith-bank.co.uk/",
-          "note": "Personal online banking."
         }
       ],
       "mail_domains": [],
-      "notes": "Deposit accounts have no online account access, according to the savings FAQ; the separate personal internet banking link is on the main bank site. Savings rates are under review: https://savings.zenith-bank.co.uk/."
+      "notes": "The savings FAQ says personal deposit accounts have no online account access: https://savings.zenith-bank.co.uk/faqs. Rates are under review: https://savings.zenith-bank.co.uk/. The main site describes internet banking for corporate functions, so its login is not attributed to personal deposits."
     },
     {
       "id": "zopa-bank",
