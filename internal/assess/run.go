@@ -14,14 +14,16 @@ const LevelUnknown = 5
 
 // RunSummary is everything derived from one stored run.
 type RunSummary struct {
-	RunID      string            `json:"run_id"`
-	FinishedAt time.Time         `json:"finished_at,omitzero"`
-	Date       string            `json:"date"`
-	Vantage    string            `json:"vantage"`
-	Port25     result.Port25     `json:"port25"`
-	Orgs       []Org             `json:"organisations"`
-	Counts     map[string][6]int `json:"level_counts"` // sector -> counts for levels 0-4 and unknown; "all" for everything
-	Edge       EdgeStats         `json:"web_hosts"`
+	RunID   string            `json:"run_id"`
+	Date    string            `json:"date"`
+	Vantage string            `json:"vantage"`
+	Port25  result.Port25     `json:"port25"`
+	Orgs    []Org             `json:"organisations"`
+	Counts  map[string][6]int `json:"level_counts"` // sector -> counts for levels 0-4 and unknown; "all" for everything
+	Edge    EdgeStats         `json:"web_hosts"`
+
+	// FinishedAt is the completion time recorded by the scanner.
+	FinishedAt time.Time `json:"finished_at,omitzero"`
 }
 
 // EdgeStats is the headline "where does post-quantum come from" split,
@@ -43,8 +45,9 @@ type EdgeStats struct {
 func Summarise(list []orgs.Organisation, run result.Run, records []result.Record) RunSummary {
 	s := RunSummary{
 		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
+		Vantage: run.Vantage, Port25: run.Port25, Counts: map[string][6]int{},
+
 		FinishedAt: run.FinishedAt.UTC(),
-		Vantage:    run.Vantage, Port25: run.Port25, Counts: map[string][6]int{},
 	}
 	for _, o := range list {
 		a := ForOrg(o, records)
