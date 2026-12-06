@@ -281,6 +281,30 @@
       "mail_domains": []
     },
     {
+      "id": "birmingham-bank",
+      "name": "Birmingham Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204478",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.birminghambank.com",
+          "role": "website",
+          "source": "https://www.birminghambank.com/savings/"
+        },
+        {
+          "host": "online.app.birminghambank.com",
+          "role": "login",
+          "source": "https://www.birminghambank.com/savings/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "buckinghamshire-building-society",
       "name": "Buckinghamshire Building Society",
       "register": {
@@ -517,6 +541,36 @@
           "host": "banking.cumberland.co.uk",
           "role": "login",
           "source": "https://www.cumberland.co.uk/"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "cynergy-bank",
+      "name": "Cynergy Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 575105",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.cynergybank.co.uk",
+          "role": "website",
+          "source": "https://www.cynergybank.co.uk/support/online-banking"
+        },
+        {
+          "host": "onlinebanking.cynergybank.co.uk",
+          "role": "login",
+          "source": "https://www.cynergybank.co.uk/support/online-banking",
+          "note": "Personal savings online banking."
+        },
+        {
+          "host": "onlinebank.cynergybank.co.uk",
+          "role": "login",
+          "source": "https://www.cynergybank.co.uk/support/online-banking",
+          "note": "Online banking login linked from the bank support page."
         }
       ],
       "mail_domains": []
@@ -1486,6 +1540,36 @@
       "notes": "Kent Reliance is a trading name of OneSavings Bank plc."
     },
     {
+      "id": "oxbury-bank",
+      "name": "Oxbury Bank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 834822",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.oxbury.com",
+          "role": "website",
+          "source": "https://www.oxbury.com/savings-accounts/personal-savings"
+        },
+        {
+          "host": "accounts.oxburybank.co.uk",
+          "role": "login",
+          "source": "https://www.oxbury.com/savings-accounts/personal-savings",
+          "note": "Personal savings online banking."
+        },
+        {
+          "host": "auth.oxburybank.co.uk",
+          "role": "login",
+          "source": "https://www.oxbury.com/savings-accounts/personal-savings",
+          "note": "Existing customer online banking login."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "paragon-bank",
       "name": "Paragon Bank Plc",
       "register": {
@@ -1894,6 +1978,30 @@
       ],
       "mail_domains": [],
       "notes": "The bank provides personal current and savings accounts: https://sbiuk.statebank/instant-access-savings-account."
+    },
+    {
+      "id": "streambank",
+      "name": "StreamBank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 954876",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "streambank.co.uk",
+          "role": "website",
+          "source": "https://streambank.co.uk/"
+        },
+        {
+          "host": "online.streambank.co.uk",
+          "role": "login",
+          "source": "https://streambank.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
     },
     {
       "id": "suffolk-building-society",
