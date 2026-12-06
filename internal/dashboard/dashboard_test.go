@@ -74,6 +74,46 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 	}
 }
 
+func TestOrganisationDisclosures(t *testing.T) {
+	two, zero := 2, 0
+	run := assess.RunSummary{RunID: "2026-12-06T133651Z"}
+	cases := []struct {
+		id, name string
+		level    *int
+		atLeast  bool
+		want     string
+	}{
+		{"allica", "Allica Bank Limited", &two, false, "level 2"},
+		{"atom", "Atom Bank PLC", &two, false, "level 2"},
+		{"minimum", "Minimum", &two, true, "at least level 2"},
+		{"zero", "Zero", &zero, false, "level 0"},
+		{"unknown", "Unknown", nil, false, "no level"},
+	}
+	for _, tc := range cases {
+		run.Orgs = append(run.Orgs, assess.Org{ID: tc.id, Name: tc.name, Level: tc.level, AtLeast: tc.atLeast})
+	}
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	index, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(index)
+	for _, tc := range cases {
+		for _, want := range []string{
+			`<th scope="row"><strong><a href="org/` + tc.id + `.html">` + tc.name + `</a>`,
+			`<details><summary>Why ` + tc.name + ` has ` + tc.want + `, and each address checked</summary>`,
+			`<table aria-label="Addresses checked for ` + tc.name + ` in run ` + run.RunID + `">`,
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("index missing %q", want)
+			}
+		}
+	}
+}
+
 func TestHistoryPagesAndCSV(t *testing.T) {
 	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
 	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
