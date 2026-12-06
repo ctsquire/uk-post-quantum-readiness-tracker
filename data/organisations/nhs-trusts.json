@@ -282,7 +282,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RMC"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "boltonft.nhs.uk",
+          "source": "https://www.boltonft.nhs.uk/contact-us/media-enquiries/"
+        }
+      ]
     },
     {
       "id": "bradford-teaching-hospitals-nhs-foundation-trust",
@@ -300,7 +305,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RAE"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "bthft.nhs.uk",
+          "source": "https://www.bradfordhospitals.nhs.uk/our-people/volunteering/"
+        }
+      ]
     },
     {
       "id": "bristol-nhs-foundation-trust",
@@ -319,7 +329,16 @@
           "note": "The ODS record has no website. Formed on 1 July 2026 from North Bristol NHS Trust and University Hospitals Bristol and Weston; the North Bristol site links to the new trust's site."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nbt.nhs.uk",
+          "source": "https://www.bristolft.nhs.uk/accessibility-statement"
+        },
+        {
+          "domain": "uhbw.nhs.uk",
+          "source": "https://www.bristolft.nhs.uk/accessibility-statement"
+        }
+      ]
     },
     {
       "id": "buckinghamshire-healthcare-nhs-trust",
