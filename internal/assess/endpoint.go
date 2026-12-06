@@ -190,6 +190,13 @@ func ForEndpoint(r result.Record) Endpoint {
 }
 
 func mailEncryption(r result.Record) tri.State {
+	// SMTP describes only the first conversation. An accepted TLS probe
+	// shows STARTTLS worked, even if that first greeting failed.
+	for _, p := range r.Probes {
+		if p.Outcome == result.OutcomeAccepted {
+			return tri.Yes
+		}
+	}
 	if r.SMTP == nil {
 		return tri.Unknown
 	}

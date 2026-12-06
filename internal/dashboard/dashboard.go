@@ -100,8 +100,7 @@ type orgPage struct {
 	Scans []orgScan
 }
 
-// Build writes index.html and JSON data files into outDir.
-func Build(outDir string, runs []assess.RunSummary, opt Options) error {
+func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
@@ -127,6 +126,9 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	for _, r := range runs {
+		if !validRunID(r.RunID) {
+			return fmt.Errorf("invalid run id %q", r.RunID)
+		}
 		r.BuildSource = opt.Build
 		for _, b := range bars(r) {
 			if b.Name == SectorNames["all"] {
