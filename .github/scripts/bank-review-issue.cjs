@@ -1,4 +1,5 @@
 const { createHash } = require('node:crypto');
+const { managedIssues } = require('./review-issues.cjs');
 
 const start = '<!-- pqtracker:bank-review:start -->';
 const end = '<!-- pqtracker:bank-review:end -->';
@@ -58,9 +59,8 @@ module.exports = async function sync(github, repo, report, run) {
     '', end,
   ].join('\n');
 
-  const issues = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'all', per_page: 100 });
-  const matches = issues.filter(issue => !issue.pull_request && issue.user?.login === 'github-actions[bot]'
-    && (issue.body?.includes(start) || issue.body?.includes(end)));
+  const issues = await managedIssues(github, repo);
+  const matches = issues.filter(issue => issue.body?.includes(start) || issue.body?.includes(end));
   if (matches.length > 1) throw new Error('Multiple bank register review issues have the managed marker');
   const [issue] = matches;
   if (!issue) {

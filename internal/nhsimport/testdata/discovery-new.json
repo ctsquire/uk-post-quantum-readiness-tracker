@@ -1,0 +1,32 @@
+[
+  {
+    "id": "bristol-nhs-foundation-trust",
+    "name": "Bristol NHS Foundation Trust",
+    "register": {
+      "name": "NHS Organisation Data Service",
+      "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RA7",
+      "identifier": "ODS RA7",
+      "checked": "2026-12-05"
+    },
+    "endpoints": [],
+    "mail_domains": []
+  },
+  {
+    "id": "example-valley-nhs-trust",
+    "name": "Example Valley NHS Trust",
+    "register": {
+      "name": "NHS Organisation Data Service",
+      "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/T01",
+      "identifier": "ODS T01",
+      "checked": "2026-12-05"
+    },
+    "endpoints": [
+      {
+        "host": "valley.example.org",
+        "role": "website",
+        "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/T01"
+      }
+    ],
+    "mail_domains": []
+  }
+]
