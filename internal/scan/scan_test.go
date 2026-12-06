@@ -7,7 +7,9 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"io"
 	"net"
+	"net/http"
 	"reflect"
 	"slices"
 	"strings"
@@ -67,6 +69,23 @@ func (f fakeResolver) LookupMX(_ context.Context, n string) ([]*net.MX, error) {
 	return nil, errors.New("nxdomain")
 }
 
+// Wait for the client to consume the response or TLS alert before closing.
+// The connection deadline bounds the wait.
+func closeAfterPeer(c net.Conn) {
+	_, _ = io.Copy(io.Discard, c)
+	_ = c.Close()
+}
+
+// Handshake-only probes close without sending an HTTP request.
+func readGET(tc *tls.Conn) bool {
+	req, err := http.ReadRequest(bufio.NewReader(tc))
+	if err != nil {
+		return false
+	}
+	_ = req.Body.Close()
+	return req.Method == http.MethodGet
+}
+
 func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -81,7 +100,7 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				return
 			}
 			go func(c net.Conn) {
-				defer func() { _ = c.Close() }()
+				defer closeAfterPeer(c)
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
 					r := bufio.NewReader(c)
@@ -100,9 +119,7 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 					return
 				}
 				// Answer one HTTP request with CDN-style headers.
-				if !smtp {
-					buf := make([]byte, 4096)
-					_, _ = tc.Read(buf)
+				if !smtp && readGET(tc) {
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: nginx/1.27.4\r\nCF-Ray: abc\r\n"+
 						"Via: 1.1 proxy (Varnish/7.5)\r\nX-Cache: HIT from proxy/2.0\r\nSet-Cookie: secret=1\r\n"+
 						"Strict-Transport-Security: max-age=86400; includeSubDomains\r\nAlt-Svc: h3=\":443\"; ma=3600\r\n"+
@@ -284,23 +301,27 @@ func (l *hostLog) count(kind string) int {
 // serveLogged is serveTLS with every connection written to log.
 func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = ln.Close() })
 	go func() {
 		for {
-			c, err := ln.Accept()
+			c, err := ln.AcceptTCP()
 			if err != nil {
 				return
 			}
 			i := log.begin()
 			log.handlers.Add(1)
-			go func(c net.Conn) {
+			go func(c *net.TCPConn) {
 				defer log.handlers.Done()
 				kind := ""
-				defer func() { _ = c.Close(); log.finish(i, kind) }()
+				defer func() {
+					_ = c.CloseWrite()
+					closeAfterPeer(c)
+					log.finish(i, kind)
+				}()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
 					r := bufio.NewReader(c)
@@ -324,8 +345,7 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 				}
 				// A probe closes straight after the handshake; the homepage
 				// request sends GET.
-				buf := make([]byte, 4096)
-				if n, _ := tc.Read(buf); strings.HasPrefix(string(buf[:n]), "GET ") {
+				if readGET(tc) {
 					kind = "http"
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
