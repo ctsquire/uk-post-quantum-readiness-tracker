@@ -215,7 +215,10 @@ func coverage(o orgs.Organisation, listed map[string]orgs.Endpoint, website *End
 		c.OwnServerPQ = tri.Or(own...)
 	}
 	c.AllWebTLS13 = andOrUnknown(tls13)
-	c.AnyLegacyTLS = tri.Or(legacy...)
+	c.AnyLegacyTLS = tri.Unknown
+	if len(legacy) > 0 {
+		c.AnyLegacyTLS = tri.Or(legacy...)
+	}
 	c.AnyNoFS = tri.Or(nofs...)
 	c.AnyPQCert = tri.Or(certpq...)
 	for k := range keys {
