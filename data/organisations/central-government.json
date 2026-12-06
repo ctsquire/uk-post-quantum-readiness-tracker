@@ -1,7 +1,302 @@
 {
   "sector": "central-government",
-  "description": "UK central government departments. Source list: GOV.UK organisations API (ministerial and non-ministerial departments). Most departments publish on the shared GOV.UK platform, so their own services, APIs and email domains are what tell them apart.",
+  "description": "UK central government departments: 34 live ministerial and non-ministerial departments returned by the GOV.UK organisations API on 2026-12-05. GOV.UK is shared; department services and mail domains help distinguish them. Domain names were checked against the list at https://www.gov.uk/government/publications/list-of-gov-uk-domain-names and public contact pages.",
   "organisations": [
+    {
+      "id": "attorney-generals-office",
+      "name": "Attorney General's Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/attorney-generals-office",
+        "identifier": "attorney-generals-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/attorney-generals-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "attorneygeneral.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/attorney-generals-office"
+        }
+      ]
+    },
+    {
+      "id": "cabinet-office",
+      "name": "Cabinet Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/cabinet-office",
+        "identifier": "cabinet-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/cabinet-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "cabinetoffice.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/cabinet-office"
+        }
+      ]
+    },
+    {
+      "id": "charity-commission",
+      "name": "The Charity Commission",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/charity-commission",
+        "identifier": "charity-commission",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/charity-commission",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "my-charity-account.charitycommission.gov.uk",
+          "role": "login",
+          "source": "https://www.gov.uk/government/organisations/charity-commission"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "charitycommission.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/charity-commission"
+        }
+      ]
+    },
+    {
+      "id": "competition-and-markets-authority",
+      "name": "Competition and Markets Authority",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/competition-and-markets-authority",
+        "identifier": "competition-and-markets-authority",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/competition-and-markets-authority",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "cma.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/competition-and-markets-authority"
+        }
+      ]
+    },
+    {
+      "id": "department-for-business-innovation-science-and-trade",
+      "name": "Department for Business, Innovation, Science and Trade",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-business-innovation-science-and-trade",
+        "identifier": "department-for-business-innovation-science-and-trade",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-business-innovation-science-and-trade",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "businessandtrade.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-business-innovation-science-and-trade"
+        }
+      ]
+    },
+    {
+      "id": "department-for-digital-culture-media-and-sport",
+      "name": "Department for Digital, Culture, Media and Sport",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-digital-culture-media-and-sport",
+        "identifier": "department-for-digital-culture-media-and-sport",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-digital-culture-media-and-sport",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "dcms.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-digital-culture-media-and-sport"
+        }
+      ]
+    },
+    {
+      "id": "department-for-education",
+      "name": "Department for Education",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-education",
+        "identifier": "department-for-education",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-education",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "services.signin.education.gov.uk",
+          "role": "login",
+          "source": "https://customerhelp.education.gov.uk/hc/en-gb/articles/29945962157074-Systems-guidance-DfE-Sign-In"
+        },
+        {
+          "host": "accounts.manage-apprenticeships.service.gov.uk",
+          "role": "login",
+          "source": "https://www.gov.uk/sign-in-apprenticeship-service-account"
+        },
+        {
+          "host": "explore-education-statistics.service.gov.uk",
+          "role": "api",
+          "source": "https://www.api.gov.uk/dfe/explore-education-statistics-api/"
+        },
+        {
+          "host": "api.publish-teacher-training-courses.service.gov.uk",
+          "role": "api",
+          "source": "https://www.api.gov.uk/dfe/teacher-training-api/"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "education.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-education"
+        }
+      ]
+    },
+    {
+      "id": "department-for-energy-security-and-net-zero",
+      "name": "Department for Energy Security and Net Zero",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-energy-security-and-net-zero",
+        "identifier": "department-for-energy-security-and-net-zero",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-energy-security-and-net-zero",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "energysecurity.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-energy-security-and-net-zero"
+        }
+      ]
+    },
+    {
+      "id": "department-for-environment-food-rural-affairs",
+      "name": "Department for Environment, Food & Rural Affairs",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-environment-food-rural-affairs",
+        "identifier": "department-for-environment-food-rural-affairs",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-environment-food-rural-affairs",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "defra.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs"
+        }
+      ]
+    },
+    {
+      "id": "department-for-transport",
+      "name": "Department for Transport",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-for-transport",
+        "identifier": "department-for-transport",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-for-transport",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "dft.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-transport/about/procurement"
+        }
+      ]
+    },
     {
       "id": "department-for-work-pensions",
       "name": "Department for Work and Pensions",
@@ -9,7 +304,7 @@
         "name": "GOV.UK organisations API",
         "url": "https://www.gov.uk/api/organisations/department-for-work-pensions",
         "identifier": "department-for-work-pensions",
-        "checked": "2026-12-03"
+        "checked": "2026-12-05"
       },
       "endpoints": [
         {
@@ -19,10 +314,182 @@
           "shared": true,
           "operator": "Government Digital Service",
           "operator_source": "https://www.gov.uk/help/about-govuk",
-          "note": "GOV.UK is run by the Government Digital Service and shared by all departments."
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "www.universal-credit.service.gov.uk",
+          "role": "login",
+          "source": "https://www.gov.uk/sign-in-universal-credit"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "dwp.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/department-for-work-pensions/about/personal-information-charter"
+        }
+      ]
+    },
+    {
+      "id": "department-of-health-and-social-care",
+      "name": "Department of Health and Social Care",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/department-of-health-and-social-care",
+        "identifier": "department-of-health-and-social-care",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/department-of-health-and-social-care",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "dhsc.gov.uk",
+          "source": "https://www.gov.uk/guidance/department-of-health-and-social-care-general-enquiries"
+        }
+      ]
+    },
+    {
+      "id": "food-standards-agency",
+      "name": "Food Standards Agency",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/food-standards-agency",
+        "identifier": "food-standards-agency",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/food-standards-agency",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "food.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/food-standards-agency"
+        }
+      ]
+    },
+    {
+      "id": "foreign-commonwealth-development-office",
+      "name": "Foreign, Commonwealth & Development Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/foreign-commonwealth-development-office",
+        "identifier": "foreign-commonwealth-development-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/foreign-commonwealth-development-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "fcdo.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/foreign-commonwealth-development-office"
+        }
+      ]
+    },
+    {
+      "id": "forestry-commission",
+      "name": "Forestry Commission",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/forestry-commission",
+        "identifier": "forestry-commission",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/forestry-commission",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "forestrycommission.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/forestry-commission"
+        }
+      ]
+    },
+    {
+      "id": "government-actuarys-department",
+      "name": "Government Actuary's Department",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/government-actuarys-department",
+        "identifier": "government-actuarys-department",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/government-actuarys-department",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "gad.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/government-actuarys-department"
+        }
+      ]
+    },
+    {
+      "id": "government-legal-department",
+      "name": "Government Legal Department",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/government-legal-department",
+        "identifier": "government-legal-department",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/government-legal-department",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "governmentlegal.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/government-legal-department"
+        }
+      ]
     },
     {
       "id": "hm-revenue-customs",
@@ -31,7 +498,7 @@
         "name": "GOV.UK organisations API",
         "url": "https://www.gov.uk/api/organisations/hm-revenue-customs",
         "identifier": "hm-revenue-customs",
-        "checked": "2026-12-03"
+        "checked": "2026-12-05"
       },
       "endpoints": [
         {
@@ -41,15 +508,482 @@
           "shared": true,
           "operator": "Government Digital Service",
           "operator_source": "https://www.gov.uk/help/about-govuk",
-          "note": "GOV.UK is run by the Government Digital Service and shared by all departments."
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
         },
         {
           "host": "www.tax.service.gov.uk",
           "role": "login",
           "source": "https://www.gov.uk/log-in-register-hmrc-online-services"
+        },
+        {
+          "host": "api.service.hmrc.gov.uk",
+          "role": "api",
+          "source": "https://developer.service.hmrc.gov.uk/api-documentation/docs/reference-guide"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "hmrc.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/hm-revenue-customs"
+        }
+      ]
+    },
+    {
+      "id": "hm-treasury",
+      "name": "HM Treasury",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/hm-treasury",
+        "identifier": "hm-treasury",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/hm-treasury",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "hmtreasury.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/hm-treasury"
+        }
+      ]
+    },
+    {
+      "id": "home-office",
+      "name": "Home Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/home-office",
+        "identifier": "home-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/home-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "update-your-details.homeoffice.gov.uk",
+          "role": "login",
+          "source": "https://www.gov.uk/sign-in-visa"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "homeoffice.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/home-office"
+        }
+      ]
+    },
+    {
+      "id": "land-registry",
+      "name": "HM Land Registry",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/land-registry",
+        "identifier": "land-registry",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/land-registry",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "eservices.landregistry.gov.uk",
+          "role": "login",
+          "source": "https://eservices.landregistry.gov.uk/eservices/ecllc_llcsearch/llc_start.do"
+        },
+        {
+          "host": "use-land-property-data.service.gov.uk",
+          "role": "api",
+          "source": "https://use-land-property-data.service.gov.uk/api-information"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "landregistry.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/land-registry"
+        }
+      ]
+    },
+    {
+      "id": "ministry-of-defence",
+      "name": "Ministry of Defence",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/ministry-of-defence",
+        "identifier": "ministry-of-defence",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/ministry-of-defence",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "mod.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/ministry-of-defence"
+        }
+      ]
+    },
+    {
+      "id": "ministry-of-housing-communities-local-government",
+      "name": "Ministry of Housing, Communities and Local Government",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/ministry-of-housing-communities-local-government",
+        "identifier": "ministry-of-housing-communities-local-government",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/ministry-of-housing-communities-local-government",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "communities.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/ministry-of-housing-communities-local-government"
+        }
+      ]
+    },
+    {
+      "id": "ministry-of-justice",
+      "name": "Ministry of Justice",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/ministry-of-justice",
+        "identifier": "ministry-of-justice",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/ministry-of-justice",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "manage-case.platform.hmcts.net",
+          "role": "login",
+          "source": "https://www.gov.uk/government/publications/myhmcts-how-to-issue-and-manage-a-money-claim-online/issue-an-online-money-claim-as-a-legal-professional"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "justice.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/ministry-of-justice"
+        }
+      ]
+    },
+    {
+      "id": "northern-ireland-office",
+      "name": "Northern Ireland Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/northern-ireland-office",
+        "identifier": "northern-ireland-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/northern-ireland-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "nio.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/northern-ireland-office"
+        }
+      ]
+    },
+    {
+      "id": "office-of-the-advocate-general-for-scotland",
+      "name": "Office of the Advocate General for Scotland",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/office-of-the-advocate-general-for-scotland",
+        "identifier": "office-of-the-advocate-general-for-scotland",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/office-of-the-advocate-general-for-scotland",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "advocategeneral.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/office-of-the-advocate-general-for-scotland"
+        }
+      ]
+    },
+    {
+      "id": "office-of-the-leader-of-the-house-of-lords",
+      "name": "Office of the Leader of the House of Lords",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/office-of-the-leader-of-the-house-of-lords",
+        "identifier": "office-of-the-leader-of-the-house-of-lords",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/office-of-the-leader-of-the-house-of-lords",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "cabinetoffice.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/office-of-the-leader-of-the-house-of-lords"
+        }
+      ]
+    },
+    {
+      "id": "ofqual",
+      "name": "Ofqual",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/ofqual",
+        "identifier": "ofqual",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/ofqual",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "theportal.ofqual.gov.uk",
+          "role": "login",
+          "source": "https://www.gov.uk/government/organisations/ofqual"
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "ofqual.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/ofqual/about/media-enquiries"
+        }
+      ]
+    },
+    {
+      "id": "ofsted",
+      "name": "Ofsted",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/ofsted",
+        "identifier": "ofsted",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/ofsted",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "ofsted.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/ofsted"
+        }
+      ]
+    },
+    {
+      "id": "scotland-office",
+      "name": "Scotland Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/scotland-office",
+        "identifier": "scotland-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/scotland-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "ukgovscotland.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/scotland-office"
+        }
+      ]
+    },
+    {
+      "id": "serious-fraud-office",
+      "name": "Serious Fraud Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/serious-fraud-office",
+        "identifier": "serious-fraud-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/serious-fraud-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "sfo.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/serious-fraud-office"
+        }
+      ]
+    },
+    {
+      "id": "the-office-of-the-leader-of-the-house-of-commons",
+      "name": "Office of the Leader of the House of Commons",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/the-office-of-the-leader-of-the-house-of-commons",
+        "identifier": "the-office-of-the-leader-of-the-house-of-commons",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/the-office-of-the-leader-of-the-house-of-commons",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "cabinetoffice.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/the-office-of-the-leader-of-the-house-of-commons"
+        }
+      ]
+    },
+    {
+      "id": "uk-export-finance",
+      "name": "UK Export Finance",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/uk-export-finance",
+        "identifier": "uk-export-finance",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/uk-export-finance",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "ukexportfinance.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/uk-export-finance"
+        }
+      ]
+    },
+    {
+      "id": "wales-office",
+      "name": "Wales Office",
+      "register": {
+        "name": "GOV.UK organisations API",
+        "url": "https://www.gov.uk/api/organisations/wales-office",
+        "identifier": "wales-office",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "www.gov.uk",
+          "role": "website",
+          "source": "https://www.gov.uk/api/organisations/wales-office",
+          "shared": true,
+          "operator": "Government Digital Service",
+          "operator_source": "https://www.gov.uk/help/about-govuk",
+          "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        }
+      ],
+      "mail_domains": [
+        {
+          "domain": "ukgovwales.gov.uk",
+          "source": "https://www.gov.uk/government/organisations/wales-office"
+        }
+      ]
     }
   ]
 }
