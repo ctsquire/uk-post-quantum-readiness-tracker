@@ -66,6 +66,23 @@ func (f fakeResolver) LookupMX(_ context.Context, n string) ([]*net.MX, error) {
 	return nil, errors.New("nxdomain")
 }
 
+// Let the peer consume the final response or TLS alert before closing. Both
+// loopback servers set a connection deadline that bounds the wait.
+func closeAfterPeer(c net.Conn) {
+	_, _ = io.Copy(io.Discard, c)
+	_ = c.Close()
+}
+
+// Handshake-only probes close without sending an HTTP request.
+func readGET(tc *tls.Conn) bool {
+	req, err := http.ReadRequest(bufio.NewReader(tc))
+	if err != nil {
+		return false
+	}
+	_ = req.Body.Close()
+	return req.Method == http.MethodGet
+}
+
 func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -80,12 +97,7 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				return
 			}
 			go func(c net.Conn) {
-				defer func() {
-					// Wait for the client to read the final reply or TLS alert before
-					// closing the socket. An early close can reset the peer on Windows.
-					_, _ = io.Copy(io.Discard, c)
-					_ = c.Close()
-				}()
+				defer closeAfterPeer(c)
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
 					r := bufio.NewReader(c)
@@ -104,12 +116,7 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 					return
 				}
 				// Answer one HTTP request with CDN-style headers.
-				if !smtp {
-					req, err := http.ReadRequest(bufio.NewReader(tc))
-					if err != nil { // handshake-only probes close without sending a request
-						return
-					}
-					_ = req.Body.Close()
+				if !smtp && readGET(tc) {
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: cloudflare\r\nCF-Ray: abc\r\nSet-Cookie: secret=1\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
 			}(c)
@@ -299,7 +306,10 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 			go func(c net.Conn) {
 				defer log.handlers.Done()
 				kind := ""
-				defer func() { _ = c.Close(); log.finish(i, kind) }()
+				defer func() {
+					closeAfterPeer(c)
+					log.finish(i, kind)
+				}()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
 					r := bufio.NewReader(c)
@@ -323,8 +333,7 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 				}
 				// A probe closes straight after the handshake; the homepage
 				// request sends GET.
-				buf := make([]byte, 4096)
-				if n, _ := tc.Read(buf); strings.HasPrefix(string(buf[:n]), "GET ") {
+				if readGET(tc) {
 					kind = "http"
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
