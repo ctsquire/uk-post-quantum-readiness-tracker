@@ -24,11 +24,17 @@ import (
 //go:embed index.html.tmpl
 var indexTmpl string
 
+//go:embed attribution.html.tmpl
+var attributionTmpl string
+
 //go:embed org.html.tmpl
 var orgTmpl string
 
 //go:embed quantum.html
 var quantumPage []byte
+
+//go:embed freshness.js
+var freshnessScript []byte
 
 // SectorNames are display names for sector ids.
 var SectorNames = map[string]string{
@@ -48,6 +54,8 @@ type Options struct {
 
 type segment struct {
 	Level   int
+	AtLeast bool
+	Heading string
 	Label   string
 	Count   int
 	Percent float64
@@ -59,11 +67,21 @@ type sectorBar struct {
 	Segments []segment
 }
 
+type roleCoverage struct {
+	Listed, Conclusive int
+}
+
+type coverageRow struct {
+	Name  string
+	Total int
+	Roles [4]roleCoverage // website, login, API, email
+}
+
 type page struct {
 	Opt         Options
 	Latest      *assess.RunSummary
-	History     []assess.RunSummary
 	Bars        []sectorBar
+	Coverage    []coverageRow
 	Levels      []string
 	OrgCount    int
 	HistoryBars []historyBar
@@ -87,7 +105,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	p := page{Opt: opt, History: runs, Levels: assess.LevelNames}
+	p := page{Opt: opt, Levels: assess.LevelNames}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
 		return err
 	}
@@ -97,10 +115,14 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		p.Latest = &latest
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
+		p.Coverage = endpointCoverage(latest.Orgs)
 		if err := writeCSV(filepath.Join(outDir, "data", "latest.csv"), latest); err != nil {
 			return err
 		}
 		if err := writeJSON(filepath.Join(outDir, "data", "latest.json"), latest); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(outDir, "freshness.js"), freshnessScript, 0o644); err != nil { //nolint:gosec // public site
 			return err
 		}
 	}
@@ -118,14 +140,16 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	type histRow struct {
 		assess.ScanSource
 		assess.BuildSource
-		RunID  string `json:"run_id"`
-		Date   string `json:"date"`
-		Counts [6]int `json:"level_counts_all"`
+		RunID         string `json:"run_id"`
+		Date          string `json:"date"`
+		Counts        [6]int `json:"level_counts_all"`
+		AtLeastCounts [5]int `json:"level_at_least_counts_all"`
 	}
 	hist := make([]histRow, 0, len(runs))
 	for _, r := range runs {
 		hist = append(hist, histRow{
-			RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"], ScanSource: r.ScanSource, BuildSource: opt.Build,
+			RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"], AtLeastCounts: r.AtLeastCounts["all"],
+			ScanSource: r.ScanSource, BuildSource: opt.Build,
 		})
 	}
 	if err := writeJSON(filepath.Join(outDir, "data", "history.json"), hist); err != nil {
@@ -138,7 +162,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.WriteFile(filepath.Join(outDir, "quantum.html"), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
-	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl)
+	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
 	if err != nil {
 		return err
 	}
@@ -149,11 +173,19 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	return os.WriteFile(filepath.Join(outDir, "index.html"), buf.Bytes(), 0o644) //nolint:gosec // public site
 }
 
+func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
+	s := segment{Level: level, AtLeast: atLeast, Heading: heading, Label: label, Count: count}
+	if b.Total > 0 {
+		s.Percent = 100 * float64(count) / float64(b.Total)
+	}
+	b.Segments = append(b.Segments, s)
+}
+
 func bars(s assess.RunSummary) []sectorBar {
 	var out []sectorBar
 	for _, sec := range sectorOrder {
 		c, ok := s.Counts[sec]
-		if !ok {
+		if !ok && sec != "all" {
 			continue
 		}
 		total := 0
@@ -161,20 +193,46 @@ func bars(s assess.RunSummary) []sectorBar {
 			total += n
 		}
 		b := sectorBar{Name: SectorNames[sec], Total: total}
-		for lvl := 0; lvl <= assess.LevelUnknown; lvl++ {
-			label := "No level (couldn't measure)"
-			if lvl < assess.LevelUnknown {
-				label = fmt.Sprintf("Level %d: %s", lvl, assess.LevelNames[lvl])
+		minimums := s.AtLeastCounts[sec]
+		for lvl, name := range assess.LevelNames {
+			heading := fmt.Sprintf("Exact level %d", lvl)
+			b.addSegment(lvl, false, heading, heading+": "+name, c[lvl]-minimums[lvl])
+			// The ladder can report a lower bound at levels 1–3.
+			if lvl > 0 && lvl < len(assess.LevelNames)-1 {
+				label := fmt.Sprintf("At least level %d", lvl)
+				b.addSegment(lvl, true, label, label, minimums[lvl])
 			}
-			pct := 0.0
-			if total > 0 {
-				pct = 100 * float64(c[lvl]) / float64(total)
-			}
-			b.Segments = append(b.Segments, segment{Level: lvl, Label: label, Count: c[lvl], Percent: pct})
 		}
+		b.addSegment(assess.LevelUnknown, false, "No level", "No level (couldn't measure)", c[assess.LevelUnknown])
 		out = append(out, b)
 	}
 	return out
+}
+
+func endpointCoverage(organisations []assess.Org) []coverageRow {
+	rows := make([]coverageRow, 0, len(sectorOrder))
+	for _, sector := range sectorOrder {
+		row := coverageRow{Name: SectorNames[sector]}
+		for _, o := range organisations {
+			if sector != "all" && o.Sector != sector {
+				continue
+			}
+			row.Total++
+			c := o.Coverage
+			listed := [...]bool{c.HasWebsite, c.HasLogin, c.HasAPI, c.HasMail}
+			conclusive := [...]bool{c.WebsiteConclusive, c.LoginConclusive, c.APIConclusive, c.MailConclusive}
+			for i, hasRole := range listed {
+				if hasRole {
+					row.Roles[i].Listed++
+				}
+				if conclusive[i] {
+					row.Roles[i].Conclusive++
+				}
+			}
+		}
+		rows = append(rows, row)
+	}
+	return rows
 }
 
 func writeJSON(path string, v any) error {
@@ -225,6 +283,9 @@ var funcs = template.FuncMap{
 		if o.Level == nil {
 			return "Couldn't measure"
 		}
+		if o.AtLeast {
+			return "Higher readiness is unknown"
+		}
 		return assess.LevelNames[*o.Level]
 	},
 	"pct":  func(f float64) string { return fmt.Sprintf("%.4g", f) },
@@ -235,7 +296,6 @@ var funcs = template.FuncMap{
 		}
 		return fmt.Sprintf("%.0f", 100*float64(n)/float64(total))
 	},
-	"add":   func(a, b int) int { return a + b },
 	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQPlatform + e.PQOwn + e.PQUnknownWho },
 	// sitePlatform says when the main website is not the organisation's
 	// own: "shared platform" only if it really is shared between listed
@@ -287,7 +347,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 	}
 	// Reuse the dashboard's validated palette and styles.
 	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
-	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1))
+	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1) + attributionTmpl)
 	if err != nil {
 		return err
 	}
@@ -306,7 +366,8 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 func writeCSV(path string, s assess.RunSummary) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
-	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed"}}
+	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed",
+		"has_website_listed", "website_conclusive", "login_conclusive", "api_conclusive", "mail_conclusive"}}
 	rows[0] = append(rows[0], "scanner_version", "scan_org_list_commit", "release", "build_commit", "org_list_commit", "raw_commit")
 	for _, o := range s.Orgs {
 		c := o.Coverage
@@ -314,7 +375,8 @@ func writeCSV(path string, s assess.RunSummary) error {
 		if o.Level != nil {
 			level = strconv.Itoa(*o.Level)
 		}
-		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb)})
+		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
+			strconv.FormatBool(c.HasWebsite), strconv.FormatBool(c.WebsiteConclusive), strconv.FormatBool(c.LoginConclusive), strconv.FormatBool(c.APIConclusive), strconv.FormatBool(c.MailConclusive)})
 		rows[len(rows)-1] = append(rows[len(rows)-1],
 			s.ScannerVersion, s.ScanOrgListCommit, s.Release, s.BuildCommit, s.OrgListCommit, s.RawCommit)
 	}

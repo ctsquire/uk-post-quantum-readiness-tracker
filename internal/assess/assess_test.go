@@ -8,6 +8,8 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
+const ownSource = "https://org.test/technical/tls-operations"
+
 type o = result.Outcome
 
 const (
@@ -72,7 +74,10 @@ func mailRec(host string, starttls bool, base, pq o) result.Record {
 
 func org(mail bool) orgs.Organisation {
 	o := orgs.Organisation{ID: "org", Name: "Org", Sector: orgs.SectorBanks,
-		Endpoints: []orgs.Endpoint{{Host: "www.org.test", Role: result.RoleWebsite}, {Host: "login.org.test", Role: result.RoleLogin}}}
+		Endpoints: []orgs.Endpoint{
+			{Host: "www.org.test", Role: result.RoleWebsite, OwnOperatorSource: ownSource},
+			{Host: "login.org.test", Role: result.RoleLogin, OwnOperatorSource: ownSource},
+		}}
 	if mail {
 		o.MailDomains = []orgs.Domain{{Domain: "org.test"}}
 	}
@@ -130,9 +135,6 @@ func TestLadder(t *testing.T) {
 		{"PQ refusal by hang-up counts as no only when baseline worked", false, []result.Record{
 			web("www.org.test", result.RoleWebsite, acc, cls, acc, rej, rej, "own"),
 		}, 1, false},
-		{"PQ on host with unknown operator: at least 2", false, []result.Record{
-			good("www.org.test", result.RoleWebsite, "unknown"),
-		}, 2, true},
 		{"mail blocked at vantage point: at least 3", true, []result.Record{
 			good("www.org.test", result.RoleWebsite, "own"),
 			{Host: "mx.org.test", Role: result.RoleMail, OrgIDs: []string{"org"}, Probes: []result.Probe{
@@ -181,13 +183,13 @@ func TestClassifyWeb(t *testing.T) {
 		{"cname wins", result.Record{DNS: result.DNS{CNAME: "www.x.edgekey.net"}, Network: &result.Network{ASN: 64500}}, KindCDN, "Akamai"},
 		{"cloudfront header in AWS", result.Record{Network: &result.Network{ASN: 16509},
 			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"x-amz-cf-id": "abc"}}}, KindCDN, "Amazon CloudFront"},
-		{"AWS without CDN headers is own", result.Record{Network: &result.Network{ASN: 16509},
-			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"server": "awselb/2.0"}}}, KindOwn, "AWS load balancer"},
-		{"AWS with no HTTP is unknown", result.Record{Network: &result.Network{ASN: 16509}, HTTP: &result.HTTP{Error: "timeout"}}, KindUnknown, "Amazon"},
+		{"AWS without CDN headers is unverified", result.Record{Network: &result.Network{ASN: 16509},
+			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"server": "awselb/2.0"}}}, KindUnknown, "AWS load balancer"},
+		{"AWS with no HTTP is unknown", result.Record{Network: &result.Network{ASN: 16509}, HTTP: &result.HTTP{Error: "timeout"}}, KindUnknown, "Amazon cloud"},
 		{"cloudflare ASN", result.Record{Network: &result.Network{ASN: 13335}}, KindCDN, "Cloudflare"},
 		{"fastly headers", result.Record{Network: &result.Network{ASN: 64500},
 			HTTP: &result.HTTP{Status: 200, Headers: map[string]string{"x-served-by": "cache-lhr7300-LHR", "x-timer": "S1"}}}, KindCDN, "Fastly"},
-		{"own network", result.Record{Network: &result.Network{ASN: 64500, Name: "BANK"}}, KindOwn, "BANK"},
+		{"unrecognised network", result.Record{Network: &result.Network{ASN: 64500, Name: "BANK"}}, KindUnknown, "BANK"},
 		{"no ASN", result.Record{}, KindUnknown, ""},
 	}
 	for _, c := range cases {

@@ -21,10 +21,8 @@ const (
 	// by the provider for all customers, so it says little about the
 	// organisation's own systems.
 	KindCDN TerminatorKind = "cdn"
-	// KindOwn: anything else - the organisation's own servers, or servers
-	// it (or its supplier) runs at a hosting or cloud company and configures
-	// itself, including cloud load balancers that need a setting changed to
-	// enable post-quantum.
+	// KindOwn: a web endpoint whose TLS configuration is under documented
+	// organisational control.
 	KindOwn TerminatorKind = "own"
 	// KindHostedPlatform: a hosted service that many organisations use and
 	// whose provider runs and configures the servers, such as a hosted
@@ -46,6 +44,7 @@ type Terminator struct {
 	Kind     TerminatorKind `json:"kind"`
 	Provider string         `json:"provider,omitempty"`
 	Evidence string         `json:"evidence"`
+	Source   string         `json:"source,omitempty"`
 }
 
 type suffixRule struct{ suffix, provider string }
@@ -106,8 +105,7 @@ var cdnASNs = map[uint32]string{
 }
 
 // cloudASNs: large cloud providers that host both CDN-style edges and
-// ordinary customer servers. An address here alone does not tell us which,
-// so we need HTTP header evidence before calling it "own".
+// ordinary customer servers. These names describe network evidence only.
 var cloudASNs = map[uint32]string{
 	16509: "Amazon", 14618: "Amazon",
 	8075:  "Microsoft",
@@ -145,33 +143,48 @@ func matchSuffix(name string, rules []suffixRule) (string, bool) {
 }
 
 // headerCDN identifies an edge service from response headers.
-func headerCDN(h map[string]string) (string, bool) {
+func headerCDN(h map[string]string) (string, string) {
 	get := func(k string) string { return strings.ToLower(h[k]) }
 	switch {
-	case h["cf-ray"] != "" || get("server") == "cloudflare":
-		return "Cloudflare", true
-	case h["x-amz-cf-id"] != "" || strings.Contains(get("via"), "cloudfront"):
-		return "Amazon CloudFront", true
+	case h["cf-ray"] != "":
+		return "Cloudflare", "CF-Ray"
+	case get("server") == "cloudflare":
+		return "Cloudflare", "Server"
+	case h["x-amz-cf-id"] != "":
+		return "Amazon CloudFront", "X-Amz-Cf-Id"
+	case strings.Contains(get("via"), "cloudfront"):
+		return "Amazon CloudFront", "Via"
 	case h["x-azure-ref"] != "":
-		return "Azure Front Door", true
-	case h["akamai-grn"] != "" || h["x-akamai-transformed"] != "" || h["x-akamai-request-id"] != "" ||
-		strings.HasPrefix(get("server"), "akamai"):
-		return "Akamai", true
-	case h["x-fastly-request-id"] != "" || (strings.Contains(get("x-served-by"), "cache-") && h["x-timer"] != ""):
-		return "Fastly", true
-	case h["x-iinfo"] != "" || strings.Contains(get("x-cdn"), "imperva") || strings.Contains(get("x-cdn"), "incapsula"):
-		return "Imperva", true
+		return "Azure Front Door", "X-Azure-Ref"
+	case h["akamai-grn"] != "":
+		return "Akamai", "Akamai-GRN"
+	case h["x-akamai-transformed"] != "":
+		return "Akamai", "X-Akamai-Transformed"
+	case h["x-akamai-request-id"] != "":
+		return "Akamai", "X-Akamai-Request-Id"
+	case strings.HasPrefix(get("server"), "akamai"):
+		return "Akamai", "Server"
+	case h["x-fastly-request-id"] != "":
+		return "Fastly", "X-Fastly-Request-Id"
+	case strings.Contains(get("x-served-by"), "cache-") && h["x-timer"] != "":
+		return "Fastly", "X-Served-By and X-Timer"
+	case h["x-iinfo"] != "":
+		return "Imperva", "X-Iinfo"
+	case strings.Contains(get("x-cdn"), "imperva") || strings.Contains(get("x-cdn"), "incapsula"):
+		return "Imperva", "X-CDN"
 	case h["x-vercel-id"] != "":
-		return "Vercel", true
-	case h["x-nf-request-id"] != "" || get("server") == "netlify":
-		return "Netlify", true
+		return "Vercel", "X-Vercel-Id"
+	case h["x-nf-request-id"] != "":
+		return "Netlify", "X-Nf-Request-Id"
+	case get("server") == "netlify":
+		return "Netlify", "Server"
 	case strings.Contains(get("via"), "google"):
-		return "Google front end", true
+		return "Google front end", "Via"
 	}
-	return "", false
+	return "", ""
 }
 
-// ClassifyWeb decides who terminates TLS for an HTTPS endpoint.
+// ClassifyWeb infers a TLS provider from the network observations for a web endpoint.
 // Order of evidence: a known hosted platform's host name or DNS alias, then
 // a CDN's DNS alias, then response headers, then network owner.
 func ClassifyWeb(r result.Record) Terminator {
@@ -185,30 +198,38 @@ func ClassifyWeb(r result.Record) Terminator {
 		return Terminator{Kind: KindCDN, Provider: p, Evidence: "DNS alias " + r.DNS.CNAME}
 	}
 	if r.HTTP != nil && r.HTTP.Headers != nil {
-		if p, ok := headerCDN(r.HTTP.Headers); ok {
-			return Terminator{Kind: KindCDN, Provider: p, Evidence: "HTTP response headers"}
+		if p, headers := headerCDN(r.HTTP.Headers); p != "" {
+			return Terminator{Kind: KindCDN, Provider: p, Evidence: "HTTP response header evidence from " + headers}
 		}
 	}
-	if r.Network == nil || r.Network.ASN == 0 {
-		return Terminator{Kind: KindUnknown, Evidence: "network owner not found"}
+	t := Terminator{Kind: KindUnknown}
+	var evidence []string
+	if r.DNS.CNAME != "" {
+		evidence = append(evidence, "DNS alias "+r.DNS.CNAME+" has no recognised provider suffix")
 	}
-	if p, ok := cdnASNs[r.Network.ASN]; ok {
-		return Terminator{Kind: KindCDN, Provider: p, Evidence: asnEvidence(r.Network)}
-	}
-	httpOK := r.HTTP != nil && r.HTTP.Error == "" && r.HTTP.Status != 0
-	if p, ok := cloudASNs[r.Network.ASN]; ok {
-		if !httpOK {
-			// Could be the provider's CDN or a customer server; without
-			// headers we cannot tell.
-			return Terminator{Kind: KindUnknown, Provider: p, Evidence: asnEvidence(r.Network) + "; no HTTP headers to tell CDN from own server"}
+	if r.Network != nil && r.Network.ASN != 0 {
+		if p, ok := cdnASNs[r.Network.ASN]; ok {
+			return Terminator{Kind: KindCDN, Provider: p, Evidence: asnEvidence(r.Network)}
 		}
-		provider := p + " cloud"
+		t.Provider = r.Network.Name
+		if p, ok := cloudASNs[r.Network.ASN]; ok {
+			t.Provider = p + " cloud"
+		}
+		evidence = append(evidence, asnEvidence(r.Network))
+	} else {
+		evidence = append(evidence, "network owner not found")
+	}
+	if r.HTTP != nil && r.HTTP.Error == "" && r.HTTP.Status != 0 {
 		if strings.HasPrefix(strings.ToLower(r.HTTP.Headers["server"]), "awselb") {
-			provider = "AWS load balancer"
+			t.Provider = "AWS load balancer"
+			evidence = append(evidence, "AWS load balancer response header")
 		}
-		return Terminator{Kind: KindOwn, Provider: provider, Evidence: asnEvidence(r.Network) + "; no CDN headers"}
+		evidence = append(evidence, "no recognised CDN response headers")
+	} else {
+		evidence = append(evidence, "no usable HTTP response")
 	}
-	return Terminator{Kind: KindOwn, Provider: r.Network.Name, Evidence: asnEvidence(r.Network)}
+	t.Evidence = strings.Join(evidence, "; ")
+	return t
 }
 
 // ClassifyMail decides whether an MX host belongs to a hosted mail service.
@@ -220,7 +241,7 @@ func ClassifyMail(r result.Record) Terminator {
 		return Terminator{Kind: KindMailProvider, Provider: p, Evidence: "MX host name " + r.Host}
 	}
 	if r.Network != nil && r.Network.ASN != 0 {
-		return Terminator{Kind: KindOwn, Provider: r.Network.Name, Evidence: asnEvidence(r.Network)}
+		return Terminator{Kind: KindUnknown, Provider: r.Network.Name, Evidence: asnEvidence(r.Network)}
 	}
 	return Terminator{Kind: KindUnknown, Evidence: "network owner not found"}
 }

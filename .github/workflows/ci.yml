@@ -48,9 +48,13 @@ jobs:
           test "$pass" -gt 0
       - name: Validate the organisation list
         run: go run ./cmd/pqtracker validate
+      - name: Test the bank review issue lifecycle with local fixtures
+        run: node --test .github/scripts/bank-review-issue.test.cjs
       - name: Build the dashboard from stored results
         run: |
           go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out site
+          node scripts/test_freshness.cjs site
+          python3 -B -m unittest scripts.test_publication
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json
           go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
           grep -q 'No scans have run yet' empty-site/index.html
