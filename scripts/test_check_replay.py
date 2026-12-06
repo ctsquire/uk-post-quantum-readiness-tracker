@@ -30,6 +30,19 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            summary = next((site / "data/runs").glob("*.json"))
+            saved_summary = summary.read_bytes()
+            summary.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "run identity"):
+                check(raw, site)
+            summary.write_bytes(saved_summary)
+            for records in year.glob("*.jsonl*"):
+                with self.subTest(records=records.name):
+                    original = records.read_bytes()
+                    records.write_bytes(gzip.compress(b"") if records.suffix == ".gz" else b"")
+                    with self.assertRaisesRegex(ValueError, "expected 1 observations, found 0"):
+                        check(raw, site)
+                    records.write_bytes(original)
             (site / "data/history.json").write_text("[]")
             with self.assertRaisesRegex(ValueError, "expected"):
                 check(raw, site)

@@ -91,8 +91,8 @@ format already published or the current register, ship a compatibility fix
 as a new release with the desired scoring and rendering behavior.
 ## Check a candidate against stored history
 
-Pages builds with the selected release and the exact register and raw commits captured for that deployment. Before uploading, it compares every stored run and observation pair with the candidate's history and per-run exports. A reader or register error stops the deployment.
+Pages builds with the selected release and the exact register and raw commits captured for that deployment. Before uploading, it compares every stored run and observation pair with the candidate's history and per-run exports. It checks the declared observation count and run identity, the distinct observed web host total, and the organisations in each per-run export against the selected register. A reader or register error stops the deployment.
 
-To rehearse offline, extract the intended register and raw commits into separate directories. From the candidate source checkout run `go run ./cmd/pqtracker build -orgs /path/to/data/organisations -raw /path/to/data/raw -out /fresh/site`. Then run `python3 /path/to/main/scripts/check_replay.py /path/to/data/raw /fresh/site`. Use a fresh destination and pass `--empty` only for the initial deployment without a raw branch.
+To rehearse offline, extract the intended register and raw commits into separate directories. From the candidate source checkout run `go run ./cmd/pqtracker build -orgs /path/to/data/organisations -raw /path/to/data/raw -out /fresh/site`. Then run `python3 /path/to/main/scripts/check_replay.py /path/to/data/raw /fresh/site --register /path/to/data/organisations`. Use a fresh destination and pass `--empty` only for the initial deployment without a raw branch.
 
 For the historical boundary, reader and register `43440a1` can read `8297ec1` (plain JSON Lines). The gzip observations added in `16b799c` require a newer reader. Register `9eaa5fd` was used for that scan. Preserve each stored format and select a compatible release on rollback.
