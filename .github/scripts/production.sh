@@ -122,7 +122,8 @@ case "${1:-}" in
     commit=$(git -c user.name=pqtracker-bot \
       -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
       commit-tree "$(git write-tree)" "${parents[@]}" -m "Promote $tag ($revision)")
-    git push origin "$commit:$state"
+    git -c credential.helper= -c 'credential.helper=!GH_TOKEN="$WRITER_TOKEN" gh auth git-credential' \
+      push origin "$commit:$state"
     ;;
   *) fail "Usage: production.sh resolve [tag] | record tag revision evidence state_parent" ;;
 esac

@@ -173,3 +173,32 @@ Pages builds with the selected release and the exact register and raw commits ca
 To rehearse offline, extract the intended register and raw commits into separate directories. From the candidate source checkout run `go run ./cmd/pqtracker build -orgs /path/to/data/organisations -raw /path/to/data/raw -out /fresh/site`. Then run `python3 /path/to/main/scripts/check_replay.py /path/to/data/raw /fresh/site --register /path/to/data/organisations`. Use a fresh destination and pass `--empty` only for the initial deployment without a raw branch.
 
 For the historical boundary, reader and register `43440a1` can read `8297ec1` (plain JSON Lines). The gzip observations added in `16b799c` require a newer reader. Register `9eaa5fd` was used for that scan. Preserve each stored format and select a compatible release on rollback.
+
+## Actions jobs and artifacts
+
+| Job | Repository token permissions | Handoff |
+| --- | --- | --- |
+| Daily scan · select | Contents read, Actions read | Supplies the expected scanner and current inventory revisions to the collector, validator and writer. |
+| Daily scan · collect | Contents read | Runs the selected scanner. Only a full run uploads a candidate and exports its immutable artifact ID. |
+| Daily scan · validate | Contents read | Downloads that ID, checks the expected source revisions and reads the candidate using the trusted reader on the workflow commit. |
+| Daily scan · append | Contents write | Downloads the same ID, adds the validated pair to `scan-results` and exports the resulting commit. |
+| Publish dashboard · build | Contents read, Actions read | Takes a fresh snapshot of the register and raw history, verifies the build metadata, then uploads a Pages artifact named for the run and attempt. A daily refresh requires the appended commit in that history. |
+| Publish dashboard · archive | Contents write | Preserves the exact tar downloaded by artifact ID on `pages-archive` before deployment. |
+| Publish dashboard · deploy | Pages write, ID token write | Deploys the artifact named by its successful build in the same workflow run. |
+| Publish dashboard · record | Contents write, Actions read | After a successful tag deployment, records that build's selected revision and evidence on `production-state`. |
+| Publish dashboard · confirm | Actions read, Contents write, Deployments read | Matches the Pages job and environment evidence for the original attempt before confirming the archived tar. |
+
+The daily refresh call declares the combined permission ceiling required by
+the reusable Pages workflow. The call has no runner. The called jobs receive
+the individual permissions above. An organisation-only diagnostic stops
+after collection. A blank-tag refresh deploys and confirms the archive.
+
+The raw writer and release recorder initially use the repository's Actions token to preserve
+the existing schedule. To switch their Git pushes to separate GitHub Apps,
+use the `raw-history-writer` and `production-state-writer` environments.
+Restrict each environment to protected `main`. In each, set the secret
+`WRITER_APP_PRIVATE_KEY` and then the variable `WRITER_APP_CLIENT_ID` for
+that environment's App. A configured App must issue a token for its writer
+job to proceed. Test both identities in staging before activating production
+ref rules. Each token needs Contents write for this repository. The recorder
+reads Release evidence with the job's Actions token.
