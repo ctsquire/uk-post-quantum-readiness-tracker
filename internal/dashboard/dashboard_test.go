@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -119,6 +120,67 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	}
 	if len(rows[0]) != len(rows[1]) || !strings.Contains(strings.Join(rows[0], ","), "mail_encrypted") {
 		t.Fatalf("coverage missing: %#v", rows)
+	}
+}
+
+func TestOrganisationLinkShowsLatestAssessmentFirst(t *testing.T) {
+	run := func(id, date, reason string, level *int) assess.RunSummary {
+		return assess.RunSummary{RunID: id, Date: date, Orgs: []assess.Org{{
+			ID: "example", Name: "Example Trust", Level: level, Reasons: []string{reason},
+		}}}
+	}
+	runs := []assess.RunSummary{
+		run("2026-12-04T090000Z", "2026-12-04", "No measurements available.", nil),
+		run("2026-12-06T090000Z", "2026-12-06", "The connection timed out.", nil),
+		run("2026-12-06T133651Z", "2026-12-06", "The website accepted a post-quantum connection.", new(2)),
+	}
+	for name, history := range map[string][]assess.RunSummary{"multiple": runs, "single": runs[2:]} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := Build(dir, history, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			read := func(path string) string {
+				t.Helper()
+				b, err := os.ReadFile(filepath.Join(dir, path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return string(b)
+			}
+			index := read("index.html")
+			latest := history[len(history)-1]
+			for _, want := range []string{"Latest raw run</dt><dd>" + latest.RunID, ">2</span>", "<li>" + latest.Orgs[0].Reasons[0] + "</li>"} {
+				if !strings.Contains(index, want) {
+					t.Errorf("dashboard missing %q", want)
+				}
+			}
+			link := regexp.MustCompile(`<a href="([^"]+)">Example Trust</a>`).FindStringSubmatch(index)
+			if link == nil {
+				t.Fatal("dashboard missing organisation link")
+			}
+			var rows []string
+			for row := range strings.SplitSeq(read(link[1]), "<tr>") {
+				if strings.Contains(row, `class="lv"`) {
+					rows = append(rows, row)
+				}
+			}
+			if len(rows) != len(history) {
+				t.Fatalf("found %d assessment rows, want %d", len(rows), len(history))
+			}
+			for i, row := range rows {
+				want := history[len(history)-1-i]
+				level := "No level"
+				if want.Orgs[0].Level != nil {
+					level = "2"
+				}
+				for _, field := range []string{">" + want.Date + "<", want.RunID, ">" + level + ":", "<li>" + want.Orgs[0].Reasons[0] + "</li>"} {
+					if !strings.Contains(row, field) {
+						t.Errorf("assessment row %d missing %q", i+1, field)
+					}
+				}
+			}
+		})
 	}
 }
 

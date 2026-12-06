@@ -2,6 +2,7 @@ package assess
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -33,8 +34,19 @@ type Org struct {
 	Reasons []string `json:"reasons"`
 
 	// Separate fields, so the level never hides the detail.
-	Coverage  Coverage   `json:"coverage"`
-	Endpoints []Endpoint `json:"endpoints"`
+	Coverage         Coverage   `json:"coverage"`
+	Endpoints        []Endpoint `json:"endpoints"`
+	NoAddressRecords bool       `json:"no_address_records,omitempty"` // no raw record carried this organisation ID
+}
+
+// MainWebsite returns the assessed endpoint used for the website result.
+func (o Org) MainWebsite() *Endpoint {
+	for i, e := range slices.Backward(o.Endpoints) {
+		if e.Role == result.RoleWebsite {
+			return &o.Endpoints[i]
+		}
+	}
+	return nil
 }
 
 // Coverage summarises each part of the organisation separately.
@@ -85,15 +97,11 @@ func ForOrg(o orgs.Organisation, records []result.Record) Org {
 
 func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool) Org {
 	out := Org{ID: o.ID, Name: o.Name, Sector: o.Sector}
-	web, mail := listedResults(o, records, shared)
-	var website *Endpoint
+	web, mail, noRecords := listedResults(o, records, shared)
+	out.NoAddressRecords = noRecords
 	sort.SliceStable(web, func(i, j int) bool { return roleOrder(web[i].Role) < roleOrder(web[j].Role) })
-	for i := range web {
-		if web[i].Role == result.RoleWebsite {
-			website = &web[i]
-		}
-	}
 	out.Endpoints = append(append([]Endpoint{}, web...), mail...)
+	website := out.MainWebsite()
 	out.Coverage = coverage(website, web, mail)
 	out.Level, out.AtLeast, out.Reasons = ladder(o.Name, website, web, mail, out.Coverage)
 	return out
@@ -102,7 +110,7 @@ func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool
 // listedResults matches a run to the current register. A missing web address
 // or mail domain contributes one unknown. A mail domain can have several MX
 // records, all of which contribute to its coverage.
-func listedResults(o orgs.Organisation, records []result.Record, shared map[string]bool) (web, mail []Endpoint) {
+func listedResults(o orgs.Organisation, records []result.Record, shared map[string]bool) (web, mail []Endpoint, noRecords bool) {
 	type webKey struct {
 		host string
 		role result.Role
@@ -141,7 +149,7 @@ func listedResults(o orgs.Organisation, records []result.Record, shared map[stri
 		}
 		mail = append(mail, matches...)
 	}
-	return web, mail
+	return web, mail, len(byWeb) == 0 && len(byDomain) == 0
 }
 
 // applyWebAttribution combines network inference with curated operator evidence.
@@ -152,7 +160,7 @@ func applyWebAttribution(e *Endpoint, listed orgs.Endpoint, shared bool) {
 	if e.Terminator.Kind == KindUnknown && !runByOthers(*e) && listed.OwnOperatorSource != "" {
 		e.Terminator.Kind = KindOwn
 		e.Terminator.Source = listed.OwnOperatorSource
-		evidence := "Public source documents control of this endpoint’s TLS settings."
+		evidence := "Public source documents control of this endpointâ€™s TLS settings."
 		if e.Terminator.Evidence != "" {
 			evidence += " Network observations include " + e.Terminator.Evidence
 		}
@@ -243,7 +251,10 @@ func coverage(website *Endpoint, web, mail []Endpoint) Coverage {
 		c.OwnServerPQ = tri.Or(own...)
 	}
 	c.AllWebTLS13 = andOrUnknown(tls13)
-	c.AnyLegacyTLS = tri.Or(legacy...)
+	c.AnyLegacyTLS = tri.Unknown
+	if len(legacy) > 0 {
+		c.AnyLegacyTLS = tri.Or(legacy...)
+	}
 	c.AnyNoFS = tri.Or(nofs...)
 	c.AnyPQCert = tri.Or(certpq...)
 	for k := range keys {
