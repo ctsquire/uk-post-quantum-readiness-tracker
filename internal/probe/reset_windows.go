@@ -6,4 +6,4 @@ import (
 )
 
 // WSAECONNRESET is distinct from Go's portable syscall.ECONNRESET on Windows.
-func isWindowsReset(err error) bool { return errors.Is(err, syscall.Errno(10054)) }
+func isWindowsReset(err error) bool { return errors.Is(err, syscall.WSAECONNRESET) }

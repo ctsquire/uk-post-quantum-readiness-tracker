@@ -107,25 +107,8 @@ func TestRetiredProbeRecordsHandshakeFailureFromServerThatStillAcceptsTLS10(t *t
 
 // A server that is not speaking TLS, or hangs up, sent no alert.
 func TestNoAlertWhenServerHangsUp(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = ln.Close() })
-	go func() {
-		for {
-			c, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			buf := make([]byte, 512)
-			_, _ = c.Read(buf)
-			_ = c.Close()
-		}
-	}()
-	ip, port := split(t, ln.Addr().String())
-	p := &Prober{Dialer: &net.Dialer{}, Timeout: 2 * time.Second}
-	out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, []Spec{legacySpec(result.ProbeTLS10, tls.VersionTLS10)}, nil)
+	p := &Prober{Dialer: hangUpDialer{}, Timeout: 2 * time.Second}
+	out := p.Run(context.Background(), Target{Host: testHost}, []Spec{legacySpec(result.ProbeTLS10, tls.VersionTLS10)}, nil)
 	if pr := out.Probes[0]; pr.Outcome != result.OutcomeClosed || pr.Alert != "" {
 		t.Fatalf("outcome %s, alert %q; want closed with no alert", pr.Outcome, pr.Alert)
 	}
