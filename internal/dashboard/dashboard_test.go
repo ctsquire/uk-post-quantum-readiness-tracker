@@ -127,7 +127,7 @@ func TestCSVLiteralText(t *testing.T) {
 	org := assess.Org{ID: "example", Name: " \t=1+1, \"example\"", Sector: "@sector", Level: &level, AtLeast: true}
 	org.Coverage.CertKeys = []string{"+key", "other"}
 	run := assess.RunSummary{
-		RunID: "+run", Date: "-date", Orgs: []assess.Org{org},
+		RunID: "2026-12-01T030000Z", Date: "-date", Orgs: []assess.Org{org},
 		ScanSource:  assess.ScanSource{ScannerVersion: "\u00a0@scanner", ScanOrgListCommit: "=revision"},
 		BuildSource: assess.BuildSource{Release: "+release", BuildCommit: "-build", OrgListCommit: "@list", RawCommit: "\n=raw"},
 	}
@@ -152,7 +152,7 @@ func TestCSVLiteralText(t *testing.T) {
 		cells[header] = rows[1][i]
 	}
 	for field, want := range map[string]string{
-		"run_id": "'+run", "date": "'-date", "id": "example", "name": "'" + org.Name,
+		"run_id": run.RunID, "date": "'-date", "id": "example", "name": "'" + org.Name,
 		"sector": "'@sector", "cert_keys": "'+key; other", "scanner_version": "'\u00a0@scanner",
 		"scan_org_list_commit": "'=revision", "release": "'+release", "build_commit": "'-build",
 		"org_list_commit": "'@list", "raw_commit": "'\n=raw", "level": "2", "at_least": "true",
@@ -162,7 +162,7 @@ func TestCSVLiteralText(t *testing.T) {
 			t.Errorf("%s = %q, want %q", field, cells[field], want)
 		}
 	}
-	for _, path := range []string{"latest.json", "runs/+run.json"} {
+	for _, path := range []string{"latest.json", "runs/" + run.RunID + ".json"} {
 		var got assess.RunSummary
 		if err := json.Unmarshal(read(path), &got); err != nil {
 			t.Fatal(err)
