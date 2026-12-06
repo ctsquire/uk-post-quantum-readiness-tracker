@@ -17,6 +17,12 @@ import (
 // Unlike other preamble errors this is a definite answer, not a glitch.
 var ErrNoSTARTTLS = errors.New(diagnostic.NoSTARTTLS)
 
+// Both limits count bytes on the wire, including reply codes and CRLF.
+const (
+	maxSMTPLineBytes  = 512 // RFC 5321 reply line limit
+	maxSMTPReplyBytes = 16 << 10
+)
+
 // SMTPPreamble returns a Preamble that greets a mail server and asks it to
 // switch to TLS (the STARTTLS command), the same way every sending mail
 // server does. heloName is the name we introduce ourselves with. The first
@@ -24,7 +30,7 @@ var ErrNoSTARTTLS = errors.New(diagnostic.NoSTARTTLS)
 func SMTPPreamble(heloName string, info *result.SMTP) Preamble {
 	first := true
 	return func(_ context.Context, conn net.Conn) error {
-		r := bufio.NewReader(conn)
+		r := bufio.NewReaderSize(conn, maxSMTPLineBytes)
 		banner, err := readReply(r, 220)
 		record := first
 		first = false
@@ -80,18 +86,26 @@ func SMTPPreamble(heloName string, info *result.SMTP) Preamble {
 // It returns the reply text with codes stripped, one line per entry.
 func readReply(r *bufio.Reader, want int) (string, error) {
 	var lines []string
+	total := 0
 	for {
-		line, err := r.ReadString('\n')
+		raw, err := r.ReadSlice('\n')
+		if errors.Is(err, bufio.ErrBufferFull) || len(raw) > maxSMTPLineBytes {
+			return "", diagnostic.ErrSMTPLineLimit
+		}
+		total += len(raw)
+		if total > maxSMTPReplyBytes {
+			return "", diagnostic.ErrSMTPReplyLimit
+		}
 		if err != nil {
 			return "", err
 		}
-		line = strings.TrimRight(line, "\r\n")
+		line := strings.TrimRight(string(raw), "\r\n")
 		if len(line) < 3 {
 			return "", fmt.Errorf("short reply %q", line)
 		}
 		var code int
 		if _, err := fmt.Sscanf(line[:3], "%d", &code); err != nil {
-			return "", fmt.Errorf("bad reply %q", line)
+			return "", fmt.Errorf("bad reply code %q", line[:3])
 		}
 		if code != want {
 			return "", fmt.Errorf("unexpected reply %q", truncate(line, 120))
@@ -134,7 +148,7 @@ func Port25Open(ctx context.Context, d Dialer, target string, timeout time.Durat
 	if dl, ok := ctx.Deadline(); ok {
 		_ = conn.SetDeadline(dl)
 	}
-	if _, err := readReply(bufio.NewReader(conn), 220); err != nil {
+	if _, err := readReply(bufio.NewReaderSize(conn, maxSMTPLineBytes), 220); err != nil {
 		out.Error = diagnostic.FromError(err, diagnostic.SMTP)
 		return out
 	}

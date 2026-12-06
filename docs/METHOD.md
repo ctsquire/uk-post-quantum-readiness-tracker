@@ -194,7 +194,7 @@ Connection diagnostics use the existing `error` string on DNS, network ownership
 |---|---|
 | Transport | `connection timed out`, `operation cancelled`, `connection refused`, `connection reset`, `connection closed`, `could not connect` |
 | Lookup or skipped probe | `DNS lookup failed`, `network ownership record unavailable`, `no address available`, `no MX records`, `port 25 is blocked where this scan ran` |
-| Web or mail conversation | `HTTP request failed`, `SMTP greeting or negotiation failed`, `server does not offer STARTTLS` |
+| Web or mail conversation | `HTTP request failed`, `SMTP greeting or negotiation failed`, `server does not offer STARTTLS`, `SMTP reply line exceeds 512 bytes`, `SMTP reply exceeds 16 KiB` |
 | TLS | `TLS alert`, `server selected unsupported protocol version`, `TLS negotiation refused`, `invalid TLS record`, `TLS handshake failed` |
 
 The probe's `outcome` records whether the server accepted, explicitly refused, closed the connection, or gave no usable answer. A TCP connection refusal or reset leaves TLS support unknown. The separate `alert` field identifies a TLS alert received from the server. The derived endpoint lists DNS and probe reasons under `unknowns`. When rebuilding older runs, it describes unrecognised error text by the operation that failed. The same rule applies to the run summary's port 25 error. Certificate validation is a separate observation.

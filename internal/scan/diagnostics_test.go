@@ -84,7 +84,7 @@ func TestConnectionEvidence(t *testing.T) {
 
 func TestReplayBoundsOlderDiagnostics(t *testing.T) {
 	const id = "2026-12-01T030000Z"
-	const line = `{"schema":2,"host":"origin.test","role":"website","http":{"status":302,"location":"https://elsewhere.test/private?fabricated","headers":{"server":"cloudflare"}},"dns":{"error":"lookup fabricated: i/o timeout"},"probes":[{"name":"baseline","outcome":"error","error":"dial tcp fabricated: connection refused"},{"name":"pq_only","outcome":"error","error":"fabricated detail"}]}`
+	const line = `{"schema":2,"run_id":"2026-12-01T030000Z","host":"origin.test","role":"website","http":{"status":302,"location":"https://elsewhere.test/private?fabricated","headers":{"server":"cloudflare"}},"dns":{"error":"lookup fabricated: i/o timeout"},"probes":[{"name":"baseline","outcome":"error","error":"dial tcp fabricated: connection refused"},{"name":"pq_only","outcome":"error","error":"fabricated detail"}]}`
 	run := strings.Replace(schema1Run, "%d", "2", 1)
 	run = strings.Replace(run, `"open":false`, `"open":false,"error":"read fabricated: i/o timeout"`, 1)
 	dir := t.TempDir()

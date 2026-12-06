@@ -35,11 +35,21 @@ const (
 	NetworkRecord = "network ownership record unavailable"
 )
 
+// These errors identify which SMTP reply budget ended the conversation.
+var (
+	ErrSMTPLineLimit  = errors.New("SMTP reply line exceeds 512 bytes")
+	ErrSMTPReplyLimit = errors.New("SMTP reply exceeds 16 KiB")
+)
+
 // FromError uses the underlying error before falling back to the operation
 // that failed. Callers provide one of the fixed phrases above.
 func FromError(err error, fallback string) string {
 	var ne net.Error
 	switch {
+	case errors.Is(err, ErrSMTPLineLimit):
+		return ErrSMTPLineLimit.Error()
+	case errors.Is(err, ErrSMTPReplyLimit):
+		return ErrSMTPReplyLimit.Error()
 	case errors.Is(err, context.Canceled):
 		return Cancelled
 	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &ne) && ne.Timeout():
@@ -59,7 +69,8 @@ func FromError(err error, fallback string) string {
 func ForDisplay(message, fallback string) string {
 	switch message {
 	case Timeout, Cancelled, Refused, Reset, Closed, DNS, NoAddress, NoMX, Port25,
-		Connect, HTTP, SMTP, NoSTARTTLS, Alert, Version, Negotiation, Handshake, NonTLS, NetworkRecord:
+		Connect, HTTP, SMTP, NoSTARTTLS, Alert, Version, Negotiation, Handshake, NonTLS, NetworkRecord,
+		ErrSMTPLineLimit.Error(), ErrSMTPReplyLimit.Error():
 		return message
 	}
 	switch {
