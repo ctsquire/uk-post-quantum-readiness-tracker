@@ -66,3 +66,8 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
+      - name: Check organisation history layout and keyboard scrolling in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/history-browser"
+          "$RUNNER_TEMP/history-browser/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/history-browser/bin/python" scripts/test_org_history.py
