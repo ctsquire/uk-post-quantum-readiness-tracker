@@ -6,6 +6,23 @@ month and can be run manually once it is on the default branch. Open its job
 summary and download the `bank-review` artifact for the full JSON report. The
 command only reads the tracker data and prints findings.
 
+The workflow uses one issue titled **Monthly PRA bank register review**. When
+there are findings, open the linked run and use the report and source links in
+the issue to triage each firm reference number. Record decisions, follow-ups
+and evidence in comments. The workflow replaces the report between its hidden
+markers and preserves comments and any issue text outside the markers.
+
+Repeat reports update the open issue with the latest run and evidence. A
+successful comparison with no actionable findings closes it. If a reviewer
+closes the issue while findings are still present, the same findings leave it
+closed. Changed findings, or findings that return after a clear comparison,
+reopen the same issue. Leave the hidden markers in place so the workflow can
+find it, even if its title changes.
+
+If the comparison fails, check the failing step in Actions. The issue keeps
+the previous successful report. After the source is available again, run
+**Bank register review** on the default branch to refresh it.
+
 The report lists the [PRA publications][pra] and their dates. It matches firms
 by firm reference number (FRN) in the UK-incorporated bank and building-society
 tables. It flags tracked FRNs absent from both tables, substantive name

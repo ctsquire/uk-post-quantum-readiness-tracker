@@ -1,0 +1,12 @@
+{{define "attribution"}}
+  {{if eq .Terminator.Kind "own"}}Documented organisational control
+  {{else if eq .Terminator.Kind "unknown"}}
+    {{if .Operator}}Named third-party operator
+    {{else if .Shared}}Shared address
+    {{else}}Operator unverified{{end}}
+  {{else}}{{.Terminator.Kind}}{{with .Terminator.Provider}}: {{.}}{{end}}
+  {{end}}
+  <div class="small">{{.Terminator.Evidence}}</div>
+  {{with .Terminator.Source}}<div class="small"><a href="{{.}}">Source for organisational control</a></div>{{end}}
+  {{with .OperatorSource}}<div class="small"><a href="{{.}}">Source for third-party operator</a></div>{{end}}
+{{end}}

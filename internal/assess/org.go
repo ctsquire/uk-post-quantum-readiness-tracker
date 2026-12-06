@@ -2,6 +2,7 @@ package assess
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -14,8 +15,8 @@ import (
 var LevelNames = []string{
 	"Outdated encryption",
 	"Modern, not quantum-safe",
-	"Quantum-safe only via a CDN",
-	"Quantum-safe on its own servers",
+	"Quantum-safe main website",
+	"Quantum-safe under documented organisational control",
 	"Quantum-safe everywhere we check",
 }
 
@@ -51,26 +52,37 @@ type Coverage struct {
 	AnyNoFS       tri.State `json:"any_accepts_no_forward_secrecy"`
 	AnyPQCert     tri.State `json:"any_pq_certificate"`
 	CertKeys      []string  `json:"cert_keys"`
+	HasWebsite    bool      `json:"has_website_listed"`
 	HasLogin      bool      `json:"has_login_listed"`
 	HasAPI        bool      `json:"has_api_listed"`
 	HasMail       bool      `json:"has_mail_listed"`
 
+	// Conclusive means at least one currently listed endpoint had a definite
+	// PQ result, independently of the all-endpoints results above.
+	WebsiteConclusive bool `json:"website_conclusive"`
+	LoginConclusive   bool `json:"login_conclusive"`
+	APIConclusive     bool `json:"api_conclusive"`
+	MailConclusive    bool `json:"mail_conclusive"`
+
 	// OwnServerPQ above: hosts behind a CDN or a hosted platform count as
-	// "no"; shared hosts and hosts the list says someone else runs are left
-	// out entirely. It is unknown if no host of the organisation's own is
-	// listed (HasOwnWeb false).
+	// "no"; shared hosts and hosts with a named third-party operator are
+	// left out. A positive result requires documented organisational control.
 
 	// WebsiteRunByOthers: the main website is shared with other listed
 	// organisations or has a named operator, so its result describes that
 	// platform rather than the organisation.
 	WebsiteRunByOthers bool `json:"website_run_by_others"`
-	// HasOwnWeb: at least one listed web host is neither shared nor run by
-	// someone else, so level 3 can be checked.
+	// HasOwnWeb: at least one assessed web host is neither marked shared nor
+	// assigned a third-party operator. It can still have unknown attribution.
 	HasOwnWeb bool `json:"has_own_web_listed"`
 }
 
 // ForOrg derives an organisation's result from the records that mention it.
 func ForOrg(o orgs.Organisation, records []result.Record) Org {
+	return forOrg(o, records, sharedWebHosts([]orgs.Organisation{o}, records))
+}
+
+func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool) Org {
 	out := Org{ID: o.ID, Name: o.Name, Sector: o.Sector}
 	listed := map[string]orgs.Endpoint{}
 	for _, e := range o.Endpoints {
@@ -83,14 +95,11 @@ func ForOrg(o orgs.Organisation, records []result.Record) Org {
 			continue
 		}
 		e := ForEndpoint(r)
-		// A host is shared if the list says so now, or if the raw record
-		// shows several organisations were listed for it when it was
-		// scanned.
-		e.Shared = listed[r.Host].Shared || len(r.OrgIDs) > 1
-		e.Operator = listed[r.Host].Operator
 		if r.Role == result.RoleMail {
+			e.Shared = len(r.OrgIDs) > 1
 			mail = append(mail, e)
 		} else {
+			applyWebAttribution(&e, listed[r.Host], shared[r.Host])
 			web = append(web, e)
 		}
 	}
@@ -101,9 +110,21 @@ func ForOrg(o orgs.Organisation, records []result.Record) Org {
 		}
 	}
 	out.Endpoints = append(append([]Endpoint{}, web...), mail...)
-	out.Coverage = coverage(o, website, web, mail)
+	out.Coverage = coverage(o, listed, website, web, mail)
 	out.Level, out.AtLeast, out.Reasons = ladder(o.Name, website, web, mail, out.Coverage)
 	return out
+}
+
+// applyWebAttribution combines network inference with curated operator evidence.
+// A recognised provider, sharing or a named third party takes precedence.
+func applyWebAttribution(e *Endpoint, listed orgs.Endpoint, shared bool) {
+	e.Shared = shared
+	e.Operator, e.OperatorSource = listed.Operator, listed.OperatorSource
+	if e.Terminator.Kind == KindUnknown && !runByOthers(*e) && listed.OwnOperatorSource != "" {
+		e.Terminator.Kind = KindOwn
+		e.Terminator.Source = listed.OwnOperatorSource
+		e.Terminator.Evidence = "Public source documents control of this endpoint’s TLS settings. Network observations include " + e.Terminator.Evidence
+	}
 }
 
 func roleOrder(r result.Role) int {
@@ -121,7 +142,7 @@ func roleOrder(r result.Role) int {
 	}
 }
 
-func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Coverage {
+func coverage(o orgs.Organisation, listed map[string]orgs.Endpoint, website *Endpoint, web, mail []Endpoint) Coverage {
 	c := Coverage{
 		WebsitePQ: tri.Unknown, WebsiteViaCDN: tri.Unknown,
 		LoginPQ: tri.Unknown, APIPQ: tri.Unknown, MailPQ: tri.Unknown, MailEncrypted: tri.Unknown,
@@ -140,12 +161,17 @@ func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Cove
 	var login, api, tls13, legacy, nofs, certpq, own []tri.State
 	keys := map[string]bool{}
 	for _, e := range web {
+		conclusive := e.PQ != tri.Unknown && listed[e.Host].Role == e.Role
 		switch e.Role {
 		case result.RoleLogin:
 			login = append(login, e.PQ)
+			c.LoginConclusive = c.LoginConclusive || conclusive
 		case result.RoleAPI:
 			api = append(api, e.PQ)
-		case result.RoleWebsite, result.RoleMail:
+			c.APIConclusive = c.APIConclusive || conclusive
+		case result.RoleWebsite:
+			c.WebsiteConclusive = c.WebsiteConclusive || conclusive
+		case result.RoleMail:
 		}
 		tls13 = append(tls13, e.TLS13)
 		legacy = append(legacy, e.Legacy)
@@ -163,8 +189,12 @@ func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Cove
 		mpq = append(mpq, e.PQ)
 		menc = append(menc, e.Encrypted)
 		certpq = append(certpq, e.CertPQ)
+		if e.PQ != tri.Unknown && !c.MailConclusive {
+			c.MailConclusive = slices.ContainsFunc(o.MailDomains, func(d orgs.Domain) bool { return d.Domain == e.MailFor })
+		}
 	}
 	for _, e := range o.Endpoints {
+		c.HasWebsite = c.HasWebsite || e.Role == result.RoleWebsite
 		c.HasLogin = c.HasLogin || e.Role == result.RoleLogin
 		c.HasAPI = c.HasAPI || e.Role == result.RoleAPI
 	}
@@ -230,9 +260,8 @@ func label(e Endpoint) string {
 	return e.Host
 }
 
-// isOwn: Yes if the endpoint is terminated somewhere other than a CDN or a
-// hosted platform. (Shared and operator-run hosts are left out before this
-// is asked; see runByOthers.)
+// isOwn is Yes only for documented organisational control. Shared hosts
+// and hosts with named third-party operators are excluded before this check.
 func isOwn(e Endpoint) tri.State {
 	switch e.Terminator.Kind {
 	case KindCDN, KindHostedPlatform:
@@ -254,9 +283,8 @@ func isOwn(e Endpoint) tri.State {
 //	Level 2 needs: the main website accepts post-quantum key exchange. If the
 //	  website is a shared platform or run by someone else, the reason says
 //	  this step describes that platform, not the organisation.
-//	Level 3 needs: at least one web host the organisation runs itself (not a
-//	  CDN, hosted platform, shared host or host the list says someone else
-//	  runs) accepts it.
+//	Level 3 needs: documented organisational control of at least one web
+//	  endpoint that accepts it.
 //	Level 4 needs: every listed web host and every mail server accepts it.
 //	  Shared and platform hosts count here: visitors really are protected.
 func ladder(name string, website *Endpoint, web, mail []Endpoint, c Coverage) (*int, bool, []string) {
@@ -302,7 +330,7 @@ func ladder(name string, website *Endpoint, web, mail []Endpoint, c Coverage) (*
 		{
 			pass:  c.OwnServerPQ,
 			yes:   ownYes(name, web),
-			no:    "No web host that " + name + " runs itself accepts post-quantum key exchange, so the protection we see comes from a CDN or from a platform someone else runs.",
+			no:    "None of the web results qualifies as post-quantum under documented organisational control.",
 			unkwn: ownUnknown(name, web, c),
 		},
 		{
@@ -366,7 +394,7 @@ func websiteYes(name string, w *Endpoint) string {
 func ownYes(name string, web []Endpoint) string {
 	for _, e := range web {
 		if !runByOthers(e) && tri.And(e.PQ, isOwn(e)) == tri.Yes {
-			return fmt.Sprintf("%s (%s), which %s runs itself rather than a CDN or a shared or hosted platform, accepts post-quantum key exchange.", e.Host, e.Role, name)
+			return fmt.Sprintf("%s (%s) accepts post-quantum key exchange and has a public source documenting control by %s or its corporate group.", e.Host, e.Role, name)
 		}
 	}
 	return "At least one web host that " + name + " runs itself accepts post-quantum key exchange."
@@ -381,7 +409,12 @@ func roleAndPlatform(e Endpoint) string {
 
 func ownUnknown(name string, web []Endpoint, c Coverage) string {
 	if c.HasOwnWeb {
-		return "Could not tell whether any web host that " + name + " runs itself accepts post-quantum key exchange."
+		for _, e := range web {
+			if !runByOthers(e) && e.PQ != tri.No && isOwn(e) == tri.Unknown {
+				return "Level 3 needs documented control of a web endpoint with confirmed post-quantum support. Control of " + e.Host + " is unverified."
+			}
+		}
+		return "Could not confirm post-quantum key exchange on a web endpoint under documented organisational control."
 	}
 	var others []string
 	for _, e := range web {

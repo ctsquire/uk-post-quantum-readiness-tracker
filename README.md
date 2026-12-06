@@ -2,7 +2,7 @@
 
 A public, daily check of how far UK banks and building societies, central government departments and NHS trusts have moved to encryption that will stay safe once large quantum computers exist. The aim is to measure this honestly, without overstating it.
 
-**Status:** early. The scanner, the readiness levels, the dashboard and the automation work and are tested. The organisation list is a small checked sample of six organisations while the full list of about 300 is built ([issues #3–#5](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues)).
+See the [live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/) for the latest scan results and readiness history. The [organisation register](data/organisations/) lists the organisations and addresses the tracker checks, with their sources.
 
 ---
 
@@ -30,7 +30,7 @@ Cloudflare's own [measurements](https://radar.cloudflare.com/post-quantum) show 
 
 So this tracker keeps four things **separate**, and never adds them up into one percentage:
 
-1. **Who handles the connection.** Is it a CDN or cloud provider, or the organisation's own servers? We work this out from who owns the network address (the "autonomous system number", or ASN, a network operator's public ID) and from the labels CDNs add to web responses.
+1. **Who handles the connection.** We use DNS, network records and web response headers to recognise CDNs and hosted platforms. A public source can document who controls an endpoint's encryption settings.
 2. **Coverage beyond the homepage.** This includes login and online-banking sites, published APIs (addresses other software connects to) and inbound mail servers. Email is checked using STARTTLS, the command mail servers use to switch an ordinary connection to an encrypted one. Email lags badly.
 3. **Foundations.** Does each server support TLS 1.3, the current version of the protocol that secures web connections and the only one that supports post-quantum key exchange? Does it still accept TLS 1.0 or 1.1, which were retired years ago? Does it insist on forward secrecy, which means a stolen server key can't unlock recordings of past traffic?
 4. **Certificates.** A certificate is the digital ID a server shows to prove who it is. We record what kind of key it uses (for example RSA-2048 or ECDSA P-256) and whether any post-quantum certificate is in use. Today almost none are, anywhere.
@@ -43,8 +43,8 @@ Each organisation gets one of five levels. Each level requires every level below
 |---|---|---|
 | 0 | Outdated encryption | Some address we check still accepts TLS 1.0/1.1, or doesn't support TLS 1.3. |
 | 1 | Modern, not quantum-safe | Every address uses modern TLS, but the main website doesn't accept post-quantum key exchange. |
-| 2 | Quantum-safe only via a CDN | The main website accepts it, but only where a CDN handles the connection. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation. |
-| 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
+| 2 | Quantum-safe main website | The main website accepts it. Where a shared platform such as www.gov.uk serves the website, the result describes that platform. |
+| 3 | Quantum-safe under documented organisational control | At least one web address accepts it and has a public source documenting control of its encryption settings by the organisation or its corporate group. Recognised CDN and hosted-platform endpoints, shared addresses and addresses with a named third-party operator are excluded. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 
 "Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test **X25519MLKEM768**, **SecP256r1MLKEM768** and **SecP384r1MLKEM1024**. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
@@ -68,7 +68,7 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 
 ## Running it yourself
 
-You need [Go](https://go.dev/dl/) 1.24 or later. Go 1.24 added the hybrid post-quantum key exchange to its built-in encryption library, so no other software is needed.
+To run the tracker, install [Go](https://go.dev/dl/) 1.26 or later. The minimum Go version is set in [go.mod](go.mod). The tracker uses the Go standard library for hybrid post-quantum key exchange.
 
 ```sh
 go run ./cmd/pqtracker validate          # check the organisation list
@@ -99,9 +99,11 @@ docs/                 method and limitations
 
 All work is tracked as [GitHub issues](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues). Each issue is self-contained (why, what to do, what "done" means, and what it depends on), so one person or one fresh Claude chat can pick it up and finish it without the history of other conversations. Every pull request is reviewed by someone who didn't write it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Possible later phase
+## Certificate key research
 
-Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?". Tracked in [issue #11](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/11).
+The [certificate key research page](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/quantum.html) presents estimates of the qubits and time needed to break the certificate key types observed by the tracker under different hardware assumptions. The [research folder](research/) contains the estimates, inputs and instructions for reproducing them.
+
+## Reviewing the organisation register
 
 To review the NHS trust list against the NHS Organisation Data Service (ODS), run
 `go run ./cmd/pqtracker import nhs` from the repository root. It fetches each
