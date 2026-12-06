@@ -470,6 +470,31 @@
       "mail_domains": []
     },
     {
+      "id": "close-brothers",
+      "name": "Close Brothers Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 124750",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.closesavings.co.uk",
+          "role": "website",
+          "source": "https://www.closesavings.co.uk/"
+        },
+        {
+          "host": "olb.closesavings.co.uk",
+          "role": "login",
+          "source": "https://www.closesavings.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Close Brothers Savings is a trading style of Close Brothers Limited."
+    },
+    {
       "id": "co-operative-bank",
       "name": "The Co-operative Bank p.l.c.",
       "register": {
@@ -1054,6 +1079,32 @@
           "role": "login",
           "source": "https://hodgebank.co.uk/savings/online-banking/",
           "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "kingdom-bank",
+      "name": "Kingdom Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 400972",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.kingdom.bank",
+          "role": "website",
+          "source": "https://www.kingdom.bank/personal/help-centre/savings/savings-faqs/"
+        },
+        {
+          "host": "savings.live.kingdombank.myinternetbanking.com",
+          "role": "login",
+          "source": "https://www.kingdom.bank/personal/help-centre/savings/savings-faqs/",
+          "note": "Personal savings online banking.",
+          "operator": "Sandstone Technology",
+          "operator_source": "https://www.sandstonetechnology.com/news/kingdom-bank-goes-live-with-sandstone-technologys-cloud-based-digital-banking-platform-suite"
         }
       ],
       "mail_domains": []
@@ -1736,6 +1787,30 @@
           "host": "secure.rcibank.co.uk",
           "role": "login",
           "source": "https://www.rcibank.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "recognise-bank",
+      "name": "Recognise Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 849404",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "recognisebank.co.uk",
+          "role": "website",
+          "source": "https://recognisebank.co.uk/personal-savings-accounts/"
+        },
+        {
+          "host": "personal.recognisesavings.co.uk",
+          "role": "login",
+          "source": "https://recognisebank.co.uk/personal-savings-accounts/",
           "note": "Personal savings online banking."
         }
       ],
