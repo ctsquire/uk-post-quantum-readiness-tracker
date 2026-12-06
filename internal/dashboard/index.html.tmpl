@@ -111,7 +111,7 @@ a { color: var(--l3); }
 <div class="bar-row">
   <div class="name">{{.Name}}</div>
   <div class="bar" role="img" aria-label="{{.Name}}, {{.Total}} organisations.{{range .Segments}}{{if gt .Count 0}} {{.Heading}}: {{.Count}}.{{end}}{{end}}">
-    {{range .Segments}}{{if gt .Count 0}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c: var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}}); flex: {{.Count}} 1 0" data-tip="{{.Label}}: {{.Count}} ({{pct .Percent}}%)">{{if ge .Percent 6.0}}{{.Count}}{{end}}</div>{{end}}{{end}}
+    {{range .Segments}}{{if gt .Count 0}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c: var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}}); flex: {{.Count}} 1 0" data-tip="{{.Label}}: {{template "segment-value" .}}">{{if ge .Percent 6.0}}{{.Count}}{{end}}</div>{{end}}{{end}}
   </div>
   <div class="tot">{{.Total}}</div>
 </div>
@@ -120,7 +120,7 @@ a { color: var(--l3); }
 <details><summary>Show counts by sector</summary>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Sector</th>{{template "readiness-columns" (index . 0).Segments}}</tr></thead>
-<tbody>{{range .}}<tr><th scope="row">{{.Name}}</th>{{template "readiness-counts" .}}</tr>{{end}}</tbody>
+<tbody>{{range .}}<tr><th scope="row">{{.Name}}</th>{{range .Segments}}<td class="num">{{template "segment-value" .}}</td>{{end}}<td class="num">{{.Total}}</td></tr>{{end}}</tbody>
 </table></div>
 </details>
 {{end}}
@@ -218,18 +218,27 @@ a { color: var(--l3); }
 <script>
 (function () {
   var tip = document.getElementById("tip");
+  function hideTip() { tip.style.display = "none"; }
+  function positionTip(e) {
+    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 290) + "px";
+    tip.style.top = (e.clientY + 14) + "px";
+  }
   document.querySelectorAll("[data-tip]").forEach(function (el) {
-    el.addEventListener("mousemove", function (e) {
+    el.addEventListener("mouseenter", function (e) {
       tip.textContent = el.getAttribute("data-tip");
+      positionTip(e);
       tip.style.display = "block";
-      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 290) + "px";
-      tip.style.top = (e.clientY + 14) + "px";
     });
-    el.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+    el.addEventListener("mousemove", positionTip);
+    el.addEventListener("mouseleave", hideTip);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") hideTip();
   });
 })();
 </script>
 </body>
 </html>
 {{define "readiness-columns"}}{{range .}}<th scope="col">{{.Heading}}</th>{{end}}<th scope="col">Total</th>{{end}}
+{{define "segment-value"}}{{.Count}} ({{pct .Percent}}%){{end}}
 {{define "readiness-counts"}}{{range .Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Total}}</td>{{end}}
