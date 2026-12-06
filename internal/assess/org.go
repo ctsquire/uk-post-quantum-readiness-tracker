@@ -38,6 +38,16 @@ type Org struct {
 	Endpoints []Endpoint `json:"endpoints"`
 }
 
+// MainWebsite returns the assessed endpoint used for the website result.
+func (o Org) MainWebsite() *Endpoint {
+	for i, e := range slices.Backward(o.Endpoints) {
+		if e.Role == result.RoleWebsite {
+			return &o.Endpoints[i]
+		}
+	}
+	return nil
+}
+
 // Coverage summarises each part of the organisation separately.
 type Coverage struct {
 	WebsitePQ     tri.State `json:"website_pq"`
@@ -89,7 +99,6 @@ func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool
 		listed[e.Host] = e
 	}
 	var web, mail []Endpoint
-	var website *Endpoint
 	for _, r := range records {
 		if !contains(r.OrgIDs, o.ID) {
 			continue
@@ -104,12 +113,8 @@ func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool
 		}
 	}
 	sort.SliceStable(web, func(i, j int) bool { return roleOrder(web[i].Role) < roleOrder(web[j].Role) })
-	for i := range web {
-		if web[i].Role == result.RoleWebsite {
-			website = &web[i]
-		}
-	}
 	out.Endpoints = append(append([]Endpoint{}, web...), mail...)
+	website := out.MainWebsite()
 	out.Coverage = coverage(o, listed, website, web, mail)
 	out.Level, out.AtLeast, out.Reasons = ladder(o.Name, website, web, mail, out.Coverage)
 	return out
@@ -215,7 +220,10 @@ func coverage(o orgs.Organisation, listed map[string]orgs.Endpoint, website *End
 		c.OwnServerPQ = tri.Or(own...)
 	}
 	c.AllWebTLS13 = andOrUnknown(tls13)
-	c.AnyLegacyTLS = tri.Or(legacy...)
+	c.AnyLegacyTLS = tri.Unknown
+	if len(legacy) > 0 {
+		c.AnyLegacyTLS = tri.Or(legacy...)
+	}
 	c.AnyNoFS = tri.Or(nofs...)
 	c.AnyPQCert = tri.Or(certpq...)
 	for k := range keys {

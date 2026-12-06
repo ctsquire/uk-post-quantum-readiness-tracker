@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -16,8 +17,10 @@ import (
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/testpki"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
 // mapDialer sends connections for fake addresses to real local listeners.
@@ -100,7 +103,10 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				if !smtp {
 					buf := make([]byte, 4096)
 					_, _ = tc.Read(buf)
-					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: cloudflare\r\nCF-Ray: abc\r\nSet-Cookie: secret=1\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: nginx/1.27.4\r\nCF-Ray: abc\r\n"+
+						"Via: 1.1 proxy (Varnish/7.5)\r\nX-Cache: HIT from proxy/2.0\r\nSet-Cookie: secret=1\r\n"+
+						"Strict-Transport-Security: max-age=86400; includeSubDomains\r\nAlt-Svc: h3=\":443\"; ma=3600\r\n"+
+						"Content-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
 			}(c)
 		}
@@ -119,17 +125,17 @@ func TestEndToEnd(t *testing.T) {
 	mail := serveTLS(t, pq, true)
 
 	dialer := mapDialer{m: map[string]string{
-		"192.0.2.1:443":  webPQ,      // www: Cloudflare-fronted, PQ
-		"192.0.2.2:443":  webClassic, // login: own server, classical
-		"192.0.2.3:25":   mail,       // mx: PQ
+		"8.8.8.1:443":    webPQ,      // www: Cloudflare-fronted, PQ
+		"8.8.8.2:443":    webClassic, // login: own server, classical
+		"8.8.8.3:25":     mail,       // mx: PQ
 		"port25.test:25": mail,
 	}}
 	res := fakeResolver{
-		hosts: map[string]string{"www.org.test": "192.0.2.1", "login.org.test": "192.0.2.2", "mx.org.test": "192.0.2.3"},
+		hosts: map[string]string{"www.org.test": "8.8.8.1", "login.org.test": "8.8.8.2", "mx.org.test": "8.8.8.3"},
 		asn: map[string]string{
-			"1.2.0.192.origin.asn.cymru.com": "13335 | 192.0.2.0/24 | GB | ripencc |",
-			"2.2.0.192.origin.asn.cymru.com": "64500 | 192.0.2.0/24 | GB | ripencc |",
-			"3.2.0.192.origin.asn.cymru.com": "64500 | 192.0.2.0/24 | GB | ripencc |",
+			"1.8.8.8.origin.asn.cymru.com": "13335 | 8.8.8.0/24 | GB | ripencc |",
+			"2.8.8.8.origin.asn.cymru.com": "64500 | 8.8.8.0/24 | GB | ripencc |",
+			"3.8.8.8.origin.asn.cymru.com": "64500 | 8.8.8.0/24 | GB | ripencc |",
 		},
 		mx: map[string][]*net.MX{"org.test": {{Host: "mx.org.test.", Pref: 10}}},
 	}
@@ -159,12 +165,6 @@ func TestEndToEnd(t *testing.T) {
 		byHost[r.Host+"|"+r.MailFor] = r
 	}
 	www := byHost["www.org.test|"]
-	if www.HTTP == nil || www.HTTP.Headers["cf-ray"] != "abc" {
-		t.Fatalf("http: %+v", www.HTTP)
-	}
-	if _, leaked := www.HTTP.Headers["set-cookie"]; leaked {
-		t.Fatal("cookies must never be stored")
-	}
 	if p := www.ProbeByName(result.ProbePQOnly); p.Outcome != result.OutcomeAccepted {
 		t.Fatalf("www pq: %+v", p)
 	}
@@ -188,6 +188,17 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil || len(runs) != 1 || len(runs[0].Records) != 4 {
 		t.Fatalf("read back: %v %d", err, len(runs))
 	}
+	wantHeaders := map[string]string{
+		"cf-ray": "present", "strict-transport-security": "max-age=86400; includeSubDomains",
+		"alt-svc": `h3=":443"; ma=3600`,
+	}
+	for _, r := range runs[0].Records {
+		if r.Role == result.RoleWebsite || r.Role == result.RoleLogin {
+			if r.HTTP == nil || !reflect.DeepEqual(r.HTTP.Headers, wantHeaders) {
+				t.Fatalf("stored HTTP evidence for %s: %+v, want %v", r.Host, r.HTTP, wantHeaders)
+			}
+		}
+	}
 	a := assess.ForOrg(o, runs[0].Records)
 	if a.Level == nil || *a.Level != 2 {
 		t.Fatalf("want level 2 (PQ only via CDN), got %v: %v", a.Level, a.Reasons)
@@ -199,7 +210,7 @@ func TestEndToEnd(t *testing.T) {
 
 func TestPort25BlockedMakesMailSkipped(t *testing.T) {
 	res := fakeResolver{
-		hosts: map[string]string{"mx.org.test": "192.0.2.3"},
+		hosts: map[string]string{"mx.org.test": "8.8.8.3"},
 		mx:    map[string][]*net.MX{"org.test": {{Host: "mx.org.test.", Pref: 10}}},
 	}
 	o := orgs.Organisation{ID: "org", MailDomains: []orgs.Domain{{Domain: "org.test"}}}
@@ -360,12 +371,12 @@ func TestSharedHostsProbedOnce(t *testing.T) {
 	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
 	var web, mail hostLog
 	dialer := mapDialer{m: map[string]string{
-		"192.0.2.10:443": serveLogged(t, cfg, false, &web),
-		"192.0.2.20:25":  serveLogged(t, cfg, true, &mail),
+		"8.8.8.10:443":   serveLogged(t, cfg, false, &web),
+		"8.8.8.20:25":    serveLogged(t, cfg, true, &mail),
 		"port25.test:25": serveTLS(t, cfg, true),
 	}}
 	res := fakeResolver{
-		hosts: map[string]string{"www.shared.test": "192.0.2.10", "mx.hosted.test": "192.0.2.20"},
+		hosts: map[string]string{"www.shared.test": "8.8.8.10", "mx.hosted.test": "8.8.8.20"},
 		mx: map[string][]*net.MX{
 			"a.test": {{Host: "mx.hosted.test.", Pref: 10}},
 			"b.test": {{Host: "MX.hosted.test.", Pref: 5}},
@@ -443,12 +454,12 @@ func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
 	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
 	var host hostLog // both listeners stand for the same host
 	dialer := mapDialer{m: map[string]string{
-		"192.0.2.30:443": serveLogged(t, cfg, false, &host),
-		"192.0.2.30:25":  serveLogged(t, cfg, true, &host),
+		"8.8.8.30:443":   serveLogged(t, cfg, false, &host),
+		"8.8.8.30:25":    serveLogged(t, cfg, true, &host),
 		"port25.test:25": serveTLS(t, cfg, true),
 	}}
 	res := fakeResolver{
-		hosts: map[string]string{"mail.org.test": "192.0.2.30"},
+		hosts: map[string]string{"mail.org.test": "8.8.8.30"},
 		mx:    map[string][]*net.MX{"org.test": {{Host: "mail.org.test.", Pref: 10}}},
 	}
 	list := []orgs.Organisation{{ID: "org",
@@ -471,4 +482,95 @@ func keys(m map[string]result.Record) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+// These record calls at the resolver and dialer boundaries. Every dial fails
+// locally, so even an unexpected destination cannot reach the network.
+type destinationResolver struct {
+	fakeResolver
+	answers []string
+	queries []string
+}
+
+func (r *destinationResolver) LookupHost(context.Context, string) ([]string, error) {
+	return r.answers, nil
+}
+
+func (r *destinationResolver) LookupTXT(_ context.Context, name string) ([]string, error) {
+	r.queries = append(r.queries, name)
+	return nil, errors.New("no fixture ASN record")
+}
+
+type recordingDialer struct {
+	addresses []string
+}
+
+func (d *recordingDialer) DialContext(_ context.Context, _, address string) (net.Conn, error) {
+	d.addresses = append(d.addresses, address)
+	return nil, errors.New("offline fixture")
+}
+
+func TestWebAndMXUseSelectedDestination(t *testing.T) {
+	const v6Query = "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7.4.6.0.6.2.origin6.asn.cymru.com"
+	for _, tc := range []struct {
+		name       string
+		answers    []string
+		ip, origin string
+	}{
+		{"public IPv6", []string{"2606:4700:0000::1", "2606:4700::2"}, "2606:4700::1", v6Query},
+		{"mixed", []string{"127.0.0.1", "2606:4700::1", "::ffff:8.8.4.4", "8.8.8.8"}, "8.8.4.4", "4.4.8.8.origin.asn.cymru.com"},
+		{"ineligible", []string{"::ffff:127.0.0.1", "fe80::1", "invalid"}, "", ""},
+		{"empty", nil, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := &destinationResolver{answers: tc.answers, fakeResolver: fakeResolver{
+				mx: map[string][]*net.MX{"org.test": {{Host: "service.test."}}},
+			}}
+			d := &recordingDialer{}
+			s := &Scanner{Resolver: res, Dialer: d, Config: Config{HandshakeTimeout: time.Second, SMTPTimeout: time.Second}}
+			list := []orgs.Organisation{{ID: "one", Endpoints: []orgs.Endpoint{{Host: "service.test", Role: result.RoleWebsite}},
+				MailDomains: []orgs.Domain{{Domain: "org.test"}}}}
+			jobs := newJobs()
+			s.addWeb(jobs, list)
+			if failed := s.addMail(context.Background(), jobs, list, "fixture"); len(failed) != 0 || len(jobs.list) != 1 {
+				t.Fatalf("MX discovery: %+v, jobs %+v", failed, jobs.list)
+			}
+			records := s.scanHost(context.Background(), jobs.list[0], "fixture", false)
+			if len(records) != 2 {
+				t.Fatalf("got %d records, want web and MX", len(records))
+			}
+			var wantQueries, wantDials []string
+			for _, r := range records {
+				if r.DNS.Probed != tc.ip || !slices.Equal(r.DNS.Addresses, tc.answers) {
+					t.Fatalf("host %s: %+v", r.Host, r.DNS)
+				}
+				if tc.ip == "" {
+					if r.DNS.Error == "" || r.Network != nil || r.HTTP != nil || r.SMTP != nil || len(r.Probes) == 0 {
+						t.Fatalf("expected skipped %s record: %+v", r.Role, r)
+					}
+					for _, p := range r.Probes {
+						if p.Outcome != result.OutcomeSkipped || p.Error == "" {
+							t.Errorf("expected skipped probe: %+v", p)
+						}
+					}
+					if e := assess.ForEndpoint(r); e.PQ != tri.Unknown || e.Reachable != tri.Unknown {
+						t.Errorf("expected unknown readiness: %+v", e)
+					}
+				}
+			}
+			if tc.ip != "" {
+				wantQueries = []string{tc.origin}
+				// Each web handshake plus the homepage request, then each mail handshake.
+				for range len(probe.WebSpecs()) + 1 {
+					wantDials = append(wantDials, net.JoinHostPort(tc.ip, "443"))
+				}
+				for range probe.MailSpecs() {
+					wantDials = append(wantDials, net.JoinHostPort(tc.ip, "25"))
+				}
+			}
+			if !slices.Equal(res.queries, wantQueries) || !slices.Equal(d.addresses, wantDials) {
+				t.Errorf("ASN queries %v, want %v; dials %v, want %v", res.queries, wantQueries, d.addresses, wantDials)
+			}
+		})
+	}
 }
