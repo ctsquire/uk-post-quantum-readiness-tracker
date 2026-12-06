@@ -3301,10 +3301,16 @@
           "host": "www.weatherbys.bank",
           "role": "website",
           "source": "https://www.weatherbys.bank/private-bank/private-banking/current-accounts/"
+        },
+        {
+          "host": "odbx.weatherbysbank.com",
+          "role": "login",
+          "source": "https://www.weatherbys.bank/private-bank/private-banking/current-accounts/online-banking/",
+          "note": "Online banking login linked from the bank's private banking page."
         }
       ],
       "mail_domains": [],
-      "notes": "Private current accounts are assessed on the full financial picture; the £350,000 figure is a fee-waiver threshold, not a stated eligibility minimum. Login host and exact eligibility remain unverified."
+      "notes": "Private current accounts are assessed on the full financial picture; the £350,000 figure is a fee-waiver threshold, not a stated eligibility minimum. Exact eligibility remains unverified."
     },
     {
       "id": "west-bromwich-building-society",
