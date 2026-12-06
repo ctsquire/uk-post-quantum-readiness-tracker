@@ -261,6 +261,12 @@
           "operator": "Raisin Platforms Limited",
           "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
           "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        },
+        {
+          "host": "remitwire.bankofceylon.co.uk",
+          "role": "login",
+          "source": "https://bankofceylon.co.uk/services/money-remittance/",
+          "note": "Remittance service; its terms say customers can check a BOC UK account balance, but general savings servicing is not established: https://bankofceylon.co.uk/remitwire-terms-and-conditions/."
         }
       ],
       "mail_domains": [],
@@ -480,10 +486,16 @@
           "operator": "Raisin Platforms Limited",
           "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
           "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        },
+        {
+          "host": "online.bpi.com.ph",
+          "role": "login",
+          "source": "https://www.bpi.com.ph/personal/bank/digital-banking/online",
+          "note": "BPI Online is used for STAR statements; BPI Europe directs customers to BPI Online at https://www.bpi.com.ph/europe/bank/star-account. BPI Europe is a subsidiary of the BPI group."
         }
       ],
       "mail_domains": [],
-      "notes": "S.T.A.R. savings; bank directs customers to BPI Online but its exact login host for this UK product needs verification. Raisin product information: https://api2.raisin.co.uk/dbs/v1/public/products/BPI001/document/product_information_sheet?distribution_channel_id=raisin_direct_retail_gbr&distributor_id=Raisin."
+      "notes": "S.T.A.R. savings customers can access statements through BPI Online: https://www.bpi.com.ph/europe/bank/star-account. Raisin product information: https://api2.raisin.co.uk/dbs/v1/public/products/BPI001/document/product_information_sheet?distribution_channel_id=raisin_direct_retail_gbr&distributor_id=Raisin."
     },
     {
       "id": "british-arab-commercial-bank",
@@ -539,7 +551,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf."
+      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf. Its 2025 annual report describes deposits sourced through Raisin: https://find-and-update.company-information.service.gov.uk/company/00398426/filing-history/MzU0MDUzNTc4OWFkaXF6a2N4/document."
     },
     {
       "id": "buckinghamshire-building-society",
@@ -2418,7 +2430,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "The group describes a deposit account with PNB Europe for UK-resident Filipinos and former Filipinos. Confirm the booking entity in the account-opening kit because the page also discusses remittances to the Philippines; no personal deposit login host was verified."
+      "notes": "The group describes a deposit account with PNB Europe for UK-resident Filipinos and former Filipinos. Confirm the booking entity in the account-opening kit because the page also discusses remittances to the Philippines; no personal deposit login host was verified. Its own annual report separately identifies customer savings deposits and facilitation of Philippine parent accounts: https://find-and-update.company-information.service.gov.uk/company/02939223/filing-history/MzUyNjIwMTYzNWFkaXF6a2N4/document."
     },
     {
       "id": "principality-building-society",
@@ -2593,10 +2605,16 @@
           "host": "www.reliancebankltd.com",
           "role": "website",
           "source": "https://www.reliancebankltd.com/personal-banking"
+        },
+        {
+          "host": "digital.reliancebankltd.com",
+          "role": "login",
+          "source": "https://www.reliancebankltd.com/https-digital-reliancebankltd-com",
+          "note": "Personal savings digital banking; the bank confirms the domain at https://www.reliancebankltd.com/about-us/news/fraud-and-protection."
         }
       ],
       "mail_domains": [],
-      "notes": "Personal savings; digital banking is offered but its login host needs verification: https://www.reliancebankltd.com/personal-banking/90-day-notice-personal-savings-account."
+      "notes": "Personal savings are accessible through digital banking: https://www.reliancebankltd.com/personal-banking/90-day-notice-personal-savings-account."
     },
     {
       "id": "revolut-bank-uk",
