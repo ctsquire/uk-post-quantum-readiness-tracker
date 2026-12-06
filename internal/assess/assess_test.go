@@ -105,6 +105,11 @@ func TestLadder(t *testing.T) {
 		{"no TLS 1.3 is level 0", false, []result.Record{
 			web("www.org.test", result.RoleWebsite, acc, rej, rej, rej, rej, "own"),
 		}, 0, false},
+		{"retired login cannot decide the current login's level", false, []result.Record{
+			good("www.org.test", result.RoleWebsite, "own"),
+			web("old.org.test", result.RoleLogin, acc, rej, rej, acc, rej, "own"),
+			pqRec("login.org.test", result.RoleLogin, "own", "other"),
+		}, -1, false},
 		{"modern but classical is level 1", false, []result.Record{
 			classical("www.org.test", result.RoleWebsite, "own"), classical("login.org.test", result.RoleLogin, "own"),
 		}, 1, false},
@@ -127,6 +132,7 @@ func TestLadder(t *testing.T) {
 		}, -1, false},
 		{"PQ probe timed out gives at-least-1, never 'not ready'", false, []result.Record{
 			web("www.org.test", result.RoleWebsite, acc, er, acc, rej, rej, "own"),
+			good("login.org.test", result.RoleLogin, "own"),
 		}, 1, true},
 		{"login host timed out: cannot confirm level 1", false, []result.Record{
 			good("www.org.test", result.RoleWebsite, "own"),
@@ -134,10 +140,12 @@ func TestLadder(t *testing.T) {
 		}, -1, false},
 		{"PQ refusal by hang-up counts as no only when baseline worked", false, []result.Record{
 			web("www.org.test", result.RoleWebsite, acc, cls, acc, rej, rej, "own"),
+			good("login.org.test", result.RoleLogin, "own"),
 		}, 1, false},
 		{"mail blocked at vantage point: at least 3", true, []result.Record{
 			good("www.org.test", result.RoleWebsite, "own"),
-			{Host: "mx.org.test", Role: result.RoleMail, OrgIDs: []string{"org"}, Probes: []result.Probe{
+			good("login.org.test", result.RoleLogin, "own"),
+			{Host: "mx.org.test", Role: result.RoleMail, MailFor: "org.test", OrgIDs: []string{"org"}, Probes: []result.Probe{
 				{Name: result.ProbeBaseline, Outcome: result.OutcomeSkipped},
 				{Name: result.ProbePQOnly, Outcome: result.OutcomeSkipped},
 			}},
@@ -160,6 +168,43 @@ func TestLadder(t *testing.T) {
 			}
 			if len(a.Reasons) == 0 {
 				t.Fatal("reasons must always be given")
+			}
+		})
+	}
+}
+
+func TestLevel4ReplaysEveryListedMailDomain(t *testing.T) {
+	o := org(true)
+	o.MailDomains = append(o.MailDomains, orgs.Domain{Domain: "second.test"})
+	first := mailRec("mx1.org.test", true, acc, acc)
+	second := first // The same MX serves two domains, with separate attributions.
+	second.MailFor = "second.test"
+	refusal := mailRec("mx2.org.test", false, er, er)
+	obsolete := refusal
+	obsolete.MailFor = "removed.test"
+	otherOrg := second
+	otherOrg.OrgIDs = []string{"other"}
+
+	for _, tc := range []struct {
+		name    string
+		mail    []result.Record
+		level   int
+		atLeast bool
+		state   tri.State // both PQ and STARTTLS
+	}{
+		{"complete, obsolete refusal ignored", []result.Record{first, second, obsolete}, 4, false, tri.Yes},
+		{"second domain missing for this organisation", []result.Record{first, otherOrg}, 3, true, tri.Unknown},
+		{"another MX refuses despite missing domain", []result.Record{first, refusal}, 3, false, tri.No},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			records := []result.Record{
+				pqRec("www.org.test", result.RoleWebsite, "own", o.ID),
+				pqRec("login.org.test", result.RoleLogin, "own", o.ID),
+			}
+			got := ForOrg(o, append(records, tc.mail...))
+			wantLevel(t, got, tc.level, tc.atLeast)
+			if c := got.Coverage; c.MailPQ != tc.state || c.MailEncrypted != tc.state || !c.MailConclusive {
+				t.Errorf("mail PQ %s, encrypted %s, conclusive %t", c.MailPQ, c.MailEncrypted, c.MailConclusive)
 			}
 		})
 	}

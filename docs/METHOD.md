@@ -113,6 +113,8 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
 
+When replaying a saved scan, we use the current list of addresses. A web result counts for the organisation, host name and role recorded together in that scan. If a login was added later, or an address changed roles, its result for the new listing is unknown. For email we match the organisation and listed mail domain, including every mail server recorded for that domain. A listed domain with no observation leaves level 4 unconfirmed unless another result already rules it out.
+
 ### Shared and hosted platforms
 
 The levels must not give an organisation credit for work someone else did. Three kinds of host are run by someone else:

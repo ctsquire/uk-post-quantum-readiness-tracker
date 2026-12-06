@@ -124,9 +124,12 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 
 func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	list := []orgs.Organisation{
-		{ID: "exact", Name: "Exact", Sector: orgs.SectorBanks},
-		{ID: "minimum", Name: "Minimum", Sector: orgs.SectorBanks},
-		{ID: "unknown", Name: "Unknown", Sector: orgs.SectorBanks},
+		{ID: "exact", Name: "Exact", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "exact.example", Role: result.RoleWebsite}}},
+		{ID: "minimum", Name: "Minimum", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "minimum.example", Role: result.RoleWebsite}}},
+		{ID: "unknown", Name: "Unknown", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "unknown.example", Role: result.RoleWebsite}}},
 	}
 	records := []result.Record{
 		{Host: "exact.example", Role: result.RoleWebsite, OrgIDs: []string{"exact"}},

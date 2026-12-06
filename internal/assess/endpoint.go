@@ -10,7 +10,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
-// Endpoint is the derived view of one raw record.
+// Endpoint describes an observed address or a listed address missing from a run.
 type Endpoint struct {
 	Host    string      `json:"host"`
 	Role    result.Role `json:"role"`

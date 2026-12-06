@@ -10,6 +10,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
 // Issue #12: rule changes are applied by recomputing every stored run from
@@ -181,6 +186,82 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 		if !strings.Contains(string(page), s) {
 			t.Errorf("page missing %q", s)
 		}
+	}
+}
+
+func TestBuildReplaysCurrentWebListings(t *testing.T) {
+	const id = "2026-12-02T030000Z"
+	raw := t.TempDir()
+	year := filepath.Join(raw, "2026")
+	if err := os.Mkdir(year, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	meta, records := rawRun(id, "2026-12-02", "accepted")
+	write(t, filepath.Join(year, id+".run.json"), meta)
+	write(t, filepath.Join(year, id+".jsonl"), records)
+
+	for _, tc := range []struct {
+		name            string
+		edit            func(*orgs.Organisation)
+		website, login  tri.State
+		conclusiveLogin bool
+	}{
+		{"complete", func(*orgs.Organisation) {}, tri.Yes, tri.Yes, true},
+		{"added login", func(o *orgs.Organisation) {
+			o.Endpoints = append(o.Endpoints, orgs.Endpoint{Host: "new.example.test", Role: result.RoleLogin, Source: "https://example.test/login"})
+		}, tri.Yes, tri.Unknown, true},
+		{"login changed to API", func(o *orgs.Organisation) {
+			o.Endpoints[1].Role = result.RoleAPI
+		}, tri.Yes, tri.Unknown, false},
+		{"website replaced", func(o *orgs.Organisation) {
+			o.Endpoints[0].Host = "new.example.test"
+		}, tri.Unknown, tri.Yes, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var register orgs.File
+			if err := json.Unmarshal([]byte(recomputeOrgs), &register); err != nil {
+				t.Fatal(err)
+			}
+			hmrc := &register.Organisations[1]
+			tc.edit(hmrc)
+			b, err := json.Marshal(register)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, site := t.TempDir(), t.TempDir()
+			write(t, filepath.Join(list, "central-government.json"), string(b))
+			args := []string{"build", "-orgs", list, "-raw", raw, "-out", site}
+			if err := run(t.Context(), args, &bytes.Buffer{}, &bytes.Buffer{}); err != nil {
+				t.Fatal(err)
+			}
+			b, err = os.ReadFile(filepath.Join(site, "data", "runs", id+".json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var s assess.RunSummary
+			if err := json.Unmarshal(b, &s); err != nil {
+				t.Fatal(err)
+			}
+			for _, o := range s.Orgs {
+				if o.ID != hmrc.ID {
+					continue
+				}
+				c := o.Coverage
+				if c.WebsitePQ != tc.website || c.LoginPQ != tc.login || c.LoginConclusive != tc.conclusiveLogin ||
+					c.APIPQ != tri.Unknown || c.APIConclusive {
+					t.Fatalf("unexpected coverage: %+v", c)
+				}
+				if tc.name == "complete" {
+					if o.Level == nil || *o.Level != 3 || !o.AtLeast || c.AllWebTLS13 != tri.Yes || c.AnyLegacyTLS != tri.No {
+						t.Fatalf("want at least level 3 with complete web observations: %+v", o)
+					}
+				} else if o.Level != nil || c.AllWebTLS13 != tri.Unknown || c.AnyLegacyTLS != tri.Unknown {
+					t.Fatalf("incomplete web observations should leave level 1 unknown: %+v", o)
+				}
+				return
+			}
+			t.Fatalf("run missing %s", hmrc.ID)
+		})
 	}
 }
 
