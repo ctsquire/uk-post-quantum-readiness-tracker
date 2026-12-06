@@ -31,10 +31,12 @@ instead of treating the source as an empty list.
    Check the official customer links and the operator of each affected
    endpoint. Put the sources for the transfer and host assignments in the
    tracker and PR, then validate the data and request an independent review.
-4. Review the [unresolved bank source gaps](bank-source-gaps.md) for changes
-   in eligibility, login hosts and operators. Check the bank’s own current
-   evidence and update the tracker and gap notes when a gap is resolved.
-   The PRA comparison cannot detect these product or endpoint changes.
+4. Match each FRN in the UK-incorporated bank table to the organisation data
+   or a [dated exclusion](bank-source-gaps.md). Investigate new or unmatched
+   firms. Check individual offers on savings platforms as well as direct
+   bank products. Record the issuer, customer eligibility and servicing route
+   when any of them changes. Use the platform’s individual-client view to
+   distinguish personal offers from business or charity deposits.
 
 The PRA lists contain no ownership or endpoint assignments. The watch relies
 on maintainers finding and recording official announcements. An empty report

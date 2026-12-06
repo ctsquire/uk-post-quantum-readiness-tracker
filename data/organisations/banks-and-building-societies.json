@@ -1,7 +1,44 @@
 {
   "sector": "banks-and-building-societies",
-  "description": "WORK IN PROGRESS: the intended selection is every PRA-listed building society and UK-incorporated bank offering personal current or savings accounts to the public, excluding private banks with wealth or invitation requirements, overseas-incorporated branches and wholesale-only banks. Accounts of UK-incorporated banks booked in offshore branches and existing accounts with paused applications are included. One entry per authorised firm; brands and relevant third-party platforms are additional endpoints. The remaining eligibility and source gaps are documented in docs/bank-source-gaps.md; the list is not yet proven complete. Source: PRA monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
+  "description": "All PRA-listed UK building societies and UK-incorporated banks with a publicly evidenced personal current or savings account. Direct, intermediary-distributed and overseas branch accounts qualify when the UK firm takes the deposit. Existing accounts qualify while applications are paused. A minimum deposit for a product is allowed. Private wealth or invitation-only relationships, wholesale-only firms and branches of overseas-incorporated banks are outside the selection. One entry per authorised firm. Brands and shared savings platforms are identified in the entries. See docs/bank-source-gaps.md for the December 2026 PRA reconciliation, exclusions and access evidence. Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
   "organisations": [
+    {
+      "id": "abc-international-bank",
+      "name": "ABC International Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 149025",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bank-abc.com",
+          "role": "website",
+          "source": "https://www.bank-abc.com/EN/COUNTRYSITES/EUROPE/ABOUTABC/STATEMENTS"
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists ABC International Bank plc for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        },
+        {
+          "host": "auth.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.ii.co.uk/ii-accounts/cash-savings",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://auth.flagstoneim.com/pre-login",
+          "note": "Interactive Investor links this Flagstone service for its Cash Savings customers.",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The UK bank's direct business is wholesale. Flagstone lists an individual fixed-term savings deposit under this UK legal name."
+    },
     {
       "id": "access-bank-uk",
       "name": "The Access Bank UK Limited",
@@ -115,6 +152,15 @@
           "role": "login",
           "source": "https://www.aldermore.co.uk/login-centre/",
           "note": "Personal savings internet banking."
+        },
+        {
+          "host": "auth.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.ii.co.uk/ii-accounts/cash-savings",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://auth.flagstoneim.com/pre-login",
+          "note": "Interactive Investor links this Flagstone service for its Cash Savings customers.",
+          "shared": true
         }
       ],
       "mail_domains": []
@@ -145,6 +191,33 @@
       "notes": "Personal savings."
     },
     {
+      "id": "alpha-bank-london",
+      "name": "Alpha Bank London Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 135327",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.alphabanklondon.co.uk",
+          "role": "website",
+          "source": "https://www.alphabanklondon.co.uk/financial-statements"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Raisin lists a personal nine-month fixed deposit from the London bank: https://www.raisin.com/en-gb/bank/alpha-bank-london-limited/. Its direct private clients receive separate online banking invitations through their relationship manager: https://www.alphabanklondon.co.uk/online-banking-faqs."
+    },
+    {
       "id": "arab-bank-europe",
       "name": "Arab Bank Europe plc",
       "register": {
@@ -164,10 +237,16 @@
           "role": "login",
           "source": "https://arabbankeurope.com/online/",
           "note": "Personal online banking."
+        },
+        {
+          "host": "online.eabplc.net",
+          "role": "login",
+          "source": "https://arabbankeurope.com/terms-and-charges/",
+          "note": "Arabi Online, also linked by the bank."
         }
       ],
       "mail_domains": [],
-      "notes": "Personal accounts are offered; fixed deposits require £100,000, but current-account entry criteria are not established: https://arabbankeurope.com/wp-content/uploads/PBFM31.0426_PB-Account-Application-Form_PLC_EN_DIGITAL_v6.pdf. The role of the older Arabi Online host remains unconfirmed."
+      "notes": "The London application includes personal current accounts and accepts applicants new to the group. The £100,000 minimum in the form applies to the fixed-term deposit: https://arabbankeurope.com/wp-content/uploads/PBFM31.0426_PB-Account-Application-Form_PLC_EN_DIGITAL_v6.pdf."
     },
     {
       "id": "arbuthnot-latham",
@@ -189,6 +268,15 @@
           "role": "login",
           "source": "https://www.arbuthnotdirect.co.uk/",
           "note": "Existing direct deposits; the bank login link redirects here."
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Arbuthnot Direct for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
         }
       ],
       "mail_domains": [],
@@ -236,7 +324,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "2025 report describes retail current and deposit accounts: https://www.bankofbeirut.co.uk/Content/uploads/AnnualReport/Annual_Report_and_Financial_Statements_2025_-_for_publishing.pdf. Current application criteria remain unconfirmed."
+      "notes": "The UK bank's terms cover individual and joint current, call and fixed-deposit accounts. Its annual report describes serving the Lebanese community: https://www.bankofbeirut.co.uk/Content/uploads/AnnualReport/Annual_Report_and_Financial_Statements_2025_-_for_publishing.pdf."
     },
     {
       "id": "bank-of-ceylon-uk",
@@ -265,12 +353,12 @@
         {
           "host": "remitwire.bankofceylon.co.uk",
           "role": "login",
-          "source": "https://bankofceylon.co.uk/services/money-remittance/",
+          "source": "https://bankofceylon.co.uk/remitwire-terms-and-conditions/",
           "note": "Remittance service; its terms say customers can check a BOC UK account balance, but general savings servicing is not established: https://bankofceylon.co.uk/remitwire-terms-and-conditions/."
         }
       ],
       "mail_domains": [],
-      "notes": "Personal current and savings accounts. A general deposit servicing login was not verified. The separate remittance service is described at https://bankofceylon.co.uk/remitwire-terms-and-conditions/. Raisin savings distribution: https://www.raisin.com/en-gb/bank/bank-of-ceylon-uk-ltd/."
+      "notes": "Direct UK personal current and savings accounts. Transfers between these accounts are instructed at the bank or in writing under clause 12.21 of the personal terms (https://www.bankofceylon.co.uk/downloads/Personal_Accounts_Terms_%26_Conditions.pdf). The deposit page describes personal savings withdrawals in person or by transfer. RemitWire supports remittances and a BOC UK balance check (https://bankofceylon.co.uk/remitwire-terms-and-conditions/). A general-purpose direct savings login was not established. Public fixed-term deposits are also offered through Raisin (https://www.raisin.com/en-gb/bank/bank-of-ceylon-uk-ltd/)."
     },
     {
       "id": "bank-of-china-uk",
@@ -371,6 +459,31 @@
       "notes": "Brands: Bank of Scotland and Halifax (www.halifax.co.uk). Halifax says its online banking is no longer available and customers should use Lloyds online banking (online.lloydsbank.co.uk); see https://www.halifax.co.uk/brand-change/change-faqs.html. Part of Lloyds Banking Group."
     },
     {
+      "id": "barclays-bank",
+      "name": "Barclays Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 122702",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "ciiom.barclays.com",
+          "role": "website",
+          "source": "https://ciiom.barclays.com/personal-banking/"
+        },
+        {
+          "host": "bank.barclays.co.uk",
+          "role": "login",
+          "source": "https://ciiom.barclays.com/digital-services/online-banking/",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Barclays Bank PLC offers everyday accounts through its island branches. Its personal customer tariff identifies the booking entity: https://ciiom.barclays.com/important-information/payments-rates-and-tariffs/."
+    },
+    {
       "id": "barclays-bank-uk",
       "name": "Barclays Bank UK PLC",
       "register": {
@@ -388,7 +501,8 @@
         {
           "host": "bank.barclays.co.uk",
           "role": "login",
-          "source": "https://barclays.co.uk/help/online-banking/login/how-to"
+          "source": "https://barclays.co.uk/help/online-banking/login/how-to",
+          "shared": true
         }
       ],
       "mail_domains": []
@@ -476,7 +590,8 @@
         {
           "host": "www.bpi.com.ph",
           "role": "website",
-          "source": "https://www.bpi.com.ph/europe/bank/star-account"
+          "source": "https://www.bpi.com.ph/europe/bank/star-account",
+          "note": "BPI group website for its UK bank subsidiary (https://www.bpi.com.ph/europe/about-bpi-eu-plc)."
         },
         {
           "host": "www.raisin.com",
@@ -491,7 +606,7 @@
           "host": "online.bpi.com.ph",
           "role": "login",
           "source": "https://www.bpi.com.ph/personal/bank/digital-banking/online",
-          "note": "BPI Online is used for STAR statements; BPI Europe directs customers to BPI Online at https://www.bpi.com.ph/europe/bank/star-account. BPI Europe is a subsidiary of the BPI group."
+          "note": "The group provides BPI Online. BPI Europe directs S.T.A.R. customers there for quarterly statements (https://www.bpi.com.ph/europe/bank/star-account). Group relationship: https://www.bpi.com.ph/europe/about-bpi-eu-plc."
         }
       ],
       "mail_domains": [],
@@ -548,10 +663,19 @@
           "operator": "Raisin Platforms Limited",
           "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
           "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        },
+        {
+          "host": "www.direct.aviva.co.uk",
+          "role": "login",
+          "source": "https://www.aviva.co.uk/help-and-support/investments/aviva-save/",
+          "shared": true,
+          "operator": "Aviva Insurance Limited",
+          "operator_source": "https://www.aviva.co.uk/services/about-our-business/products-and-services/digital-terms-and-conditions/",
+          "note": "MyAviva servicing for deposits opened through Aviva Save."
         }
       ],
       "mail_domains": [],
-      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf. Its 2025 annual report describes deposits sourced through Raisin: https://find-and-update.company-information.service.gov.uk/company/00398426/filing-history/MzU0MDUzNTc4OWFkaXF6a2N4/document."
+      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf. Its 2025 annual report describes deposits sourced through Raisin: https://find-and-update.company-information.service.gov.uk/company/00398426/filing-history/MzU0MDUzNTc4OWFkaXF6a2N4/document. Aviva Save also lists Brown Shipley easy access and fixed-rate savings (https://www.aviva.co.uk/investments/savings-accounts/easy-access/ and https://www.aviva.co.uk/investments/savings-accounts/fixed-rate/). These accounts are serviced through MyAviva (https://www.aviva.co.uk/help-and-support/investments/aviva-save/)."
     },
     {
       "id": "buckinghamshire-building-society",
@@ -575,6 +699,34 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "cambridge-and-counties-bank",
+      "name": "Cambridge & Counties Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 579415",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "ccbank.co.uk",
+          "role": "website",
+          "source": "https://ccbank.co.uk/wp-content/uploads/2026/04/Cambridge__Counties-Bank_Annual-Report_2025.pdf#page=10"
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Cambridge and Counties for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank reports retail savings deposits through intermediaries. Its direct savings service is for businesses: https://ccbank.co.uk/business/savings/savings-help-page/."
     },
     {
       "id": "cambridge-building-society",
@@ -716,6 +868,15 @@
           "note": "Personal savings online banking.",
           "operator": "Sandstone Technology",
           "operator_source": "https://www.sandstonetechnology.com/news/chetwood-bank-partners-with-sandstone-technology-to-accelerate-launch-of-new-digital-savings-platform"
+        },
+        {
+          "host": "auth.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.ii.co.uk/ii-accounts/cash-savings",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://auth.flagstoneim.com/pre-login",
+          "note": "Interactive Investor links this Flagstone service for its Cash Savings customers.",
+          "shared": true
         }
       ],
       "mail_domains": [],
@@ -1075,10 +1236,28 @@
           "host": "fcmbuk.com",
           "role": "website",
           "source": "https://fcmbuk.com/personal-business-banking/"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/bank/fcmb-bank-uk-limited/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "FCMB UK fixed-term savings distributed through Raisin UK."
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "shared": true,
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists FCMB Bank (UK) Limited for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual"
         }
       ],
       "mail_domains": [],
-      "notes": "Personal current and savings accounts. Online banking evidence conflicts with the bank fraud notice; login unverified: https://fcmbuk.com/fraud-alert/."
+      "notes": "Rova is FCMB UK's app-based retail brand. GBP and USD accounts are held by FCMB Bank (UK) Limited, and NGN accounts by FCMB Limited in Nigeria (https://www.getrova.com/about-us). FCMB Treasury identifies Raisin and Flagstone for term deposits (https://fcmbuk.com/treasury/). Direct Personal & Business Banking targets individuals with annual income of at least £100,000 or net worth of £250,000 (https://fcmbuk.com/personal-business-banking/). Its FAQ links online.fcmbuk.com and describes online payments (https://fcmbuk.com/faqs/), while its fraud notice disclaims internet banking (https://fcmbuk.com/fraud-alert/). No Rova or third-party savings instructions identify that direct portal as their login."
     },
     {
       "id": "fidbank-uk",
@@ -1104,6 +1283,39 @@
       ],
       "mail_domains": [],
       "notes": "Personal digital banking."
+    },
+    {
+      "id": "firstbank-uk",
+      "name": "FirstBank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 216772",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.firstsave.co.uk",
+          "role": "website",
+          "source": "https://www.firstsave.co.uk/"
+        },
+        {
+          "host": "online.firstsave.co.uk",
+          "role": "login",
+          "source": "https://www.firstsave.co.uk/"
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists FirstBank UK for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "FirstSave offers personal savings accounts under the FirstBank UK banking licence. The depositor protection limit is shared: https://www.firstsave.co.uk/faqs/."
     },
     {
       "id": "furness-building-society",
@@ -1190,10 +1402,15 @@
           "host": "www.ghanabank.co.uk",
           "role": "website",
           "source": "https://www.ghanabank.co.uk/app/uploads/2026/05/8.-Additional-Personal-Account-Terms-Savings-Account-April-2026-Edition.pdf"
+        },
+        {
+          "host": "personal.ghanabank.co.uk",
+          "role": "login",
+          "source": "https://www.ghanabank.co.uk/internet-banking-portal/"
         }
       ],
       "mail_domains": [],
-      "notes": "Personal savings terms specify a £500 minimum; additional eligibility criteria and login host remain unconfirmed."
+      "notes": "The UK bank offers individual and joint savings accounts for adults with a £500 minimum: https://www.ghanabank.co.uk/app/uploads/2026/05/2.-GHIB-Savings-Account-Factsheet-April-2026-Edition.pdf."
     },
     {
       "id": "goldman-sachs-international-bank",
@@ -1236,6 +1453,15 @@
           "operator": "The Stoa Corporation Limited",
           "operator_source": "https://www.stoa.money/terms-and-conditions",
           "note": "Stoa web app for personal deposits held by Griffin; access is subject to Stoa eligibility."
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Griffin Bank Ltd for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
         }
       ],
       "mail_domains": [],
@@ -1296,6 +1522,40 @@
       ],
       "mail_domains": [],
       "notes": "Habib Bank Zurich plc is part of the Habib Bank AG Zurich group: https://habibbank.com/gb/."
+    },
+    {
+      "id": "hampden-and-co",
+      "name": "Hampden & Co plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 606934",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.hampdenbank.com",
+          "role": "website",
+          "source": "https://www.hampdenbank.com/contact-us"
+        },
+        {
+          "host": "onlinebanking.hampdendigital.com",
+          "role": "login",
+          "source": "https://www.hampdenbank.com/",
+          "note": "Direct bank clients. Platform savers use their platform account."
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Hampden Bank for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Hampden Bank offers individual savers fixed-term deposits through Flagstone. The direct private bank describes a typical deposit of £250,000."
     },
     {
       "id": "hampshire-trust-bank",
@@ -1412,10 +1672,19 @@
           "role": "login",
           "source": "https://hblbankuk.com/new-feature/",
           "note": "New digital banking platform, linked from the bank's login page."
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/bank/hbl-bank-uk-limited/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "HBL Bank UK fixed-term deposits opened through Raisin UK."
         }
       ],
       "mail_domains": [],
-      "notes": "Personal current and savings accounts use the bank's digital banking service: https://hblbankuk.com/personal/."
+      "notes": "HBL UK's direct personal current and savings accounts include digital banking (https://hblbankuk.com/personal/). Its digital banking notice links the replacement service (https://hblbankuk.com/new-feature/). Separate HBL UK fixed-term deposits are distributed through Raisin (https://www.raisin.com/en-gb/bank/hbl-bank-uk-limited/)."
     },
     {
       "id": "hinckley-rugby-building-society",
@@ -1441,6 +1710,30 @@
       "mail_domains": []
     },
     {
+      "id": "hsbc-bank",
+      "name": "HSBC Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 114216",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "ciiom.hsbc.com",
+          "role": "website",
+          "source": "https://ciiom.hsbc.com/current-accounts/products/bank-account/"
+        },
+        {
+          "host": "www.ciiom.hsbc.com",
+          "role": "login",
+          "source": "https://ciiom.hsbc.com/ways-to-bank/online-banking/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "HSBC Bank plc offers an ordinary current account through its Channel Islands and Isle of Man branches. HSBC UK Bank plc is a separate authorised firm."
+    },
+    {
       "id": "hsbc-uk-bank",
       "name": "HSBC UK Bank plc",
       "register": {
@@ -1464,7 +1757,7 @@
         {
           "host": "www7.marksandspencer.com",
           "role": "login",
-          "source": "https://bank.marksandspencer.com/",
+          "source": "https://bank.marksandspencer.com/digital-banking/internet-banking/",
           "note": "M&S Bank online banking; M&S Bank is a division of HSBC UK Bank plc: https://bank.marksandspencer.com/legal-information/website-terms-and-conditions/."
         }
       ],
@@ -1491,6 +1784,15 @@
           "role": "login",
           "source": "https://www.icicibank.co.uk/",
           "note": "Personal savings online banking."
+        },
+        {
+          "host": "auth.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.ii.co.uk/ii-accounts/cash-savings",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://auth.flagstoneim.com/pre-login",
+          "note": "Interactive Investor links this Flagstone service for its Cash Savings customers.",
+          "shared": true
         }
       ],
       "mail_domains": []
@@ -1537,6 +1839,31 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "jordan-international-bank",
+      "name": "Jordan International Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 183722",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.jordanbank.co.uk",
+          "role": "website",
+          "source": "https://www.jordanbank.co.uk/private-banking/"
+        },
+        {
+          "host": "digitalbanking.jibonline.com",
+          "role": "login",
+          "source": "https://www.jordanbank.co.uk/private-banking/",
+          "note": "The bank links this service for its private banking customers."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The sterling fixed-rate bond has a £20,000 minimum and accepts new adult UK-resident applicants. Section 3.1 covers applicants who have not used the bank before: https://www.jordanbank.co.uk/media/1180/fixed-rate-bond-terms-and-conditions-110221-final.pdf."
     },
     {
       "id": "jp-morgan-europe-chase",
@@ -1923,7 +2250,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "Personal deposits available to UK resident individuals; online servicing login not verified."
+      "notes": "The Standard deposit account is available directly to UK-resident individuals (https://www.mcafundingforchurches.co.uk/deposits). The public form collects enquiries for the team to answer. The 2025 annual report describes reliance on post and a planned secure portal for instructions and balance viewing (https://www.mcafundingforchurches.co.uk/media/4bcl2vk5/mca-ar-2025.pdf). A live personal deposit portal has not been evidenced."
     },
     {
       "id": "metro-bank",
@@ -2039,10 +2366,19 @@
           "operator": "Raisin Platforms Limited",
           "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
           "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        },
+        {
+          "host": "www.direct.aviva.co.uk",
+          "role": "login",
+          "source": "https://www.aviva.co.uk/help-and-support/investments/aviva-save/",
+          "shared": true,
+          "operator": "Aviva Insurance Limited",
+          "operator_source": "https://www.aviva.co.uk/services/about-our-business/products-and-services/digital-terms-and-conditions/",
+          "note": "MyAviva servicing for deposits opened through Aviva Save."
         }
       ],
       "mail_domains": [],
-      "notes": "Personal fixed-term deposits distributed and managed through Raisin: https://www.raisin.com/en-gb/newsroom/morgan-stanley-enters-uk-savings-market-through-partnership-with-raisin/. A bank-owned page describing the product was not found."
+      "notes": "Morgan Stanley Bank International Limited offers UK personal fixed-term deposits via Raisin. The platform's launch announcement names the UK issuer and quotes Morgan Stanley's EMEA COO confirming the partnership (https://www.raisin.com/en-gb/newsroom/morgan-stanley-enters-uk-savings-market-through-partnership-with-raisin/). The product listing is https://www.raisin.com/en-gb/bank/morgan-stanley-bank-international-limited/. Aviva Save also lists Morgan Stanley fixed-rate deposits (https://www.aviva.co.uk/investments/savings-accounts/fixed-rate/) serviced through MyAviva (https://www.aviva.co.uk/help-and-support/investments/aviva-save/)."
     },
     {
       "id": "national-bank-of-egypt-uk",
@@ -2057,7 +2393,7 @@
         {
           "host": "www.nbeuk.com",
           "role": "website",
-          "source": "https://www.nbeuk.com/"
+          "source": "https://www.nbeuk.com/personal-banking/"
         },
         {
           "host": "nbeuk.online",
@@ -2076,7 +2412,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "Personal savings distributed through Raisin: https://www.raisin.com/en-gb/bank/national-bank-of-egypt/. The bank reports using deposit platforms for UK retail deposits: https://find-and-update.company-information.service.gov.uk/company/02743734/filing-history/MzU0MDExNTA0NGFkaXF6a2N4/document."
+      "notes": "NBE UK offers direct personal currency accounts. Its personal FAQ specifies a £100,000 equivalent balance (https://www.nbeuk.com/personal-banking/). Its direct fixed deposits start at £100,000 equivalent for new customers or £10,000 for existing customers (https://www.nbeuk.com/fixed-term-deposits/). In a Raisin-hosted interview NBE UK confirms it offers UK savers fixed-rate deposits via Raisin (https://www.raisin.com/en-gb/meet-the-bank/national-bank-of-egypt/). Raisin lists the separate platform products (https://www.raisin.com/en-gb/bank/national-bank-of-egypt/). The bank reports UK retail funding through online aggregators in its 2025 accounts (https://find-and-update.company-information.service.gov.uk/company/02743734/filing-history/MzU0MDExNTA0NGFkaXF6a2N4/document)."
     },
     {
       "id": "national-bank-of-kuwait-international",
@@ -2414,12 +2750,13 @@
           "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
         },
         {
-          "host": "auth.flagstoneim.com",
+          "host": "login.flagstoneim.com",
           "role": "login",
           "source": "https://www.flagstoneim.com/flagstone-login",
-          "operator": "Flagstone",
-          "operator_source": "https://perenna.com/deposits",
-          "note": "Third-party savings platform."
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Perenna Bank PLC for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
         }
       ],
       "mail_domains": [],
@@ -2442,7 +2779,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "The group describes a deposit account with PNB Europe for UK-resident Filipinos and former Filipinos. Confirm the booking entity in the account-opening kit because the page also discusses remittances to the Philippines; no personal deposit login host was verified. Its own annual report separately identifies customer savings deposits and facilitation of Philippine parent accounts: https://find-and-update.company-information.service.gov.uk/company/02939223/filing-history/MzUyNjIwMTYzNWFkaXF6a2N4/document."
+      "notes": "The UK company's 2025 strategic report identifies limited customer savings deposits separately from facilitating peso accounts with its Philippine parent. Note 13 records £397,000 in customer accounts repayable on demand (https://find-and-update.company-information.service.gov.uk/company/02939223/filing-history/MzUyNjIwMTYzNWFkaXF6a2N4/document). The group's video appointment page covers UK-resident Filipinos and former Filipinos and includes remittance instructions to a Philippine beneficiary (https://www.pnb.com.ph/card/pnb-europe-video-conference). The booking entity for that opening route, access for new UK-booked savers and a UK deposit-servicing login remain unconfirmed."
     },
     {
       "id": "principality-building-society",
@@ -2604,6 +2941,34 @@
       "mail_domains": []
     },
     {
+      "id": "redwood-bank",
+      "name": "Redwood Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 755924",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "redwoodbank.co.uk",
+          "role": "website",
+          "source": "https://redwoodbank.co.uk/savings"
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Redwood for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank offers business savings directly. Individual savers can hold Redwood deposits through Flagstone."
+    },
+    {
       "id": "reliance-bank",
       "name": "Reliance Bank Limited",
       "register": {
@@ -2626,7 +2991,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "Personal savings are accessible through digital banking: https://www.reliancebankltd.com/personal-banking/90-day-notice-personal-savings-account."
+      "notes": "Personal 90-day notice savers can manage the account online or by telephone (https://www.reliancebankltd.com/personal-banking/90-day-notice-personal-savings-account). The bank's Digital Banking information page links the servicing host (https://www.reliancebankltd.com/https-digital-reliancebankltd-com)."
     },
     {
       "id": "revolut-bank-uk",
@@ -2867,6 +3232,39 @@
       "mail_domains": []
     },
     {
+      "id": "standard-chartered-bank",
+      "name": "Standard Chartered Bank",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 114276",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.sc.com",
+          "role": "website",
+          "source": "https://www.sc.com/ae/deposits/savings-account/"
+        },
+        {
+          "host": "retail.sc.com",
+          "role": "login",
+          "source": "https://www.sc.com/ae/online-banking-login/"
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Standard Chartered Bank for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The ordinary savings account is offered by the UAE branch of the UK bank incorporated by Royal Charter (ZC18). Its terms identify the bank: https://www.sc.com/ae/etb26/."
+    },
+    {
       "id": "starling-bank",
       "name": "Starling Bank Limited",
       "register": {
@@ -3029,6 +3427,33 @@
       ],
       "mail_domains": [],
       "notes": "The main site has moved from www.teachersbs.co.uk to www.teachersbuildingsociety.co.uk; the member login still uses the older domain."
+    },
+    {
+      "id": "the-bank-of-london-group",
+      "name": "The Bank of London Group Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 930379",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bankoflondon.com",
+          "role": "website",
+          "source": "https://www.bankoflondon.com/enquiries"
+        },
+        {
+          "host": "app.doscdm.com",
+          "role": "login",
+          "source": "https://www.doscdm.com/",
+          "operator": "DOS & Co. Ltd.",
+          "operator_source": "https://www.doscdm.com/legal/cookie-policy",
+          "note": "DOS Cash Deposit Manager provides access to statements: https://www.doscdm.com/faq/will-i-receive-statements."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "DOS & Co. holds personal notice and term deposits at the bank as bare trustee. Its public product requires a £1 million deposit and a fee. Applicants can place cash without a borrowing or investment relationship: https://www.dos.co/cash-deposit-manager/zero-risk/private-clients."
     },
     {
       "id": "this-bank",
@@ -3317,12 +3742,21 @@
         {
           "host": "odbx.weatherbysbank.com",
           "role": "login",
-          "source": "https://www.weatherbys.bank/private-bank/private-banking/current-accounts/online-banking/",
-          "note": "Online banking login linked from the bank's private banking page."
+          "source": "https://www.weatherbys.bank/racing-banking/current-accounts-page/online-banking/",
+          "note": "Racing and Private Bank customer access. Oracle OBDX is the software identified in the supplier case study: https://inviqa.com/case-studies/weatherbys-bank."
+        },
+        {
+          "host": "login.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone Group Ltd",
+          "operator_source": "https://login.flagstoneim.com/Login",
+          "note": "Flagstone lists Ironstone for individual clients: https://clients.direct.flagstoneim.com/preview-our-rates?accounttype=individual",
+          "shared": true
         }
       ],
       "mail_domains": [],
-      "notes": "Private current accounts are assessed on the full financial picture; the £350,000 figure is a fee-waiver threshold, not a stated eligibility minimum. Exact eligibility remains unverified."
+      "notes": "Weatherbys Racing Bank offers a basic Racing Account to UK-resident racehorse owners outside its Private Bank wealth assessment: https://www.weatherbys.bank/racing-banking/current-accounts-page/classic-racing/. Its Ironstone brand uses Flagstone for personal deposits: https://www.ironstone.bank/."
     },
     {
       "id": "west-bromwich-building-society",
