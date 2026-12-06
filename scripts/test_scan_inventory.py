@@ -7,6 +7,22 @@ from scripts.prepare_scan_inventory import prepare
 
 
 class ScanInventoryTest(TestCase):
+    def test_fsa_ratings_api_is_listed_but_excluded_from_collection(self):
+        source = Path(__file__).resolve().parents[1] / "data" / "organisations"
+        sector = "central-government.json"
+        published = json.loads((source / sector).read_text(encoding="utf-8"))
+        fsa = next(org for org in published["organisations"] if org["id"] == "food-standards-agency")
+        ratings = [ep for ep in fsa["endpoints"] if ep["host"] == "api.ratings.food.gov.uk"]
+        self.assertEqual([ep["role"] for ep in ratings], ["api"])
+        expected = dict(fsa, endpoints=[ep for ep in fsa["endpoints"] if ep not in ratings])
+
+        with TemporaryDirectory() as directory:
+            destination = Path(directory) / "collector"
+            prepare(source, destination)
+            collected = json.loads((destination / sector).read_text(encoding="utf-8"))
+            collected_fsa = next(org for org in collected["organisations"] if org["id"] == fsa["id"])
+            self.assertEqual(collected_fsa, expected)
+
     def test_only_the_two_listed_monzo_entries_are_withheld(self):
         website = {"host": "monzo.com", "role": "website"}
         login = {"host": "web.monzo.com", "role": "login"}
