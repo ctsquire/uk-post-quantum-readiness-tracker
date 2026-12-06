@@ -546,7 +546,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJR"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "coch-cps.co.uk",
+          "source": "https://www.coch-cps.co.uk/contact/"
+        }
+      ]
     },
     {
       "id": "county-durham-and-darlington-nhs-foundation-trust",
@@ -1390,7 +1395,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RYJ"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "imperial.nhs.uk",
+          "source": "https://www.imperial.nhs.uk/~/media/website/patient-information-leaflets/orthopaedics/hand-therapy/fractured-wrist-after-surgery.pdf?la=en#page=7"
+        }
+      ]
     },
     {
       "id": "isle-of-wight-nhs-trust",
@@ -2645,7 +2655,12 @@
           "note": "ODS lists www.royalcornwall.nhs.uk, which redirects to the trust's current website."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "rcht.cornwall.nhs.uk",
+          "source": "https://royalcornwallhospitals.nhs.uk/organisation/research-and-development/research-information-for-patients-and-the-public/"
+        }
+      ]
     },
     {
       "id": "royal-devon-university-healthcare-nhs-foundation-trust",
@@ -2717,7 +2732,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RGM"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "papworth.nhs.uk",
+          "source": "https://royalpapworth.nhs.uk/wifi-aup"
+        }
+      ]
     },
     {
       "id": "royal-surrey-nhs-foundation-trust",
@@ -3210,7 +3230,16 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RX2"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "spft.nhs.uk",
+          "source": "https://careers.sussexpartnership.nhs.uk/latest-vacancies/recruitment-process"
+        },
+        {
+          "domain": "sussexpartnership.nhs.uk",
+          "source": "https://www.sussexpartnership.nhs.uk/your-mental-health/getting-help/feeling-suicidal"
+        }
+      ]
     },
     {
       "id": "tameside-and-glossop-integrated-care-nhs-foundation-trust",
@@ -3575,7 +3604,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RRV"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "uclh.nhs.uk",
+          "source": "https://www.uclh.nhs.uk/research/clinical-research-facility"
+        }
+      ]
     },
     {
       "id": "university-hospital-southampton-nhs-foundation-trust",
@@ -3792,7 +3826,12 @@
           "note": "The ODS record has no website. Host taken from the trust's own About page."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "wsht.nhs.uk",
+          "source": "https://www.uhsussex.nhs.uk/wp-content/uploads/2023/02/2168.2-Dental-Service-2024.pdf"
+        }
+      ]
     },
     {
       "id": "walsall-healthcare-nhs-trust",
