@@ -28,6 +28,25 @@
       "notes": "Brand: AIB (NI), personal banking in Northern Ireland."
     },
     {
+      "id": "afin-bank",
+      "name": "Afin Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 1004742",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "afinbank.com",
+          "role": "website",
+          "source": "https://afinbank.com/savings/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Savings accounts are managed in the app: https://afinbank.com/savings/faqs/manage-my-account/."
+    },
+    {
       "id": "aldermore-bank",
       "name": "Aldermore Bank Plc",
       "register": {
@@ -265,6 +284,50 @@
       "mail_domains": []
     },
     {
+      "id": "castle-trust-capital",
+      "name": "Castle Trust Capital PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 541910",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.castletrust.co.uk",
+          "role": "website",
+          "source": "https://www.castletrust.co.uk/"
+        },
+        {
+          "host": "ebanking.castletrust.co.uk",
+          "role": "login",
+          "source": "https://www.castletrust.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Castle Trust Bank is a trading name of Castle Trust Capital plc."
+    },
+    {
+      "id": "charity-bank",
+      "name": "The Charity Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 207701",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.charitybank.org",
+          "role": "website",
+          "source": "https://www.charitybank.org/savings/personal-savings/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank says it does not offer online services once a savings account is open: https://www.charitybank.org/savings/personal-savings/."
+    },
+    {
       "id": "charter-court-financial-services",
       "name": "Charter Court Financial Services Limited",
       "register": {
@@ -288,6 +351,31 @@
       ],
       "mail_domains": [],
       "notes": "Charter Savings Bank is a trading name of Charter Court Financial Services Limited: https://www.chartersavingsbank.co.uk/legal/trust-account-privacy-notice."
+    },
+    {
+      "id": "chetwood-financial",
+      "name": "Chetwood Financial Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 740551",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "chetwoodbank.co.uk",
+          "role": "website",
+          "source": "https://chetwoodbank.co.uk/savings/personal/easy-access"
+        },
+        {
+          "host": "savings.chetwoodbank.co.uk",
+          "role": "login",
+          "source": "https://chetwoodbank.co.uk/savings/personal/easy-access",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Chetwood Bank is a trading name of Chetwood Financial Limited."
     },
     {
       "id": "chorley-building-society",
@@ -414,6 +502,30 @@
       "mail_domains": []
     },
     {
+      "id": "df-capital-bank",
+      "name": "DF Capital Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 848291",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.dfcapital.bank",
+          "role": "website",
+          "source": "https://www.dfcapital.bank/"
+        },
+        {
+          "host": "online.dfcapital.co.uk",
+          "role": "login",
+          "source": "https://www.dfcapital.bank/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "dudley-building-society",
       "name": "Dudley Building Society",
       "register": {
@@ -525,6 +637,30 @@
           "host": "esavings.furnessbs.co.uk",
           "role": "login",
           "source": "https://www.furnessbs.co.uk/digital"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "gb-bank",
+      "name": "GB Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 850286",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.gbbank.co.uk",
+          "role": "website",
+          "source": "https://www.gbbank.co.uk/"
+        },
+        {
+          "host": "online.gbbank.co.uk",
+          "role": "login",
+          "source": "https://www.gbbank.co.uk/",
+          "note": "Personal savings online banking."
         }
       ],
       "mail_domains": []
@@ -1171,6 +1307,30 @@
       "mail_domains": []
     },
     {
+      "id": "oaknorth-bank",
+      "name": "OakNorth Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 629564",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "oaknorth.co.uk",
+          "role": "website",
+          "source": "https://oaknorth.co.uk/personal-savings/"
+        },
+        {
+          "host": "online.oaknorth.co.uk",
+          "role": "login",
+          "source": "https://oaknorth.co.uk/personal-savings/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
       "id": "onesavings-bank",
       "name": "OneSavings Bank Plc",
       "register": {
@@ -1736,6 +1896,30 @@
           "host": "onlineservices.thevernon.co.uk",
           "role": "login",
           "source": "https://thevernon.co.uk/help-centre/online-services-help"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "vida-bank",
+      "name": "Vida Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 738741",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.vidabank.co.uk",
+          "role": "website",
+          "source": "https://www.vidabank.co.uk/savings"
+        },
+        {
+          "host": "secure.vidasavings.co.uk",
+          "role": "login",
+          "source": "https://www.vidabank.co.uk/savings",
+          "note": "Personal savings online banking."
         }
       ],
       "mail_domains": []
