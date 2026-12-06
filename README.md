@@ -111,6 +111,10 @@ listed. Review the candidates and sources by hand; the command does not edit the
 curated list. It also fetches listed trusts absent from the ODS search so their
 closure can be checked.
 
+Run `go run ./cmd/pqtracker import banks` to compare the bank list with the
+latest Prudential Regulation Authority (PRA) lists and see which announced
+transfers are due for review. The monthly Actions run publishes the same
+report. See [how to review the findings](docs/bank-review.md).
 
 ## Licence
 

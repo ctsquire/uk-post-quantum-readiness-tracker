@@ -6,6 +6,7 @@
 //	pqtracker build      assess all stored runs and build the website
 //	pqtracker port25     check whether outbound port 25 works here
 //	pqtracker discover   suggest login/API hosts from a homepage, for review
+//	pqtracker import     compare curated lists with official sources, for review
 package main
 
 import (
@@ -22,6 +23,7 @@ import (
 	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/bankreview"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/dashboard"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
@@ -232,10 +234,19 @@ func envOr(k, def string) string {
 }
 
 func cmdImport(ctx context.Context, args []string, stdout io.Writer) error {
-	if len(args) != 1 || args[0] != "nhs" {
-		return errors.New("usage: pqtracker import nhs")
+	if len(args) != 1 {
+		return errors.New("usage: pqtracker import <nhs|banks>")
 	}
-	report, err := nhsimport.Run(ctx, &http.Client{Timeout: 30 * time.Second}, "data/organisations/nhs-trusts.json", time.Now(), 100*time.Millisecond)
+	var report any
+	var err error
+	switch args[0] {
+	case "nhs":
+		report, err = nhsimport.Run(ctx, &http.Client{Timeout: 30 * time.Second}, "data/organisations/nhs-trusts.json", time.Now(), 100*time.Millisecond)
+	case "banks":
+		report, err = bankreview.Run(ctx, "data/organisations", "data/bank-transfer-watch.json", time.Now().UTC())
+	default:
+		return errors.New("usage: pqtracker import <nhs|banks>")
+	}
 	if err != nil {
 		return err
 	}
