@@ -27,6 +27,9 @@ var indexTmpl string
 //go:embed org.html.tmpl
 var orgTmpl string
 
+//go:embed quantum.html
+var quantumPage []byte
+
 // SectorNames are display names for sector ids.
 var SectorNames = map[string]string{
 	orgs.SectorBanks:      "Banks and building societies",
@@ -120,6 +123,9 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 
 	if err := writeOrgPages(outDir, runs); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(outDir, "quantum.html"), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
 	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl)

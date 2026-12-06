@@ -1,0 +1,78 @@
+{
+  "run_id": "2026-12-05T132543Z",
+  "records": 386,
+  "records_without_certificates": 7,
+  "count_unit": "certificate observations, including repeated certificates across records and chains",
+  "counts": [
+    {
+      "key_algorithm": "ECDSA",
+      "key_bits": 256,
+      "curve": "P-256",
+      "position": "chain",
+      "count": 42
+    },
+    {
+      "key_algorithm": "ECDSA",
+      "key_bits": 256,
+      "curve": "P-256",
+      "position": "leaf",
+      "count": 65
+    },
+    {
+      "key_algorithm": "ECDSA",
+      "key_bits": 384,
+      "curve": "P-384",
+      "position": "chain",
+      "count": 111
+    },
+    {
+      "key_algorithm": "ECDSA",
+      "key_bits": 384,
+      "curve": "P-384",
+      "position": "leaf",
+      "count": 4
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 2048,
+      "curve": null,
+      "position": "chain",
+      "count": 263
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 2048,
+      "curve": null,
+      "position": "leaf",
+      "count": 259
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 3072,
+      "curve": null,
+      "position": "chain",
+      "count": 78
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 3072,
+      "curve": null,
+      "position": "leaf",
+      "count": 2
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 4096,
+      "curve": null,
+      "position": "chain",
+      "count": 266
+    },
+    {
+      "key_algorithm": "RSA",
+      "key_bits": 4096,
+      "curve": null,
+      "position": "leaf",
+      "count": 49
+    }
+  ]
+}

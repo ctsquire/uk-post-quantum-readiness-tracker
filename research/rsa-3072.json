@@ -1,0 +1,42 @@
+{
+  "bits": 3072,
+  "logical_counts": {
+    "numQubits": 17080,
+    "tCount": 13818,
+    "rotationCount": 696762,
+    "rotationDepth": 12279,
+    "cczCount": 4828053508,
+    "ccixCount": 0,
+    "measurementCount": 8419548868
+  },
+  "estimates": [
+    {
+      "bits": 3072,
+      "profile": "gate_ns_e3",
+      "physical_qubits": 58414342,
+      "runtime_ns": 265693693094000,
+      "algorithmic_logical_qubits": 34531
+    },
+    {
+      "bits": 3072,
+      "profile": "gate_ns_e4",
+      "physical_qubits": 15602310,
+      "runtime_ns": 137427772290000,
+      "algorithmic_logical_qubits": 34531
+    },
+    {
+      "bits": 3072,
+      "profile": "majorana_ns_e4",
+      "physical_qubits": 35232556,
+      "runtime_ns": 103070829217500,
+      "algorithmic_logical_qubits": 34531
+    },
+    {
+      "bits": 3072,
+      "profile": "majorana_ns_e6",
+      "physical_qubits": 8449324,
+      "runtime_ns": 48099720301500,
+      "algorithmic_logical_qubits": 34531
+    }
+  ]
+}

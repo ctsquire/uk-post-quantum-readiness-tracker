@@ -58,6 +58,18 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 			t.Error(err)
 		}
 	}
+	if !strings.Contains(html, `href="quantum.html">Certificate keys</a>`) {
+		t.Error("certificate heading does not link to the resource page")
+	}
+	resourcePage, err := os.ReadFile(filepath.Join(dir, "quantum.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"RSA-2048", "ECDSA P-256", "not predict when"} {
+		if !strings.Contains(string(resourcePage), want) {
+			t.Errorf("resource page missing %q", want)
+		}
+	}
 }
 
 func TestHistoryPagesAndCSV(t *testing.T) {
