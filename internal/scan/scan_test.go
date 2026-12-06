@@ -118,7 +118,10 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				}
 				// Answer one HTTP request with CDN-style headers.
 				if !smtp && readGET(tc) {
-					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: cloudflare\r\nCF-Ray: abc\r\nSet-Cookie: secret=1\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: nginx/1.27.4\r\nCF-Ray: abc\r\n"+
+						"Via: 1.1 proxy (Varnish/7.5)\r\nX-Cache: HIT from proxy/2.0\r\nSet-Cookie: secret=1\r\n"+
+						"Strict-Transport-Security: max-age=86400; includeSubDomains\r\nAlt-Svc: h3=\":443\"; ma=3600\r\n"+
+						"Content-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
 			}(c)
 		}
@@ -177,12 +180,6 @@ func TestEndToEnd(t *testing.T) {
 		byHost[r.Host+"|"+r.MailFor] = r
 	}
 	www := byHost["www.org.test|"]
-	if www.HTTP == nil || www.HTTP.Headers["cf-ray"] != "abc" {
-		t.Fatalf("http: %+v", www.HTTP)
-	}
-	if _, leaked := www.HTTP.Headers["set-cookie"]; leaked {
-		t.Fatal("cookies must never be stored")
-	}
 	if p := www.ProbeByName(result.ProbePQOnly); p.Outcome != result.OutcomeAccepted {
 		t.Fatalf("www pq: %+v", p)
 	}
@@ -205,6 +202,17 @@ func TestEndToEnd(t *testing.T) {
 	runs, err := ReadAll(dir)
 	if err != nil || len(runs) != 1 || len(runs[0].Records) != 4 {
 		t.Fatalf("read back: %v %d", err, len(runs))
+	}
+	wantHeaders := map[string]string{
+		"cf-ray": "present", "strict-transport-security": "max-age=86400; includeSubDomains",
+		"alt-svc": `h3=":443"; ma=3600`,
+	}
+	for _, r := range runs[0].Records {
+		if r.Role == result.RoleWebsite || r.Role == result.RoleLogin {
+			if r.HTTP == nil || !reflect.DeepEqual(r.HTTP.Headers, wantHeaders) {
+				t.Fatalf("stored HTTP evidence for %s: %+v, want %v", r.Host, r.HTTP, wantHeaders)
+			}
+		}
 	}
 	a := assess.ForOrg(o, runs[0].Records)
 	if a.Level == nil || *a.Level != 2 {

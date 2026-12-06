@@ -211,8 +211,19 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 }
 
 func TestRejectUnsafeOrgID(t *testing.T) {
-	err := Build(t.TempDir(), []assess.RunSummary{{Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
+	err := Build(t.TempDir(), []assess.RunSummary{{RunID: "test", Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
 	if err == nil {
 		t.Fatal("unsafe ID accepted")
+	}
+}
+
+func TestRejectUnsafeRunID(t *testing.T) {
+	site := t.TempDir()
+	err := Build(site, []assess.RunSummary{{RunID: "../../../../escape"}}, Options{})
+	if err == nil {
+		t.Fatal("unsafe run ID accepted")
+	}
+	if files, err := os.ReadDir(site); err != nil || len(files) != 0 {
+		t.Fatalf("failed render left outputs: %v, %v", files, err)
 	}
 }
