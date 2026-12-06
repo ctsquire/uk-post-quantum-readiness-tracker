@@ -2,6 +2,7 @@
 // readiness tracker.
 //
 //	pqtracker validate   check the organisation list
+//	pqtracker validate-run <path.run.json>   read back one raw run before append
 //	pqtracker scan       probe every endpoint and store raw results
 //	pqtracker build      assess all stored runs and build the website
 //	pqtracker port25     check whether outbound port 25 works here
@@ -51,13 +52,18 @@ func main() {
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: pqtracker <validate|scan|build|port25|discover|import> [flags]")
+		return errors.New("usage: pqtracker <validate|validate-run|scan|build|port25|discover|import> [flags]")
 	}
 	switch args[0] {
 	case "import":
 		return cmdImport(ctx, args[1:], stdout)
 	case "validate":
 		return cmdValidate(args[1:], stdout)
+	case "validate-run":
+		if len(args) != 2 {
+			return errors.New("usage: pqtracker validate-run <path.run.json>")
+		}
+		return scan.ValidateRun(args[1])
 	case "scan":
 		return cmdScan(ctx, args[1:], stdout, stderr)
 	case "build":
