@@ -68,6 +68,17 @@ a { color: var(--l3); }
 <h1>UK post-quantum readiness tracker</h1>
 <p class="sub">How ready are UK banks, government departments and NHS trusts for encryption that stays safe against future quantum computers?</p>
 
+{{with .Latest}}
+{{if .FinishedAt.IsZero}}
+<p class="note">The completion time of the latest published scan is unavailable.</p>
+{{else}}
+<p class="small">Latest published scan completed at <time id="scan-finished" datetime="{{.FinishedAt.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.Format "2 January 2006 at 15:04:05 UTC"}}</time>. <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></p>
+<p id="scan-freshness" class="note" role="status" hidden></p>
+<noscript><p class="note">Treat these results as stale 48 hours after the scan completion time shown above.</p></noscript>
+<script src="freshness.js" defer></script>
+{{end}}
+{{end}}
+
 <p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. The same goes for shared platforms: most government departments' websites are on GOV.UK, run by the Government Digital Service, and some sign-in pages run on hosted platforms that many organisations buy. We show all of that separately from what an organisation has done on its own servers, logins, APIs and email. Shared and hosted platforms count towards "everywhere we check", because visitors really are protected there, but never as an organisation's own servers. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
 
 {{if not .Latest}}
