@@ -1128,6 +1128,33 @@
       "notes": "Marcus savings; login on the website at https://www.marcus.co.uk/uk/en/login."
     },
     {
+      "id": "griffin-bank",
+      "name": "Griffin Bank Ltd",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 970920",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "griffin.com",
+          "role": "website",
+          "source": "https://griffin.com/blog/griffin-partners-with-prosper"
+        },
+        {
+          "host": "app.stoa.money",
+          "role": "login",
+          "source": "https://www.stoa.money/terms-and-conditions",
+          "operator": "The Stoa Corporation Limited",
+          "operator_source": "https://www.stoa.money/terms-and-conditions",
+          "note": "Stoa web app for personal deposits held by Griffin; access is subject to Stoa eligibility."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings also distributed by Prosper: https://griffin.com/blog/griffin-partners-with-prosper and https://www.prosper.co.uk/help/en/articles/10054210-are-my-savings-protected. Stoa eligibility: https://support.stoa.money/start-here/eligibility-and-sign-up."
+    },
+    {
       "id": "habib-bank-zurich",
       "name": "Habib Bank Zurich Plc",
       "register": {
