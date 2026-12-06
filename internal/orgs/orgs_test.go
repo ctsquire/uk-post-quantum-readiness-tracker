@@ -52,6 +52,7 @@ func TestValidateCatchesProblems(t *testing.T) {
 		"mail as host":            func(o *Organisation) { o.Endpoints[0].Role = "mail" },
 		"bad date":                func(o *Organisation) { o.Register.Checked = "3 Dec 2026" },
 		"bad mail":                func(o *Organisation) { o.MailDomains[0].Domain = "not a domain" },
+		"shared NHSmail domain":   func(o *Organisation) { o.MailDomains[0].Domain = "nhs.net" },
 		"operator without source": func(o *Organisation) { o.Endpoints[0].Operator = "Platform Ltd" },
 		"operator with http source": func(o *Organisation) {
 			o.Endpoints[0].Operator, o.Endpoints[0].OperatorSource = "Platform Ltd", "http://example.test"
