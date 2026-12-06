@@ -64,7 +64,7 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 - **Repeated over time.** Scans run daily, and the dashboard shows the history.
 - **Polite connections only.** Every connection is an ordinary one of the kind a browser or mail server makes. We limit how many hosts we contact at once and pause between connections to the same host. The scanner identifies itself and links back here.
 - **Open about limits.** See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-- **Corrections.** Anyone can [request a correction](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
+- **Corrections.** Anyone can [request a correction](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml). Read the [corrections and opt-out policy](docs/CORRECTIONS.md) and the [security and disclosure policy](SECURITY.md) before sharing sensitive information.
 
 ## Running it yourself
 
