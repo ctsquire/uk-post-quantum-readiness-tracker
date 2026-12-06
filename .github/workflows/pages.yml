@@ -93,7 +93,7 @@ jobs:
         run: |
           args=()
           if [[ -z "$RAW_REVISION" ]]; then args+=(--empty); fi
-          python3 scripts/check_replay.py raw/data/raw site "${args[@]}"
+          python3 scripts/check_replay.py raw/data/raw site --register inventory/data/organisations "${args[@]}"
       - name: Package the verified site once for archive and deployment
         if: steps.production.outputs.revision != ''
         run: |
