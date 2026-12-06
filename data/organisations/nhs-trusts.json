@@ -919,7 +919,12 @@
           "note": "The ODS record has no website. The trust's homepage names the trust and confirms the host."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "nchc.nhs.uk",
+          "source": "https://eastofenglandcommunityhealthandcare.nhs.uk/working-with-us/armed-forces-and-defence-community/"
+        }
+      ]
     },
     {
       "id": "east-suffolk-and-north-essex-nhs-foundation-trust",
@@ -1082,7 +1087,7 @@
       "mail_domains": [
         {
           "domain": "ghc.nhs.uk",
-          "source": "https://foi.ghc.nhs.uk/wp-content/uploads/2025/08/C.-diff-patient-leaflet.pdf"
+          "source": "https://foi.ghc.nhs.uk/responses/adoption-of-ihra-definition-and-contact-details/"
         }
       ]
     },

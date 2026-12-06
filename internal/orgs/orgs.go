@@ -203,6 +203,9 @@ func Validate(list []Organisation) []error {
 			if !hostRe.MatchString(d.Domain) {
 				bad(o, "invalid mail domain %q", d.Domain)
 			}
+			if o.Sector == SectorNHSTrusts && d.Domain == "nhs.net" {
+				bad(o, "mail domain %q is the shared NHSmail service", d.Domain)
+			}
 			if !httpsURL(d.Source) {
 				bad(o, "mail domain %q: source must be an https URL", d.Domain)
 			}
