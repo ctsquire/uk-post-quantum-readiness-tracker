@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
@@ -99,7 +100,7 @@ func retired(p *result.Probe, baselineOK bool) (tri.State, string) {
 		return definite(p, baselineOK), ""
 	}
 	if p.Alert == "protocol_version" ||
-		strings.Contains(p.Error, "server selected unsupported protocol version") {
+		strings.Contains(p.Error, diagnostic.Version) {
 		return tri.No, ""
 	}
 	version := retiredNames[p.Name]
@@ -232,11 +233,15 @@ func explainUnknowns(r result.Record, extra ...string) []string {
 		}
 	}
 	if r.DNS.Error != "" {
-		add("DNS: " + r.DNS.Error)
+		add("DNS: " + diagnostic.ForDisplay(r.DNS.Error, diagnostic.DNS))
 	}
 	for _, p := range r.Probes {
 		if p.Outcome == result.OutcomeError || p.Outcome == result.OutcomeSkipped {
-			add(p.Name + ": " + shorten(p.Error))
+			fallback := diagnostic.Handshake
+			if p.Outcome == result.OutcomeSkipped {
+				fallback = "probe skipped"
+			}
+			add(p.Name + ": " + diagnostic.ForDisplay(p.Error, fallback))
 		}
 	}
 	for _, s := range extra {
@@ -244,11 +249,4 @@ func explainUnknowns(r result.Record, extra ...string) []string {
 	}
 	sort.Strings(out)
 	return out
-}
-
-func shorten(s string) string {
-	if len(s) > 160 {
-		return s[:160] + "…"
-	}
-	return s
 }

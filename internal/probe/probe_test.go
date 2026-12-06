@@ -343,9 +343,9 @@ func TestSMTPReplyBudgets(t *testing.T) {
 		name, reply, wantError string
 	}{
 		{"exact limits", prefix + "250-" + fill + "\r\n" + last, ""},
-		{"one byte over line limit", "250-" + strings.Repeat("x", maxSMTPLineBytes-5) + "\r\n", "ehlo: reply line exceeds 512 bytes"},
-		{"unterminated line", strings.Repeat("x", maxSMTPLineBytes), "ehlo: reply line exceeds 512 bytes"},
-		{"one byte over reply limit", prefix + "250-" + fill + "y\r\n" + last, "ehlo: reply exceeds 16 KiB"},
+		{"one byte over line limit", "250-" + strings.Repeat("x", maxSMTPLineBytes-5) + "\r\n", "SMTP reply line exceeds 512 bytes"},
+		{"unterminated line", strings.Repeat("x", maxSMTPLineBytes), "SMTP reply line exceeds 512 bytes"},
+		{"one byte over reply limit", prefix + "250-" + fill + "y\r\n" + last, "SMTP reply exceeds 16 KiB"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ip, port := smtpServer(t, cfg, tc.reply)
@@ -356,7 +356,7 @@ func TestSMTPReplyBudgets(t *testing.T) {
 			if tc.wantError != "" {
 				want = result.OutcomeError
 			}
-			if info.Error != tc.wantError || info.STARTTLSOffered != (tc.wantError == "") || out.Probes[0].Outcome != want {
+			if info.Error != tc.wantError || info.STARTTLSOffered != (tc.wantError == "") || out.Probes[0].Outcome != want || out.Probes[0].Error != tc.wantError {
 				t.Fatalf("SMTP = %+v, probe = %+v", info, out.Probes[0])
 			}
 		})
