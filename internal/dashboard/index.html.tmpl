@@ -178,7 +178,7 @@ a { color: var(--l3); }
         <td class="{{triClass .TLS13}}">{{tri .TLS13}}</td>
         <td>{{template "attribution" .}}</td>
         <td>{{.CertKey}}{{if eq (tri .CertValid) "No"}} <span class="small">(not valid for this name)</span>{{end}}</td>
-      </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{end}}</tbody>
+      </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{else}}<tr><td colspan="6">This run has no address records for this organisation.</td></tr>{{end}}</tbody>
     </table>
   </div></details></td></tr>
 {{end}}
