@@ -6,7 +6,7 @@
 .endpoint-scroll { overflow-x: auto; }
 .endpoint-scroll table { min-width: 52rem; }
 </style></head>
-<body><main><p><a href="../index.html">All organisations</a></p><h1>{{.Name}}</h1><p class="sub">Readiness history. Earlier scans are re-assessed with today's rules.</p>
+<body><main><p><a href="../index.html">All organisations</a></p><h1>{{.Name}}</h1><p class="sub">Most recent scan first. Earlier scans are re-assessed with today's rules.</p>
 {{range .Scans}}
 <section>
   <header class="scan-summary">
@@ -30,6 +30,8 @@
           <td>{{.CertKey}}<br>Post-quantum certificate: {{tri .CertPQ}}<br>Valid for name: {{tri .CertValid}}</td>
         </tr>
         {{if .Unknowns}}<tr><td colspan="5">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}
+      {{else}}
+        <tr><td colspan="5">This run has no address records for this organisation.</td></tr>
       {{end}}</tbody>
     </table>
   </div>

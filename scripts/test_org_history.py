@@ -52,7 +52,7 @@ def check_width(page, path, width):
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name="All organisations")).to_be_focused()
 
-    for date in DATES:
+    for date in reversed(DATES):
         section = page.locator("section").filter(has=page.get_by_role("heading", name="Scan on " + date))
         run_id = date + "T030000Z"
         expect(section.locator("header")).to_contain_text(run_id + " · Fixture runner")
