@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+from shutil import copytree
+import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
@@ -7,6 +9,36 @@ from scripts.prepare_scan_inventory import prepare
 
 
 class ScanInventoryTest(TestCase):
+    def test_discovery_addition_preserves_every_existing_collection_choice(self):
+        root = Path(__file__).resolve().parents[1]
+        candidates = json.loads((root / "internal/nhsimport/testdata/discovery-new.json").read_text())
+        trust = next(org for org in candidates if org["register"]["identifier"] == "ODS T01")
+        with TemporaryDirectory() as directory:
+            work = Path(directory)
+            register = work / "data/organisations"
+            copytree(root / "data/organisations", register)
+            before, after = work / "before", work / "after"
+            prepare(register, before)
+            decisions = work / "data/nhs-discovery"
+            decisions.mkdir()
+            source = trust["register"]["url"]
+            (decisions / "T01.json").write_text(json.dumps({
+                "date": "2026-12-06", "name": trust["name"], "status": "verified",
+                "finding": "The fixture register identifies this trust and website.",
+                "sources": [source], "website": {"host": "valley.example.org", "source": source},
+            }))
+            report = work / "ods.json"
+            report.write_text(json.dumps({"new": candidates}))
+            command = ["node", str(root / "scripts/nhs-discovery.cjs")]
+            subprocess.run([*command, "prepare", str(report), "T01"], cwd=work, check=True)
+            subprocess.run([*command, "check"], cwd=work, check=True)
+            prepare(register, after)
+            for old in before.glob("*.json"):
+                expected = json.loads(old.read_text(encoding="utf-8"))
+                if old.name == "nhs-trusts.json":
+                    expected["organisations"].append(trust)
+                self.assertEqual(json.loads((after / old.name).read_text(encoding="utf-8")), expected)
+
     def test_fsa_ratings_api_is_listed_but_excluded_from_collection(self):
         source = Path(__file__).resolve().parents[1] / "data" / "organisations"
         sector = "central-government.json"

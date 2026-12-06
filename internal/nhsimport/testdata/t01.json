@@ -1,0 +1,10 @@
+{
+  "Organisation": {
+    "Name": "EXAMPLE VALLEY NHS TRUST",
+    "OrgId": {"extension": "T01"},
+    "Status": "Active",
+    "GeoLoc": {"Location": {"Country": "ENGLAND"}},
+    "Roles": {"Role": [{"id": "RO197", "primaryRole": true, "Status": "Active"}]},
+    "Contacts": {"Contact": [{"type": "http", "value": "https://valley.example.org/"}]}
+  }
+}

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -22,7 +23,7 @@ func TestRunOffline(t *testing.T) {
 		requests = append(requests, req.URL.String())
 		var body []byte
 		if req.URL.RawQuery != "" {
-			body = []byte(`{"Organisations":[{"OrgId":"R0A"},{"OrgId":"RAP"},{"OrgId":"RQF"},{"OrgId":"RA7"}]}`)
+			body = []byte(`{"Organisations":[{"OrgId":"R0A"},{"OrgId":"RAP"},{"OrgId":"RQF"},{"OrgId":"RA7"},{"OrgId":"T01"}]}`)
 		} else {
 			var err error
 			body, err = os.ReadFile(filepath.Join("testdata", strings.ToLower(filepath.Base(req.URL.Path))+".json"))
@@ -42,10 +43,20 @@ func TestRunOffline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(requests) != 5 {
+	if len(requests) != 6 {
 		t.Fatalf("requests: %v", requests)
 	}
-	if len(report.New) != 1 || report.New[0].Register.Identifier != "ODS RA7" || len(report.New[0].Endpoints) != 0 {
+	// The agent handoff exercises these same two candidates. R0A has a
+	// different curated name but the same ODS code, so it is never queued.
+	raw, err := os.ReadFile("testdata/discovery-new.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want Report
+	if err := json.Unmarshal(raw, &want.New); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(report.New, want.New) {
 		t.Errorf("new: %+v", report.New)
 	}
 	if len(report.Ended) != 1 || report.Ended[0].Code != "RAP" || report.Ended[0].LegalEnd != "2024-12-31" || fmt.Sprint(report.Ended[0].Successors) != "[RAL]" {

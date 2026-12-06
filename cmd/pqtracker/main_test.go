@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"maps"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +14,44 @@ import (
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 )
+
+type odsFixtureTransport struct{}
+
+func (odsFixtureTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	body := `{"Organisations":[{"OrgId":"A1"},{"OrgId":"B2"}]}`
+	status := http.StatusOK
+	if r.URL.RawQuery == "" {
+		switch filepath.Base(r.URL.Path) {
+		case "A1":
+			body = `{"Organisation":{"Name":"EXAMPLE NHS TRUST","OrgId":{"extension":"A1"},"GeoLoc":{"Location":{"Country":"England"}}}}`
+		default:
+			status = http.StatusServiceUnavailable
+			body = ""
+		}
+	}
+	return &http.Response{StatusCode: status, Status: http.StatusText(status), Body: io.NopCloser(strings.NewReader(body))}, nil
+}
+
+func TestNHSImportWithholdsPartialReportOnSourceFailure(t *testing.T) {
+	t.Chdir(t.TempDir())
+	const register = "data/organisations/nhs-trusts.json"
+	const before = `{"organisations":[]}`
+	if err := os.MkdirAll(filepath.Dir(register), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	write(t, register, before)
+	previous := http.DefaultTransport
+	http.DefaultTransport = odsFixtureTransport{}
+	t.Cleanup(func() { http.DefaultTransport = previous })
+	var output bytes.Buffer
+	err := cmdImport(t.Context(), []string{"nhs"}, &output)
+	if err == nil || !strings.Contains(err.Error(), "Service Unavailable") || output.Len() != 0 {
+		t.Fatalf("got %v with discovery output %q", err, output.String())
+	}
+	if data, err := os.ReadFile(register); err != nil || string(data) != before {
+		t.Fatalf("register changed after source failure: %s, %v", data, err)
+	}
+}
 
 func TestValidateAndBuildOnRepositoryData(t *testing.T) {
 	var out, errOut bytes.Buffer
