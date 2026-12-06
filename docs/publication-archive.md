@@ -1,6 +1,6 @@
 # Verify a past Pages publication
 
-The public `pages-archive` branch preserves the exact tar file sent to Pages. Each workflow run and attempt gets its own candidate record before upload. An independent job reads the completed attempt's Pages step and matches its job URL to the GitHub environment deployment. Its success record identifies the deployment, job, UTC success time and site digest. If a later step failed after Pages succeeded, the record identifies the clock as the successful Pages step's completion time. The release, code, assessment register and raw commit are in the candidate record. A null raw revision means the raw branch was absent.
+The public `pages-archive` branch preserves the exact tar file sent to Pages. Each workflow run and attempt gets its own candidate record before upload. An independent job reads the completed attempt's Pages step and matches its job URL to the GitHub environment deployment. Its success record identifies the deployment, job, UTC success time and site digest. The successful Pages step's completion time starts the verified publication interval. The record also retains the environment success time when available. Between step start and completion the origin may already have switched, so lookup reports a gap. Later environment and release-recording steps can finish after visitors can see the new site. The release, code, assessment register and raw commit are in the candidate record. A null raw revision means the raw branch was absent.
 
 ## Find a visible result
 

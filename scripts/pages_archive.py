@@ -115,8 +115,8 @@ def confirm(archive, key, repo):
                 if not successes and job["conclusion"] == "success":
                     raise ValueError("environment success not visible yet; retry confirmation")
                 found.append(dict(deployment=deploy["id"], job=job["id"],
-                                  succeeded_at=min(successes) if successes else step["completed_at"],
-                                  clock="environment success" if successes else "Pages step completion"))
+                                  started_at=step["started_at"], succeeded_at=step["completed_at"],
+                                  environment_succeeded_at=min(successes) if successes else None))
     if len(found) != 1:
         raise ValueError("no unique environment deployment matches the attempt job")
     archive.add(key + "/success.json", encode(dict(found[0], sha256=record["sha256"])))
@@ -141,6 +141,8 @@ def lookup(root, when, out):
             if event["sha256"] != record["sha256"]:
                 raise ValueError(f"candidate digest mismatch: {path}")
             time = instant(event["succeeded_at"])
+            if instant(event["started_at"]) <= when < time:
+                raise ValueError("archive gap: Pages was deploying; exact origin switch time is unknown")
             if time <= when:
                 verified.append((time, record, event))
         elif instant(record["prepared_at"]) <= when:

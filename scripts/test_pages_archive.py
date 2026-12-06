@@ -64,10 +64,10 @@ class PublicationHistory(unittest.TestCase):
             log = f"https://example.test/runs/{run}/job/{minute}"
             job = dict(id=minute, html_url=log, completed_at=when,
                        conclusion="success" if success else "failure",
-                       steps=[dict(name=archive.DEPLOY_STEP, completed_at=when,
+                       steps=[dict(name=archive.DEPLOY_STEP, started_at=start.isoformat(), completed_at=when,
                                    conclusion="success" if success else "failure")])
             replies = [[{"jobs": [job]}], [[dict(id=100 + minute, created_at=start.isoformat())]],
-                       [[dict(log_url=log, created_at=when, state="success")]]]
+                       [[dict(log_url=log, created_at=start.replace(second=33).isoformat(), state="success")]]]
 
             def confirm():
                 with patch.object(archive, "api", side_effect=replies):
@@ -90,6 +90,10 @@ class PublicationHistory(unittest.TestCase):
             confirm()
             self.assertEqual(archive.git("ls-remote", "origin", archive.REF), head)
         public = self.snapshot()
+        archive.lookup(public, archive.instant("2026-12-06T14:30:31Z"), self.root / "post-deploy")
+        self.assertIn("at least 2", (self.root / "post-deploy/org/test.html").read_text())
+        with self.assertRaisesRegex(ValueError, "exact origin switch"):
+            archive.lookup(public, archive.instant("2026-12-06T14:30:25Z"), self.root / "transition")
         for minute, level in [(15, 3), (35, 2)]:
             out = self.root / str(level)
             archive.lookup(public, archive.instant(f"2026-12-06T14:{minute}:00Z"), out)
