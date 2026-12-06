@@ -24,6 +24,9 @@ import (
 //go:embed index.html.tmpl
 var indexTmpl string
 
+//go:embed attribution.html.tmpl
+var attributionTmpl string
+
 //go:embed org.html.tmpl
 var orgTmpl string
 
@@ -132,7 +135,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.WriteFile(filepath.Join(outDir, "quantum.html"), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
-	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl)
+	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
 	if err != nil {
 		return err
 	}
@@ -240,7 +243,6 @@ var funcs = template.FuncMap{
 		}
 		return fmt.Sprintf("%.0f", 100*float64(n)/float64(total))
 	},
-	"add":   func(a, b int) int { return a + b },
 	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQPlatform + e.PQOwn + e.PQUnknownWho },
 	// sitePlatform says when the main website is not the organisation's
 	// own: "shared platform" only if it really is shared between listed
@@ -292,7 +294,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 	}
 	// Reuse the dashboard's validated palette and styles.
 	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
-	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1))
+	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1) + attributionTmpl)
 	if err != nil {
 		return err
 	}

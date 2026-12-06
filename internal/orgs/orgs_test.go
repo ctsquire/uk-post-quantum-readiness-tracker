@@ -44,15 +44,23 @@ func TestValidateCatchesProblems(t *testing.T) {
 	}
 	o := f.Organisations[0]
 	cases := map[string]func(o *Organisation){
-		"bad id":                  func(o *Organisation) { o.ID = "A Trust" },
-		"no source":               func(o *Organisation) { o.Endpoints[0].Source = "" },
-		"http source":             func(o *Organisation) { o.Endpoints[0].Source = "http://example.test" },
-		"scheme in host":          func(o *Organisation) { o.Endpoints[0].Host = "https://www.a.nhs.test" },
-		"no website":              func(o *Organisation) { o.Endpoints[0].Role = "login" },
-		"mail as host":            func(o *Organisation) { o.Endpoints[0].Role = "mail" },
-		"bad date":                func(o *Organisation) { o.Register.Checked = "3 Dec 2026" },
-		"bad mail":                func(o *Organisation) { o.MailDomains[0].Domain = "not a domain" },
-		"shared NHSmail domain":   func(o *Organisation) { o.MailDomains[0].Domain = "nhs.net" },
+		"bad id":                        func(o *Organisation) { o.ID = "A Trust" },
+		"no source":                     func(o *Organisation) { o.Endpoints[0].Source = "" },
+		"http source":                   func(o *Organisation) { o.Endpoints[0].Source = "http://example.test" },
+		"scheme in host":                func(o *Organisation) { o.Endpoints[0].Host = "https://www.a.nhs.test" },
+		"no website":                    func(o *Organisation) { o.Endpoints[0].Role = "login" },
+		"mail as host":                  func(o *Organisation) { o.Endpoints[0].Role = "mail" },
+		"bad date":                      func(o *Organisation) { o.Register.Checked = "3 Dec 2026" },
+		"bad mail":                      func(o *Organisation) { o.MailDomains[0].Domain = "not a domain" },
+		"shared NHSmail domain":         func(o *Organisation) { o.MailDomains[0].Domain = "nhs.net" },
+		"own operator with HTTP source": func(o *Organisation) { o.Endpoints[0].OwnOperatorSource = "http://example.test" },
+		"shared host with own operator source": func(o *Organisation) {
+			o.Endpoints[0].Shared, o.Endpoints[0].OwnOperatorSource = true, "https://example.test"
+		},
+		"third-party and own operator": func(o *Organisation) {
+			o.Endpoints[0].Operator, o.Endpoints[0].OperatorSource = "Platform Ltd", "https://platform.test"
+			o.Endpoints[0].OwnOperatorSource = "https://example.test"
+		},
 		"operator without source": func(o *Organisation) { o.Endpoints[0].Operator = "Platform Ltd" },
 		"operator with http source": func(o *Organisation) {
 			o.Endpoints[0].Operator, o.Endpoints[0].OperatorSource = "Platform Ltd", "http://example.test"

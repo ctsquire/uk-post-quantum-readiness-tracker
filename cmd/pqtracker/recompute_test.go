@@ -38,7 +38,7 @@ const recomputeOrgs = `{
       "register": {"name": "GOV.UK organisations API", "url": "https://www.gov.uk/api/organisations/hm-revenue-customs", "identifier": "hm-revenue-customs", "checked": "2026-12-03"},
       "endpoints": [
         {"host": "www.gov.uk", "role": "website", "source": "https://www.gov.uk/api/organisations/hm-revenue-customs", "shared": true},
-        {"host": "www.tax.service.gov.uk", "role": "login", "source": "https://www.gov.uk/log-in-register-hmrc-online-services"}
+        {"host": "www.tax.service.gov.uk", "role": "login", "source": "https://www.gov.uk/log-in-register-hmrc-online-services", "own_operator_source": "https://hmrc.example.test/tls-operations"}
       ],
       "mail_domains": []
     }
@@ -150,6 +150,9 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 				t.Errorf("run %s, %s: level %s, want %s; reasons %q", r.id, o.ID, got, want[r.id][o.ID], o.Reasons)
 			}
 		}
+		if r.taxPQ == "accepted" && (s.Edge.PQOwn != 1 || !bytes.Contains(b, []byte(`"source": "https://hmrc.example.test/tls-operations"`))) {
+			t.Errorf("run %s: sourced login missing from own bucket or attribution: %+v", r.id, s.Edge)
+		}
 		if s.Edge.PQPlatform != 1 {
 			t.Errorf("run %s: www.gov.uk should count as a shared platform, edge = %+v", r.id, s.Edge)
 		}
@@ -158,7 +161,7 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"shared platform", "run by Government Digital Service"} {
+	for _, s := range []string{"shared platform", "run by Government Digital Service", "Source for third-party operator", "Source for organisational control", "https://hmrc.example.test/tls-operations"} {
 		if !strings.Contains(string(page), s) {
 			t.Errorf("page missing %q", s)
 		}

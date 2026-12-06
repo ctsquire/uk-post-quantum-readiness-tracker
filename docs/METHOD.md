@@ -28,7 +28,9 @@ A host can also be run by someone other than the organisation even when only one
 - `operator`: the name of whoever actually runs it (for www.gov.uk, the Government Digital Service, or GDS)
 - `operator_source`: a public `https` page that shows this. It is required whenever `operator` is set.
 
-**Group companies.** A host run by the organisation's own corporate group (its parent company, a subsidiary or a sister company) counts as the organisation's own, even if other group companies that aren't on our list use it too. For example, Bank of Ireland UK's online banking is run by the Bank of Ireland group and also used by Bank of Ireland in the Republic of Ireland. Changing it is a decision the group makes for itself, not one a supplier makes for all its customers. So don't mark such a host `shared` (that is only for a host used by more than one organisation **on our list**) and don't give it an `operator`. Say in its `note` that the group runs it, with a public page showing the organisation is part of that group. If two organisations on our list share it, it must still be marked `shared`, and then it doesn't count towards level 3 for either. We are deliberately cautious here: one host shared by two listed organisations can't show which of them acted, so neither gets level 3 from it, even when their group runs it. This also keeps `shared` a plain fact that validation can check. Group companies on our list that use different host names (for example two brands of one banking group, each with its own login address) are each judged on their own hosts.
+For organisational control, use `own_operator_source`: a public HTTPS source that identifies the endpoint being assessed and shows that the organisation or its corporate group operates the public TLS service or controls its encryption configuration. Examples include a technical service description that names the address and its operator, or a provider document that ties the address and its TLS settings to the organisation. A page that only lists the address, a certificate, a domain registration, a network owner, or a statement that a company belongs to a group is insufficient.
+
+**Group companies.** A host run by the organisation's own corporate group (its parent company, a subsidiary or a sister company) counts as the organisation's own, even if other group companies that aren't on our list use it too. For example, Bank of Ireland UK's online banking is run by the Bank of Ireland group and also used by Bank of Ireland in the Republic of Ireland. Changing it is a decision the group makes for itself, not one a supplier makes for all its customers. So don't mark such a host `shared` (that is only for a host used by more than one organisation **on our list**) and don't give it an `operator`. Use `own_operator_source` to document which group company controls the endpoint. Use `note` for context about the group's relationship to the organisation and cite a public source if the relationship is unclear. If two organisations on our list share it, it must still be marked `shared`, and then it doesn't count towards level 3 for either. We are deliberately cautious here: one host shared by two listed organisations can't show which of them acted, so neither gets level 3 from it, even when their group runs it. This also keeps `shared` a plain fact that validation can check. Group companies on our list that use different host names (for example two brands of one banking group, each with its own login address) are each judged on their own hosts.
 
 This rule is only for companies in one corporate group. For public bodies, treat a host run by another public body as having an `operator`. That covers an agency's site run by its parent department, a trust whose IT is run by another trust or by a hospital group, and services such as GOV.UK One Login run by the Government Digital Service.
 
@@ -85,17 +87,16 @@ A hang-up (`closed`) on either retired-version probe is **Unknown**, even when t
 
 ## 4. Who handles the connection
 
-This is worked out at assessment time from raw data, never stored as a conclusion. The evidence is checked in this order:
+The assessment combines stored scan observations with the current curated list. It checks the following evidence in order:
 
 1. **Hosted platforms.** Some services are bought ready-made and run entirely by the provider, who chooses the encryption settings for every customer. We recognise a short list of these from the host's own name or its DNS alias: Microsoft Entra ID and Azure AD B2C (`login.microsoftonline.com`, `*.b2clogin.com`, `*.ciamlogin.com`), Okta (`*.okta.com`, `*.okta-emea.com`), Auth0 (`*.auth0.com`) and Salesforce (`*.my.salesforce.com`, `*.my.site.com`, `*.force.com`, `*.siteforce.com`). Each is in the providers' own instructions to customers. These are labelled **hosted platform** and treated like a CDN.
 2. **DNS alias.** If the host's canonical name points into a known CDN (for example `*.cdn.cloudflare.net`, `*.edgekey.net` for Akamai, `*.fastly.net`, `*.cloudfront.net`, `*.azurefd.net`), it's that CDN.
 3. **Response headers.** CDNs stamp their own headers, for example `CF-Ray` (Cloudflare), `X-Amz-Cf-Id` (CloudFront), `X-Azure-Ref` (Azure Front Door), `Akamai-GRN` (Akamai), `X-Served-By` with `X-Timer` (Fastly), and `Via: … google` (Google's front end).
 4. **Network owner (ASN).** We look up who announces the address using Team Cymru's public IP-to-ASN service. Addresses on networks that only run CDN services (for example Cloudflare AS13335, Akamai AS20940, Fastly AS54113) count as CDN.
-5. **Large clouds are treated with care.** Amazon, Microsoft, Google and Oracle run both CDN services and ordinary customer servers on the same networks. An address there counts as the organisation's own **only if** the homepage request succeeded and showed no CDN headers. Otherwise it's Unknown.
+5. **Curated operator evidence.** Where observations do not identify a recognised CDN or platform, a public `own_operator_source` can establish organisational control. Shared hosts and hosts with a curated third-party operator cannot qualify.
+6. **Unverified operator.** An unfamiliar DNS alias or network, a cloud load balancer, or a response with no recognised CDN headers can suggest where the service is hosted. These observations cannot establish who controls its encryption settings. The tracker shows the observations and labels the operator unverified where the curated list offers no attribution.
 
-Everything else is treated as **own**, meaning the organisation's servers or servers it (or a supplier) runs and configures at a hosting company. That includes cloud load balancers that need a setting changed to enable post-quantum. In other words, the organisation had to act. A hosted platform that isn't on the short list above will look like **own** unless the organisation list names its operator (section 1). If you know of one, please [tell us](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
-
-For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such.
+For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such. Other mail operators remain unverified.
 
 ## 5. From endpoints to levels
 
@@ -107,7 +108,7 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 |---|---|
 | Level 1 | Every web address (website, login, API) supports TLS 1.3, and none accepts TLS 1.0 or 1.1 |
 | Level 2 | The main website accepts post-quantum key exchange |
-| Level 3 | At least one web address **the organisation runs itself** accepts it (see "Shared and hosted platforms" below) |
+| Level 3 | At least one web address under **documented organisational control** accepts it (see "Shared and hosted platforms" below) |
 | Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
@@ -120,7 +121,7 @@ The levels must not give an organisation credit for work someone else did. Three
 - a **hosted platform** (section 4, item 1)
 - a **shared host** (marked `"shared": true` in the list, or probed for more than one organisation in that run) or a host with an **operator** named in the list (section 1)
 
-A host run by the organisation's own corporate group is not one of these. It counts as the organisation's own (section 1, "Group companies").
+Documented control by an organisation's own corporate group also qualifies (section 1, "Group companies").
 
 How each level treats them:
 
@@ -128,14 +129,16 @@ How each level treats them:
 |---|---|---|---|
 | 1 (basics) | Counts | Counts | Counts. Visitors use it, so outdated encryption there matters. The reason names the platform. |
 | 2 (main website) | Counts, and the reason names the CDN | Counts, and the reason names the platform | Counts, but the reason says this step describes the shared platform, not the organisation. For example: "The main website, www.gov.uk, is a shared platform run by Government Digital Service, so this step describes that platform, not Department for Work and Pensions itself". |
-| 3 (own servers) | Counts as **no** | Counts as **no** | **Left out** entirely. It never counts for anyone. |
+| 3 (documented control) | Counts as **no** | Counts as **no** | **Left out** entirely. It never counts for anyone. |
 | 4 (everywhere) | Counts | Counts | Counts. Visitors really are protected there. |
 
 Because level 2 still depends on the main website, a shared website matters for everyone on it. If GOV.UK stopped accepting post-quantum key exchange, every department whose website is www.gov.uk would stop at level 1 at most, even one whose own login is post-quantum. That reflects what its visitors would get.
 
-For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. By contrast, an organisation whose own hosts are all behind a CDN or a hosted platform does stop at level 2: we checked its hosts, and the protection comes from the provider.
+For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. A known CDN or hosted platform counts as No for this step. An unverified operator with a positive or unknown post-quantum result leaves level 3 unknown unless another endpoint qualifies. An endpoint with a confirmed negative result cannot qualify regardless of who runs it.
 
-The "Where post-quantum protection comes from" figures on the dashboard follow the same rule. A post-quantum host is counted as "on a shared or hosted platform" if it is a hosted platform, shared, or has a named operator, unless it is behind a CDN, in which case it is counted under the CDN.
+The dashboard counts each web host once. It shows post-quantum results with unverified operators separately from unknown or conflicting probe results. A positive result on a shared host, hosted platform or host with a named third-party operator counts under shared or hosted platforms. Recognised CDN results count under CDN.
+
+In the derived JSON, `web_hosts.pq_own` counts positive web hosts under documented organisational control. `web_hosts.pq_terminator_unknown` counts positive web hosts whose operators could not be verified. Each endpoint's `terminator` shows the classification and observations, with a `source` link for `kind: "own"`. A curated third-party operator appears in `operator` and `operator_source`. The CSV's `own_server_pq` also uses the level 3 rule. Each build applies the current evidence and rules to stored runs.
 
 Accepting connections without forward secrecy is reported separately and doesn't affect the level. It's common for compatibility reasons, and counting it would put most organisations at level 0 for something unrelated to quantum risk.
 
