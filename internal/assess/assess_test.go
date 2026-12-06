@@ -72,6 +72,39 @@ func mailRec(host string, starttls bool, base, pq o) result.Record {
 	}
 }
 
+func TestMailEncryption(t *testing.T) {
+	failedGreeting := &result.SMTP{Error: "banner: unexpected reply 421"}
+	cases := []struct {
+		name   string
+		smtp   *result.SMTP
+		probes []result.Probe
+		want   tri.State
+	}{
+		{"baseline succeeds on retry", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: acc, Attempts: 2},
+		}, tri.Yes},
+		{"later probe succeeds after failed baseline", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er}, {Name: result.ProbeTLS13Classic, Outcome: acc},
+		}, tri.Yes},
+		{"no STARTTLS in EHLO reply", &result.SMTP{Banner: "mx ESMTP"}, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er},
+		}, tri.No},
+		{"failed greeting without a handshake", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er},
+		}, tri.Unknown},
+		{"advertised STARTTLS with rejected handshake", &result.SMTP{Banner: "mx ESMTP", STARTTLSOffered: true},
+			[]result.Probe{{Name: result.ProbeBaseline, Outcome: rej}}, tri.Yes},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := result.Record{Role: result.RoleMail, SMTP: tc.smtp, Probes: tc.probes}
+			if got := ForEndpoint(r).Encrypted; got != tc.want {
+				t.Errorf("encrypted = %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func org(mail bool) orgs.Organisation {
 	o := orgs.Organisation{ID: "org", Name: "Org", Sector: orgs.SectorBanks,
 		Endpoints: []orgs.Endpoint{
