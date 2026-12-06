@@ -2,8 +2,10 @@ package dashboard
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -48,7 +50,7 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 	if strings.Contains(html, "<script>alert(1)") {
 		t.Fatal("organisation name not escaped")
 	}
-	for _, want := range []string{"via Cloudflare", "NHS trusts", "Level 2"} {
+	for _, want := range []string{"via Cloudflare", "NHS trusts", "Exact level 2"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page missing %q", want)
 		}
@@ -74,7 +76,7 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 
 func TestHistoryPagesAndCSV(t *testing.T) {
 	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
-	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {99, 1, 0, 0, 0, 1}}}
+	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
 	b := a
 	b.RunID = "second"
 	b.Date = "2026-01-02"
@@ -98,7 +100,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "Level 1: Modern, not quantum-safe", "width: 0.9900990099009901%"} {
+	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "width: 100%"} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index missing %q", want)
 		}
@@ -117,6 +119,94 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	}
 	if len(rows[0]) != len(rows[1]) || !strings.Contains(strings.Join(rows[0], ","), "mail_encrypted") {
 		t.Fatalf("coverage missing: %#v", rows)
+	}
+}
+
+func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
+	list := []orgs.Organisation{
+		{ID: "exact", Name: "Exact", Sector: orgs.SectorBanks},
+		{ID: "minimum", Name: "Minimum", Sector: orgs.SectorBanks},
+		{ID: "unknown", Name: "Unknown", Sector: orgs.SectorBanks},
+	}
+	records := []result.Record{
+		{Host: "exact.example", Role: result.RoleWebsite, OrgIDs: []string{"exact"}},
+		{Host: "minimum.example", Role: result.RoleWebsite, OrgIDs: []string{"minimum"}},
+	}
+	for i := range records {
+		records[i].Probes = []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: result.OutcomeAccepted, Version: "TLS 1.3"},
+			{Name: result.ProbeTLS10, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
+			{Name: result.ProbeTLS11, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
+		}
+	}
+	for _, name := range []string{result.ProbePQOnly, result.ProbePQP256, result.ProbePQP384} {
+		records[0].Probes = append(records[0].Probes, result.Probe{Name: name, Outcome: result.OutcomeRejected})
+	}
+	earlier := assess.Summarise(list, result.Run{RunID: "earlier"}, records[1:])
+	latest := assess.Summarise(list, result.Run{RunID: "latest"}, records)
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{earlier, latest}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	read := func(path string) string {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join(dir, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+
+	rows, err := csv.NewReader(strings.NewReader(read("data/latest.csv"))).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exported [][]string
+	for _, row := range rows[1:] {
+		exported = append(exported, row[5:8])
+	}
+	wantRows := [][]string{{"1", "false", "no"}, {"1", "true", "unknown"}, {"", "false", "unknown"}}
+	if !reflect.DeepEqual(exported, wantRows) {
+		t.Fatalf("exported levels and website results = %v, want %v", exported, wantRows)
+	}
+
+	for _, path := range []string{"data/latest.json", "data/runs/latest.json"} {
+		var run assess.RunSummary
+		if err := json.Unmarshal([]byte(read(path)), &run); err != nil {
+			t.Fatal(err)
+		}
+		for _, sector := range []string{"all", orgs.SectorBanks} {
+			if counts, atLeast := run.Counts[sector], run.AtLeastCounts[sector]; counts != [6]int{0, 2, 0, 0, 0, 1} || atLeast != [5]int{0, 1} {
+				t.Errorf("%s, %s: counts %v, lower bounds %v", path, sector, counts, atLeast)
+			}
+		}
+	}
+	var history []struct {
+		Counts        [6]int `json:"level_counts_all"`
+		AtLeastCounts [5]int `json:"level_at_least_counts_all"`
+	}
+	if err := json.Unmarshal([]byte(read("data/history.json")), &history); err != nil {
+		t.Fatal(err)
+	}
+	if len(history) != 2 || history[0].Counts != [6]int{0, 1, 0, 0, 0, 2} || history[1].Counts != [6]int{0, 2, 0, 0, 0, 1} ||
+		history[0].AtLeastCounts != [5]int{0, 1} || history[1].AtLeastCounts != [5]int{0, 1} {
+		t.Errorf("unexpected history export: %+v", history)
+	}
+
+	index := read("index.html")
+	for _, want := range []string{
+		`aria-label="Banks and building societies, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
+		`aria-label="All organisations, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
+		`class="seg l1 minimum" style="--c: var(--l1); flex: 1 1 0" data-tip="At least level 1: 1 (33.33%)"`,
+		`<div class="name">Exact level 1: Modern, not quantum-safe</div>`,
+		`<div class="name">At least level 1</div>`,
+		`<th scope="col">Exact level 1</th><th scope="col">At least level 1</th>`,
+		`<span class="small">earlier</span></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
+		`<span class="small">latest</span></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
+	} {
+		if !strings.Contains(index, want) {
+			t.Errorf("index missing %q", want)
+		}
 	}
 }
 
