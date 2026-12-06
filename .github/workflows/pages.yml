@@ -1,64 +1,30 @@
 name: Publish dashboard
 
 on:
-  push:
-    branches: [main]
   workflow_call:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release to promote or roll back to. Leave blank to refresh the active release."
+        type: string
+        required: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: production-pages
+  queue: max
 
 jobs:
-  source:
+  publish:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    outputs:
-      revision: ${{ steps.main.outputs.revision }}
-    steps:
-      # A saved scan or rerun may be older than main. Resolve main once,
-      # inside the publication lock, so CI and Pages use the same revision.
-      - id: main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          revision=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
-  ci:
-    needs: source
-    uses: ./.github/workflows/ci.yml
-    with:
-      revision: ${{ needs.source.outputs.revision }}
-  build:
-    needs: [source, ci]
     permissions:
-      contents: read
-      pages: read
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.source.outputs.revision }}
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - name: Fetch raw results from the scan-results branch
-        run: |
-          git fetch --depth=1 origin refs/heads/scan-results
-          git worktree add --detach results FETCH_HEAD
-          compgen -G 'results/data/raw/*/*.run.json' > /dev/null
-      - run: go run ./cmd/pqtracker build -raw results/data/raw -out site
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-  deploy:
-    needs: build
-    permissions:
+      contents: write
       pages: write
       id-token: write
     runs-on: ubuntu-24.04
@@ -66,5 +32,64 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Resolve production code
+        id: production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: bash .github/scripts/production.sh resolve "$REQUESTED_TAG"
+      - name: Snapshot code, inventory and raw history
+        if: steps.production.outputs.revision != ''
+        id: snapshot
+        env:
+          REVISION: ${{ steps.production.outputs.revision }}
+        run: |
+          echo "inventory=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git worktree add --detach source "$REVISION"
+          status=0
+          git ls-remote --exit-code --refs origin refs/heads/scan-results >/dev/null || status=$?
+          case "$status" in
+            0)
+              git fetch --no-tags --depth=1 origin refs/heads/scan-results
+              raw_revision=$(git rev-parse FETCH_HEAD)
+              mkdir raw
+              git archive "$raw_revision" data/raw | tar -x -C raw
+              echo "raw_revision=$raw_revision" >> "$GITHUB_OUTPUT"
+              ;;
+            2) echo "No raw history yet. Building the empty dashboard." ;;
+            *) exit "$status" ;;
+          esac
+      - uses: actions/setup-go@v7
+        if: steps.production.outputs.revision != ''
+        with:
+          go-version-file: source/go.mod
+      - name: Build dashboard from the pinned inputs
+        if: steps.production.outputs.revision != ''
+        working-directory: source
+        env:
+          TAG: ${{ steps.production.outputs.tag }}
+          REVISION: ${{ steps.production.outputs.revision }}
+          INVENTORY: ${{ steps.snapshot.outputs.inventory }}
+          RAW_REVISION: ${{ steps.snapshot.outputs.raw_revision }}
+        run: |
+          go run -ldflags "-X main.version=$TAG" ./cmd/pqtracker build \
+            -orgs ../data/organisations -raw ../raw/data/raw -out ../site \
+            -build-commit "$REVISION" -org-commit "$INVENTORY" -raw-commit "$RAW_REVISION"
+      - uses: actions/configure-pages@v6
+        if: steps.production.outputs.revision != ''
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.production.outputs.revision != ''
+        with:
+          path: site
       - id: deployment
+        if: steps.production.outputs.revision != ''
         uses: actions/deploy-pages@v5
+      - name: Record active release after successful deployment
+        if: steps.deployment.outcome == 'success' && inputs.tag != ''
+        env:
+          TAG: ${{ steps.production.outputs.tag }}
+          REVISION: ${{ steps.production.outputs.revision }}
+        run: bash .github/scripts/production.sh record "$TAG" "$REVISION"

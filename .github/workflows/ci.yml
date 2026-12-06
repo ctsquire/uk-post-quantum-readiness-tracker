@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       revision:
-        description: Dashboard source commit to validate
+        description: Source commit to validate
         required: false
         type: string
 
@@ -56,3 +56,8 @@ jobs:
           node scripts/test_freshness.cjs site
           python3 -B -m unittest scripts.test_publication
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json
+          go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
+          grep -q 'No scans have run yet' empty-site/index.html
+          jq -e '. == []' empty-site/data/history.json
+      - name: Exercise production promotion and rollback with local Git fixtures
+        run: bash .github/scripts/production-test.sh

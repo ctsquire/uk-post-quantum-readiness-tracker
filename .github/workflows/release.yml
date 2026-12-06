@@ -10,15 +10,34 @@ permissions:
   contents: read
 
 jobs:
+  source:
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - id: commit
+        run: |
+          revision=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$revision" origin/main
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
   ci:
+    needs: source
     uses: ./.github/workflows/ci.yml
+    with:
+      revision: ${{ needs.source.outputs.revision }}
   release:
-    needs: ci
+    needs: [source, ci]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.revision }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -26,6 +45,7 @@ jobs:
         env:
           VERSION: ${{ github.ref_name }}
         run: |
+          [[ $VERSION =~ ^v[0-9][0-9A-Za-z.+-]*$ ]]
           mkdir -p dist
           for target in linux/amd64 linux/arm64 darwin/arm64 darwin/amd64 windows/amd64; do
             os="${target%/*}"; arch="${target#*/}"
@@ -34,8 +54,13 @@ jobs:
               -ldflags "-s -w -X main.version=${VERSION}" \
               -o "dist/pqtracker-${VERSION}-${os}-${arch}${ext}" ./cmd/pqtracker
           done
+          git rev-parse HEAD > dist/production-revision.txt
           (cd dist && sha256sum * > SHA256SUMS)
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag
+        run: |
+          revision=$(cat dist/production-revision.txt)
+          git fetch --no-tags --depth=1 origin "refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$revision"
+          gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag

@@ -35,3 +35,5 @@ make check     # gofmt, go vet, golangci-lint, tests with the race detector, lis
 - Raw observations and conclusions are kept apart (`internal/result` versus `internal/assess`).
 - Unknown is never "not ready" (`internal/tri`).
 - No third-party Go modules unless there is a strong reason. The standard library has everything the scanner needs, including hybrid post-quantum TLS.
+
+The [maintainer handover](docs/RELEASES.md) covers production promotion, daily refreshes and rollback.

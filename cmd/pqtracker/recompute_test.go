@@ -53,7 +53,7 @@ const recomputeOrgs = `{
 // unknown).
 func rawRun(id, day string, taxPQ string) (meta, jsonl string) {
 	meta = `{"schema":2,"run_id":"` + id + `","started_at":"` + day + `T03:00:00Z","finished_at":"` + day + `T03:05:00Z",` +
-		`"scanner_version":"0.1.0","go_version":"go1.24.0","vantage":"test","port25":{"checked":true,"open":false},` +
+		`"scanner_version":"0.1.0","org_list_commit":"scan-register","go_version":"go1.24.0","vantage":"test","port25":{"checked":true,"open":false},` +
 		`"settings":{"concurrency":8,"per_host_gap":"1s","handshake_timeout":"10s","retries":1,"user_agent":"test"},"endpoints":2}`
 	probes := func(pq string) string {
 		return `[{"name":"baseline","outcome":"accepted","version":"TLS 1.3","attempts":1,"duration_ms":10},` +
@@ -96,7 +96,9 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 
 	site := t.TempDir()
 	var out bytes.Buffer
-	if err := run(context.Background(), []string{"build", "-orgs", orgsDir, "-raw", raw, "-out", site}, &out, &bytes.Buffer{}); err != nil {
+	args := []string{"build", "-orgs", orgsDir, "-raw", raw, "-out", site,
+		"-build-commit", "build-commit", "-org-commit", "assessment-register", "-raw-commit", "raw-commit"}
+	if err := run(context.Background(), args, &out, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "from 2 runs") {
@@ -119,8 +121,15 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 		Reasons []string `json:"reasons"`
 	}
 	type summary struct {
-		Orgs []org `json:"organisations"`
-		Edge struct {
+		RunID             string `json:"run_id"`
+		ScannerVersion    string `json:"scanner_version"`
+		ScanOrgListCommit string `json:"scan_org_list_commit"`
+		Release           string `json:"release"`
+		BuildCommit       string `json:"build_commit"`
+		OrgListCommit     string `json:"org_list_commit"`
+		RawCommit         string `json:"raw_commit"`
+		Orgs              []org  `json:"organisations"`
+		Edge              struct {
 			PQOwn      int `json:"pq_own"`
 			PQPlatform int `json:"pq_via_platform"`
 		} `json:"web_hosts"`
@@ -137,6 +146,11 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 		var s summary
 		if err := json.Unmarshal(b, &s); err != nil {
 			t.Fatal(err)
+		}
+		if s.RunID != r.id || s.ScannerVersion != "0.1.0" || s.ScanOrgListCommit != "scan-register" ||
+			s.Release != version || s.BuildCommit != "build-commit" || s.OrgListCommit != "assessment-register" ||
+			s.RawCommit != "raw-commit" {
+			t.Errorf("run %s: missing or incorrect provenance: %s", r.id, b)
 		}
 		for _, o := range s.Orgs {
 			got := "none"
@@ -161,7 +175,9 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"shared platform", "run by Government Digital Service", "Source for third-party operator", "Source for organisational control", "https://hmrc.example.test/tls-operations"} {
+	for _, s := range []string{"shared platform", "run by Government Digital Service", "Scanner version", "0.1.0",
+		"Source for third-party operator", "Source for organisational control", "https://hmrc.example.test/tls-operations",
+		"scan-register", "build-commit", "assessment-register", "raw-commit", runs[1].id} {
 		if !strings.Contains(string(page), s) {
 			t.Errorf("page missing %q", s)
 		}

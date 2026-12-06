@@ -181,7 +181,7 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 
 - `data/raw/<year>/<run-id>.run.json` holds the run details: when, scanner version, where it ran, whether port 25 was open, and the settings above.
 - `data/raw/<year>/<run-id>.jsonl.gz` holds gzip-compressed lines, one per address with everything observed. Older runs remain as uncompressed `.jsonl` files; the tracker reads both formats.
-- The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.
+- The published site has `data/latest.json`, `data/latest.csv`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files. These exports record the raw run ID, scanner version, register revisions and the commit used for scoring and rendering. The site also publishes its build inputs in `data/build.json`. See the [release procedure](RELEASES.md) for how these inputs are selected.
 - In the run summaries, `level_counts` counts each organisation once by its reported level (0–4, then no level). `level_at_least_counts` gives the subset reported as a lower bound, indexed by minimum level (0–4). Subtract that subset at each level to get the exact-level counts shown on the dashboard. The history export uses the same fields with an `_all` suffix for the overall counts. In the CSV, `at_least` marks lower bounds and a blank `level` means no level could be measured.
 
 The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.

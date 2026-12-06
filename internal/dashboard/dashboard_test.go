@@ -201,8 +201,8 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 		`<div class="name">Exact level 1: Modern, not quantum-safe</div>`,
 		`<div class="name">At least level 1</div>`,
 		`<th scope="col">Exact level 1</th><th scope="col">At least level 1</th>`,
-		`<span class="small">earlier</span></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
-		`<span class="small">latest</span></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/earlier.json">earlier</a></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/latest.json">latest</a></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
 	} {
 		if !strings.Contains(index, want) {
 			t.Errorf("index missing %q", want)
