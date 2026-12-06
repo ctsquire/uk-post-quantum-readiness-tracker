@@ -3,9 +3,21 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
+
+import verify_estimates
 
 
 class ECCEstimateTest(unittest.TestCase):
+    def test_verifier_rejects_changed_ecc_estimate(self):
+        saved = verify_estimates.HERE / "ecc-estimates.json"
+        changed = json.loads(saved.read_text(encoding="utf-8"))
+        changed[0]["physical_qubits"] += 1
+        with patch.object(verify_estimates, "run", return_value=changed) as run:
+            with self.assertRaisesRegex(ValueError, "ECC differs"):
+                verify_estimates.main()
+        run.assert_called_once_with("ecc_estimate.py")
+
     def test_reproduces_saved_estimates(self):
         root = Path(__file__).resolve().parent
         output = subprocess.check_output([sys.executable, str(root / "ecc_estimate.py")], text=True)

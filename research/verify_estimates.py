@@ -13,7 +13,9 @@ def run(script, *args):
 
 def main():
     ecc = run("ecc_estimate.py")
-    assert ecc == json.loads((HERE / "ecc-estimates.json").read_text(encoding="utf-8"))
+    expected_ecc = json.loads((HERE / "ecc-estimates.json").read_text(encoding="utf-8"))
+    if ecc != expected_ecc:
+        raise ValueError("ECC differs from the saved estimates")
     count = len(ecc)
     for bits in (2048, 3072, 4096):
         result = run("rsa_estimate.py", str(bits))
