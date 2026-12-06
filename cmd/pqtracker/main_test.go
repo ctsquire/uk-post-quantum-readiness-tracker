@@ -127,3 +127,39 @@ func TestBuildReplacesOnlyGeneratedOutputs(t *testing.T) {
 	raw = t.TempDir()
 	check()
 }
+
+func TestBuildRejectsConflictingRunIDsWithoutChangingPublication(t *testing.T) {
+	const id = "2026-12-01T030000Z"
+	const other = "2026-12-02T030000Z"
+	dir, raw, site := t.TempDir(), t.TempDir(), t.TempDir()
+	write(t, filepath.Join(dir, "central-government.json"), recomputeOrgs)
+	year := filepath.Join(raw, "2026")
+	if err := os.Mkdir(year, 0750); err != nil {
+		t.Fatal(err)
+	}
+	meta, lines := rawRun(id, "2026-12-01", "accepted")
+	records := filepath.Join(year, id+".jsonl")
+	write(t, filepath.Join(year, id+".run.json"), meta)
+	write(t, records, lines)
+	build := func() error {
+		return run(t.Context(), []string{"build", "-orgs", dir, "-raw", raw, "-out", site}, &bytes.Buffer{}, &bytes.Buffer{})
+	}
+	if err := build(); err != nil {
+		t.Fatal(err)
+	}
+	checkRejected := func() {
+		t.Helper()
+		before := hashTree(t, site)
+		if err := build(); err == nil {
+			t.Fatal("build accepted conflicting IDs")
+		}
+		if !maps.Equal(before, hashTree(t, site)) {
+			t.Fatal("rejected build changed published files")
+		}
+	}
+	write(t, records, strings.Replace(lines, id, other, 1))
+	checkRejected()
+	write(t, records, lines)
+	write(t, filepath.Join(site, "data", "history.json"), `[{"run_id":"`+id+`"},{"run_id":"`+id+`"}]`)
+	checkRejected()
+}
