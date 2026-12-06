@@ -46,7 +46,7 @@ func TestEndpointCoverageMatchesExports(t *testing.T) {
 		{Host: "mx.test", Role: result.RoleMail, MailFor: "beta.test", OrgIDs: []string{"beta"}, Probes: rejected},
 		{Host: "api.gamma.test", Role: result.RoleAPI, OrgIDs: []string{"gamma"}, Probes: rejected},
 	}
-	s := assess.Summarise(list, result.Run{RunID: "coverage"}, records)
+	s := assess.Summarise(list, result.Run{RunID: "2026-01-01T030000Z"}, records)
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{s}, Options{}); err != nil {
 		t.Fatal(err)

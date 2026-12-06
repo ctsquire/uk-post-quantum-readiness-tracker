@@ -27,6 +27,7 @@ jobs:
       archived_attempt: ${{ steps.prepare.outputs.attempt }}
     permissions:
       contents: write
+      actions: read
       pages: write
       id-token: write
     runs-on: ubuntu-24.04
@@ -113,7 +114,10 @@ jobs:
         env:
           TAG: ${{ steps.production.outputs.tag }}
           REVISION: ${{ steps.production.outputs.revision }}
-        run: bash .github/scripts/production.sh record "$TAG" "$REVISION"
+          EVIDENCE: ${{ steps.production.outputs.evidence }}
+          STATE_PARENT: ${{ steps.production.outputs.state_parent }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/production.sh record "$TAG" "$REVISION" "$EVIDENCE" "$STATE_PARENT"
 
   confirm:
     needs: publish

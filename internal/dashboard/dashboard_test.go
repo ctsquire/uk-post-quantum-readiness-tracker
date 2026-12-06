@@ -117,9 +117,9 @@ func TestOrganisationDisclosures(t *testing.T) {
 
 func TestHistoryPagesAndCSV(t *testing.T) {
 	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
-	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
+	a := assess.RunSummary{RunID: "2026-01-01T000000Z", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
 	b := a
-	b.RunID = "second"
+	b.RunID = "2026-01-02T000000Z"
 	b.Date = "2026-01-02"
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{a, b}, Options{}); err != nil {
@@ -129,7 +129,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "first", "second", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
+	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "2026-01-01T000000Z", "2026-01-02T000000Z", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("organisation page missing %q", want)
 		}
@@ -141,7 +141,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "width: 100%"} {
+	for _, want := range []string{"org/example.html", "data/latest.csv", "2026-01-01T000000Z", "2026-01-02T000000Z", "No level", "width: 100%"} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index missing %q", want)
 		}
@@ -155,7 +155,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2 || rows[1][0] != "second" || rows[1][3] != o.Name {
+	if len(rows) != 2 || rows[1][0] != "2026-01-02T000000Z" || rows[1][3] != o.Name {
 		t.Fatalf("unexpected CSV: %#v", rows)
 	}
 	if len(rows[0]) != len(rows[1]) || !strings.Contains(strings.Join(rows[0], ","), "mail_encrypted") {
@@ -239,8 +239,8 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	for _, name := range []string{result.ProbePQOnly, result.ProbePQP256, result.ProbePQP384} {
 		records[0].Probes = append(records[0].Probes, result.Probe{Name: name, Outcome: result.OutcomeRejected})
 	}
-	earlier := assess.Summarise(list, result.Run{RunID: "earlier"}, records[1:])
-	latest := assess.Summarise(list, result.Run{RunID: "latest"}, records)
+	earlier := assess.Summarise(list, result.Run{RunID: "2026-01-01T030000Z"}, records[1:])
+	latest := assess.Summarise(list, result.Run{RunID: "2026-01-02T030000Z"}, records)
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{earlier, latest}, Options{}); err != nil {
 		t.Fatal(err)
@@ -267,7 +267,7 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 		t.Fatalf("exported levels and website results = %v, want %v", exported, wantRows)
 	}
 
-	for _, path := range []string{"data/latest.json", "data/runs/latest.json"} {
+	for _, path := range []string{"data/latest.json", "data/runs/2026-01-02T030000Z.json"} {
 		var run assess.RunSummary
 		if err := json.Unmarshal([]byte(read(path)), &run); err != nil {
 			t.Fatal(err)
@@ -298,8 +298,8 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 		`<div class="name">Exact level 1: Modern, not quantum-safe</div>`,
 		`<div class="name">At least level 1</div>`,
 		`<th scope="col">Exact level 1</th><th scope="col">At least level 1</th>`,
-		`<a class="small" href="data/runs/earlier.json">earlier</a></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
-		`<a class="small" href="data/runs/latest.json">latest</a></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/2026-01-01T030000Z.json">2026-01-01T030000Z</a></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/2026-01-02T030000Z.json">2026-01-02T030000Z</a></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
 	} {
 		if !strings.Contains(index, want) {
 			t.Errorf("index missing %q", want)
@@ -308,9 +308,38 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 }
 
 func TestRejectUnsafeOrgID(t *testing.T) {
-	err := Build(t.TempDir(), []assess.RunSummary{{RunID: "test", Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
+	err := Build(t.TempDir(), []assess.RunSummary{{RunID: "2026-01-01T030000Z", Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
 	if err == nil {
 		t.Fatal("unsafe ID accepted")
+	}
+}
+
+func TestRejectRunIDsBeforeChangingExports(t *testing.T) {
+	const id = "2026-12-01T030000Z"
+	for _, bad := range []string{"", id, "2026-02-30T030000Z", "../../../outside", `..\..\..\outside`} {
+		t.Run(bad, func(t *testing.T) {
+			root := t.TempDir()
+			out := filepath.Join(root, "site")
+			if err := os.MkdirAll(filepath.Join(out, "data"), 0750); err != nil {
+				t.Fatal(err)
+			}
+			sentinel := filepath.Join(out, "data", "build.json")
+			if err := os.WriteFile(sentinel, []byte("existing"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := Build(out, []assess.RunSummary{{RunID: id}, {RunID: bad}}, Options{}); err == nil {
+				t.Fatal("accepted invalid or duplicate ID")
+			}
+			if b, err := os.ReadFile(sentinel); err != nil || string(b) != "existing" {
+				t.Fatalf("existing export changed: %q, %v", b, err)
+			}
+			if _, err := os.Stat(filepath.Join(out, "data", "runs")); !os.IsNotExist(err) {
+				t.Fatalf("unexpected runs directory: %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(root, "outside.json")); !os.IsNotExist(err) {
+				t.Fatalf("unexpected outside file: %v", err)
+			}
+		})
 	}
 }
 
