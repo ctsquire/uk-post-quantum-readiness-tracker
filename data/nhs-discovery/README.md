@@ -2,7 +2,7 @@
 
 The monthly [discovery workflow](../../.github/workflows/nhs-discovery.yml) uses the existing NHS import. It searches the [NHS Organisation Data Service (ODS)](https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?PrimaryRoleId=RO197&Status=Active&Limit=1000) for active trusts (primary role RO197), then checks each record. An eligible trust is in England with no current legal end date or recorded successor. The stable ODS code identifies the trust through name changes. Only newly eligible codes enter discovery. Existing endpoint differences, closures and [mail review decisions](../../docs/nhs-mail-review.md) stay in their existing review process.
 
-Each new code gets a single GitHub issue. GitHub Copilot cloud agent investigates the evidence and prepares a pull request. Closed discovery issues and saved decisions are honoured on later runs. A failed source import stops before any issue or decision is changed. When new evidence justifies reopening a decision, a maintainer can start a follow-up on the original issue.
+Each new code gets a single GitHub issue. The workflow lists open cases in its run summary. The monthly Codex coverage review picks up those issues, investigates the evidence and prepares the decision and any proposed addition for independent review. Closed discovery issues and saved decisions are honoured on later runs. A failed source import stops before any issue or decision is changed. When new evidence justifies reopening a decision, a maintainer can start a follow-up on the original issue.
 
 ## Agent review
 
@@ -38,10 +38,8 @@ Each new code gets a single GitHub issue. GitHub Copilot cloud agent investigate
 5. Run `node scripts/nhs-discovery.cjs prepare /tmp/ods.json R99` with the actual code. The command takes the identity and register fields from the import, and the website and attribution from the decision. Use `operator` and `operator_source` for a documented external operator. Include the operator evidence in `sources`. Use `shared: true` when other listed organisations also use the host. Unresolved and excluded decisions stay in this directory, outside the collector and scoring inputs.
 6. Inspect the diff, run `make check` and `node --test .github/scripts/nhs-discovery.test.cjs`, and submit the decision and any prepared addition in one PR with `Closes #<discovery issue>`. An independent reviewer checks the evidence and CI. Only the maintainer merges.
 
-## Enabling automatic assignment
+## Finding outstanding reviews
 
-Enable GitHub Copilot cloud agent for the repository and allow the agent to read official NHS evidence sites. Provide a repository Actions secret named `NHS_DISCOVERY_AGENT_TOKEN` containing a repository-scoped **user** token for the assignment API. GitHub requires metadata read and actions, contents, issues and pull requests read/write on a fine-grained token. Only the assignment step receives it. The import and issue creation use the workflow's ordinary permissions. See [GitHub's agent assignment API](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api).
-
-If assignment fails, correct agent access and rerun the workflow. It resumes the open issue. If an agent session fails after assignment, resume the existing session or PR from the issue. Use workflow dispatch on the default branch to run the same discovery between monthly checks.
+Start with the latest successful [discovery run](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/workflows/nhs-discovery.yml) and [open discovery issues](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues?q=is%3Aissue%20is%3Aopen%20%22Review%20newly%20eligible%20NHS%20trust%22%20in%3Atitle). Recheck eligibility and look for a decision or existing PR for that ODS code before starting work. Resume any existing proposal. If the queue is stale, the monthly reviewer can fetch the current import using the command above. The GitHub workflow uses the repository's built-in workflow token.
 
 For an energy-sector investigation using the same evidence rules, see the [Mercuria decision](../../docs/mercuria-discovery.md).

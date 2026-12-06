@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { assign, queue } = require('./nhs-discovery-issues.cjs');
+const { queue } = require('./nhs-discovery-issues.cjs');
 const { checkRegister, loadDecisions, prepare } = require('../../scripts/nhs-discovery.cjs');
 const candidates = require('../../internal/nhsimport/testdata/discovery-new.json');
 
@@ -37,51 +37,34 @@ function fixture(t) {
 
 function githubFixture() {
   const issues = [];
-  const assignments = [];
   const github = {
     paginate: async (method, options) => {
-      if (method === github.rest.issues.listEvents) {
-        return assignments.includes(options.issue_number) ? [{ event: 'assigned', assignee: { login: 'Copilot' } }] : [];
-      }
       assert.equal(method, github.rest.issues.listForRepo);
       assert.equal(options.state, 'all');
       return structuredClone(issues);
     },
     rest: { issues: {
       listForRepo: Symbol('listForRepo'),
-      listEvents: Symbol('listEvents'),
       create: async ({ title, body }) => {
         const issue = { number: issues.length + 1, title, body, state: 'open', assignees: [], user: { login: 'github-actions[bot]' } };
         issues.push(issue);
         return { data: issue };
       },
-      addAssignees: async ({ issue_number, assignees, agent_assignment }) => {
-        assert.deepEqual(assignees, ['copilot-swe-agent[bot]']);
-        assert.equal(agent_assignment.target_repo, 'example/tracker');
-        assert.equal(agent_assignment.base_branch, 'main');
-        const issue = issues.find(i => i.number === issue_number);
-        issue.assignees = [{ login: 'Copilot' }];
-        assignments.push(issue_number);
-        return { data: issue };
-      },
     } },
   };
-  return { github, issues, assignments };
+  return { github, issues };
 }
 
-test('issue creation, resumed assignment and decision-only or register PR inputs', async t => {
+test('monthly Codex review reuses open issues and prepares decision-only or register PR inputs', async t => {
   const f = fixture(t);
-  const { github, issues, assignments } = githubFixture();
+  const { github, issues } = githubFixture();
   const pending = () => queue(github, repo, report, f.load());
 
   assert.deepEqual(await pending(), [1, 2]);
   assert.match(issues[0].body, /ODS record RA7/);
   assert.match(issues[0].body, /data\/nhs-discovery\/RA7.json/);
-  // Retry after an interruption between issue creation and assignment.
-  await assign(github, repo, 'main', await pending());
-  issues[0].assignees = []; // original agent PR can still be awaiting review
-  await assign(github, repo, 'main', await pending());
-  assert.deepEqual(assignments, [1, 2]); // one agent PR task per code
+  assert.match(issues[0].body, /monthly Codex review/);
+  assert.deepEqual(await pending(), [1, 2]);
   assert.equal(issues.length, 2);
 
   // Synthetic agent findings. Only the group could be identified for RA7.

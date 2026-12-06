@@ -30,7 +30,6 @@ jobs:
       - name: Compare the complete ODS register
         run: go run ./cmd/pqtracker import nhs > "$RUNNER_TEMP/ods.json"
       - name: Find or open one review issue per new ODS code
-        id: queue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
@@ -38,14 +37,10 @@ jobs:
             const { loadDecisions } = require('./scripts/nhs-discovery.cjs');
             const { queue } = require('./.github/scripts/nhs-discovery-issues.cjs');
             const report = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/ods.json', 'utf8'));
-            return await queue(github, context.repo, report, loadDecisions());
-      - name: Assign outstanding reviews to the research agent
-        if: steps.queue.outputs.result != '[]'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        env:
-          PENDING: ${{ steps.queue.outputs.result }}
-        with:
-          github-token: ${{ secrets.NHS_DISCOVERY_AGENT_TOKEN }}
-          script: |
-            const { assign } = require('./.github/scripts/nhs-discovery-issues.cjs');
-            await assign(github, context.repo, context.payload.repository.default_branch, JSON.parse(process.env.PENDING));
+            const pending = await queue(github, context.repo, report, loadDecisions());
+            core.summary.addHeading('Monthly Codex review');
+            for (const number of pending) {
+              core.summary.addLink(`Review issue #${number}`, `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/issues/${number}`).addEOL();
+            }
+            if (!pending.length) core.summary.addRaw('No new trusts awaiting review.');
+            await core.summary.write();
