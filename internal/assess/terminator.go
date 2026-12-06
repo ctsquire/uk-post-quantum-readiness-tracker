@@ -47,6 +47,7 @@ type Terminator struct {
 	Source   string         `json:"source,omitempty"`
 }
 
+// A leading dot matches a domain and its subdomains. Other entries match one hostname.
 type suffixRule struct{ suffix, provider string }
 
 // cdnCNAMESuffixes: a host whose DNS name points into one of these is served
@@ -119,7 +120,7 @@ var cloudASNs = map[uint32]string{
 var mailProviderSuffixes = []suffixRule{
 	{".mail.protection.outlook.com", "Microsoft 365"},
 	{".protection.outlook.com", "Microsoft 365"},
-	{"aspmx.l.google.com", "Google Workspace"}, {".aspmx.l.google.com", "Google Workspace"},
+	{".aspmx.l.google.com", "Google Workspace"},
 	{".googlemail.com", "Google Workspace"}, {"smtp.google.com", "Google Workspace"},
 	{".mimecast.com", "Mimecast"}, {".mimecast.co.za", "Mimecast"},
 	{".pphosted.com", "Proofpoint"}, {".ppe-hosted.com", "Proofpoint Essentials"},
@@ -135,7 +136,8 @@ var mailProviderSuffixes = []suffixRule{
 func matchSuffix(name string, rules []suffixRule) (string, bool) {
 	name = strings.ToLower(strings.TrimSuffix(name, "."))
 	for _, r := range rules {
-		if name == strings.TrimPrefix(r.suffix, ".") || strings.HasSuffix(name, r.suffix) {
+		domain, includeSubdomains := strings.CutPrefix(r.suffix, ".")
+		if name == domain || (includeSubdomains && strings.HasSuffix(name, r.suffix)) {
 			return r.provider, true
 		}
 	}
