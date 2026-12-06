@@ -1,0 +1,38 @@
+name: Bank register review
+
+on:
+  schedule:
+    - cron: '23 9 8 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Compare the PRA lists and check review dates
+        run: |
+          go run ./cmd/pqtracker import banks > bank-review.json
+          jq -r '
+            "## Bank register review",
+            "",
+            "PRA lists as of \(.banks.as_of) (banks) and \(.building_societies.as_of) (building societies).",
+            "",
+            "- Tracked firm reference numbers absent from the UK lists: \(.tracked_frns_absent_from_uk_lists | length)",
+            "- Tracked firms with a different published name: \(.tracked_name_differences | length)",
+            "- Building societies missing from the tracker: \(.untracked_building_societies | length)",
+            "- Transfer and ownership notices due for review: \([.transfer_and_ownership_watch[] | select(.review_state == "review_due")] | length)",
+            "",
+            "Download the report for the firm reference numbers, evidence and links."
+          ' bank-review.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bank-review
+          path: bank-review.json
+          if-no-files-found: error
