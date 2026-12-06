@@ -48,6 +48,8 @@ jobs:
           test "$pass" -gt 0
       - name: Validate the organisation list
         run: go run ./cmd/pqtracker validate
+      - name: Test the collector inventory with a local fixture
+        run: python3 -B -m unittest scripts.test_scan_inventory
       - name: Test the bank review issue lifecycle with local fixtures
         run: node --test .github/scripts/bank-review-issue.test.cjs
       - name: Build the dashboard from stored results
