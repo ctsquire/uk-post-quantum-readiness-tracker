@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -352,6 +353,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 		return err
 	}
 	for id, p := range pages {
+		slices.Reverse(p.Scans)
 		var b bytes.Buffer
 		if err := t.Execute(&b, p); err != nil {
 			return err
