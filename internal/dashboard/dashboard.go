@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
@@ -363,6 +364,18 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 	return nil
 }
 
+// csvText keeps a spreadsheet from treating a formula-like prefix as an
+// instruction. Inspect past leading whitespace, but keep it in the value.
+func csvText(value string) string {
+	start := strings.TrimLeftFunc(value, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || r == '\uFEFF'
+	})
+	if start != "" && strings.IndexByte("=+-@", start[0]) >= 0 {
+		return "'" + value
+	}
+	return value
+}
+
 func writeCSV(path string, s assess.RunSummary) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
@@ -375,10 +388,10 @@ func writeCSV(path string, s assess.RunSummary) error {
 		if o.Level != nil {
 			level = strconv.Itoa(*o.Level)
 		}
-		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
+		rows = append(rows, []string{csvText(s.RunID), csvText(s.Date), csvText(o.ID), csvText(o.Name), csvText(o.Sector), level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), csvText(strings.Join(c.CertKeys, "; ")), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
 			strconv.FormatBool(c.HasWebsite), strconv.FormatBool(c.WebsiteConclusive), strconv.FormatBool(c.LoginConclusive), strconv.FormatBool(c.APIConclusive), strconv.FormatBool(c.MailConclusive)})
 		rows[len(rows)-1] = append(rows[len(rows)-1],
-			s.ScannerVersion, s.ScanOrgListCommit, s.Release, s.BuildCommit, s.OrgListCommit, s.RawCommit)
+			csvText(s.ScannerVersion), csvText(s.ScanOrgListCommit), csvText(s.Release), csvText(s.BuildCommit), csvText(s.OrgListCommit), csvText(s.RawCommit))
 	}
 	if err := w.WriteAll(rows); err != nil {
 		return err
