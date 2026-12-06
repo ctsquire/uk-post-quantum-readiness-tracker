@@ -63,6 +63,10 @@ jobs:
           go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
           grep -q 'No scans have run yet' empty-site/index.html
           jq -e '. == []' empty-site/data/history.json
+      - name: Check the sector disclosure and hover tooltips in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chart-test" --ignore-scripts --no-audit --no-fund playwright-core@1.65.2
+          NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site
       - name: Check rendered level-2 chart contrast in both themes
         run: |
           go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"

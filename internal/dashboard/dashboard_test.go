@@ -291,7 +291,10 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	}
 
 	index := read("index.html")
+	bankCells := []string{"0 (0%)", "1 (33.33%)", "1 (33.33%)", "0 (0%)", "0 (0%)", "0 (0%)", "0 (0%)", "0 (0%)", "1 (33.33%)", "3"}
+	bankRow := `<th scope="row">Banks and building societies</th><td class="num">` + strings.Join(bankCells, `</td><td class="num">`) + `</td></tr>`
 	for _, want := range []string{
+		bankRow,
 		`aria-label="Banks and building societies, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
 		`aria-label="All organisations, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
 		`class="seg l1 minimum" style="--c: var(--l1); flex: 1 1 0" data-tip="At least level 1: 1 (33.33%)"`,
