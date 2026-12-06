@@ -27,11 +27,8 @@ MX priority 5 at `ghc-nhs-uk.mail.protection.outlook.com`.
 
 The next review covered all 115 trusts still empty after #56. Seven trusts
 published addresses at eight domains with MX records. Two examples follow.
-Imperial College Healthcare (RYJ) gives `appointments@imperial.nhs.uk` for
-rescheduling in its [hand-therapy leaflet, p. 7](https://www.imperial.nhs.uk/~/media/website/patient-information-leaflets/orthopaedics/hand-therapy/fractured-wrist-after-surgery.pdf?la=en#page=7), due for review in
-November 2028. Its [hand-therapy HTML page](https://www.imperial.nhs.uk/our-services/orthopaedics/hand-therapy)
-was indexed with the same address but returned 403 on direct retrieval.
-The leaflet gives NHSmail separately for therapist enquiries.
+Imperial College Healthcare (RYJ) publishes and links `appointments@imperial.nhs.uk`
+on its [hand therapy service page](https://www.imperial.nhs.uk/our-services/orthopaedics/hand-therapy).
 
 Countess of Chester (RJR) identifies [Commercial Procurement Services](https://www.coch.nhs.uk/corporate-information/support-services/procurement/strategic-procurement-and-tendering.aspx)
 as its own service. The [service contact page](https://www.coch-cps.co.uk/contact/) publishes
@@ -55,8 +52,11 @@ Five further trusts had qualifying addresses.
 
 These domains route to `mail.nhs.uk` at priority 50. For
 `sussexpartnership.nhs.uk`, DNS also lists seven priority-5 targets which
-returned no public IPv4 or IPv6 addresses at review time. The priority-50
-target resolved. Routing through a shared mail exchanger is compatible with
+returned no public IPv4 or IPv6 addresses at review time. The scanner's
+five-MX limit selects five of those targets, leaving the addressable
+priority-50 `mail.nhs.uk` outside the scan for this domain. For the trust's
+other domain, `spft.nhs.uk`, the scanner does select `mail.nhs.uk`.
+Routing through a shared mail exchanger is compatible with
 publishing addresses at a trust's own domain.
 
 When a correction comes in or a trust changes website or merges, find its
