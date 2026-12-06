@@ -1,6 +1,7 @@
 package dashboard
 
 import (
+	"encoding/csv"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
 func TestBuildEmpty(t *testing.T) {
@@ -55,5 +57,60 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Error(err)
 		}
+	}
+}
+
+func TestHistoryPagesAndCSV(t *testing.T) {
+	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
+	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {99, 1, 0, 0, 0, 1}}}
+	b := a
+	b.RunID = "second"
+	b.Date = "2026-01-02"
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{a, b}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "org", "example.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "first", "second", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("organisation page missing %q", want)
+		}
+	}
+	if strings.Contains(string(page), "<script>bad") {
+		t.Fatal("unescaped organisation name")
+	}
+	index, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "Level 1: Modern, not quantum-safe", "width: 0.9900990099009901%"} {
+		if !strings.Contains(string(index), want) {
+			t.Errorf("index missing %q", want)
+		}
+	}
+	f, err := os.Open(filepath.Join(dir, "data", "latest.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	rows, err := csv.NewReader(f).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[1][0] != "second" || rows[1][3] != o.Name {
+		t.Fatalf("unexpected CSV: %#v", rows)
+	}
+	if len(rows[0]) != len(rows[1]) || !strings.Contains(strings.Join(rows[0], ","), "mail_encrypted") {
+		t.Fatalf("coverage missing: %#v", rows)
+	}
+}
+
+func TestRejectUnsafeOrgID(t *testing.T) {
+	err := Build(t.TempDir(), []assess.RunSummary{{Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
+	if err == nil {
+		t.Fatal("unsafe ID accepted")
 	}
 }
