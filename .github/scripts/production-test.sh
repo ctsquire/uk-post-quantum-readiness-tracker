@@ -31,6 +31,11 @@ case "$1 $2" in
   "release view") echo "${PUBLISHED_RELEASE:-true}" ;;
   "release download") echo "$TESTED_REVISION" ;;
   "api "*)
+    if [[ $TESTED_TAG == "${UNAVAILABLE_TAG:-}" ]]; then
+      [[ " $* " == *" repos/fixture/tracker/actions/workflows/release.yml/runs "* ]] || exit 1
+      echo '[{"workflow_runs":[]}]'
+      exit 0
+    fi
     response=$(printf '{"id":41,"run_attempt":2,"status":"completed","conclusion":"%s","path":"%s","event":"%s","head_sha":"%s","head_branch":"%s","repository":{"full_name":"fixture/tracker"},"head_repository":{"full_name":"%s"}}' \
       "${CONCLUSION:-success}" "${WORKFLOW:-.github/workflows/release.yml}" "${EVENT:-push}" \
       "${RUN_SHA:-$TESTED_REVISION}" "$TESTED_TAG" "${SOURCE_REPO:-fixture/tracker}")
@@ -121,11 +126,36 @@ CONCLUSION=failure reject resolve
 resolve
 expect_pin "$first_object"
 test "$parent" = "$legacy"
-reject resolve v1.1.0
 record
 resolve
 expect_pin "$first_object"
 test "$parent" != "$legacy"
+
+# If the legacy run is unavailable, an independently verified replacement
+# can be deployed, while the old tag remains bound to its original source.
+legacy=$(git -c user.name=Fixture -c user.email=test@example.invalid commit-tree "$tree" -p "$parent" -m 'legacy recovery fixture')
+git push -q origin "$legacy:refs/heads/production-state"
+export UNAVAILABLE_TAG=v1.0.0
+reject resolve
+reject resolve "$TESTED_TAG"
+export TESTED_REVISION=$second TESTED_TAG=v1.1.0
+resolve "$TESTED_TAG"
+expect_pin "$second"
+test "$parent" = "$legacy"
+record
+resolve
+expect_pin "$second"
+test "$(git rev-parse "$parent^")" = "$legacy"
+test "$(git show "$parent:legacy/v1.0.0")" = "$first"
+unset UNAVAILABLE_TAG
+export TESTED_TAG=v1.0.0
+git -C "$tmp/seed" push -q --force origin "$second:refs/tags/v1.0.0"
+reject resolve "$TESTED_TAG"
+git -C "$tmp/seed" push -q --force origin "$first_object:refs/tags/v1.0.0"
+export TESTED_REVISION=$first
+resolve "$TESTED_TAG"
+expect_pin "$first_object"
+record
 
 bash "$scripts/raw-append-test.sh"
 echo "Production bootstrap, release evidence, refresh, rollback and legacy migration passed."

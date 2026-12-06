@@ -29,7 +29,12 @@ lifetime of each supported release.
 A repository without state skips collection and refresh until the first
 explicit promotion. For a pre-existing two-field pin, routine runs verify
 the release and discover its qualifying run each time. Migrate by explicitly
-promoting that same tag once. Subsequent selections use the stored evidence.
+promoting that same tag once. If its CI evidence is unavailable, obtain
+maintainer authorisation for a replacement deployment and explicitly
+dispatch another qualifying tag. The recorder preserves the
+original source commit under `legacy/<old-tag>`. A later rollback to that
+tag must match the preserved commit and pass the full evidence checks.
+Subsequent selections of a verified tag use its stored run and attempt.
 
 ## Stage the production controls
 

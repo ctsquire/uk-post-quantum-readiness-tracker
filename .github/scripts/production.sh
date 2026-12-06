@@ -20,8 +20,6 @@ fetch_state() {
     fail "Invalid production release record"
   if git cat-file -e "$parent:evidence" 2>/dev/null; then
     git cat-file -e "$parent:evidence/$active" || fail "Missing active release evidence"
-  elif [[ -n $tag && $tag != "$active" ]]; then
-    fail "Promote the current legacy pin once before selecting another release"
   fi
 }
 
@@ -43,6 +41,9 @@ verify() {
   [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail "Invalid release revision"
   if [[ $tag == "${active:-}" && $revision != "$active_revision" ]]; then
     fail "The active pin disagrees with the release revision"
+  fi
+  if [[ $parent != absent ]] && git cat-file -e "$parent:legacy/$tag" 2>/dev/null; then
+    [[ $(git show "$parent:legacy/$tag") == "$revision" ]] || fail "Release disagrees with its legacy pin"
   fi
 
   # A workflow from an unreviewed side branch cannot vouch for its own code.
@@ -102,7 +103,16 @@ case "${1:-}" in
     trap 'rm -rf "$tmp"' EXIT
     export GIT_INDEX_FILE="$tmp/index"
     parents=()
-    if [[ $parent != absent ]]; then git read-tree "$parent"; parents=(-p "$parent"); fi
+    if [[ $parent != absent ]]; then
+      git read-tree "$parent"
+      parents=(-p "$parent")
+      # Recovery may replace an unverifiable legacy pin. Keep its original
+      # source binding if that tag ever becomes eligible for rollback.
+      if [[ $active != "$tag" ]] && ! git cat-file -e "$parent:evidence" 2>/dev/null; then
+        blob=$(printf '%s\n' "$active_revision" | git hash-object -w --stdin)
+        git update-index --add --cacheinfo "100644,$blob,legacy/$active"
+      fi
+    fi
     for file in release "evidence/$tag"; do
       line="$tag $revision"
       if [[ $file != release ]]; then line="$revision $evidence"; fi
