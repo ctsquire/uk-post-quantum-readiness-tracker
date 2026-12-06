@@ -105,7 +105,7 @@ func TestBrownShipleyReplayExports(t *testing.T) {
 		}
 	}
 	for host, want := range map[string]string{"www.raisin.com": "Yes", "www.direct.aviva.co.uk": "Unknown"} {
-		_, tail, ok := strings.Cut(detail, "<tr><td>"+host)
+		_, tail, ok := strings.Cut(detail, "<td>"+host+" ")
 		endpoint, _, _ := strings.Cut(tail, "</tr>")
 		if !ok || !strings.Contains(endpoint, "Post-quantum: "+want+"<br>") {
 			t.Errorf("detail for %s: want %s, row %s", host, want, endpoint)

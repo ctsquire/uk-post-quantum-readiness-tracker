@@ -48,7 +48,6 @@ func TestWebsiteCellAttribution(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := string(b)
-	dataCells := regexp.MustCompile(`(?s)<td\b[^>]*>(.*?)</td>`)
 	tags := regexp.MustCompile(`<[^>]+>`)
 	for id, want := range map[string]string{
 		"a": "Yes via Fastly (shared platform)",
@@ -59,11 +58,12 @@ func TestWebsiteCellAttribution(t *testing.T) {
 	} {
 		_, afterLink, found := strings.Cut(html, `href="org/`+id+`.html"`)
 		row, _, _ := strings.Cut(afterLink, "</tr>")
-		cells := dataCells.FindAllStringSubmatch(row, -1)
-		if !found || len(cells) < 2 {
+		_, dataCells, hasHeader := strings.Cut(row, "</th>")
+		cells := strings.Split(dataCells, "</td>")
+		if !found || !hasHeader || len(cells) < 3 {
 			t.Fatalf("missing comparison row or website cell for %s", id)
 		}
-		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[1][1], "")), " "); got != want {
+		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[1], "")), " "); got != want {
 			t.Errorf("%s website cell = %q, want %q", id, got, want)
 		}
 	}
