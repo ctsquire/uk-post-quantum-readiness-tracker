@@ -3,6 +3,7 @@ package dashboard
 import (
 	"encoding/csv"
 	"encoding/json"
+	"encoding/xml"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -26,6 +27,92 @@ func TestBuildEmpty(t *testing.T) {
 	}
 	if !strings.Contains(string(b), "No scans have run yet") {
 		t.Fatal("empty state missing")
+	}
+}
+
+func TestBuildSearchMetadata(t *testing.T) {
+	const base = "https://ctsquire.github.io/uk-post-quantum-readiness-tracker/"
+	const sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+	example := assess.Org{ID: "example", Name: `Example "A" & Trust`}
+	previous := assess.Org{ID: "previous", Name: "Previous Bank"}
+	staticPages := []struct {
+		file, path, title, description string
+	}{
+		{"index.html", "", "UK Post-Quantum Cryptography Adoption | Readiness Tracker", "Daily measurements of post-quantum TLS on public web and inbound mail endpoints"},
+		{"quantum.html", "quantum.html", "Quantum resources and TLS certificate keys", "Compare estimates of the quantum computing resources"},
+	}
+	for _, tc := range []struct {
+		name string
+		runs []assess.RunSummary
+		urls []string
+	}{
+		{name: "empty", urls: []string{base, base + "quantum.html"}},
+		{
+			name: "with history",
+			runs: []assess.RunSummary{
+				{RunID: "older", Orgs: []assess.Org{previous, example}},
+				{RunID: "newer", Orgs: []assess.Org{example}},
+			},
+			urls: []string{base, base + "quantum.html", base + "org/example.html", base + "org/previous.html"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := Build(dir, tc.runs, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			read := func(path string) []byte {
+				t.Helper()
+				b, err := os.ReadFile(filepath.Join(dir, path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return b
+			}
+			checkHead := func(file, url, title, description string) {
+				t.Helper()
+				head, _, ok := strings.Cut(string(read(file)), "</head>")
+				if !ok {
+					t.Fatalf("%s has no closing head tag", file)
+				}
+				for _, want := range []string{
+					"<title>" + title + "</title>",
+					`<meta name="description" content="` + description,
+					`<link rel="canonical" href="` + url + `">`,
+				} {
+					if strings.Count(head, want) != 1 {
+						t.Errorf("%s head should contain exactly one %q", file, want)
+					}
+				}
+			}
+			for _, page := range staticPages {
+				checkHead(page.file, base+page.path, page.title, page.description)
+			}
+			if len(tc.runs) > 0 {
+				const prefix = "See post-quantum encryption results and scan history for the public endpoints checked for "
+				checkHead("org/example.html", base+"org/example.html", "Example &#34;A&#34; &amp; Trust | Post-quantum TLS readiness", prefix+`Example &#34;A&#34; &amp; Trust.">`)
+				checkHead("org/previous.html", base+"org/previous.html", "Previous Bank | Post-quantum TLS readiness", prefix+`Previous Bank.">`)
+			}
+			var sitemap struct {
+				XMLName xml.Name
+				URLs    []struct {
+					Location string `xml:"loc"`
+				} `xml:"url"`
+			}
+			if err := xml.Unmarshal(read("sitemap.xml"), &sitemap); err != nil {
+				t.Fatal(err)
+			}
+			if sitemap.XMLName != (xml.Name{Space: sitemapNamespace, Local: "urlset"}) {
+				t.Errorf("unexpected sitemap root: %v", sitemap.XMLName)
+			}
+			got := make([]string, 0, len(sitemap.URLs))
+			for _, entry := range sitemap.URLs {
+				got = append(got, entry.Location)
+			}
+			if !reflect.DeepEqual(got, tc.urls) {
+				t.Errorf("sitemap URLs = %v, want %v", got, tc.urls)
+			}
+		})
 	}
 }
 
