@@ -18,15 +18,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  collect:
+  select:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
-    timeout-minutes: 120
     outputs:
-      artifact: ${{ steps.upload.outputs.artifact-id }}
       tag: ${{ steps.production.outputs.tag }}
       revision: ${{ steps.production.outputs.revision }}
       inventory: ${{ steps.snapshot.outputs.inventory }}
@@ -39,32 +37,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/production.sh resolve
-      - name: Snapshot code and inventory
+      - name: Select the current register
         if: steps.production.outputs.revision != ''
         id: snapshot
-        env:
-          REVISION: ${{ steps.production.outputs.revision }}
         run: |
-          echo "inventory=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          git worktree add --detach source "$REVISION"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          echo "inventory=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+
+  collect:
+    needs: select
+    if: needs.select.outputs.revision != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.select.outputs.inventory }}
+          sparse-checkout: data/organisations
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.select.outputs.revision }}
+          path: source
+          persist-credentials: false
       - uses: actions/setup-go@v7
-        if: steps.production.outputs.revision != ''
         with:
           go-version-file: source/go.mod
           cache: false
       - name: Validate the organisation list with the promoted scanner
-        if: steps.production.outputs.revision != ''
         working-directory: source
         run: go run ./cmd/pqtracker validate -orgs ../data/organisations
       - name: Scan
-        if: steps.production.outputs.revision != ''
         working-directory: source
         env:
           PQTRACKER_VANTAGE: "GitHub Actions ubuntu-24.04 runner"
           ONLY: ${{ inputs.only }}
-          TAG: ${{ steps.production.outputs.tag }}
-          REVISION: ${{ steps.production.outputs.revision }}
-          INVENTORY: ${{ steps.snapshot.outputs.inventory }}
+          TAG: ${{ needs.select.outputs.tag }}
+          REVISION: ${{ needs.select.outputs.revision }}
+          INVENTORY: ${{ needs.select.outputs.inventory }}
         run: |
           args=(-concurrency 8 -gap 1s -timeout 10s -retries 1)
           if [[ -n $ONLY ]]; then args+=(-only "$ONLY"); fi
@@ -72,7 +84,7 @@ jobs:
             -orgs ../data/organisations -org-commit "$INVENTORY" -out "$RUNNER_TEMP/candidate" "${args[@]}"
       - uses: actions/upload-artifact@v7
         id: upload
-        if: steps.production.outputs.revision != '' && inputs.only == ''
+        if: inputs.only == ''
         with:
           name: raw-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/candidate/
@@ -80,7 +92,7 @@ jobs:
           retention-days: 7
 
   validate:
-    needs: collect
+    needs: [select, collect]
     if: inputs.only == '' && needs.collect.outputs.artifact != ''
     runs-on: ubuntu-24.04
     steps:
@@ -98,16 +110,15 @@ jobs:
           cache: false
       - name: Verify candidate pair, source revisions and readability
         env:
-          TAG: ${{ needs.collect.outputs.tag }}
-          REVISION: ${{ needs.collect.outputs.revision }}
-          INVENTORY: ${{ needs.collect.outputs.inventory }}
+          TAG: ${{ needs.select.outputs.tag }}
+          REVISION: ${{ needs.select.outputs.revision }}
+          INVENTORY: ${{ needs.select.outputs.inventory }}
         run: |
-          test "$INVENTORY" = "$GITHUB_SHA"
           meta=$(python3 .github/scripts/raw-candidate.py "$RUNNER_TEMP/candidate" "$TAG" "$REVISION" "$INVENTORY")
           go run ./cmd/pqtracker validate-run "$meta"
 
   append:
-    needs: [collect, validate]
+    needs: [select, collect, validate]
     if: inputs.only == '' && needs.collect.outputs.artifact != ''
     runs-on: ubuntu-24.04
     environment: raw-history-writer
@@ -136,9 +147,9 @@ jobs:
         id: save
         env:
           GH_TOKEN: ${{ steps.writer.outputs.token || github.token }}
-          TAG: ${{ needs.collect.outputs.tag }}
-          REVISION: ${{ needs.collect.outputs.revision }}
-          INVENTORY: ${{ needs.collect.outputs.inventory }}
+          TAG: ${{ needs.select.outputs.tag }}
+          REVISION: ${{ needs.select.outputs.revision }}
+          INVENTORY: ${{ needs.select.outputs.inventory }}
         run: bash .github/scripts/append-run.sh "$RUNNER_TEMP/candidate"
 
   refresh:

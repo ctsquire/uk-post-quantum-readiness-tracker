@@ -33,7 +33,6 @@ jobs:
       actions: read
       contents: read
     outputs:
-      tag: ${{ steps.production.outputs.tag }}
       revision: ${{ steps.production.outputs.revision }}
       evidence: ${{ steps.production.outputs.evidence }}
       state_parent: ${{ steps.production.outputs.state_parent }}
@@ -129,7 +128,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WRITER_TOKEN: ${{ steps.writer.outputs.token || github.token }}
-          TAG: ${{ needs.build.outputs.tag }}
+          TAG: ${{ inputs.tag }}
           REVISION: ${{ needs.build.outputs.revision }}
           EVIDENCE: ${{ needs.build.outputs.evidence }}
           STATE_PARENT: ${{ needs.build.outputs.state_parent }}

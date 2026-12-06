@@ -94,7 +94,8 @@ as a new release with the desired scoring and rendering behavior.
 
 | Job | Repository token permissions | Handoff |
 | --- | --- | --- |
-| Daily scan · collect | Contents read, Actions read | Selects the scanner and inventory. Only a full run uploads a candidate and exports its immutable artifact ID. |
+| Daily scan · select | Contents read, Actions read | Supplies the expected scanner and current inventory revisions to the collector, validator and writer. |
+| Daily scan · collect | Contents read | Runs the selected scanner. Only a full run uploads a candidate and exports its immutable artifact ID. |
 | Daily scan · validate | Contents read | Downloads that ID, checks the expected source revisions and reads the candidate using the trusted reader on the workflow commit. |
 | Daily scan · append | Contents write | Downloads the same ID, adds the validated pair to `scan-results` and exports the resulting commit. |
 | Publish dashboard · build | Contents read, Actions read | Takes a fresh snapshot of the register and raw history, verifies the build metadata, then uploads a Pages artifact named for the run and attempt. A daily refresh requires the appended commit in that history. |
