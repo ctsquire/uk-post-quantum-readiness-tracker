@@ -7,7 +7,26 @@
 // be re-assessed from the same raw data.
 package result
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
+
+const runIDLayout = "2006-01-02T150405Z"
+
+// RunID formats a start time as the UTC timestamp used in filenames and records.
+func RunID(t time.Time) string {
+	return t.UTC().Format(runIDLayout)
+}
+
+// ValidateRunID requires a real UTC timestamp in the canonical filename format.
+func ValidateRunID(id string) error {
+	t, err := time.Parse(runIDLayout, id)
+	if err != nil || t.Year() < 1 || RunID(t) != id {
+		return fmt.Errorf("invalid run ID %q", id)
+	}
+	return nil
+}
 
 // SchemaVersion is bumped whenever the raw record format changes in a way a
 // reader must know about. Readers reject versions they do not understand.

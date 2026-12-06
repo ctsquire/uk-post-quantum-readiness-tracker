@@ -388,5 +388,5 @@ func (s *Scanner) mailPort() int {
 
 // RunID formats a start time as a run identifier and file name stem.
 func RunID(t time.Time) string {
-	return t.UTC().Format("2006-01-02T150405Z")
+	return result.RunID(t)
 }
