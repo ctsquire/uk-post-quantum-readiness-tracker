@@ -78,6 +78,14 @@ jobs:
           go run -ldflags "-X main.version=$TAG" ./cmd/pqtracker build \
             -orgs ../data/organisations -raw ../raw/data/raw -out ../site \
             -build-commit "$REVISION" -org-commit "$INVENTORY" -raw-commit "$RAW_REVISION"
+      - name: Verify candidate replay before publication
+        if: steps.production.outputs.revision != ''
+        env:
+          RAW_REVISION: ${{ steps.snapshot.outputs.raw_revision }}
+        run: |
+          args=()
+          if [[ -z "$RAW_REVISION" ]]; then args+=(--empty); fi
+          python3 scripts/check_replay.py raw/data/raw site "${args[@]}"
       - uses: actions/configure-pages@v6
         if: steps.production.outputs.revision != ''
       - uses: actions/upload-pages-artifact@v3
