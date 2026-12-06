@@ -7,7 +7,26 @@
 // be re-assessed from the same raw data.
 package result
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
+
+const runIDLayout = "2006-01-02T150405Z"
+
+// RunID formats a start time as the UTC timestamp used in filenames and records.
+func RunID(t time.Time) string {
+	return t.UTC().Format(runIDLayout)
+}
+
+// ValidateRunID requires a real UTC timestamp in the canonical filename format.
+func ValidateRunID(id string) error {
+	t, err := time.Parse(runIDLayout, id)
+	if err != nil || t.Year() < 1 || RunID(t) != id {
+		return fmt.Errorf("invalid run ID %q", id)
+	}
+	return nil
+}
 
 // SchemaVersion is bumped whenever the raw record format changes in a way a
 // reader must know about. Readers reject versions they do not understand.
@@ -146,8 +165,8 @@ type Network struct {
 // HTTP holds the response to one ordinary GET of "/".
 type HTTP struct {
 	Status   int               `json:"status,omitempty"`
-	Location string            `json:"location,omitempty"`
-	Headers  map[string]string `json:"headers,omitempty"` // only headers on the allow-list in probe/http.go
+	Location string            `json:"location,omitempty"` // historical records only
+	Headers  map[string]string `json:"headers,omitempty"`  // only headers on the allow-list in probe/http.go
 	Error    string            `json:"error,omitempty"`
 }
 

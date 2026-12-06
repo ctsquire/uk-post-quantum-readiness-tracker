@@ -1192,6 +1192,11 @@
           "host": "www.guysandstthomas.nhs.uk",
           "role": "website",
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJ1"
+        },
+        {
+          "host": "mychart.gstt.nhs.uk",
+          "role": "login",
+          "source": "https://www.guysandstthomas.nhs.uk/mychart/get-started"
         }
       ],
       "mail_domains": [
@@ -1512,6 +1517,11 @@
           "host": "www.kch.nhs.uk",
           "role": "website",
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RJZ"
+        },
+        {
+          "host": "mychart.kch.nhs.uk",
+          "role": "login",
+          "source": "https://www.kch.nhs.uk/patients-and-visitors/patients/mychart/get-started-with-mychart/"
         }
       ],
       "mail_domains": []

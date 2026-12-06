@@ -21,11 +21,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/bankreview"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/dashboard"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/netinfo"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
@@ -222,23 +224,27 @@ func cmdDiscover(ctx context.Context, args []string, stdout io.Writer) error {
 	if *host == "" {
 		return errors.New("-host is required")
 	}
-	addrs, err := net.DefaultResolver.LookupHost(ctx, *host)
-	if err != nil || len(addrs) == 0 {
-		return fmt.Errorf("resolve %s: %w", *host, err)
+	dns := netinfo.Resolve(ctx, net.DefaultResolver, *host)
+	if dns.Probed == "" {
+		return fmt.Errorf("resolve %s: %s", *host, dns.Error)
 	}
 	f := &probe.HTTPFetcher{Dialer: &net.Dialer{}, Timeout: 15 * time.Second,
 		UserAgent: fmt.Sprintf(userAgent, version), MaxBody: 2 << 20}
-	h, body := f.Fetch(ctx, *host, addrs[0], 443)
+	h, page := f.Fetch(ctx, *host, dns.Probed, 443)
 	if h.Error != "" {
 		return errors.New(h.Error)
 	}
 	if h.Status >= 300 && h.Status < 400 {
-		_, err := fmt.Fprintf(stdout, "%s redirects to %s; run discover on that host instead\n", *host, h.Location)
+		if page.RedirectHost == "" || strings.EqualFold(page.RedirectHost, *host) {
+			_, err := fmt.Fprintf(stdout, "%s returned HTTP %d without a different HTTP destination host\n", *host, h.Status)
+			return err
+		}
+		_, err := fmt.Fprintf(stdout, "%s redirects to %s; run discover on that host instead\n", *host, page.RedirectHost)
 		return err
 	}
 	enc := json.NewEncoder(stdout)
 	enc.SetIndent("", "  ")
-	return enc.Encode(probe.FindCandidates(body, "https://"+*host+"/"))
+	return enc.Encode(probe.FindCandidates(page.Body, "https://"+*host+"/"))
 }
 
 func envOr(k, def string) string {

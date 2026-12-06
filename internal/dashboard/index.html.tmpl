@@ -7,12 +7,14 @@
 <style>
 :root {
   --surface: #ffffff; --ink: #1d1d1f; --ink-2: #555a61; --rule: #e3e5e8; --panel: #f6f7f9;
-  --l0: #84b9f3; --l1: #519ced; --l2: #257de0; --l3: #1b64be; --l4: #0e3d7e; --lu: #c9ccd1;
+  --l0: #84b9f3; --l1: #519ced; --l2: #1e71cf; --l3: #1b64be; --l4: #0e3d7e; --lu: #c9ccd1;
+  --minimum-stripe: rgba(0,0,0,.4);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #191919; --ink: #ececec; --ink-2: #a7abb1; --rule: #33363a; --panel: #222427;
     --l0: #1757ac; --l1: #338ced; --l2: #6aabf1; --l3: #9dc8f7; --l4: #cce3fd; --lu: #4a4d52;
+    --minimum-stripe: rgba(0,0,0,.18);
   }
 }
 * { box-sizing: border-box; }
@@ -39,7 +41,7 @@ p, li { max-width: 72ch; }
   align-items: center; justify-content: center; font-variant-numeric: tabular-nums; cursor: default; }
 .seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
 .seg.lu { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(0,0,0,.18) 5px 7px); }
-.seg.minimum, .legend .minimum::before { background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,.4) 4px 6px); }
+.seg.minimum, .legend .minimum::before { background-image: repeating-linear-gradient(45deg, transparent 0 4px, var(--minimum-stripe) 4px 6px); }
 .seg.lu, .seg.l0, .seg.l1 { color: #0b1b33; }
 @media (prefers-color-scheme: dark) { .seg { color: #0b1b33; } .seg.l0, .seg.lu { color: #fff; } }
 .seg:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
