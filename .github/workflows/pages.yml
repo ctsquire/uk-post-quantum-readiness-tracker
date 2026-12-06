@@ -36,7 +36,11 @@ jobs:
       revision: ${{ steps.production.outputs.revision }}
       evidence: ${{ steps.production.outputs.evidence }}
       state_parent: ${{ steps.production.outputs.state_parent }}
-      artifact: ${{ steps.snapshot.outputs.artifact }}
+      artifact_name: ${{ steps.snapshot.outputs.artifact }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      tag: ${{ steps.production.outputs.tag }}
+      inventory: ${{ steps.snapshot.outputs.inventory }}
+      raw_revision: ${{ steps.snapshot.outputs.raw_revision }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,27 +86,85 @@ jobs:
           jq -e --arg tag "$TAG" --arg rev "$REVISION" --arg inv "$INVENTORY" --arg raw "$RAW_REVISION" \
             '.release == $tag and .build_commit == $rev and .org_list_commit == $inv and (.raw_commit // "") == $raw' \
             ../site/data/build.json
-      - uses: actions/upload-pages-artifact@v3
+      - name: Verify candidate replay before publication
         if: steps.production.outputs.revision != ''
+        env:
+          RAW_REVISION: ${{ steps.snapshot.outputs.raw_revision }}
+        run: |
+          args=()
+          if [[ -z "$RAW_REVISION" ]]; then args+=(--empty); fi
+          python3 scripts/check_replay.py raw/data/raw site "${args[@]}"
+      - name: Package the verified site once for archive and deployment
+        if: steps.production.outputs.revision != ''
+        run: |
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            -cf "$RUNNER_TEMP/artifact.tar" -C site .
+      - uses: actions/upload-artifact@v4
+        if: steps.production.outputs.revision != ''
+        id: upload
         with:
           name: ${{ steps.snapshot.outputs.artifact }}
-          path: site
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  archive:
+    needs: build
+    if: needs.build.outputs.artifact_id != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      attempt: ${{ steps.prepare.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/pages
+          merge-multiple: true
+      - name: Preserve the candidate before Pages can deploy it
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          REVISION: ${{ needs.build.outputs.revision }}
+          INVENTORY: ${{ needs.build.outputs.inventory }}
+          RAW_REVISION: ${{ needs.build.outputs.raw_revision }}
+        run: |
+          git config --local credential.helper '!gh auth git-credential'
+          python3 scripts/pages_archive.py prepare "$RUNNER_TEMP/pages/artifact.tar"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: build
-    if: needs.build.outputs.artifact != ''
+    needs: [build, archive]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
+    outputs:
+      attempt: ${{ steps.candidate.outputs.attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Require an archived candidate for this deployment attempt
+        id: candidate
+        env:
+          ARCHIVED_ATTEMPT: ${{ needs.archive.outputs.attempt }}
+        run: |
+          if [[ $ARCHIVED_ATTEMPT != "$GITHUB_RUN_ATTEMPT" ]]; then
+            echo "Re-run the archive job and its dependent jobs to prepare this attempt." >&2
+            exit 1
+          fi
+          echo "attempt=$ARCHIVED_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Deploy archived Pages artifact
+        id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
-          artifact_name: ${{ needs.build.outputs.artifact }}
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
 
   record:
     needs: [build, deploy]
@@ -133,3 +195,23 @@ jobs:
           EVIDENCE: ${{ needs.build.outputs.evidence }}
           STATE_PARENT: ${{ needs.build.outputs.state_parent }}
         run: bash .github/scripts/production.sh record "$TAG" "$REVISION" "$EVIDENCE" "$STATE_PARENT"
+
+  confirm:
+    needs: deploy
+    if: always() && needs.deploy.outputs.attempt != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Record the successful Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ needs.deploy.outputs.attempt }}
+        run: |
+          git config --local credential.helper '!gh auth git-credential'
+          python3 scripts/pages_archive.py confirm "$GITHUB_RUN_ID" "$ATTEMPT"

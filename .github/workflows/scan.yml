@@ -160,6 +160,7 @@ jobs:
     # manual-only recorder. This call has no runner and cannot supply a tag.
     permissions:
       actions: read
+      deployments: read
       contents: write
       pages: write
       id-token: write

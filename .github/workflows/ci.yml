@@ -58,6 +58,7 @@ jobs:
           node scripts/test_freshness.cjs site
           python3 scripts/test_unobserved_org.py site
           python3 -B -m unittest scripts.test_publication
+          python3 -B -m unittest scripts.test_check_replay
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json
           go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
           grep -q 'No scans have run yet' empty-site/index.html
@@ -76,6 +77,8 @@ jobs:
         run: bash .github/scripts/production-test.sh
       - name: Exercise raw artifact validation, append and refresh with local Git fixtures
         run: bash .github/scripts/handoff-test.sh
+      - name: Exercise the publication archive with a local Git remote
+        run: python3 -B -m unittest scripts.test_pages_archive
       - name: Check organisation history layout and keyboard scrolling in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/history-browser"
