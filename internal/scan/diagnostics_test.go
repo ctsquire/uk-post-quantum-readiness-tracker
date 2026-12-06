@@ -84,26 +84,42 @@ func TestConnectionEvidence(t *testing.T) {
 
 func TestReplayBoundsOlderDiagnostics(t *testing.T) {
 	const id = "2026-12-01T030000Z"
-	const line = `{"schema":2,"run_id":"2026-12-01T030000Z","host":"origin.test","role":"website","http":{"status":302,"location":"https://elsewhere.test/private?fabricated","headers":{"server":"cloudflare"}},"dns":{"error":"lookup fabricated: i/o timeout"},"probes":[{"name":"baseline","outcome":"error","error":"dial tcp fabricated: connection refused"},{"name":"pq_only","outcome":"error","error":"fabricated detail"}]}`
+	const line = `{"schema":2,"run_id":"2026-12-01T030000Z","host":"origin.test","role":"website",` +
+		`"http":{"status":302,"location":"https://elsewhere.test/private?fabricated","headers":{"server":"cloudflare"}},` +
+		`"dns":{"error":"lookup fabricated: i/o timeout"},"probes":[` +
+		`{"name":"baseline","outcome":"error","error":"dial tcp fabricated: connection refused"},` +
+		`{"name":"pq_only","outcome":"error","error":"fabricated detail"},` +
+		`{"name":"tls12_nofs","outcome":"error","error":"connect: dial tcp fabricated: no route to host"}]}`
+	const mailLine = `{"schema":2,"run_id":"2026-12-01T030000Z","host":"mx.test","role":"mail",` +
+		`"smtp":{"banner":"mx.test ESMTP","starttls_offered":false},"probes":[` +
+		`{"name":"baseline","outcome":"error","error":"before TLS: server does not offer STARTTLS"},` +
+		`{"name":"tls13_classical","outcome":"error","error":"before TLS: unexpected reply from fabricated"}]}`
 	run := strings.Replace(schema1Run, "%d", "2", 1)
-	run = strings.Replace(run, `"open":false`, `"open":false,"error":"read fabricated: i/o timeout"`, 1)
+	run = strings.Replace(run, `"endpoints":1`, `"endpoints":2`, 1)
+	run = strings.Replace(run, `"open":false`, `"open":false,"error":"banner: unexpected reply from fabricated"`, 1)
 	dir := t.TempDir()
-	writeRawRun(t, dir, id, run, line)
+	writeRawRun(t, dir, id, run, line+"\n"+mailLine)
 	runs, err := ReadAll(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := runs[0].Records[0]
 	e := assess.ForEndpoint(r)
-	want := []string{"DNS: connection timed out", "baseline: connection refused", "pq_only: TLS handshake failed"}
+	want := []string{"DNS: connection timed out", "baseline: connection refused", "pq_only: TLS handshake failed",
+		"tls12_nofs: could not connect"}
 	if !reflect.DeepEqual(e.Unknowns, want) || e.Reachable != tri.Unknown || e.Terminator.Provider != "Cloudflare" {
 		t.Fatalf("historical endpoint = %+v", e)
 	}
 	if r.HTTP.Location != "https://elsewhere.test/private?fabricated" {
 		t.Fatalf("historical location = %q", r.HTTP.Location)
 	}
+	mail := assess.ForEndpoint(runs[0].Records[1])
+	want = []string{"baseline: server does not offer STARTTLS", "tls13_classical: SMTP greeting or negotiation failed"}
+	if !reflect.DeepEqual(mail.Unknowns, want) || mail.Encrypted != tri.No || mail.Reachable != tri.Unknown {
+		t.Fatalf("historical mail endpoint = %+v", mail)
+	}
 	summary := assess.Summarise(nil, runs[0].Run, nil)
-	if summary.Port25.Error != "connection timed out" {
+	if summary.Port25.Error != "SMTP greeting or negotiation failed" {
 		t.Fatalf("historical port 25 summary = %+v", summary.Port25)
 	}
 }

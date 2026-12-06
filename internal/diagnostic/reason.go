@@ -82,6 +82,12 @@ func ForDisplay(message, fallback string) string {
 		return Refused
 	case strings.HasSuffix(message, "connection reset by peer"):
 		return Reset
+	case message == "before TLS: "+NoSTARTTLS:
+		return NoSTARTTLS
+	case strings.HasPrefix(message, "before TLS: "), strings.HasPrefix(message, "banner: "), strings.HasPrefix(message, "ehlo: "):
+		return SMTP
+	case strings.HasPrefix(message, "connect: "):
+		return Connect
 	case strings.HasPrefix(message, "no address:"):
 		return NoAddress
 	case strings.HasPrefix(message, "MX lookup:"):
