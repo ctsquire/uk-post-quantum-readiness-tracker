@@ -2,3 +2,6 @@ site/
 coverage.out
 /pqtracker
 CLAUDE.md
+
+# Local working files (drafts, temporary screenshots and one-off scripts)
+/work/

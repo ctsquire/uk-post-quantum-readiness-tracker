@@ -13,6 +13,8 @@ One issue, one branch (`issue-<N>-<short-name>`), one pull request that says `Cl
 
 See the [publication handover](docs/publication-handover.md) to monitor dashboard freshness and rebuild the site from saved scans.
 
+Keep draft notes, temporary screenshots and one-off scripts in the repository's root `work/` directory, which Git ignores. Commit the material another contributor needs to run the tracker or reproduce a published result. Use the [private reporting route](SECURITY.md) for sensitive reports.
+
 ## Before opening a pull request
 
 ```sh

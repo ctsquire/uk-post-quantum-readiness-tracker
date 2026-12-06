@@ -1,10 +1,16 @@
 # UK post-quantum readiness tracker
 
-A public, daily check of how far UK banks and building societies, central government departments and NHS trusts have moved to encryption that will stay safe once large quantum computers exist. The aim is to measure this honestly, without overstating it.
+A daily check of post-quantum encryption on public websites, logins, APIs and inbound mail servers used by UK banks and building societies, central government departments and NHS trusts.
 
-See the [live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/) for the latest scan results and readiness history. The [organisation register](data/organisations/) lists the organisations and addresses the tracker checks, with their sources.
+**[Open the live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/)** to look up an organisation, see which connections were measured and follow its results over time.
 
----
+The results describe the public connection. For example, a successful handshake at a content delivery network tells us how the connection to that provider is protected. The onward connection to the organisation’s own systems is outside the measurement.
+
+[Organisation register](data/organisations/) · [How the levels work](docs/METHOD.md) · [Measurement limits](docs/LIMITATIONS.md) · [Corrections and opt-outs](docs/CORRECTIONS.md)
+
+<details>
+<summary>Background and what the tracker measures</summary>
+
 
 ## Why this exists
 
@@ -34,6 +40,11 @@ So this tracker keeps four things **separate**, and never adds them up into one 
 2. **Coverage beyond the homepage.** This includes login and online-banking sites, published APIs (addresses other software connects to) and inbound mail servers. Email is checked using STARTTLS, the command mail servers use to switch an ordinary connection to an encrypted one. Email lags badly.
 3. **Foundations.** Does each server support TLS 1.3, the current version of the protocol that secures web connections and the only one that supports post-quantum key exchange? Does it still accept TLS 1.0 or 1.1, which were retired years ago? Does it insist on forward secrecy, which means a stolen server key can't unlock recordings of past traffic?
 4. **Certificates.** A certificate is the digital ID a server shows to prove who it is. We record what kind of key it uses (for example RSA-2048 or ECDSA P-256) and whether any post-quantum certificate is in use. Today almost none are, anywhere.
+
+</details>
+
+<details>
+<summary>Readiness levels and evidence</summary>
 
 ## Readiness levels
 
@@ -65,6 +76,11 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 - **Polite connections only.** Every connection is an ordinary one of the kind a browser or mail server makes. We limit how many hosts we contact at once and pause between connections to the same host. The scanner identifies itself and links back here.
 - **Open about limits.** See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 - **Corrections.** Anyone can [request a correction](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml). Read the [corrections and opt-out policy](docs/CORRECTIONS.md) and the [security and disclosure policy](SECURITY.md) before sharing sensitive information.
+
+</details>
+
+<details>
+<summary>Run the tracker, reproduce the research or contribute</summary>
 
 ## Running it yourself
 
@@ -117,6 +133,8 @@ Run `go run ./cmd/pqtracker import banks` to compare the bank list with the
 latest Prudential Regulation Authority (PRA) lists and see which announced
 transfers are due for review. The monthly Actions run publishes the same
 report. See [how to review the findings](docs/bank-review.md).
+
+</details>
 
 ## Licence
 
