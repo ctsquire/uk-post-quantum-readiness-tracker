@@ -1,0 +1,146 @@
+[
+  {
+    "host": "bwc.nhs.uk",
+    "timestamp": "2026-12-06T00:45:18.009304+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 51.11.17.97\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 51.11.17.97\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "royaldevon.nhs.uk",
+    "timestamp": "2026-12-06T00:45:20.368377+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 143.42.254.148\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 143.42.254.148\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "beverleyonline.beverleybs.co.uk",
+    "timestamp": "2026-12-06T00:45:22.712827+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 20.90.125.18\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 20.90.125.18\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "connect.dudleybuildingsocietyonline.co.uk",
+    "timestamp": "2026-12-06T00:45:25.068177+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 0,
+        "stderr": "Connecting to 18.171.82.252\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 0,
+        "stderr": "Connecting to 18.171.82.252\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "www.gwh.nhs.uk",
+    "timestamp": "2026-12-06T00:45:27.434416+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "www.salisbury.nhs.uk",
+    "timestamp": "2026-12-06T00:45:29.794941+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "eu-smtp-inbound-1.mimecast.com",
+    "timestamp": "2026-12-06T00:45:32.146482+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 91.220.42.241\n100000000A000000:error:0A0003F2:SSL routines:ssl3_read_bytes:ssl/tls alert unexpected message:ssl/record/rec_layer_s3.c:918:SSL alert number 10\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 91.220.42.241\n100000000A000000:error:0A0003F2:SSL routines:ssl3_read_bytes:ssl/tls alert unexpected message:ssl/record/rec_layer_s3.c:918:SSL alert number 10\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "mail1.wsh.nhs.uk",
+    "timestamp": "2026-12-06T00:45:34.573798+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 5.255.53.86\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 5.255.53.86\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "host": "mail.nhs.uk",
+    "timestamp": "2026-12-06T00:45:37.518221+00:00",
+    "groups": {
+      "SecP256r1MLKEM768": {
+        "exit": 1,
+        "stderr": "Connecting to 155.231.208.2\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      },
+      "SecP384r1MLKEM1024": {
+        "exit": 1,
+        "stderr": "Connecting to 155.231.208.2\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+        "stdout": ""
+      }
+    }
+  }
+]

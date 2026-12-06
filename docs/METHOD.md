@@ -65,7 +65,7 @@ We record the certificates the server sends and check them separately against st
 | `accepted` | Handshake completed | Yes |
 | `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No, except for the retired-version probes (see below) |
 | `closed` | The server dropped the connection without explanation | No, **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
-| `error` | Couldn't connect, timed out, DNS failure, or a problem before encryption started | Unknown |
+| `error` | Couldn't connect, timed out, DNS failure, TCP reset, or another problem before encryption was established | Unknown |
 | `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
 
 Each probe that ends in `error` or `closed` is retried once after a pause.
