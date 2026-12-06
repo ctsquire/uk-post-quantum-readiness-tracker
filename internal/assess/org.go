@@ -160,7 +160,7 @@ func applyWebAttribution(e *Endpoint, listed orgs.Endpoint, shared bool) {
 	if e.Terminator.Kind == KindUnknown && !runByOthers(*e) && listed.OwnOperatorSource != "" {
 		e.Terminator.Kind = KindOwn
 		e.Terminator.Source = listed.OwnOperatorSource
-		evidence := "Public source documents control of this endpointâ€™s TLS settings."
+		evidence := "Public source documents control of this endpoint’s TLS settings."
 		if e.Terminator.Evidence != "" {
 			evidence += " Network observations include " + e.Terminator.Evidence
 		}
