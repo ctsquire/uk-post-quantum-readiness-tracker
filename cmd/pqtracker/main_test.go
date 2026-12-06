@@ -53,6 +53,36 @@ func TestUnknownCommand(t *testing.T) {
 	}
 }
 
+func TestBuildAddsSitemapToLegacyDashboard(t *testing.T) {
+	orgsDir, raw, site := t.TempDir(), t.TempDir(), t.TempDir()
+	write(t, filepath.Join(orgsDir, "central-government.json"), recomputeOrgs)
+	if err := os.Mkdir(filepath.Join(site, "data"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(site, "data", "history.json"), "[]")
+	write(t, filepath.Join(site, "index.html"), "<title>UK post-quantum readiness tracker</title>")
+	sitemap := filepath.Join(site, "sitemap.xml")
+	write(t, sitemap, "caller-owned")
+	build := func() error {
+		return run(t.Context(), []string{"build", "-orgs", orgsDir, "-raw", raw, "-out", site}, &bytes.Buffer{}, &bytes.Buffer{})
+	}
+	if err := build(); err == nil || !strings.Contains(err.Error(), "refusing to replace unrelated output sitemap.xml") {
+		t.Fatalf("unexpected result for pre-existing sitemap: %v", err)
+	}
+	if data, err := os.ReadFile(sitemap); err != nil || string(data) != "caller-owned" {
+		t.Fatalf("caller sitemap changed: %q, %v", data, err)
+	}
+	if err := os.Remove(sitemap); err != nil {
+		t.Fatal(err)
+	}
+	if err := build(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(sitemap); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestBuildReplacesOnlyGeneratedOutputs(t *testing.T) {
 	orgsDir, raw, site := t.TempDir(), t.TempDir(), t.TempDir()
 	listPath := filepath.Join(orgsDir, "central-government.json")

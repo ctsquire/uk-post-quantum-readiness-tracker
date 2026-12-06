@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{.Name}} — readiness history</title><style>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Name}} | Post-quantum TLS readiness</title>
+<meta name="description" content="See post-quantum encryption results and scan history for the public endpoints checked for {{.Name}}.">
+<link rel="canonical" href="{{.CanonicalURL}}">
+<style>
 /* DASHBOARD STYLES */
 .scan-summary { overflow-wrap: anywhere; }
 .scan-summary .lv { white-space: normal; }
 .endpoint-scroll { overflow-x: auto; }
 .endpoint-scroll table { min-width: 52rem; }
 </style></head>
-<body><main><p><a href="../index.html">All organisations</a></p><h1>{{.Name}}</h1><p class="sub">Most recent scan first. Earlier scans are re-assessed with today's rules.</p>
+<body><main><p><a href="../">All organisations</a></p><h1>{{.Name}}</h1><p class="sub">Most recent scan first. Earlier scans are re-assessed with today's rules.</p>
 {{range .Scans}}
 <section>
   <header class="scan-summary">

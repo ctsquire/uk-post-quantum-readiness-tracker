@@ -8,8 +8,10 @@ import (
 	_ "embed"
 	"encoding/csv"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"html/template"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -37,6 +39,8 @@ var quantumPage []byte
 
 //go:embed freshness.js
 var freshnessScript []byte
+
+const siteURL = "https://ctsquire.github.io/uk-post-quantum-readiness-tracker/"
 
 // SectorNames are display names for sector ids.
 var SectorNames = map[string]string{
@@ -80,13 +84,14 @@ type coverageRow struct {
 }
 
 type page struct {
-	Opt         Options
-	Latest      *assess.RunSummary
-	Bars        []sectorBar
-	Coverage    []coverageRow
-	Levels      []string
-	OrgCount    int
-	HistoryBars []historyBar
+	Opt          Options
+	CanonicalURL string
+	Latest       *assess.RunSummary
+	Bars         []sectorBar
+	Coverage     []coverageRow
+	Levels       []string
+	OrgCount     int
+	HistoryBars  []historyBar
 }
 
 type historyBar struct {
@@ -98,15 +103,16 @@ type orgScan struct {
 	Org                  assess.Org
 }
 type orgPage struct {
-	Name  string
-	Scans []orgScan
+	Name         string
+	CanonicalURL string
+	Scans        []orgScan
 }
 
 func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	p := page{Opt: opt, Levels: assess.LevelNames}
+	p := page{Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
 		return err
 	}
@@ -157,21 +163,31 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 
-	if err := writeOrgPages(outDir, runs); err != nil {
+	orgURLs, err := writeOrgPages(outDir, runs)
+	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(outDir, "quantum.html"), quantumPage, 0o644); err != nil { //nolint:gosec // public site
+	const quantumPath = "quantum.html"
+	quantumURL := siteURL + quantumPath
+	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
 	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
 	if err != nil {
 		return err
 	}
-	var buf bytes.Buffer
-	if err := t.Execute(&buf, p); err != nil {
+	if err := writeHTML(filepath.Join(outDir, "index.html"), t, p); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(outDir, "index.html"), buf.Bytes(), 0o644) //nolint:gosec // public site
+	return writeSitemap(filepath.Join(outDir, "sitemap.xml"), append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...))
+}
+
+func writeHTML(path string, t *template.Template, data any) error {
+	var buf bytes.Buffer
+	if err := t.Execute(&buf, data); err != nil {
+		return err
+	}
+	return os.WriteFile(path, buf.Bytes(), 0o644) //nolint:gosec // public site
 }
 
 func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
@@ -304,40 +320,55 @@ var funcs = template.FuncMap{
 // Build is called directly with other input.
 var safeID = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
-func writeOrgPages(outDir string, runs []assess.RunSummary) error {
+func writeOrgPages(outDir string, runs []assess.RunSummary) ([]sitemapURL, error) {
 	pages := map[string]*orgPage{}
 	for _, r := range runs {
 		for _, o := range r.Orgs {
 			if !safeID.MatchString(o.ID) {
-				return fmt.Errorf("invalid organisation id %q", o.ID)
+				return nil, fmt.Errorf("invalid organisation id %q", o.ID)
 			}
 			if pages[o.ID] == nil {
-				pages[o.ID] = &orgPage{}
+				pages[o.ID] = &orgPage{CanonicalURL: siteURL + "org/" + o.ID + ".html"}
 			}
 			pages[o.ID].Name = o.Name
 			pages[o.ID].Scans = append(pages[o.ID].Scans, orgScan{r.Date, r.RunID, r.Vantage, o})
 		}
 	}
 	if err := os.MkdirAll(filepath.Join(outDir, "org"), 0o750); err != nil {
-		return err
+		return nil, err
 	}
 	// Reuse the dashboard's validated palette and styles.
 	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
 	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1) + attributionTmpl)
 	if err != nil {
+		return nil, err
+	}
+	urls := make([]sitemapURL, 0, len(pages))
+	for _, id := range slices.Sorted(maps.Keys(pages)) {
+		p := pages[id]
+		slices.Reverse(p.Scans)
+		if err := writeHTML(filepath.Join(outDir, "org", id+".html"), t, p); err != nil {
+			return nil, err
+		}
+		urls = append(urls, sitemapURL{p.CanonicalURL})
+	}
+	return urls, nil
+}
+
+type sitemapURL struct {
+	Location string `xml:"loc"`
+}
+
+func writeSitemap(path string, urls []sitemapURL) error {
+	sitemap := struct {
+		XMLName xml.Name     `xml:"http://www.sitemaps.org/schemas/sitemap/0.9 urlset"`
+		URLs    []sitemapURL `xml:"url"`
+	}{URLs: urls}
+	data, err := xml.MarshalIndent(sitemap, "", "  ")
+	if err != nil {
 		return err
 	}
-	for id, p := range pages {
-		slices.Reverse(p.Scans)
-		var b bytes.Buffer
-		if err := t.Execute(&b, p); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(outDir, "org", id+".html"), b.Bytes(), 0o644); err != nil { //nolint:gosec // public site; ID is validated
-			return err
-		}
-	}
-	return nil
+	return os.WriteFile(path, []byte(xml.Header+string(data)+"\n"), 0o644) //nolint:gosec // public sitemap
 }
 
 // csvText keeps a spreadsheet from treating a formula-like prefix as an
