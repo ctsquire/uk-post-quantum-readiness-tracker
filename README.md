@@ -47,7 +47,7 @@ Each organisation gets one of five levels. Each level requires every level below
 | 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 
-"Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test for **X25519MLKEM768**, the hybrid method browsers use today. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
+"Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test **X25519MLKEM768**, **SecP256r1MLKEM768** and **SecP384r1MLKEM1024**. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
 
 Two rules keep the levels honest:
 

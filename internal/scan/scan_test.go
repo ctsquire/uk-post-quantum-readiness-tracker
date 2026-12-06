@@ -382,11 +382,11 @@ func TestSharedHostsProbedOnce(t *testing.T) {
 	// The client can finish its final handshake before the server records it.
 	web.handlers.Wait()
 	mail.handlers.Wait()
-	if n, h := web.count("tls"), web.count("http"); n != 7 || h != 1 {
-		t.Errorf("web host: %d probe connections and %d homepage requests, want 7 and 1 (once, not once per role)", n, h)
+	if n, h := web.count("tls"), web.count("http"); n != 9 || h != 1 {
+		t.Errorf("web host: %d probe connections and %d homepage requests, want 9 and 1 (once, not once per role)", n, h)
 	}
-	if n := mail.count("smtp"); n != 3 {
-		t.Errorf("MX host: %d SMTP conversations, want 3 (once, not once per mail domain)", n)
+	if n := mail.count("smtp"); n != 5 {
+		t.Errorf("MX host: %d SMTP conversations, want 5 (once, not once per mail domain)", n)
 	}
 	if conns, _ := web.snapshot(); len(conns) == 0 || conns[len(conns)-1].kind != "http" {
 		t.Errorf("the homepage request should be the last web connection: %+v", conns)
@@ -459,8 +459,8 @@ func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
 	if len(recs) != 2 {
 		t.Fatalf("got %d records, want 2", len(recs))
 	}
-	if n, h, m := host.count("tls"), host.count("http"), host.count("smtp"); n != 7 || h != 1 || m != 3 {
-		t.Errorf("got %d probe connections, %d homepage requests and %d SMTP conversations, want 7, 1 and 3", n, h, m)
+	if n, h, m := host.count("tls"), host.count("http"), host.count("smtp"); n != 9 || h != 1 || m != 5 {
+		t.Errorf("got %d probe connections, %d homepage requests and %d SMTP conversations, want 9, 1 and 5", n, h, m)
 	}
 	checkPolite(t, "host", &host, gap)
 }
