@@ -75,7 +75,7 @@ func TestSharedHostNeverGivesLevel3(t *testing.T) {
 	a := orgs.Organisation{ID: "a", Name: "A", Sector: orgs.SectorBanks,
 		Endpoints: []orgs.Endpoint{{Host: "www.a.test", Role: result.RoleWebsite}, shared}}
 	b := orgs.Organisation{ID: "b", Name: "B", Sector: orgs.SectorBanks,
-		Endpoints: []orgs.Endpoint{{Host: "www.b.test", Role: result.RoleWebsite}, shared}}
+		Endpoints: []orgs.Endpoint{{Host: "www.b.test", Role: result.RoleWebsite, OwnOperatorSource: ownSource}, shared}}
 	recs := []result.Record{
 		pqRec("www.a.test", result.RoleWebsite, "cdn", "a"),
 		pqRec("www.b.test", result.RoleWebsite, "own", "b"),
@@ -88,7 +88,7 @@ func TestSharedHostNeverGivesLevel3(t *testing.T) {
 	if oa.Coverage.OwnServerPQ != tri.No || !oa.Coverage.HasOwnWeb {
 		t.Fatalf("own-server coverage = %v, has own = %v", oa.Coverage.OwnServerPQ, oa.Coverage.HasOwnWeb)
 	}
-	wantReason(t, oa, 2, "No web host that A runs itself")
+	wantReason(t, oa, 2, "None of the web results qualifies")
 	// The shared login still counts for coverage: visitors there really are
 	// protected.
 	if oa.Coverage.LoginPQ != tri.Yes {
@@ -97,7 +97,7 @@ func TestSharedHostNeverGivesLevel3(t *testing.T) {
 
 	ob := find(t, s, "b")
 	wantLevel(t, ob, 3, true) // no mail listed, so level 4 can't be confirmed
-	wantReason(t, ob, 2, "www.b.test (website), which B runs itself")
+	wantReason(t, ob, 2, "www.b.test (website)", "public source documenting control by B")
 
 	// The headline split counts the shared host as a platform, not as
 	// anyone's own server.
@@ -129,7 +129,7 @@ func TestEdgeCountsEachWebHostOnce(t *testing.T) {
 		pqRec("cdn.test", result.RoleWebsite, "cdn", "a", "b"),
 		mailRec("own.test", true, acc, rej),
 	}
-	want := EdgeStats{Total: 3, PQOwn: 1, PQPlatform: 1, PQViaCDN: 1}
+	want := EdgeStats{Total: 3, PQUnknownWho: 1, PQPlatform: 1, PQViaCDN: 1}
 	if got := Summarise(nil, result.Run{}, records).Edge; got != want {
 		t.Fatalf("edge = %+v, want %+v", got, want)
 	}
@@ -156,7 +156,7 @@ func TestEdgeConflictsStayUnknown(t *testing.T) {
 func TestGovUKWebsiteReasonNamesSharedPlatform(t *testing.T) {
 	dwp := dept("dwp", "Department for Work and Pensions")
 	hmrc := dept("hmrc", "HM Revenue & Customs",
-		orgs.Endpoint{Host: "www.tax.service.gov.uk", Role: result.RoleLogin})
+		orgs.Endpoint{Host: "www.tax.service.gov.uk", Role: result.RoleLogin, OwnOperatorSource: ownSource})
 
 	for _, term := range []string{"cdn", "own"} {
 		t.Run("www.gov.uk handled by "+term, func(t *testing.T) {
@@ -184,7 +184,7 @@ func TestGovUKWebsiteReasonNamesSharedPlatform(t *testing.T) {
 			// even when GOV.UK itself runs post-quantum on non-CDN servers.
 			h := find(t, s, "hmrc")
 			wantLevel(t, h, 2, false)
-			wantReason(t, h, 2, "No web host that HM Revenue & Customs runs itself")
+			wantReason(t, h, 2, "None of the web results qualifies")
 		})
 	}
 
@@ -195,7 +195,7 @@ func TestGovUKWebsiteReasonNamesSharedPlatform(t *testing.T) {
 		}
 		h := ForOrg(hmrc, recs)
 		wantLevel(t, h, 3, true)
-		wantReason(t, h, 2, "www.tax.service.gov.uk (login), which HM Revenue & Customs runs itself")
+		wantReason(t, h, 2, "www.tax.service.gov.uk (login)", "public source documenting control by HM Revenue & Customs")
 	})
 
 	t.Run("shared website without a named operator", func(t *testing.T) {
@@ -217,7 +217,7 @@ func TestGovUKWebsiteReasonNamesSharedPlatform(t *testing.T) {
 // the platform switched post-quantum on, not the organisation.
 func TestHostedPlatformLoginIsNotOwnServer(t *testing.T) {
 	bank := orgs.Organisation{ID: "bank", Name: "Small Bank", Sector: orgs.SectorBanks,
-		Endpoints: []orgs.Endpoint{{Host: "www.bank.test", Role: result.RoleWebsite}, {Host: "login.bank.test", Role: result.RoleLogin}}}
+		Endpoints: []orgs.Endpoint{{Host: "www.bank.test", Role: result.RoleWebsite}, {Host: "login.bank.test", Role: result.RoleLogin, OwnOperatorSource: ownSource}}}
 	login := pqRec("login.bank.test", result.RoleLogin, "own", "bank")
 	login.DNS.CNAME = "smallbank.customdomains.okta.com"
 	recs := []result.Record{pqRec("www.bank.test", result.RoleWebsite, "cdn", "bank"), login}
@@ -238,7 +238,7 @@ func TestHostedPlatformLoginIsNotOwnServer(t *testing.T) {
 		t.Fatalf("edge = %+v", s.Edge)
 	}
 
-	// The same login without the platform alias would be the bank's own.
+	// Without provider evidence, the public source establishes who controls the endpoint.
 	login.DNS.CNAME = ""
 	wantLevel(t, ForOrg(bank, []result.Record{recs[0], login}), 3, true)
 }
@@ -259,7 +259,7 @@ func TestListedOperatorIsNotOwnServer(t *testing.T) {
 	s := Summarise([]orgs.Organisation{bank}, result.Run{RunID: "x"}, recs)
 	o := find(t, s, "bank")
 	wantLevel(t, o, 2, false)
-	if o.Endpoints[1].Operator != "Hosted Banking Ltd" {
+	if o.Endpoints[1].Operator != "Hosted Banking Ltd" || o.Endpoints[1].OperatorSource != "https://platform.test/clients" {
 		t.Fatalf("operator not carried to the endpoint: %+v", o.Endpoints[1])
 	}
 	if s.Edge.PQPlatform != 1 || s.Edge.PQOwn != 0 {
@@ -276,7 +276,7 @@ func TestListedOperatorIsNotOwnServer(t *testing.T) {
 // Shared and platform hosts still count for the basics (level 1) and for
 // coverage (level 4), because visitors really use them.
 func TestSharedHostsCountForBasicsAndCoverage(t *testing.T) {
-	hmrc := dept("hmrc", "HM Revenue & Customs", orgs.Endpoint{Host: "www.tax.service.gov.uk", Role: result.RoleLogin})
+	hmrc := dept("hmrc", "HM Revenue & Customs", orgs.Endpoint{Host: "www.tax.service.gov.uk", Role: result.RoleLogin, OwnOperatorSource: ownSource})
 	hmrc.MailDomains = []orgs.Domain{{Domain: "org.test"}}
 	mx := mailRec("mx1.org.test", true, acc, acc)
 	mx.OrgIDs = []string{"hmrc"}
@@ -322,8 +322,8 @@ func TestClassifyHostedPlatforms(t *testing.T) {
 		{"help.bank.test", "help.bank.test.00d000000000000.live.siteforce.com", KindHostedPlatform, "Salesforce"},
 		{"bank.my.site.com", "", KindHostedPlatform, "Salesforce"},
 		// Look-alikes must not match: the suffix rule needs a dot boundary.
-		{"www.airforce.com", "", KindOwn, "EXAMPLE"},
-		{"www.notokta.com", "", KindOwn, "EXAMPLE"},
+		{"www.airforce.com", "", KindUnknown, "EXAMPLE"},
+		{"www.notokta.com", "", KindUnknown, "EXAMPLE"},
 		// A hosted platform's alias wins over the network owner.
 		{"login.bank.test", "x.okta-emea.com", KindHostedPlatform, "Okta"},
 	}
@@ -333,5 +333,54 @@ func TestClassifyHostedPlatforms(t *testing.T) {
 		if got.Kind != c.kind || got.Provider != c.prov {
 			t.Errorf("%s (%s): got %+v", c.host, c.cname, got)
 		}
+	}
+}
+
+func TestNetworkObservationsCannotEstablishOrganisationalControl(t *testing.T) {
+	const host = "login.bank.test"
+	bank := orgs.Organisation{ID: "bank", Name: "Bank", Endpoints: []orgs.Endpoint{
+		{Host: "www.bank.test", Role: result.RoleWebsite},
+		{Host: host, Role: result.RoleLogin, Source: "https://bank.test/login"},
+	}}
+	site := pqRec("www.bank.test", result.RoleWebsite, "cdn", bank.ID)
+	login := pqRec(host, result.RoleLogin, "own", bank.ID)
+	login.DNS.CNAME = "tenant.supplier.test"
+	login.Network = &result.Network{ASN: 16509, Name: "AMAZON"}
+	login.HTTP.Headers["server"] = "nginx"
+	records := []result.Record{site, login}
+
+	s := Summarise([]orgs.Organisation{bank}, result.Run{}, records)
+	got := find(t, s, bank.ID)
+	wantLevel(t, got, 2, true)
+	wantReason(t, got, 2, host, "unverified")
+	e := got.Endpoints[1]
+	if e.PQ != tri.Yes || e.Terminator.Kind != KindUnknown || e.Terminator.Source != "" ||
+		s.Edge != (EdgeStats{Total: 2, PQViaCDN: 1, PQUnknownWho: 1}) {
+		t.Fatalf("supplier-hosted result = %+v, headline = %+v", e, s.Edge)
+	}
+	for _, part := range []string{"tenant.supplier.test", "AS16509", "no recognised CDN response headers"} {
+		if !strings.Contains(e.Terminator.Evidence, part) {
+			t.Errorf("evidence %q is missing %q", e.Terminator.Evidence, part)
+		}
+	}
+
+	bank.Endpoints[1].OwnOperatorSource = ownSource
+	s = Summarise([]orgs.Organisation{bank}, result.Run{}, records)
+	got = find(t, s, bank.ID)
+	wantLevel(t, got, 3, true)
+	if term := got.Endpoints[1].Terminator; term.Kind != KindOwn || term.Source != ownSource ||
+		s.Edge != (EdgeStats{Total: 2, PQViaCDN: 1, PQOwn: 1}) {
+		t.Fatalf("sourced classification = %+v, headline = %+v", term, s.Edge)
+	}
+
+	// A historical second user makes the host shared even in another role.
+	alsoUsed := login
+	alsoUsed.Role, alsoUsed.OrgIDs = result.RoleAPI, []string{"other"}
+	s = Summarise([]orgs.Organisation{bank}, result.Run{}, append(records, alsoUsed))
+	got = find(t, s, bank.ID)
+	wantLevel(t, got, 2, false)
+	if e := got.Endpoints[1]; !e.Shared || e.Terminator.Source != "" ||
+		s.Edge != (EdgeStats{Total: 2, PQViaCDN: 1, PQPlatform: 1}) {
+		t.Fatalf("shared classification = %+v, headline = %+v", e, s.Edge)
 	}
 }

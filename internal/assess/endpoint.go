@@ -18,7 +18,8 @@ type Endpoint struct {
 	Shared  bool        `json:"shared,omitempty"`
 	// Operator is copied from the organisation list: who runs this host
 	// when it is not the organisation itself.
-	Operator string `json:"operator,omitempty"`
+	Operator       string `json:"operator,omitempty"`
+	OperatorSource string `json:"operator_source,omitempty"`
 
 	Reachable  tri.State  `json:"reachable"`  // a browser-like (or mail-server-like) handshake worked
 	PQ         tri.State  `json:"pq"`         // accepts at least one tested hybrid post-quantum key exchange

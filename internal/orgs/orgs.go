@@ -76,7 +76,10 @@ type Endpoint struct {
 	// whenever Operator is set.
 	Operator       string `json:"operator,omitempty"`
 	OperatorSource string `json:"operator_source,omitempty"`
-	Note           string `json:"note,omitempty"`
+	// OwnOperatorSource documents who controls TLS configuration for this
+	// public endpoint: the organisation or its own corporate group.
+	OwnOperatorSource string `json:"own_operator_source,omitempty"`
+	Note              string `json:"note,omitempty"`
 }
 
 // Domain is a mail domain (the part after @ in the organisation's addresses).
@@ -194,6 +197,14 @@ func Validate(list []Organisation) []error {
 				bad(o, "host %q: operator has leading or trailing spaces", e.Host)
 			case strings.TrimSpace(e.Operator) == "" && e.OperatorSource != "":
 				bad(o, "host %q: operator_source is set but operator is empty", e.Host)
+			}
+			if e.OwnOperatorSource != "" {
+				if !httpsURL(e.OwnOperatorSource) {
+					bad(o, "host %q: own_operator_source must be an https URL showing who controls TLS for the host", e.Host)
+				}
+				if e.Shared || e.Operator != "" {
+					bad(o, "host %q: own_operator_source cannot be used for a shared host or one with a third-party operator", e.Host)
+				}
 			}
 		}
 		if websites != 1 {

@@ -29,7 +29,7 @@ type EdgeStats struct {
 	Total        int `json:"total"`
 	PQViaCDN     int `json:"pq_via_cdn"`
 	PQPlatform   int `json:"pq_via_platform"` // hosted platform, shared host, or operator named in the list (not behind a CDN)
-	PQOwn        int `json:"pq_own"`
+	PQOwn        int `json:"pq_own"`          // documented organisational control
 	PQUnknownWho int `json:"pq_terminator_unknown"`
 	NotPQ        int `json:"not_pq"`
 	Unknown      int `json:"pq_unknown"`
@@ -43,8 +43,9 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
 		Vantage: run.Vantage, Port25: run.Port25, Counts: map[string][6]int{},
 	}
+	shared := sharedWebHosts(list, records)
 	for _, o := range list {
-		a := ForOrg(o, records)
+		a := forOrg(o, records, shared)
 		s.Orgs = append(s.Orgs, a)
 		b := LevelUnknown
 		if a.Level != nil {
@@ -62,20 +63,21 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		}
 		return s.Orgs[i].Name < s.Orgs[j].Name
 	})
-	// Hosts that some organisation's list entry marks as shared or run by
-	// someone else.
-	others := map[string]bool{}
+	type listing struct {
+		orgID    string
+		endpoint orgs.Endpoint
+	}
+	listed := map[string]listing{}
+	operators := map[string]bool{}
 	for _, o := range list {
 		for _, e := range o.Endpoints {
-			if e.Shared || e.Operator != "" {
-				others[e.Host] = true
-			}
+			listed[e.Host] = listing{o.ID, e}
+			operators[e.Host] = operators[e.Host] || e.Operator != ""
 		}
 	}
 	type webHost struct {
-		pq    tri.State
-		kind  TerminatorKind
-		owner string // first recorded owner, to detect sharing across roles
+		pq   tri.State
+		kind TerminatorKind
 	}
 	hosts := map[string]webHost{}
 	for _, r := range records {
@@ -83,23 +85,19 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 			continue
 		}
 		e := ForEndpoint(r)
+		if l, ok := listed[r.Host]; ok && contains(r.OrgIDs, l.orgID) {
+			applyWebAttribution(&e, l.endpoint, shared[r.Host])
+		}
 		h, seen := hosts[r.Host]
 		if !seen {
 			h.pq, h.kind = e.PQ, e.Terminator.Kind
 		} else if h.pq != e.PQ || (h.pq == tri.Yes && h.kind != e.Terminator.Kind) {
 			h.pq = tri.Unknown
 		}
-		for _, id := range r.OrgIDs {
-			if h.owner == "" {
-				h.owner = id
-			} else if h.owner != id {
-				others[r.Host] = true
-			}
-		}
 		hosts[r.Host] = h
 	}
 	for host, h := range hosts {
-		notOwn := others[host]
+		notOwn := shared[host] || operators[host]
 		s.Edge.Total++
 		switch h.pq {
 		case tri.Yes:
@@ -109,11 +107,7 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 			case KindHostedPlatform:
 				s.Edge.PQPlatform++
 			case KindOwn:
-				if notOwn {
-					s.Edge.PQPlatform++
-				} else {
-					s.Edge.PQOwn++
-				}
+				s.Edge.PQOwn++
 			case KindMailProvider, KindUnknown:
 				if notOwn {
 					s.Edge.PQPlatform++
@@ -128,4 +122,31 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		}
 	}
 	return s
+}
+
+// sharedWebHosts includes current list flags and historical sharing, even
+// when organisations appear in different records for the same web host.
+func sharedWebHosts(list []orgs.Organisation, records []result.Record) map[string]bool {
+	shared := map[string]bool{}
+	for _, o := range list {
+		for _, e := range o.Endpoints {
+			if e.Shared {
+				shared[e.Host] = true
+			}
+		}
+	}
+	owners := map[string]string{}
+	for _, r := range records {
+		if r.Role == result.RoleMail {
+			continue
+		}
+		for _, id := range r.OrgIDs {
+			if first := owners[r.Host]; first == "" {
+				owners[r.Host] = id
+			} else if first != id {
+				shared[r.Host] = true
+			}
+		}
+	}
+	return shared
 }
