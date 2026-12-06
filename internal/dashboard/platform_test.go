@@ -58,11 +58,12 @@ func TestWebsiteCellAttribution(t *testing.T) {
 	} {
 		_, afterLink, found := strings.Cut(html, `href="org/`+id+`.html"`)
 		row, _, _ := strings.Cut(afterLink, "</tr>")
-		cells := strings.Split(row, "</td>")
-		if !found || len(cells) < 4 {
+		_, dataCells, hasHeader := strings.Cut(row, "</th>")
+		cells := strings.Split(dataCells, "</td>")
+		if !found || !hasHeader || len(cells) < 3 {
 			t.Fatalf("missing comparison row or website cell for %s", id)
 		}
-		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[2], "")), " "); got != want {
+		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[1], "")), " "); got != want {
 			t.Errorf("%s website cell = %q, want %q", id, got, want)
 		}
 	}
