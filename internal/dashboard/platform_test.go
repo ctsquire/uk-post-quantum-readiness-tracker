@@ -3,6 +3,7 @@ package dashboard
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -11,10 +12,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
-// The website cell says "shared platform" only for a host that really is
-// shared between listed organisations, and "run by X" for a host that only
-// has a named operator (issue #12 review, finding 2).
-func TestWebsitePlatformLabel(t *testing.T) {
+func TestWebsiteCellAttribution(t *testing.T) {
 	site := func(host string, ids ...string) result.Record {
 		return result.Record{Host: host, Role: result.RoleWebsite, OrgIDs: ids,
 			Network: &result.Network{ASN: 64500, Name: "EXAMPLE"},
@@ -26,15 +24,20 @@ func TestWebsitePlatformLabel(t *testing.T) {
 				{Name: result.ProbeTLS11, Outcome: result.OutcomeRejected},
 			}}
 	}
-	shared := orgs.Endpoint{Host: "www.platform.test", Role: result.RoleWebsite, Shared: true}
+	shared := orgs.Endpoint{Host: "www.platform.test", Role: result.RoleWebsite, Shared: true,
+		Operator: "Platform Service", OperatorSource: "https://platform.test/about"}
 	list := []orgs.Organisation{
 		{ID: "a", Name: "Alpha", Sector: orgs.SectorCentralGov, Endpoints: []orgs.Endpoint{shared}},
 		{ID: "b", Name: "Beta", Sector: orgs.SectorCentralGov, Endpoints: []orgs.Endpoint{shared}},
 		{ID: "c", Name: "Gamma", Sector: orgs.SectorBanks, Endpoints: []orgs.Endpoint{{Host: "www.gamma.test", Role: result.RoleWebsite,
 			Operator: "Site Host Ltd", OperatorSource: "https://sitehost.test/clients"}}},
 		{ID: "d", Name: "Delta", Sector: orgs.SectorBanks, Endpoints: []orgs.Endpoint{{Host: "www.delta.test", Role: result.RoleWebsite}}},
+		{ID: "e", Name: "Epsilon", Sector: orgs.SectorBanks, Endpoints: []orgs.Endpoint{{Host: "www.epsilon.test", Role: result.RoleWebsite,
+			OwnOperatorSource: "https://epsilon.test/tls"}}},
 	}
-	recs := []result.Record{site("www.platform.test", "a", "b"), site("www.gamma.test", "c"), site("www.delta.test", "d")}
+	platform := site(shared.Host, "a", "b")
+	platform.Network.ASN = 54113 // Fastly
+	recs := []result.Record{platform, site("www.gamma.test", "c"), site("www.delta.test", "d"), site("www.epsilon.test", "e")}
 	s := assess.Summarise(list, result.Run{RunID: "2026-12-07T030000Z", Vantage: "test"}, recs)
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{s}, Options{RepoURL: "https://github.com/x/y"}); err != nil {
@@ -45,13 +48,26 @@ func TestWebsitePlatformLabel(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := string(b)
-	if n := strings.Count(html, `Yes <span class="small">(shared platform)</span></td>`); n != 2 {
-		t.Errorf("want the shared label on 2 website cells (Alpha, Beta), got %d", n)
+	tags := regexp.MustCompile(`<[^>]+>`)
+	for id, want := range map[string]string{
+		"a": "Yes via Fastly (shared platform)",
+		"b": "Yes via Fastly (shared platform)",
+		"c": "Yes (run by Site Host Ltd)",
+		"d": "Yes (Operator unverified)",
+		"e": "Yes (Documented organisational control)",
+	} {
+		_, afterLink, found := strings.Cut(html, `href="org/`+id+`.html"`)
+		row, _, _ := strings.Cut(afterLink, "</tr>")
+		_, dataCells, hasHeader := strings.Cut(row, "</th>")
+		cells := strings.Split(dataCells, "</td>")
+		if !found || !hasHeader || len(cells) < 3 {
+			t.Fatalf("missing comparison row or website cell for %s", id)
+		}
+		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[1], "")), " "); got != want {
+			t.Errorf("%s website cell = %q, want %q", id, got, want)
+		}
 	}
-	if n := strings.Count(html, `Yes <span class="small">(run by Site Host Ltd)</span></td>`); n != 1 {
-		t.Errorf("want the operator label on Gamma's website cell once, got %d", n)
-	}
-	if got := funcs["webPQ"].(func(assess.EdgeStats) int)(s.Edge); got != 3 {
-		t.Errorf("webPQ = %d, want 3 (all three websites accept post-quantum); edge %+v", got, s.Edge)
+	if got := funcs["webPQ"].(func(assess.EdgeStats) int)(s.Edge); got != 4 {
+		t.Errorf("webPQ = %d, want 4 (all four websites accept post-quantum); edge %+v", got, s.Edge)
 	}
 }

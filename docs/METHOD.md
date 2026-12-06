@@ -36,7 +36,7 @@ This rule is only for companies in one corporate group. For public bodies, treat
 
 Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
-For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
+For websites and mail exchangers, we use the first public IPv4 address returned by DNS, or the first public IPv6 address if there is no eligible IPv4 address. We treat IPv4-mapped addresses as IPv4 and exclude private, local and special-purpose address space. The network-owner lookup and every connection to that host use the selected address for the run. If no address qualifies, the probes are skipped and readiness remains unknown.
 
 ## 2. The probes
 
@@ -52,11 +52,13 @@ A **probe** is one ordinary connection setup (a "TLS handshake") in which we off
 | `tls12_nofs` | TLS 1.2 with only RSA key exchange (no forward secrecy) | The server accepts connections without forward secrecy |
 | `tls11`, `tls10` | Only that retired version | The server still accepts a retired version |
 
-Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum. We record the first conversation's greeting and STARTTLS offer. If any mail probe completes a TLS handshake, we mark encryption as “yes”, even if the first greeting failed.
 
 The raw result records the negotiated key exchange group as `key_exchange` when the TLS library reports it. A successful baseline using a tested hybrid group or any successful hybrid-only probe establishes support. A negative assessment requires all three hybrid probes to be negative; a missing or inconclusive probe leaves it Unknown unless another observation establishes support. Older records have no new probes and therefore cannot establish a negative for all three. The baseline is Go's default offer, not a promise to reproduce every browser's preferences.
 
-For websites we also make **one ordinary request** for the homepage. We don't follow redirects. We keep only a fixed list of response headers that show which CDN or load balancer answered, plus two security headers. We never store cookies or headers that reveal software versions.
+For websites we also make **one ordinary request** for the homepage. We record its status and redirect target. We don't follow redirects. New scans keep only the part of a response header that helps identify which CDN or load balancer answered. For example, the record keeps `awselb` from an AWS load balancer's server name. For headers such as `CF-Ray`, it records `present` because the header name alone identifies the provider. Cookies, request identifiers and software versions are excluded from the stored headers.
+
+Two other headers record security and connection settings. For `Strict-Transport-Security` we keep the usual settings for requiring HTTPS (duration, coverage of subdomains and preloading). For `Alt-Svc` we keep ordinary HTTP/2 or HTTP/3 alternatives on the same host, or the instruction to clear them. If either value contains other details or exceeds 300 bytes, we record only `present`. Earlier published scans retain their original headers.
 
 We record the certificates the server sends and check them separately against standard trusted roots for the host name. A bad certificate is reported as such. It never hides the key-exchange result.
 
