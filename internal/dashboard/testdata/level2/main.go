@@ -12,7 +12,7 @@ import (
 
 func main() {
 	run := assess.RunSummary{
-		RunID:         "level-2-fixture",
+		RunID:         "2026-12-01T030000Z",
 		Counts:        map[string][6]int{orgs.SectorBanks: {2: 20}, "all": {2: 20}},
 		AtLeastCounts: map[string][5]int{orgs.SectorBanks: {2: 8}, "all": {2: 8}},
 	}
