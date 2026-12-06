@@ -66,9 +66,10 @@ func (f fakeResolver) LookupMX(_ context.Context, n string) ([]*net.MX, error) {
 	return nil, errors.New("nxdomain")
 }
 
-// Let the peer consume the final response or TLS alert before closing. Both
-// loopback servers set a connection deadline that bounds the wait.
-func closeAfterPeer(c net.Conn) {
+// Send FIN after the final reply or alert, then drain any outstanding client
+// data before closing the socket. The connection deadline bounds the wait.
+func closeAfterPeer(c *net.TCPConn) {
+	_ = c.CloseWrite()
 	_, _ = io.Copy(io.Discard, c)
 	_ = c.Close()
 }
@@ -85,18 +86,18 @@ func readGET(tc *tls.Conn) bool {
 
 func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = ln.Close() })
 	go func() {
 		for {
-			c, err := ln.Accept()
+			c, err := ln.AcceptTCP()
 			if err != nil {
 				return
 			}
-			go func(c net.Conn) {
+			go func(c *net.TCPConn) {
 				defer closeAfterPeer(c)
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
@@ -290,20 +291,20 @@ func (l *hostLog) count(kind string) int {
 // serveLogged is serveTLS with every connection written to log.
 func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = ln.Close() })
 	go func() {
 		for {
-			c, err := ln.Accept()
+			c, err := ln.AcceptTCP()
 			if err != nil {
 				return
 			}
 			i := log.begin()
 			log.handlers.Add(1)
-			go func(c net.Conn) {
+			go func(c *net.TCPConn) {
 				defer log.handlers.Done()
 				kind := ""
 				defer func() {
