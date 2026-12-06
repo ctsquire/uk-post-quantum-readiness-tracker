@@ -6,11 +6,14 @@ package dashboard
 import (
 	"bytes"
 	_ "embed"
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"html/template"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
@@ -20,6 +23,9 @@ import (
 
 //go:embed index.html.tmpl
 var indexTmpl string
+
+//go:embed org.html.tmpl
+var orgTmpl string
 
 // SectorNames are display names for sector ids.
 var SectorNames = map[string]string{
@@ -50,12 +56,26 @@ type sectorBar struct {
 }
 
 type page struct {
-	Opt      Options
-	Latest   *assess.RunSummary
-	History  []assess.RunSummary
-	Bars     []sectorBar
-	Levels   []string
-	OrgCount int
+	Opt         Options
+	Latest      *assess.RunSummary
+	History     []assess.RunSummary
+	Bars        []sectorBar
+	Levels      []string
+	OrgCount    int
+	HistoryBars []historyBar
+}
+
+type historyBar struct {
+	Date, RunID string
+	Bar         sectorBar
+}
+type orgScan struct {
+	Date, RunID, Vantage string
+	Org                  assess.Org
+}
+type orgPage struct {
+	Name  string
+	Scans []orgScan
 }
 
 // Build writes index.html and JSON data files into outDir.
@@ -69,11 +89,19 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		p.Latest = &latest
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
+		if err := writeCSV(filepath.Join(outDir, "data", "latest.csv"), latest); err != nil {
+			return err
+		}
 		if err := writeJSON(filepath.Join(outDir, "data", "latest.json"), latest); err != nil {
 			return err
 		}
 	}
 	for _, r := range runs {
+		for _, b := range bars(r) {
+			if b.Name == SectorNames["all"] {
+				p.HistoryBars = append(p.HistoryBars, historyBar{r.Date, r.RunID, b})
+			}
+		}
 		if err := writeJSON(filepath.Join(outDir, "data", "runs", r.RunID+".json"), r); err != nil {
 			return err
 		}
@@ -91,6 +119,9 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 
+	if err := writeOrgPages(outDir, runs); err != nil {
+		return err
+	}
 	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl)
 	if err != nil {
 		return err
@@ -215,4 +246,61 @@ var funcs = template.FuncMap{
 		}
 		return ""
 	},
+}
+
+// IDs come from the validated organisation list; reject unsafe paths even when
+// Build is called directly with other input.
+var safeID = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+
+func writeOrgPages(outDir string, runs []assess.RunSummary) error {
+	pages := map[string]*orgPage{}
+	for _, r := range runs {
+		for _, o := range r.Orgs {
+			if !safeID.MatchString(o.ID) {
+				return fmt.Errorf("invalid organisation id %q", o.ID)
+			}
+			if pages[o.ID] == nil {
+				pages[o.ID] = &orgPage{}
+			}
+			pages[o.ID].Name = o.Name
+			pages[o.ID].Scans = append(pages[o.ID].Scans, orgScan{r.Date, r.RunID, r.Vantage, o})
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(outDir, "org"), 0o750); err != nil {
+		return err
+	}
+	// Reuse the dashboard's validated palette and styles.
+	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
+	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1))
+	if err != nil {
+		return err
+	}
+	for id, p := range pages {
+		var b bytes.Buffer
+		if err := t.Execute(&b, p); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(outDir, "org", id+".html"), b.Bytes(), 0o644); err != nil { //nolint:gosec // public site; ID is validated
+			return err
+		}
+	}
+	return nil
+}
+
+func writeCSV(path string, s assess.RunSummary) error {
+	var b bytes.Buffer
+	w := csv.NewWriter(&b)
+	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed"}}
+	for _, o := range s.Orgs {
+		c := o.Coverage
+		level := ""
+		if o.Level != nil {
+			level = strconv.Itoa(*o.Level)
+		}
+		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb)})
+	}
+	if err := w.WriteAll(rows); err != nil {
+		return err
+	}
+	return os.WriteFile(path, b.Bytes(), 0o644) //nolint:gosec // public data
 }

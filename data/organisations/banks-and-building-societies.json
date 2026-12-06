@@ -75,11 +75,11 @@
           "host": "www.halifax-online.co.uk",
           "role": "login",
           "source": "https://www.halifax.co.uk/",
-          "note": "Halifax online banking. Halifax is a division of Bank of Scotland plc."
+          "note": "Halifax sign-in remains available at this address, but Halifax says: 'The Halifax app and online banking are no longer available.' See https://www.halifax.co.uk/brand-change/change-faqs.html. Halifax is a division of Bank of Scotland plc."
         }
       ],
       "mail_domains": [],
-      "notes": "Brands: Bank of Scotland and Halifax (www.halifax.co.uk). Part of Lloyds Banking Group."
+      "notes": "Brands: Bank of Scotland and Halifax (www.halifax.co.uk). Halifax says its online banking is no longer available and customers should use Lloyds online banking (online.lloydsbank.co.uk); see https://www.halifax.co.uk/brand-change/change-faqs.html. Part of Lloyds Banking Group."
     },
     {
       "id": "barclays-bank-uk",
@@ -726,7 +726,9 @@
           "host": "dob-mbs.fusionessencecloud.com",
           "role": "login",
           "source": "https://themelton.co.uk/",
-          "note": "Run on a software supplier's domain (fusionessencecloud.com), not the society's own."
+          "note": "Finastra Essence is a cloud banking platform selected by Melton: https://www.finastra.com/press-media/melton-building-society-selects-finastra-keep-pace-evolving-customer-demands.",
+          "operator": "Finastra",
+          "operator_source": "https://www.finastra.com/sites/default/files/file/2022-05/brochure-delivering-flexibility-scalability-security-that-building-societies-need.pdf"
         }
       ],
       "mail_domains": []

@@ -36,7 +36,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RBS"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "alderhey.nhs.uk",
+          "source": "https://developmentalpaediatrics.alderhey.nhs.uk/pages/contact"
+        }
+      ]
     },
     {
       "id": "ashford-and-st-peters-hospitals-nhs-foundation-trust",
@@ -176,7 +181,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RWX"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "berkshire.nhs.uk",
+          "source": "https://www.berkshirehealthcare.nhs.uk/about-us/media-enquiries"
+        }
+      ]
     },
     {
       "id": "birmingham-and-solihull-mental-health-nhs-foundation-trust",
@@ -194,7 +204,12 @@
           "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RXT"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [
+        {
+          "domain": "bsmhft.nhs.uk",
+          "source": "https://www.bsmhft.nhs.uk/our-services/services-for-homeless-people/community-mental-health-team-for-homeless-people/"
+        }
+      ]
     },
     {
       "id": "birmingham-community-healthcare-nhs-foundation-trust",

@@ -39,6 +39,7 @@ func web(host string, role result.Role, base, pq, t13, t10, t11 o, term string) 
 			r.Probes[i].Alert = "protocol_version"
 		}
 	}
+	r.Probes = append(r.Probes, result.Probe{Name: result.ProbePQP256, Outcome: pq}, result.Probe{Name: result.ProbePQP384, Outcome: pq})
 	switch term {
 	case "cdn":
 		r.Network = &result.Network{ASN: 13335, Name: "CLOUDFLARENET"}
@@ -64,6 +65,7 @@ func mailRec(host string, starttls bool, base, pq o) result.Record {
 		Probes: []result.Probe{
 			{Name: result.ProbeBaseline, Outcome: base}, {Name: result.ProbePQOnly, Outcome: pq},
 			{Name: result.ProbeTLS13Classic, Outcome: base},
+			{Name: result.ProbePQP256, Outcome: pq}, {Name: result.ProbePQP384, Outcome: pq},
 		},
 	}
 }
