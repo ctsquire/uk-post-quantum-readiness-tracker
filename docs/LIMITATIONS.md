@@ -24,6 +24,6 @@ Please read this before quoting a result.
 
 **Post-quantum certificates are effectively invisible to a normal client.** A server that has both a classic and a post-quantum certificate will show the classic one to a client that doesn't ask for the other, as browsers don't yet. So "no post-quantum certificate seen" means "none shown to an ordinary visitor", not "none exists".
 
-**Mail checks depend on where the scan runs.** Mail servers are reached on port 25, which many cloud platforms block for outgoing connections. Each run tests this first. If it's blocked, every mail result for that run is Unknown, not "not ready". Whether GitHub's own runners allow port 25 is checked by a [separate workflow](../.github/workflows/port25-check.yml).
+**Mail checks depend on where the scan runs.** Mail servers are reached on port 25, which many cloud platforms block for outgoing connections. A [separate workflow](../.github/workflows/port25-check.yml) reached Google and Microsoft mail servers from GitHub-hosted runners on 3, 4 and 5 December 2026. This is a small sample, not a guarantee that future runners or other mail servers will be reachable. Each run tests this first. If it's blocked, every mail result for that run is Unknown, not "not ready".
 
 **Unknown means unknown.** Timeouts, blocks and errors are never counted as "not ready". Repeated unknowns for one organisation usually mean our scanner is being blocked. That's worth a correction request, not a conclusion.
