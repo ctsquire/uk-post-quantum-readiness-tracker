@@ -57,7 +57,7 @@ details summary { cursor: pointer; }
 details .inner { padding: 8px 0 8px 12px; }
 tr.detail td { padding-top: 0; }
 tr.detail summary { color: var(--ink-2); font-size: .85rem; }
-tr:has(+ tr.detail) td { border-bottom: none; }
+tr:has(+ tr.detail) > :is(th, td) { border-bottom: none; }
 .small { font-size: .85rem; color: var(--ink-2); }
 ol.levels li { margin: 4px 0; }
 a { color: var(--l3); }
@@ -157,9 +157,9 @@ a { color: var(--l3); }
 <tbody>
 {{range .Latest.Orgs}}
 <tr>
-  <td><strong><a href="org/{{.ID}}.html">{{.Name}}</a></strong><div class="small">{{sector .Sector}}</div></td>
+  <th scope="row"><strong><a href="org/{{.ID}}.html">{{.Name}}</a></strong><div class="small">{{sector .Sector}}</div></th>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
-  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}{{with sitePlatform .}} <span class="small">({{.}})</span>{{end}}</td>
+  <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with .MainWebsite}}{{template "websiteQualifier" .}}{{end}}</td>
   <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
@@ -167,9 +167,9 @@ a { color: var(--l3); }
   <td class="{{triClass .Coverage.AnyLegacyTLS}}">{{tri .Coverage.AnyLegacyTLS}}</td>
   <td>{{join .Coverage.CertKeys ", "}}</td>
 </tr>
-<tr class="detail"><td colspan="9"><details><summary>Why {{if .Level}}level {{level .}}{{else}}no level{{end}}, and each address checked</summary><div class="inner">
+<tr class="detail"><td colspan="9"><details><summary>Why {{.Name}} has {{if .Level}}{{if .AtLeast}}at least {{end}}level {{.Level}}{{else}}no level{{end}}, and each address checked</summary><div class="inner">
     <ul>{{range .Reasons}}<li>{{.}}</li>{{end}}</ul>
-    <table>
+    <table aria-label="Addresses checked for {{.Name}} in run {{$.Latest.RunID}}">
       <thead><tr><th>Address</th><th>Use</th><th>Post-quantum</th><th>TLS 1.3</th><th>Handled by</th><th>Certificate</th></tr></thead>
       <tbody>{{range .Endpoints}}<tr>
         <td>{{.Host}}{{if .MailFor}} <span class="small">(mail for {{.MailFor}})</span>{{end}}{{if .Shared}} <span class="small">(shared)</span>{{end}}{{with .Operator}} <span class="small">(run by {{.}})</span>{{end}}</td>
@@ -178,7 +178,7 @@ a { color: var(--l3); }
         <td class="{{triClass .TLS13}}">{{tri .TLS13}}</td>
         <td>{{template "attribution" .}}</td>
         <td>{{.CertKey}}{{if eq (tri .CertValid) "No"}} <span class="small">(not valid for this name)</span>{{end}}</td>
-      </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{end}}</tbody>
+      </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{else}}<tr><td colspan="6">This run has no address records for this organisation.</td></tr>{{end}}</tbody>
     </table>
   </div></details></td></tr>
 {{end}}

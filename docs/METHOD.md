@@ -56,7 +56,9 @@ Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each
 
 The raw result records the negotiated key exchange group as `key_exchange` when the TLS library reports it. A successful baseline using a tested hybrid group or any successful hybrid-only probe establishes support. A negative assessment requires all three hybrid probes to be negative; a missing or inconclusive probe leaves it Unknown unless another observation establishes support. Older records have no new probes and therefore cannot establish a negative for all three. The baseline is Go's default offer, not a promise to reproduce every browser's preferences.
 
-For websites we also make **one ordinary request** for the homepage. We don't follow redirects. We keep only a fixed list of response headers that show which CDN or load balancer answered, plus two security headers. We never store cookies or headers that reveal software versions.
+For websites we also make **one ordinary request** for the homepage. We record its status and redirect target. We don't follow redirects. New scans keep only the part of a response header that helps identify which CDN or load balancer answered. For example, the record keeps `awselb` from an AWS load balancer's server name. For headers such as `CF-Ray`, it records `present` because the header name alone identifies the provider. Cookies, request identifiers and software versions are excluded from the stored headers.
+
+Two other headers record security and connection settings. For `Strict-Transport-Security` we keep the usual settings for requiring HTTPS (duration, coverage of subdomains and preloading). For `Alt-Svc` we keep ordinary HTTP/2 or HTTP/3 alternatives on the same host, or the instruction to clear them. If either value contains other details or exceeds 300 bytes, we record only `present`. Earlier published scans retain their original headers.
 
 We record the certificates the server sends and check them separately against standard trusted roots for the host name. A bad certificate is reported as such. It never hides the key-exchange result.
 
