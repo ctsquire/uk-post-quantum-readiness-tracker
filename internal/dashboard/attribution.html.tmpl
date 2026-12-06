@@ -1,3 +1,15 @@
+{{define "websiteQualifier" -}}
+  {{$positive := eq .PQ.String "yes" -}}
+  {{if or (eq .Terminator.Kind "cdn") (and $positive (eq .Terminator.Kind "hosted-platform")) -}}
+    {{with .Terminator.Provider}} <span class="small">via {{.}}</span>{{end}}
+  {{- end -}}
+  {{if .Shared}} <span class="small">(shared platform)</span>
+  {{- else if .Operator}} <span class="small">(run by {{.Operator}})</span>
+  {{- else if and $positive (eq .Terminator.Kind "unknown")}} <span class="small">(Operator unverified)</span>
+  {{- else if and $positive (eq .Terminator.Kind "own")}} <span class="small">(Documented organisational control)</span>
+  {{- end}}
+{{- end}}
+
 {{define "attribution"}}
   {{if eq .Terminator.Kind "own"}}Documented organisational control
   {{else if eq .Terminator.Kind "unknown"}}

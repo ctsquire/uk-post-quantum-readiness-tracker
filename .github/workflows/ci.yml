@@ -54,12 +54,24 @@ jobs:
         run: |
           go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out site
           node scripts/test_freshness.cjs site
+          python3 scripts/test_unobserved_org.py site
           python3 -B -m unittest scripts.test_publication
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json
           go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
           grep -q 'No scans have run yet' empty-site/index.html
           jq -e '. == []' empty-site/data/history.json
+      - name: Check rendered level-2 chart contrast in both themes
+        run: |
+          go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"
+          python3 -m venv "$RUNNER_TEMP/chart-venv"
+          "$RUNNER_TEMP/chart-venv/bin/pip" install playwright==1.56.0 Pillow==11.3.0
+          "$RUNNER_TEMP/chart-venv/bin/python" scripts/test_chart_contrast.py "$RUNNER_TEMP/level2/index.html"
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
       - name: Exercise the publication archive with a local Git remote
         run: python3 -B -m unittest scripts.test_pages_archive
+      - name: Check organisation history layout and keyboard scrolling in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/history-browser"
+          "$RUNNER_TEMP/history-browser/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/history-browser/bin/python" scripts/test_org_history.py
