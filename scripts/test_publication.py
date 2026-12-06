@@ -31,6 +31,9 @@ class PublicationTest(TestCase):
             [not_found],
             [{}],
             [dict(EXPORT, run_id="../outside")],
+            [dict(EXPORT, run_id="2026-02-30T030000Z")],
+            [dict(EXPORT, run_id="\uff12\uff10\uff12\uff16-12-01T030000Z")],
+            [EXPORT, dict(EXPORT, run_id="2026-12-02T030000Z")],
             [EXPORT, not_found],
             [EXPORT, dict(EXPORT, finished_at="2026-12-01T03:00:02Z")],
         ]:
