@@ -145,6 +145,31 @@
       "notes": "Personal savings."
     },
     {
+      "id": "arab-bank-europe",
+      "name": "Arab Bank Europe plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 446951",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "arabbankeurope.com",
+          "role": "website",
+          "source": "https://arabbankeurope.com/private-banking/"
+        },
+        {
+          "host": "online.arabbankeurope.net",
+          "role": "login",
+          "source": "https://arabbankeurope.com/online/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal accounts are offered; fixed deposits require £100,000, but current-account entry criteria are not established: https://arabbankeurope.com/wp-content/uploads/PBFM31.0426_PB-Account-Application-Form_PLC_EN_DIGITAL_v6.pdf. The role of the older Arabi Online host remains unconfirmed."
+    },
+    {
       "id": "arbuthnot-latham",
       "name": "Arbuthnot Latham & Co., Limited",
       "register": {
@@ -158,10 +183,16 @@
           "host": "www.arbuthnotdirect.co.uk",
           "role": "website",
           "source": "https://www.arbuthnotdirect.co.uk/"
+        },
+        {
+          "host": "online.arbuthnotdirect.co.uk",
+          "role": "login",
+          "source": "https://www.arbuthnotdirect.co.uk/",
+          "note": "Existing direct deposits; the bank login link redirects here."
         }
       ],
       "mail_domains": [],
-      "notes": "Arbuthnot Direct is a trading name; personal fixed-term deposits are distributed through platform partners: https://www.arbuthnotdirect.co.uk/faqs. Its direct legacy login host needs verification."
+      "notes": "Arbuthnot Direct is a trading name; new fixed-term deposits are distributed through platform partners: https://www.arbuthnotdirect.co.uk/faqs."
     },
     {
       "id": "atom-bank",
@@ -181,6 +212,31 @@
       ],
       "mail_domains": [],
       "notes": "Personal savings accounts are managed in the app: https://www.atombank.co.uk/savings/instant-saver/."
+    },
+    {
+      "id": "bank-of-beirut-uk",
+      "name": "Bank of Beirut (UK) Ltd",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 219523",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bankofbeirut.co.uk",
+          "role": "website",
+          "source": "https://www.bankofbeirut.co.uk/"
+        },
+        {
+          "host": "onlinebanking.bankofbeirut.co.uk",
+          "role": "login",
+          "source": "https://www.bankofbeirut.co.uk/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "2025 report describes retail current and deposit accounts: https://www.bankofbeirut.co.uk/Content/uploads/AnnualReport/Annual_Report_and_Financial_Statements_2025_-_for_publishing.pdf. Current application criteria remain unconfirmed."
     },
     {
       "id": "bank-of-ceylon-uk",
@@ -1109,6 +1165,25 @@
       "mail_domains": []
     },
     {
+      "id": "ghana-international-bank",
+      "name": "Ghana International Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204471",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.ghanabank.co.uk",
+          "role": "website",
+          "source": "https://www.ghanabank.co.uk/app/uploads/2026/05/8.-Additional-Personal-Account-Terms-Savings-Account-April-2026-Edition.pdf"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings terms specify a £500 minimum; additional eligibility criteria and login host remain unconfirmed."
+    },
+    {
       "id": "goldman-sachs-international-bank",
       "name": "Goldman Sachs International Bank",
       "register": {
@@ -1153,6 +1228,31 @@
       ],
       "mail_domains": [],
       "notes": "Personal savings also distributed by Prosper: https://griffin.com/blog/griffin-partners-with-prosper and https://www.prosper.co.uk/help/en/articles/10054210-are-my-savings-protected. Stoa eligibility: https://support.stoa.money/start-here/eligibility-and-sign-up."
+    },
+    {
+      "id": "guaranty-trust-bank-uk",
+      "name": "Guaranty Trust Bank (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 466611",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.gtbankuk.com",
+          "role": "website",
+          "source": "https://www.gtbankuk.com/"
+        },
+        {
+          "host": "intbank.gtbankuk.com",
+          "role": "login",
+          "source": "https://www.gtbankuk.com/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal accounts require a £50,000 aggregate balance with exceptions: https://gtbank-uk.files.svdcdn.com/production/general/Minimum-Customer-Balance-Requirement.pdf?dm=1764683249."
     },
     {
       "id": "habib-bank-zurich",
@@ -1955,6 +2055,31 @@
       "notes": "Personal savings distributed through Raisin: https://www.raisin.com/en-gb/bank/national-bank-of-egypt/. Direct bank login needs verification."
     },
     {
+      "id": "national-bank-of-kuwait-international",
+      "name": "National Bank of Kuwait (International) Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 171532",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.nbk.com",
+          "role": "website",
+          "source": "https://www.nbk.com/london/"
+        },
+        {
+          "host": "online.nbki.com",
+          "role": "login",
+          "source": "https://online.nbki.com/TermsCondition",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Retail current account requires £100,000 and specified country links: https://nbk.com/dam/jcr%3Ac8e768ca-eec2-493c-b055-d33a71861430/Current_Account_Summary_Box.pdf. This is distinct from its private-banking offer."
+    },
+    {
       "id": "nationwide-building-society",
       "name": "Nationwide Building Society",
       "register": {
@@ -2525,6 +2650,31 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "santander-financial-services",
+      "name": "Santander Financial Services plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 146003",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.santanderinternational.co.uk",
+          "role": "website",
+          "source": "https://www.santanderinternational.co.uk/personal/products/savings/easy-saver-account/"
+        },
+        {
+          "host": "online-banking.santanderinternational.co.uk",
+          "role": "login",
+          "source": "https://www.santanderinternational.co.uk/personal/products/savings/easy-saver-account/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Island personal savings are offered through Jersey and Isle of Man branches. UK resident new customers face a £500,000 requirement: https://www.santanderinternational.co.uk/personal/products/current-account/."
     },
     {
       "id": "santander-uk",
@@ -3101,6 +3251,25 @@
       "mail_domains": []
     },
     {
+      "id": "weatherbys-bank",
+      "name": "Weatherbys Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204571",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.weatherbys.bank",
+          "role": "website",
+          "source": "https://www.weatherbys.bank/private-bank/private-banking/current-accounts/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Private current accounts are assessed on the full financial picture; the £350,000 figure is a fee-waiver threshold, not a stated eligibility minimum. Login host and exact eligibility remain unverified."
+    },
+    {
       "id": "west-bromwich-building-society",
       "name": "West Bromwich Building Society",
       "register": {
@@ -3197,6 +3366,31 @@
       ],
       "mail_domains": [],
       "notes": "Existing personal current accounts; new applications temporarily paused."
+    },
+    {
+      "id": "zenith-bank-uk",
+      "name": "Zenith Bank (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 451720",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "savings.zenith-bank.co.uk",
+          "role": "website",
+          "source": "https://savings.zenith-bank.co.uk/faqs"
+        },
+        {
+          "host": "ibank.zenith-bank.co.uk",
+          "role": "login",
+          "source": "https://www.zenith-bank.co.uk/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Deposit accounts have no online account access, according to the savings FAQ; the separate personal internet banking link is on the main bank site. Savings rates are under review: https://savings.zenith-bank.co.uk/."
     },
     {
       "id": "zopa-bank",
