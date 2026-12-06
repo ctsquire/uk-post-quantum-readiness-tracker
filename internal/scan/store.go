@@ -25,8 +25,13 @@ import (
 
 // Write stores one run. It refuses to overwrite an existing run.
 func Write(dir string, run result.Run, records []result.Record) (string, error) {
-	if len(run.RunID) < 4 || !filepath.IsLocal(run.RunID) || filepath.Base(run.RunID) != run.RunID {
-		return "", fmt.Errorf("bad run id %q", run.RunID)
+	if err := result.ValidateRunID(run.RunID); err != nil {
+		return "", err
+	}
+	for i, r := range records {
+		if r.RunID != run.RunID {
+			return "", fmt.Errorf("record %d: run ID %q differs from metadata %q", i+1, r.RunID, run.RunID)
+		}
 	}
 	sub := filepath.Join(dir, run.RunID[:4])
 	if err := os.MkdirAll(sub, 0o750); err != nil {
@@ -145,6 +150,12 @@ func readRun(metaPath string) (StoredRun, error) {
 		return sr, fmt.Errorf("schema %d not supported (want %d to %d)", sr.Run.Schema, result.MinSchemaVersion, result.SchemaVersion)
 	}
 	base := strings.TrimSuffix(metaPath, ".run.json")
+	if err := result.ValidateRunID(sr.Run.RunID); err != nil {
+		return sr, err
+	}
+	if filepath.Base(base) != sr.Run.RunID || filepath.Base(filepath.Dir(base)) != sr.Run.RunID[:4] {
+		return sr, fmt.Errorf("run ID %q differs from stored path %q", sr.Run.RunID, base)
+	}
 	f, err := os.Open(base + ".jsonl.gz") //nolint:gosec // path comes from our own glob
 	compressed := err == nil
 	if compressed {
@@ -183,6 +194,9 @@ func readRun(metaPath string) (StoredRun, error) {
 		var r result.Record
 		if err := strictUnmarshal(sc.Bytes(), &r); err != nil {
 			return sr, fmt.Errorf("line %d: %w", line, err)
+		}
+		if r.RunID != sr.Run.RunID {
+			return sr, fmt.Errorf("line %d: run ID %q differs from metadata %q", line, r.RunID, sr.Run.RunID)
 		}
 		sr.Records = append(sr.Records, r)
 	}

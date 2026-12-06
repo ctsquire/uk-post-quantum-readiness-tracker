@@ -4,6 +4,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
@@ -67,6 +68,9 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		RunID:      run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
 		Vantage: run.Vantage, Port25: run.Port25,
 		Counts: map[string][6]int{}, AtLeastCounts: map[string][5]int{},
+	}
+	if s.Port25.Error != "" {
+		s.Port25.Error = diagnostic.ForDisplay(s.Port25.Error, diagnostic.Connect)
 	}
 	shared := sharedWebHosts(list, records)
 	for _, o := range list {

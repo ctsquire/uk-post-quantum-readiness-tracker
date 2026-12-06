@@ -9,20 +9,24 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
-
-var runIDPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]*$`)
-
-func validRunID(id string) bool {
-	return runIDPattern.MatchString(id) && filepath.IsLocal(id+".json")
-}
 
 // Build publishes the dashboard into outDir, which may also contain caller-owned files.
 func Build(outDir string, runs []assess.RunSummary, opt Options) (err error) {
+	seen := make(map[string]bool, len(runs))
+	for _, run := range runs {
+		if err := result.ValidateRunID(run.RunID); err != nil {
+			return err
+		}
+		if seen[run.RunID] {
+			return fmt.Errorf("duplicate run ID %q", run.RunID)
+		}
+		seen[run.RunID] = true
+	}
 	if err := os.MkdirAll(outDir, 0o750); err != nil {
 		return err
 	}
@@ -182,10 +186,13 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 		}
 	}
 	for _, row := range rows {
-		if !validRunID(row.RunID) {
-			return nil, fmt.Errorf("invalid previous run id %q", row.RunID)
+		if err := result.ValidateRunID(row.RunID); err != nil {
+			return nil, fmt.Errorf("previous history: %w", err)
 		}
 		path := "data/runs/" + row.RunID + ".json"
+		if owned[path] {
+			return nil, fmt.Errorf("duplicate previous run ID %q", row.RunID)
+		}
 		data, err := read(path)
 		if err != nil {
 			return nil, err

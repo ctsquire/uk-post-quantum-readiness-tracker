@@ -188,6 +188,19 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 - The published site has `data/latest.json`, `data/latest.csv`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files. These exports record the raw run ID, scanner version, register revisions and the commit used for scoring and rendering. The site also publishes its build inputs in `data/build.json`. See the [release procedure](RELEASES.md) for how these inputs are selected.
 - In the run summaries, `level_counts` counts each organisation once by its reported level (0–4, then no level). `level_at_least_counts` gives the subset reported as a lower bound, indexed by minimum level (0–4). Subtract that subset at each level to get the exact-level counts shown on the dashboard. The history export uses the same fields with an `_all` suffix for the overall counts. In the CSV, `at_least` marks lower bounds and a blank `level` means no level could be measured.
 
+For a redirect, the raw HTTP record keeps the response status and the same attribution and security headers as any other response. The status establishes that the original server answered. Its headers can identify who handled that connection. The destination is never contacted. Its URL adds no evidence about the original connection, so new records omit `http.location`. Older records with that field still load. The interactive `discover` command can show a destination host from the response it just received.
+
+Connection diagnostics use the existing `error` string on DNS, network ownership, HTTP, SMTP, TLS probes and the port 25 check. Success omits the field. A failure records one of these short reasons.
+
+| Stage | Possible reasons |
+|---|---|
+| Transport | `connection timed out`, `operation cancelled`, `connection refused`, `connection reset`, `connection closed`, `could not connect` |
+| Lookup or skipped probe | `DNS lookup failed`, `network ownership record unavailable`, `no address available`, `no eligible public IP address`, `no MX records`, `port 25 is blocked where this scan ran` |
+| Web or mail conversation | `HTTP request failed`, `SMTP greeting or negotiation failed`, `server does not offer STARTTLS`, `SMTP reply line exceeds 512 bytes`, `SMTP reply exceeds 16 KiB` |
+| TLS | `TLS alert`, `server selected unsupported protocol version`, `TLS negotiation refused`, `invalid TLS record`, `TLS handshake failed` |
+
+The probe's `outcome` records whether the server accepted, explicitly refused, closed the connection, or gave no usable answer. A TCP connection refusal or reset leaves TLS support unknown. The separate `alert` field identifies a TLS alert received from the server. The derived endpoint lists DNS and probe reasons under `unknowns`. When rebuilding older runs, it describes unrecognised error text by the operation that failed. The same rule applies to the run summary's port 25 error. Certificate validation is a separate observation.
+
 The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.
 
 | `schema` | Change |

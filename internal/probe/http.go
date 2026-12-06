@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
@@ -86,9 +87,16 @@ type HTTPFetcher struct {
 	MaxBody   int64
 }
 
-// Fetch requests https://host/ from the given IP and records status,
-// redirect target and allow-listed headers. It never follows redirects.
-func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (result.HTTP, []byte) {
+// Page holds transient inputs for interactive discovery. Raw scan records
+// contain neither the response body nor the redirect destination.
+type Page struct {
+	Body         []byte
+	RedirectHost string
+}
+
+// Fetch requests https://host/ from the given IP and records status
+// and allow-listed headers. It never follows redirects.
+func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (result.HTTP, Page) {
 	tr := &http.Transport{
 		Proxy: nil, // never measure through a proxy: it would replace the server's TLS with its own
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
@@ -104,12 +112,10 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (res
 		DisableKeepAlives:   true,
 	}
 	defer tr.CloseIdleConnections()
-	client := &http.Client{
-		Transport: tr,
-		Timeout:   f.Timeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
+	if f.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, f.Timeout)
+		defer cancel()
 	}
 	u := "https://" + host
 	if port != 443 {
@@ -117,14 +123,15 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (res
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u+"/", nil)
 	if err != nil {
-		return result.HTTP{Error: err.Error()}, nil
+		return result.HTTP{Error: diagnostic.FromError(err, diagnostic.HTTP)}, Page{}
 	}
 	req.Header.Set("User-Agent", f.UserAgent)
 	req.Header.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
 	req.Header.Set("Accept-Language", "en-GB,en;q=0.8")
-	resp, err := client.Do(req)
+	// One round trip preserves the status and headers even if Location is malformed.
+	resp, err := tr.RoundTrip(req)
 	if err != nil {
-		return result.HTTP{Error: err.Error()}, nil
+		return result.HTTP{Error: diagnostic.FromError(err, diagnostic.HTTP)}, Page{}
 	}
 	defer func() { _ = resp.Body.Close() }()
 	maxBody := f.MaxBody
@@ -133,7 +140,13 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (res
 	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 
-	out := result.HTTP{Status: resp.StatusCode, Location: resp.Header.Get("Location")}
+	page := Page{Body: body}
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		if target, err := resp.Location(); err == nil && (target.Scheme == "http" || target.Scheme == "https") {
+			page.RedirectHost = target.Hostname()
+		}
+	}
+	out := result.HTTP{Status: resp.StatusCode}
 	for name, values := range resp.Header {
 		key := strings.ToLower(name)
 		if v := headerEvidence(key, strings.TrimSpace(strings.Join(values, ", "))); v != "" {
@@ -143,7 +156,7 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (res
 			out.Headers[key] = v
 		}
 	}
-	return out, body
+	return out, page
 }
 
 func truncate(s string, n int) string {

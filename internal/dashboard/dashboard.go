@@ -127,9 +127,6 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	for _, r := range runs {
-		if !validRunID(r.RunID) {
-			return fmt.Errorf("invalid run id %q", r.RunID)
-		}
 		r.BuildSource = opt.Build
 		for _, b := range bars(r) {
 			if b.Name == SectorNames["all"] {
