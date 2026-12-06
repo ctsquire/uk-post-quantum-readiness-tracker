@@ -64,6 +64,12 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/chart-test" --ignore-scripts --no-audit --no-fund playwright-core@1.65.2
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site
+      - name: Check rendered level-2 chart contrast in both themes
+        run: |
+          go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"
+          python3 -m venv "$RUNNER_TEMP/chart-venv"
+          "$RUNNER_TEMP/chart-venv/bin/pip" install playwright==1.56.0 Pillow==11.3.0
+          "$RUNNER_TEMP/chart-venv/bin/python" scripts/test_chart_contrast.py "$RUNNER_TEMP/level2/index.html"
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
       - name: Check organisation history layout and keyboard scrolling in Chrome
