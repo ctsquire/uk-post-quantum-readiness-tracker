@@ -67,7 +67,7 @@ We record the certificates the server sends and check them separately against st
 | Outcome | Meaning | Treated as |
 |---|---|---|
 | `accepted` | Handshake completed | Yes |
-| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No, except for the retired-version probes (see below) |
+| `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | Usually No. Hybrid-only and retired-version probes have exceptions below. |
 | `closed` | The server dropped the connection without explanation | Unknown for retired-version probes; for other probes, No **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
 | `error` | Couldn't connect, timed out, DNS failure, TCP reset, or another problem before encryption was established | Unknown |
 | `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
@@ -75,6 +75,8 @@ We record the certificates the server sends and check them separately against st
 Each probe that ends in `error` or `closed` is retried once after a pause.
 
 When the server refuses with a **TLS alert** (a short coded message saying why it is ending the handshake), the raw record keeps the alert's name as listed in the [IANA TLS Alerts registry](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-6), for example `protocol_version` or `handshake_failure`. The raw record only says which alert arrived. What it means is decided at assessment time.
+
+On a hybrid-only probe, `unexpected_message` means the server received a TLS message it did not expect. Whether it supports the offered key exchange is still **Unknown**, even if an ordinary connection succeeded using a classical key exchange. A successful hybrid handshake on any probe that offers it establishes **Yes**.
 
 **Retired versions (`tls10`, `tls11`) need a closer look.** Our scanner is built on Go's TLS library, which can't offer some old cipher suites (the "recipes" for encryption that client and server must agree on). It has never had the `DHE` family, Camellia or SEED, for example. A server that still accepts TLS 1.0, but only with one of those, will refuse our offer. That refusal says nothing about whether TLS 1.0 is switched off. So for these two probes a refusal counts as **No** only when it shows the version itself was refused:
 
