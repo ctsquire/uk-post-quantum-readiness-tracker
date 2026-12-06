@@ -23,6 +23,8 @@ concurrency:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
+    outputs:
+      archived_attempt: ${{ steps.prepare.outputs.attempt }}
     permissions:
       contents: write
       actions: read
@@ -81,13 +83,32 @@ jobs:
             -build-commit "$REVISION" -org-commit "$INVENTORY" -raw-commit "$RAW_REVISION"
       - uses: actions/configure-pages@v6
         if: steps.production.outputs.revision != ''
-      - uses: actions/upload-pages-artifact@v3
+      - name: Preserve the candidate before Pages can deploy it
+        id: prepare
+        if: steps.production.outputs.revision != ''
+        env:
+          TAG: ${{ steps.production.outputs.tag }}
+          REVISION: ${{ steps.production.outputs.revision }}
+          INVENTORY: ${{ steps.snapshot.outputs.inventory }}
+          RAW_REVISION: ${{ steps.snapshot.outputs.raw_revision }}
+        run: |
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            -cf "$RUNNER_TEMP/artifact.tar" -C site .
+          python3 scripts/pages_archive.py prepare "$RUNNER_TEMP/artifact.tar"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
         if: steps.production.outputs.revision != ''
         with:
-          path: site
-      - id: deployment
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+      - name: Deploy archived Pages artifact
+        id: deployment
         if: steps.production.outputs.revision != ''
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Record active release after successful deployment
         if: steps.deployment.outcome == 'success' && inputs.tag != ''
         env:
@@ -97,3 +118,19 @@ jobs:
           STATE_PARENT: ${{ steps.production.outputs.state_parent }}
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/production.sh record "$TAG" "$REVISION" "$EVIDENCE" "$STATE_PARENT"
+
+  confirm:
+    needs: publish
+    if: always() && needs.publish.outputs.archived_attempt != ''
+    permissions:
+      actions: read
+      contents: write
+      deployments: read
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record the successful Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ needs.publish.outputs.archived_attempt }}
+        run: python3 scripts/pages_archive.py confirm "$GITHUB_RUN_ID" "$ATTEMPT"

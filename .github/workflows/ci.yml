@@ -74,6 +74,8 @@ jobs:
           "$RUNNER_TEMP/chart-venv/bin/python" scripts/test_chart_contrast.py "$RUNNER_TEMP/level2/index.html"
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
+      - name: Exercise the publication archive with a local Git remote
+        run: python3 -B -m unittest scripts.test_pages_archive
       - name: Check organisation history layout and keyboard scrolling in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/history-browser"
