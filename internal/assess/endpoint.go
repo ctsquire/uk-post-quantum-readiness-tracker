@@ -114,10 +114,32 @@ func retired(p *result.Probe, baselineOK bool) (tri.State, string) {
 		"so we can't tell whether %s itself was refused", p.Name, version)
 }
 
+// hybridPQ combines the baseline and the three hybrid-only offers.
+func hybridPQ(r result.Record, base *result.Probe, baseOK bool) (tri.State, string) {
+	if baseOK && (base.KeyExchange == "X25519MLKEM768" || base.KeyExchange == "SecP256r1MLKEM768" || base.KeyExchange == "SecP384r1MLKEM1024") {
+		return tri.Yes, ""
+	}
+	pq := tri.No
+	var why string
+	for _, name := range []string{result.ProbePQOnly, result.ProbePQP256, result.ProbePQP384} {
+		p := r.ProbeByName(name)
+		if p != nil && p.Outcome == result.OutcomeRejected && p.Alert == "unexpected_message" {
+			pq = tri.Unknown
+			why = "The server reported a TLS message it did not expect (unexpected_message), so we could not tell whether it supports the offered hybrid key exchange."
+			continue
+		}
+		pq = tri.Or(pq, definite(p, baseOK))
+		if pq == tri.Yes {
+			return tri.Yes, ""
+		}
+	}
+	return pq, why
+}
+
 // ForEndpoint derives an Endpoint from one record.
 func ForEndpoint(r result.Record) Endpoint {
 	e := Endpoint{Host: r.Host, Role: r.Role, MailFor: r.MailFor}
-	var legacyWhy []string // why "still accepts TLS 1.0/1.1" is unknown, if it is
+	var reasons []string
 	if r.Role == result.RoleMail {
 		e.Terminator = ClassifyMail(r)
 	} else {
@@ -136,12 +158,8 @@ func ForEndpoint(r result.Record) Endpoint {
 		e.Reachable = tri.Unknown
 	}
 
-	e.PQ = tri.Or(definite(r.ProbeByName(result.ProbePQOnly), baseOK),
-		definite(r.ProbeByName(result.ProbePQP256), baseOK),
-		definite(r.ProbeByName(result.ProbePQP384), baseOK))
-	if baseOK && (base.KeyExchange == "X25519MLKEM768" || base.KeyExchange == "SecP256r1MLKEM768" || base.KeyExchange == "SecP384r1MLKEM1024") {
-		e.PQ = tri.Yes
-	}
+	var pqWhy string
+	e.PQ, pqWhy = hybridPQ(r, base, baseOK)
 	e.TLS13 = tri.Or(definite(r.ProbeByName(result.ProbeTLS13Classic), baseOK), e.PQ)
 	if baseOK && base.Version == "TLS 1.3" {
 		// The browser-like handshake itself agreed TLS 1.3.
@@ -160,7 +178,7 @@ func ForEndpoint(r result.Record) Endpoint {
 		t11, why11 := retired(r.ProbeByName(result.ProbeTLS11), baseOK)
 		e.Legacy = tri.Or(t10, t11)
 		if e.Legacy == tri.Unknown {
-			legacyWhy = []string{why10, why11}
+			reasons = append(reasons, why10, why11)
 		}
 		e.NoFS = definite(r.ProbeByName(result.ProbeTLS12NoFS), baseOK)
 	}
@@ -186,7 +204,10 @@ func ForEndpoint(r result.Record) Endpoint {
 	if r.Verify != nil {
 		e.CertValid = tri.FromBool(r.Verify.Valid)
 	}
-	e.Unknowns = explainUnknowns(r, legacyWhy...)
+	if e.PQ == tri.Unknown {
+		reasons = append(reasons, pqWhy)
+	}
+	e.Unknowns = explainUnknowns(r, reasons...)
 	return e
 }
 
