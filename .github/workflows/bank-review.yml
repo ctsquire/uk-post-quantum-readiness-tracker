@@ -29,7 +29,8 @@ jobs:
             "- Building societies missing from the tracker: \(.untracked_building_societies | length)",
             "- Transfer and ownership notices due for review: \([.transfer_and_ownership_watch[] | select(.review_state == "review_due")] | length)",
             "",
-            "Download the report for the firm reference numbers, evidence and links."
+            "Download the report for the firm reference numbers, evidence and links.",
+            "Review the unresolved product, eligibility and host evidence in [bank-source-gaps.md](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md); the PRA list cannot detect those changes."
           ' bank-review.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:

@@ -1406,10 +1406,16 @@
           "host": "hblbankuk.com",
           "role": "website",
           "source": "https://hblbankuk.com/personal/"
+        },
+        {
+          "host": "digitalbanking.hbluk.com",
+          "role": "login",
+          "source": "https://hblbankuk.com/new-feature/",
+          "note": "New digital banking platform, linked from the bank's login page."
         }
       ],
       "mail_domains": [],
-      "notes": "The bank documents a new online platform but its final login host needs verification: https://hblbankuk.com/new-feature/."
+      "notes": "Personal current and savings accounts use the bank's digital banking service: https://hblbankuk.com/personal/."
     },
     {
       "id": "hinckley-rugby-building-society",
@@ -2054,6 +2060,12 @@
           "source": "https://www.nbeuk.com/"
         },
         {
+          "host": "nbeuk.online",
+          "role": "login",
+          "source": "https://www.nbeuk.com/personal-online-banking/",
+          "note": "Direct personal online banking; Raisin deposits are managed through Raisin."
+        },
+        {
           "host": "www.raisin.com",
           "role": "login",
           "source": "https://www.raisin.com/en-gb/login/",
@@ -2064,7 +2076,7 @@
         }
       ],
       "mail_domains": [],
-      "notes": "Personal savings distributed through Raisin: https://www.raisin.com/en-gb/bank/national-bank-of-egypt/. Direct bank login needs verification."
+      "notes": "Personal savings distributed through Raisin: https://www.raisin.com/en-gb/bank/national-bank-of-egypt/. The bank reports using deposit platforms for UK retail deposits: https://find-and-update.company-information.service.gov.uk/company/02743734/filing-history/MzU0MDExNTA0NGFkaXF6a2N4/document."
     },
     {
       "id": "national-bank-of-kuwait-international",
