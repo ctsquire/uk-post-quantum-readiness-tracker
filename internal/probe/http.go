@@ -6,6 +6,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -13,20 +14,68 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
-// headerAllowList is the only response headers we keep. They identify who
-// terminates TLS (CDNs and load balancers stamp their own headers) or are
-// directly security-relevant. We deliberately do not store cookies or
-// headers that reveal software versions.
-var headerAllowList = []string{
-	"Server", "Via", "X-Cache", "X-Served-By", "X-Timer", "X-CDN",
-	"CF-Ray", "CF-Cache-Status",
-	"X-Amz-Cf-Id", "X-Amz-Cf-Pop",
-	"X-Azure-Ref", "X-MSEdge-Ref",
-	"Akamai-GRN", "X-Akamai-Transformed", "X-Akamai-Request-ID",
-	"X-Iinfo",
-	"X-Fastly-Request-ID",
-	"X-Vercel-Id", "X-NF-Request-ID",
-	"Strict-Transport-Security", "Alt-Svc",
+// Keep ordinary security settings when the entire value is safe to publish.
+// Extensions and alternative hostnames can contain arbitrary product strings.
+const (
+	hstsDirective = `(?:max-age\s*=\s*[0-9]+|includeSubDomains|preload)`
+	altService    = `(?:h2|h3(?:-[0-9]+)?)\s*=\s*":[0-9]+"(?:\s*;\s*(?:ma\s*=\s*[0-9]+|persist\s*=\s*1))*`
+)
+
+var (
+	hstsSetting = regexp.MustCompile(`(?i)^` + hstsDirective + `(?:\s*;\s*` + hstsDirective + `)*\s*;?$`)
+	altSetting  = regexp.MustCompile(`^(?:clear|` + altService + `(?:\s*,\s*` + altService + `)*)$`)
+)
+
+// headerEvidence returns the part of a header used by assess, or a bounded
+// security setting. No free-form server, proxy or request ID is retained.
+func headerEvidence(name, value string) string {
+	if value == "" {
+		return ""
+	}
+	switch name {
+	case "cf-ray", "x-amz-cf-id", "x-azure-ref", "akamai-grn", "x-akamai-transformed",
+		"x-akamai-request-id", "x-fastly-request-id", "x-timer", "x-iinfo", "x-vercel-id", "x-nf-request-id":
+		return "present"
+	case "server":
+		product := strings.ToLower(value)
+		if i := strings.IndexAny(product, "/ \t,"); i >= 0 {
+			product = product[:i]
+		}
+		switch {
+		case product == "cloudflare", product == "netlify":
+			return product
+		case strings.HasPrefix(product, "akamai"):
+			return "akamai"
+		case strings.HasPrefix(product, "awselb"):
+			return "awselb"
+		}
+	case "via":
+		via := strings.ToLower(value)
+		if strings.Contains(via, "cloudfront") {
+			return "cloudfront"
+		}
+		if strings.Contains(via, "google") {
+			return "google"
+		}
+	case "x-served-by":
+		if strings.Contains(strings.ToLower(value), "cache-") {
+			return "cache-"
+		}
+	case "x-cdn":
+		cdn := strings.ToLower(value)
+		for _, token := range []string{"imperva", "incapsula"} {
+			if strings.Contains(cdn, token) {
+				return token
+			}
+		}
+	case "strict-transport-security", "alt-svc":
+		if len(value) <= 300 && ((name == "strict-transport-security" && hstsSetting.MatchString(value)) ||
+			(name == "alt-svc" && altSetting.MatchString(value))) {
+			return value
+		}
+		return "present"
+	}
+	return ""
 }
 
 // HTTPFetcher makes one plain GET of "/" per endpoint.
@@ -85,12 +134,13 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, host, ip string, port int) (res
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 
 	out := result.HTTP{Status: resp.StatusCode, Location: resp.Header.Get("Location")}
-	for _, h := range headerAllowList {
-		if v := resp.Header.Values(h); len(v) > 0 {
+	for name, values := range resp.Header {
+		key := strings.ToLower(name)
+		if v := headerEvidence(key, strings.TrimSpace(strings.Join(values, ", "))); v != "" {
 			if out.Headers == nil {
 				out.Headers = map[string]string{}
 			}
-			out.Headers[strings.ToLower(h)] = truncate(strings.Join(v, ", "), 300)
+			out.Headers[key] = v
 		}
 	}
 	return out, body

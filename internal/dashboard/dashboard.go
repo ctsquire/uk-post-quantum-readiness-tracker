@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -100,8 +101,7 @@ type orgPage struct {
 	Scans []orgScan
 }
 
-// Build writes index.html and JSON data files into outDir.
-func Build(outDir string, runs []assess.RunSummary, opt Options) error {
+func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
@@ -127,6 +127,9 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	for _, r := range runs {
+		if !validRunID(r.RunID) {
+			return fmt.Errorf("invalid run id %q", r.RunID)
+		}
 		r.BuildSource = opt.Build
 		for _, b := range bars(r) {
 			if b.Name == SectorNames["all"] {
@@ -297,31 +300,6 @@ var funcs = template.FuncMap{
 		return fmt.Sprintf("%.0f", 100*float64(n)/float64(total))
 	},
 	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQPlatform + e.PQOwn + e.PQUnknownWho },
-	// sitePlatform says when the main website is not the organisation's
-	// own: "shared platform" only if it really is shared between listed
-	// organisations, otherwise who the list says runs it.
-	"sitePlatform": func(o assess.Org) string {
-		for _, e := range o.Endpoints {
-			if e.Role != "website" {
-				continue
-			}
-			switch {
-			case e.Shared:
-				return "shared platform"
-			case e.Operator != "":
-				return "run by " + e.Operator
-			}
-		}
-		return ""
-	},
-	"siteCDN": func(o assess.Org) string {
-		for _, e := range o.Endpoints {
-			if e.Role == "website" && e.Terminator.Kind == assess.KindCDN {
-				return e.Terminator.Provider
-			}
-		}
-		return ""
-	},
 }
 
 // IDs come from the validated organisation list; reject unsafe paths even when
@@ -352,6 +330,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 		return err
 	}
 	for id, p := range pages {
+		slices.Reverse(p.Scans)
 		var b bytes.Buffer
 		if err := t.Execute(&b, p); err != nil {
 			return err
