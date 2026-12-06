@@ -1,0 +1,43 @@
+name: Rehearse protected writers
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearsal-112-writers
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - role: raw
+            environment: raw-history-writer
+          - role: state
+            environment: production-state-writer
+    environment: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Mint the environment's writer token
+        id: writer
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WRITER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WRITER_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Check writes on disposable refs
+        env:
+          GH_TOKEN: ${{ steps.writer.outputs.token }}
+          APP_SLUG: ${{ steps.writer.outputs.app-slug }}
+          INSTALLATION_ID: ${{ steps.writer.outputs.installation-id }}
+          ROLE: ${{ matrix.role }}
+        run: bash .github/scripts/rehearse-writer.sh

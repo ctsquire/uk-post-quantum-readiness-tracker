@@ -40,8 +40,10 @@ Subsequent selections of a verified tag use its stored run and attempt.
 
 Apply these settings as a separately authorised maintainer operation, after
 the resolver and [scoped jobs (#86)](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/86)
-are integrated. Track live verification in [rollout issue #112](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/112). Rehearse with synthetic observations and disposable refs
-in a staging repository first.
+are integrated. Track live verification in [rollout issue #112](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/112).
+Use synthetic observations and disposable refs. The writer identity checks
+below can run in the current repository. Use an isolated deployment target
+for a staged Pages deploy or rollback.
 
 1. Capture the current `main`, `scan-results` and `production-state` tips,
    `release` contents, released tag object, peeled source commit, matching
@@ -106,6 +108,26 @@ GitHub describes [rules and bypass actors](https://docs.github.com/en/repositori
 and [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases).
 The rules control who can advance each branch. The trusted writer checks
 the exact staged tree for append-only history and pushes without force.
+
+### Check writer identities in the current repository
+
+Seed two branches, `rehearsal-112-raw` and `rehearsal-112-state`, and the
+tag `rehearsal-112-version` with disposable synthetic history. The tag name
+keeps the release workflow's `v*` trigger out of the rehearsal. Apply the
+rules from steps 3 and 4 to these exact names. On each branch, grant the
+corresponding App bypass only on the creation and update ruleset. Give the
+tag update and deletion rules and the branch integrity rules no bypass actors.
+
+With the two writer environments configured, dispatch **Rehearse protected
+writers** on `main`. Each job mints its own App token. The jobs run in sequence,
+push a child commit to their own test branch, and require GitHub to reject a
+fast-forward on the other branch, rewrites and deletions on both branches,
+and movement or deletion of the test tag. A successful job records the App
+slug, installation ID, destination and commit in its summary. Compare them
+with the expected installations and the rule insights before enabling
+writer-only production updates. The workflow only writes to the three
+disposable refs. Production migration and scheduled refresh have separate
+evidence in step 7.
 
 ## Publish, refresh and roll back
 
