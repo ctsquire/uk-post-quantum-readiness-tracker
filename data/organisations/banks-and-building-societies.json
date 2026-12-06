@@ -114,6 +114,31 @@
       "notes": "Personal savings accounts are managed in the app: https://www.atombank.co.uk/savings/instant-saver/."
     },
     {
+      "id": "bank-of-china-uk",
+      "name": "Bank of China (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 467410",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bankofchina.com",
+          "role": "website",
+          "source": "https://www.bankofchina.com/uk/custserv/cs1/201110/t20111003_1578063.html"
+        },
+        {
+          "host": "ea.ebs.bankofchina.com",
+          "role": "login",
+          "source": "https://www.bankofchina.com/uk/custserv/cs1/201110/t20111003_1578063.html",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank says Bank of China Limited hosts its internet banking: https://www.bankofchina.com/uk/custserv/cs1/201110/t20111003_1578063.html."
+    },
+    {
       "id": "bank-of-ireland-uk",
       "name": "Bank of Ireland (UK) plc",
       "register": {
@@ -2050,6 +2075,31 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "union-bank-of-india-uk",
+      "name": "Union Bank of India (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 601551",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.unionbankofindiauk.co.uk",
+          "role": "website",
+          "source": "https://www.unionbankofindiauk.co.uk/"
+        },
+        {
+          "host": "www.unionpremierbond.unionbankofindiauk.co.uk",
+          "role": "login",
+          "source": "https://www.unionbankofindiauk.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The linked login is for the Union Premier Bond."
     },
     {
       "id": "united-trust-bank",
