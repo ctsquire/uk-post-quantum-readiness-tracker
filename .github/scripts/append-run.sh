@@ -42,6 +42,6 @@ if ! git diff --cached --quiet; then
   git -c user.name=pqtracker-bot \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit -m "Append $run ($TAG, ${REVISION:0:7})"
-  git -c 'credential.helper=!gh auth git-credential' push origin "HEAD:$ref"
+  git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:$ref"
 fi
 echo "raw_revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
