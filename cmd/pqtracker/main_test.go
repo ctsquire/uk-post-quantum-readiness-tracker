@@ -32,6 +32,18 @@ func TestValidateAndBuildOnRepositoryData(t *testing.T) {
 	}
 }
 
+func TestValidateRun(t *testing.T) {
+	meta := filepath.Join("testdata", "raw", "2026", "2026-12-01T030000Z.run.json")
+	if err := run(t.Context(), []string{"validate-run", meta}, &bytes.Buffer{}, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"validate-run"}, {"validate-run", meta, meta}, {"validate-run", "absent.run.json"}} {
+		if err := run(t.Context(), args, &bytes.Buffer{}, &bytes.Buffer{}); err == nil {
+			t.Errorf("accepted %q", args)
+		}
+	}
+}
+
 func TestUnknownCommand(t *testing.T) {
 	if err := run(context.Background(), []string{"nope"}, &bytes.Buffer{}, &bytes.Buffer{}); err == nil {
 		t.Fatal("want error")

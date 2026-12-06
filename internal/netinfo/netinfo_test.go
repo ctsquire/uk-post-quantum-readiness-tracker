@@ -41,11 +41,11 @@ func (f fakeResolver) LookupMX(_ context.Context, n string) ([]*net.MX, error) {
 
 func TestResolvePrefersIPv4AndRecordsCNAME(t *testing.T) {
 	r := fakeResolver{
-		hosts: map[string][]string{"www.x.test": {"2001:db8::1", "192.0.2.7"}},
+		hosts: map[string][]string{"www.x.test": {"2606:4700::1", "::ffff:8.8.8.7"}},
 		cname: map[string]string{"www.x.test": "x.cdn.cloudflare.net."},
 	}
 	d := Resolve(context.Background(), r, "www.x.test")
-	if d.Probed != "192.0.2.7" || d.CNAME != "x.cdn.cloudflare.net" || len(d.Addresses) != 2 {
+	if d.Probed != "8.8.8.7" || d.CNAME != "x.cdn.cloudflare.net" || len(d.Addresses) != 2 {
 		t.Fatalf("%+v", d)
 	}
 	d = Resolve(context.Background(), r, "missing.test")
@@ -100,5 +100,22 @@ func TestLookupMXOrdersAndDeduplicates(t *testing.T) {
 	}
 	if len(got) != 2 || got[0] != "a.mx.test" || got[1] != "b.mx.test" {
 		t.Fatalf("%v", got)
+	}
+}
+
+func TestResolveIneligibleAnswers(t *testing.T) {
+	for _, raw := range []string{
+		"", "invalid", "::", "0.0.0.0", "0.1.2.3", "127.0.0.1", "::1",
+		"10.2.3.4", "172.31.255.255", "192.168.1.1", "fc00::3",
+		"100.127.255.255", "169.254.1.1", "fe80::1", "224.1.2.3", "ff02::1",
+		"192.0.0.8", "192.0.2.1", "198.51.100.7", "203.0.113.9", "198.19.0.1",
+		"240.0.0.1", "255.255.255.255", "::ffff:127.0.0.1", "::ffff:c0a8:101",
+		"2001:db8::1", "3fff::1", "64:ff9b::a00:1", "2002:7f00:1::1",
+		"2606:4700::1%eth0", "::ffff:8.8.8.8%eth0",
+	} {
+		r := fakeResolver{hosts: map[string][]string{"x.test": {raw}}}
+		if d := Resolve(context.Background(), r, "x.test"); d.Probed != "" || d.Error == "" {
+			t.Errorf("answer %q: %+v", raw, d)
+		}
 	}
 }
