@@ -3,10 +3,14 @@ package assess
 import (
 	"context"
 	"crypto/tls"
+	"encoding/binary"
 	"encoding/json"
+	"io"
 	"net"
+	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -60,8 +64,9 @@ func TestRetiredVersionRefusals(t *testing.T) {
 			result.Probe{Outcome: rej, Error: "remote error: tls: protocol version not supported"}, pv, tri.Unknown,
 			"no alert name was recorded"},
 		{"accepting TLS 1.1 is yes, whatever TLS 1.0 said", hf, result.Probe{Outcome: acc, Version: "TLS 1.1"}, tri.Yes, ""},
-		{"hang-up after a working baseline is still no (unchanged rule)",
-			result.Probe{Outcome: cls}, result.Probe{Outcome: cls}, tri.No, ""},
+		{"hang-up after a working baseline is unknown",
+			result.Probe{Outcome: cls}, result.Probe{Outcome: cls}, tri.Unknown, "tls10: connection closed without an explanation"},
+		{"accepted version wins over a hang-up", result.Probe{Outcome: cls}, result.Probe{Outcome: acc}, tri.Yes, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -76,6 +81,83 @@ func TestRetiredVersionRefusals(t *testing.T) {
 				t.Errorf("no retired-version reason expected, got %v", e.Unknowns)
 			}
 		})
+	}
+}
+
+// A real TCP server reads each ClientHello and closes without replying. This
+// simulates a hang-up; it does not claim why a production server closed.
+func TestRetiredHangupAgainstLocalServer(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	var handlers sync.WaitGroup
+	go func() {
+		defer close(done)
+		defer handlers.Wait()
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			handlers.Add(1)
+			go func() {
+				defer handlers.Done()
+				_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+				var header [5]byte
+				if _, err := io.ReadFull(c, header[:]); err == nil {
+					_, _ = io.CopyN(io.Discard, c, int64(binary.BigEndian.Uint16(header[3:])))
+				}
+				// Send FIN, then drain any remaining client bytes before closing;
+				// closing a socket with unread data can produce a TCP reset.
+				_ = c.(*net.TCPConn).CloseWrite()
+				_, _ = io.Copy(io.Discard, c)
+				_ = c.Close()
+			}()
+		}
+	}()
+	t.Cleanup(func() { _ = ln.Close(); <-done })
+	ip, portText, err := net.SplitHostPort(ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	port, err := strconv.Atoi(portText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var specs []probe.Spec
+	for _, s := range probe.WebSpecs() {
+		if s.Name == result.ProbeTLS10 || s.Name == result.ProbeTLS11 {
+			specs = append(specs, s)
+		}
+	}
+	if len(specs) != 2 {
+		t.Fatalf("got %d retired specs, want 2", len(specs))
+	}
+	p := &probe.Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second, Sleep: func(ctx context.Context, _ time.Duration) error { return ctx.Err() }}
+	out := p.Run(context.Background(), probe.Target{Host: "www.org.test", IP: ip, Port: port}, specs, nil)
+	for _, got := range out.Probes {
+		// Windows can report a TCP reset or timeout even when the server sends
+		// FIN. Both are errors and must remain unknown. Linux CI requires EOF.
+		if runtime.GOOS == "windows" && got.Outcome == result.OutcomeError &&
+			(strings.Contains(got.Error, "forcibly closed") || strings.Contains(got.Error, "deadline exceeded")) {
+			for _, baselineOK := range []bool{false, true} {
+				if state, _ := retired(&got, baselineOK); state != tri.Unknown {
+					t.Errorf("%s reset with baseline=%v: got %s, want unknown", got.Name, baselineOK, state)
+				}
+			}
+			continue
+		}
+		if got.Outcome != result.OutcomeClosed {
+			t.Fatalf("%s: got %s (%s), want closed", got.Name, got.Outcome, got.Error)
+		}
+		for _, baselineOK := range []bool{false, true} {
+			state, reason := retired(&got, baselineOK)
+			if state != tri.Unknown || !strings.Contains(reason, "connection closed without an explanation") {
+				t.Errorf("%s baseline=%v: got %s, %q", got.Name, baselineOK, state, reason)
+			}
+		}
 	}
 }
 
@@ -96,6 +178,17 @@ func TestHandshakeFailureWithholdsLevelInsteadOfPassing(t *testing.T) {
 	}
 	if amb.Coverage.AnyLegacyTLS != tri.Unknown {
 		t.Fatalf("any retired TLS = %s, want unknown", amb.Coverage.AnyLegacyTLS)
+	}
+}
+
+func TestHangupWithholdsLevelInsteadOfPassing(t *testing.T) {
+	pv := result.Probe{Outcome: rej, Alert: "protocol_version"}
+	closed := result.Probe{Outcome: cls}
+	login := legacyRec(pv, pv)
+	login.Host, login.Role = "login.org.test", result.RoleLogin
+	got := ForOrg(org(false), []result.Record{legacyRec(closed, pv), login})
+	if got.Level != nil || got.Coverage.AnyLegacyTLS != tri.Unknown {
+		t.Fatalf("hang-up should withhold level 1 and leave retired TLS unknown: %+v", got)
 	}
 }
 

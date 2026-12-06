@@ -64,7 +64,7 @@ We record the certificates the server sends and check them separately against st
 |---|---|---|
 | `accepted` | Handshake completed | Yes |
 | `rejected` | The server explicitly refused (a TLS alert), or answered with terms we didn't offer | No, except for the retired-version probes (see below) |
-| `closed` | The server dropped the connection without explanation | No, **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
+| `closed` | The server dropped the connection without explanation | Unknown for retired-version probes; for other probes, No **only if** the `baseline` handshake to the same address worked in the same run. Otherwise Unknown |
 | `error` | Couldn't connect, timed out, DNS failure, TCP reset, or another problem before encryption was established | Unknown |
 | `skipped` | Not attempted (for example, port 25 blocked where the scan ran) | Unknown |
 
@@ -81,7 +81,7 @@ When the server refuses with a **TLS alert** (a short coded message saying why i
 | sent any other alert, such as `handshake_failure` ("we have nothing in common", which may only mean our cipher suites) | Unknown, with the reason shown |
 | refused in a run made before alert names were recorded (raw format version 1) | Unknown, with the reason shown |
 
-Hang-ups (`closed`) on these probes are still read as in the table above. Other probes are unaffected: for them, a refusal of what we offered is exactly the answer we're after.
+A hang-up (`closed`) on either retired-version probe is **Unknown**, even when the baseline worked: it does not tell us whether the server rejected the version or some other part of our offer. A successful TLS 1.2 handshake, or the time taken to close, cannot establish which was the reason. This can withhold level 1 for servers that really have disabled the old versions. Other probes are unaffected: for them, a refusal of what we offered is exactly the answer we're after.
 
 ## 4. Who handles the connection
 
