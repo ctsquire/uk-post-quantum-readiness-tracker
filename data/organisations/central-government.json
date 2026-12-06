@@ -374,6 +374,11 @@
           "operator": "Government Digital Service",
           "operator_source": "https://www.gov.uk/help/about-govuk",
           "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "api.ratings.food.gov.uk",
+          "role": "api",
+          "source": "https://ratings.food.gov.uk/open-data"
         }
       ],
       "mail_domains": [
