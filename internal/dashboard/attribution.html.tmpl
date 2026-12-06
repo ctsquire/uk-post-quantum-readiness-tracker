@@ -1,3 +1,15 @@
+{{define "websiteQualifier" -}}
+  {{$positive := eq .PQ.String "yes" -}}
+  {{if or (eq .Terminator.Kind "cdn") (and $positive (eq .Terminator.Kind "hosted-platform")) -}}
+    {{with .Terminator.Provider}} <span class="small">via {{.}}</span>{{end}}
+  {{- end -}}
+  {{if .Shared}} <span class="small">(shared platform)</span>
+  {{- else if .Operator}} <span class="small">(run by {{.Operator}})</span>
+  {{- else if and $positive (eq .Terminator.Kind "unknown")}} <span class="small">(Operator unverified)</span>
+  {{- else if and $positive (eq .Terminator.Kind "own")}} <span class="small">(Documented organisational control)</span>
+  {{- end}}
+{{- end}}
+
 {{define "attribution"}}
   {{if eq .Terminator.Kind "own"}}Documented organisational control
   {{else if eq .Terminator.Kind "unknown"}}
@@ -10,3 +22,5 @@
   {{with .Terminator.Source}}<div class="small"><a href="{{.}}">Source for organisational control</a></div>{{end}}
   {{with .OperatorSource}}<div class="small"><a href="{{.}}">Source for third-party operator</a></div>{{end}}
 {{end}}
+
+{{define "loginCoverage"}}{{if lt .MeasuredLogins .ListedLogins}}<div class="small">Listed logins measured: {{.MeasuredLogins}} of {{.ListedLogins}}</div>{{end}}{{end}}

@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
@@ -34,7 +35,7 @@ var attributionTmpl string
 var orgTmpl string
 
 //go:embed quantum.html
-var quantumTmpl string
+var quantumPage []byte
 
 //go:embed freshness.js
 var freshnessScript []byte
@@ -107,8 +108,7 @@ type orgPage struct {
 	Scans        []orgScan
 }
 
-// Build writes the dashboard, sitemap and data exports into outDir.
-func Build(outDir string, runs []assess.RunSummary, opt Options) error {
+func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
@@ -169,11 +169,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 	const quantumPath = "quantum.html"
 	quantumURL := siteURL + quantumPath
-	quantum, err := template.New("quantum").Parse(quantumTmpl)
-	if err != nil {
-		return err
-	}
-	if err := writeHTML(filepath.Join(outDir, quantumPath), quantum, quantumURL); err != nil {
+	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
 	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
@@ -318,31 +314,6 @@ var funcs = template.FuncMap{
 		return fmt.Sprintf("%.0f", 100*float64(n)/float64(total))
 	},
 	"webPQ": func(e assess.EdgeStats) int { return e.PQViaCDN + e.PQPlatform + e.PQOwn + e.PQUnknownWho },
-	// sitePlatform says when the main website is not the organisation's
-	// own: "shared platform" only if it really is shared between listed
-	// organisations, otherwise who the list says runs it.
-	"sitePlatform": func(o assess.Org) string {
-		for _, e := range o.Endpoints {
-			if e.Role != "website" {
-				continue
-			}
-			switch {
-			case e.Shared:
-				return "shared platform"
-			case e.Operator != "":
-				return "run by " + e.Operator
-			}
-		}
-		return ""
-	},
-	"siteCDN": func(o assess.Org) string {
-		for _, e := range o.Endpoints {
-			if e.Role == "website" && e.Terminator.Kind == assess.KindCDN {
-				return e.Terminator.Provider
-			}
-		}
-		return ""
-	},
 }
 
 // IDs come from the validated organisation list; reject unsafe paths even when
@@ -375,6 +346,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) ([]sitemapURL, error
 	urls := make([]sitemapURL, 0, len(pages))
 	for _, id := range slices.Sorted(maps.Keys(pages)) {
 		p := pages[id]
+		slices.Reverse(p.Scans)
 		if err := writeHTML(filepath.Join(outDir, "org", id+".html"), t, p); err != nil {
 			return nil, err
 		}
@@ -399,6 +371,18 @@ func writeSitemap(path string, urls []sitemapURL) error {
 	return os.WriteFile(path, []byte(xml.Header+string(data)+"\n"), 0o644) //nolint:gosec // public sitemap
 }
 
+// csvText keeps a spreadsheet from treating a formula-like prefix as an
+// instruction. Inspect past leading whitespace, but keep it in the value.
+func csvText(value string) string {
+	start := strings.TrimLeftFunc(value, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || r == '\uFEFF'
+	})
+	if start != "" && strings.IndexByte("=+-@", start[0]) >= 0 {
+		return "'" + value
+	}
+	return value
+}
+
 func writeCSV(path string, s assess.RunSummary) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
@@ -411,10 +395,10 @@ func writeCSV(path string, s assess.RunSummary) error {
 		if o.Level != nil {
 			level = strconv.Itoa(*o.Level)
 		}
-		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
+		rows = append(rows, []string{csvText(s.RunID), csvText(s.Date), csvText(o.ID), csvText(o.Name), csvText(o.Sector), level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), csvText(strings.Join(c.CertKeys, "; ")), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
 			strconv.FormatBool(c.HasWebsite), strconv.FormatBool(c.WebsiteConclusive), strconv.FormatBool(c.LoginConclusive), strconv.FormatBool(c.APIConclusive), strconv.FormatBool(c.MailConclusive)})
 		rows[len(rows)-1] = append(rows[len(rows)-1],
-			s.ScannerVersion, s.ScanOrgListCommit, s.Release, s.BuildCommit, s.OrgListCommit, s.RawCommit)
+			csvText(s.ScannerVersion), csvText(s.ScanOrgListCommit), csvText(s.Release), csvText(s.BuildCommit), csvText(s.OrgListCommit), csvText(s.RawCommit))
 	}
 	if err := w.WriteAll(rows); err != nil {
 		return err

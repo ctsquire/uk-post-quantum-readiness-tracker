@@ -45,3 +45,4 @@ python3 scripts/check_publication.py https://ctsquire.github.io/uk-post-quantum-
 ## Successor rehearsal
 
 Have a second maintainer follow the rebuild steps against a saved run or the checked-in fixture at `cmd/pqtracker/testdata/raw`. Verify the run metadata, the stale notice without a rebuild, and the incident and recovery sequence using a test destination. Record the source revision, run ID and timestamp, the observed alerts, and any access gaps. The repository tests cover fixture behavior. Scheduler ownership, delivery to the chosen destination and a second maintainer's rehearsal are operational checks.
+For a past result, follow the [publication archive lookup and recovery procedure](publication-archive.md).

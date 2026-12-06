@@ -2,6 +2,7 @@
 // readiness tracker.
 //
 //	pqtracker validate   check the organisation list
+//	pqtracker validate-run <path.run.json>   read back one raw run before append
 //	pqtracker scan       probe every endpoint and store raw results
 //	pqtracker build      assess all stored runs and build the website
 //	pqtracker port25     check whether outbound port 25 works here
@@ -20,11 +21,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/bankreview"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/dashboard"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/netinfo"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
@@ -51,13 +54,18 @@ func main() {
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: pqtracker <validate|scan|build|port25|discover|import> [flags]")
+		return errors.New("usage: pqtracker <validate|validate-run|scan|build|port25|discover|import> [flags]")
 	}
 	switch args[0] {
 	case "import":
 		return cmdImport(ctx, args[1:], stdout)
 	case "validate":
 		return cmdValidate(args[1:], stdout)
+	case "validate-run":
+		if len(args) != 2 {
+			return errors.New("usage: pqtracker validate-run <path.run.json>")
+		}
+		return scan.ValidateRun(args[1])
 	case "scan":
 		return cmdScan(ctx, args[1:], stdout, stderr)
 	case "build":
@@ -216,23 +224,27 @@ func cmdDiscover(ctx context.Context, args []string, stdout io.Writer) error {
 	if *host == "" {
 		return errors.New("-host is required")
 	}
-	addrs, err := net.DefaultResolver.LookupHost(ctx, *host)
-	if err != nil || len(addrs) == 0 {
-		return fmt.Errorf("resolve %s: %w", *host, err)
+	dns := netinfo.Resolve(ctx, net.DefaultResolver, *host)
+	if dns.Probed == "" {
+		return fmt.Errorf("resolve %s: %s", *host, dns.Error)
 	}
 	f := &probe.HTTPFetcher{Dialer: &net.Dialer{}, Timeout: 15 * time.Second,
 		UserAgent: fmt.Sprintf(userAgent, version), MaxBody: 2 << 20}
-	h, body := f.Fetch(ctx, *host, addrs[0], 443)
+	h, page := f.Fetch(ctx, *host, dns.Probed, 443)
 	if h.Error != "" {
 		return errors.New(h.Error)
 	}
 	if h.Status >= 300 && h.Status < 400 {
-		_, err := fmt.Fprintf(stdout, "%s redirects to %s; run discover on that host instead\n", *host, h.Location)
+		if page.RedirectHost == "" || strings.EqualFold(page.RedirectHost, *host) {
+			_, err := fmt.Fprintf(stdout, "%s returned HTTP %d without a different HTTP destination host\n", *host, h.Status)
+			return err
+		}
+		_, err := fmt.Fprintf(stdout, "%s redirects to %s; run discover on that host instead\n", *host, page.RedirectHost)
 		return err
 	}
 	enc := json.NewEncoder(stdout)
 	enc.SetIndent("", "  ")
-	return enc.Encode(probe.FindCandidates(body, "https://"+*host+"/"))
+	return enc.Encode(probe.FindCandidates(page.Body, "https://"+*host+"/"))
 }
 
 func envOr(k, def string) string {

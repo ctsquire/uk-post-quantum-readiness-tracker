@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -50,8 +51,8 @@ func TestBuildSearchMetadata(t *testing.T) {
 		{
 			name: "with history",
 			runs: []assess.RunSummary{
-				{RunID: "older", Orgs: []assess.Org{previous, example}},
-				{RunID: "newer", Orgs: []assess.Org{example}},
+				{RunID: "2026-01-01T030000Z", Orgs: []assess.Org{previous, example}},
+				{RunID: "2026-01-02T030000Z", Orgs: []assess.Org{example}},
 			},
 			urls: []string{base, base + "quantum.html", base + "org/example.html", base + "org/previous.html"},
 		},
@@ -161,11 +162,51 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 	}
 }
 
+func TestOrganisationDisclosures(t *testing.T) {
+	two, zero := 2, 0
+	run := assess.RunSummary{RunID: "2026-12-06T133651Z"}
+	cases := []struct {
+		id, name string
+		level    *int
+		atLeast  bool
+		want     string
+	}{
+		{"allica", "Allica Bank Limited", &two, false, "level 2"},
+		{"atom", "Atom Bank PLC", &two, false, "level 2"},
+		{"minimum", "Minimum", &two, true, "at least level 2"},
+		{"zero", "Zero", &zero, false, "level 0"},
+		{"unknown", "Unknown", nil, false, "no level"},
+	}
+	for _, tc := range cases {
+		run.Orgs = append(run.Orgs, assess.Org{ID: tc.id, Name: tc.name, Level: tc.level, AtLeast: tc.atLeast})
+	}
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	index, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(index)
+	for _, tc := range cases {
+		for _, want := range []string{
+			`<th scope="row"><strong><a href="org/` + tc.id + `.html">` + tc.name + `</a>`,
+			`<details><summary>Why ` + tc.name + ` has ` + tc.want + `, and each address checked</summary>`,
+			`<table aria-label="Addresses checked for ` + tc.name + ` in run ` + run.RunID + `">`,
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("index missing %q", want)
+			}
+		}
+	}
+}
+
 func TestHistoryPagesAndCSV(t *testing.T) {
-	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
-	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
+	o := assess.Org{ID: "example", Name: `  <script>bad</script>, "Trust"`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
+	a := assess.RunSummary{RunID: "2026-01-01T000000Z", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
 	b := a
-	b.RunID = "second"
+	b.RunID = "2026-01-02T000000Z"
 	b.Date = "2026-01-02"
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{a, b}, Options{}); err != nil {
@@ -175,7 +216,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "first", "second", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
+	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "2026-01-01T000000Z", "2026-01-02T000000Z", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("organisation page missing %q", want)
 		}
@@ -187,7 +228,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "width: 100%"} {
+	for _, want := range []string{"org/example.html", "data/latest.csv", "2026-01-01T000000Z", "2026-01-02T000000Z", "No level", "width: 100%"} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index missing %q", want)
 		}
@@ -201,7 +242,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2 || rows[1][0] != "second" || rows[1][3] != o.Name {
+	if len(rows) != 2 || rows[1][0] != "2026-01-02T000000Z" || rows[1][3] != o.Name {
 		t.Fatalf("unexpected CSV: %#v", rows)
 	}
 	if len(rows[0]) != len(rows[1]) || !strings.Contains(strings.Join(rows[0], ","), "mail_encrypted") {
@@ -209,11 +250,70 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	}
 }
 
+func TestOrganisationLinkShowsLatestAssessmentFirst(t *testing.T) {
+	run := func(id, date, reason string, level *int) assess.RunSummary {
+		return assess.RunSummary{RunID: id, Date: date, Orgs: []assess.Org{{
+			ID: "example", Name: "Example Trust", Level: level, Reasons: []string{reason},
+		}}}
+	}
+	runs := []assess.RunSummary{
+		run("2026-12-04T090000Z", "2026-12-04", "No measurements available.", nil),
+		run("2026-12-06T090000Z", "2026-12-06", "The connection timed out.", nil),
+		run("2026-12-06T133651Z", "2026-12-06", "The website accepted a post-quantum connection.", new(2)),
+	}
+	for name, history := range map[string][]assess.RunSummary{"multiple": runs, "single": runs[2:]} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := Build(dir, history, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			read := func(path string) string {
+				t.Helper()
+				b, err := os.ReadFile(filepath.Join(dir, path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				return string(b)
+			}
+			index := read("index.html")
+			latest := history[len(history)-1]
+			for _, want := range []string{"Latest raw run</dt><dd>" + latest.RunID, ">2</span>", "<li>" + latest.Orgs[0].Reasons[0] + "</li>"} {
+				if !strings.Contains(index, want) {
+					t.Errorf("dashboard missing %q", want)
+				}
+			}
+			link := regexp.MustCompile(`<a href="([^"]+)">Example Trust</a>`).FindStringSubmatch(index)
+			if link == nil {
+				t.Fatal("dashboard missing organisation link")
+			}
+			summaries := regexp.MustCompile(`(?s)<header class="scan-summary">.*?</header>`).FindAllString(read(link[1]), -1)
+			if len(summaries) != len(history) {
+				t.Fatalf("found %d scan summaries, want %d", len(summaries), len(history))
+			}
+			for i, summary := range summaries {
+				want := history[len(history)-1-i]
+				level := "No level"
+				if want.Orgs[0].Level != nil {
+					level = "2"
+				}
+				for _, field := range []string{"<h2>Scan on " + want.Date + "</h2>", want.RunID, ">" + level + ":", "<li>" + want.Orgs[0].Reasons[0] + "</li>"} {
+					if !strings.Contains(summary, field) {
+						t.Errorf("scan summary %d missing %q", i+1, field)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	list := []orgs.Organisation{
-		{ID: "exact", Name: "Exact", Sector: orgs.SectorBanks},
-		{ID: "minimum", Name: "Minimum", Sector: orgs.SectorBanks},
-		{ID: "unknown", Name: "Unknown", Sector: orgs.SectorBanks},
+		{ID: "exact", Name: "Exact", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "exact.example", Role: result.RoleWebsite}}},
+		{ID: "minimum", Name: "Minimum", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "minimum.example", Role: result.RoleWebsite}}},
+		{ID: "unknown", Name: "Unknown", Sector: orgs.SectorBanks,
+			Endpoints: []orgs.Endpoint{{Host: "unknown.example", Role: result.RoleWebsite}}},
 	}
 	records := []result.Record{
 		{Host: "exact.example", Role: result.RoleWebsite, OrgIDs: []string{"exact"}},
@@ -229,8 +329,8 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	for _, name := range []string{result.ProbePQOnly, result.ProbePQP256, result.ProbePQP384} {
 		records[0].Probes = append(records[0].Probes, result.Probe{Name: name, Outcome: result.OutcomeRejected})
 	}
-	earlier := assess.Summarise(list, result.Run{RunID: "earlier"}, records[1:])
-	latest := assess.Summarise(list, result.Run{RunID: "latest"}, records)
+	earlier := assess.Summarise(list, result.Run{RunID: "2026-01-01T030000Z"}, records[1:])
+	latest := assess.Summarise(list, result.Run{RunID: "2026-01-02T030000Z"}, records)
 	dir := t.TempDir()
 	if err := Build(dir, []assess.RunSummary{earlier, latest}, Options{}); err != nil {
 		t.Fatal(err)
@@ -257,7 +357,7 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 		t.Fatalf("exported levels and website results = %v, want %v", exported, wantRows)
 	}
 
-	for _, path := range []string{"data/latest.json", "data/runs/latest.json"} {
+	for _, path := range []string{"data/latest.json", "data/runs/2026-01-02T030000Z.json"} {
 		var run assess.RunSummary
 		if err := json.Unmarshal([]byte(read(path)), &run); err != nil {
 			t.Fatal(err)
@@ -281,15 +381,18 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 	}
 
 	index := read("index.html")
+	bankCells := []string{"0 (0%)", "1 (33.33%)", "1 (33.33%)", "0 (0%)", "0 (0%)", "0 (0%)", "0 (0%)", "0 (0%)", "1 (33.33%)", "3"}
+	bankRow := `<th scope="row">Banks and building societies</th><td class="num">` + strings.Join(bankCells, `</td><td class="num">`) + `</td></tr>`
 	for _, want := range []string{
+		bankRow,
 		`aria-label="Banks and building societies, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
 		`aria-label="All organisations, 3 organisations. Exact level 1: 1. At least level 1: 1. No level: 1."`,
 		`class="seg l1 minimum" style="--c: var(--l1); flex: 1 1 0" data-tip="At least level 1: 1 (33.33%)"`,
 		`<div class="name">Exact level 1: Modern, not quantum-safe</div>`,
 		`<div class="name">At least level 1</div>`,
 		`<th scope="col">Exact level 1</th><th scope="col">At least level 1</th>`,
-		`<a class="small" href="data/runs/earlier.json">earlier</a></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
-		`<a class="small" href="data/runs/latest.json">latest</a></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/2026-01-01T030000Z.json">2026-01-01T030000Z</a></th><td class="num">0</td><td class="num">0</td><td class="num">1</td>`,
+		`<a class="small" href="data/runs/2026-01-02T030000Z.json">2026-01-02T030000Z</a></th><td class="num">0</td><td class="num">1</td><td class="num">1</td>`,
 	} {
 		if !strings.Contains(index, want) {
 			t.Errorf("index missing %q", want)
@@ -298,8 +401,99 @@ func TestReadinessCountsDistinguishLowerBounds(t *testing.T) {
 }
 
 func TestRejectUnsafeOrgID(t *testing.T) {
-	err := Build(t.TempDir(), []assess.RunSummary{{Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
+	err := Build(t.TempDir(), []assess.RunSummary{{RunID: "2026-01-01T030000Z", Orgs: []assess.Org{{ID: "../escape"}}}}, Options{})
 	if err == nil {
 		t.Fatal("unsafe ID accepted")
+	}
+}
+
+func TestRejectRunIDsBeforeChangingExports(t *testing.T) {
+	const id = "2026-12-01T030000Z"
+	for _, bad := range []string{"", id, "2026-02-30T030000Z", "../../../outside", `..\..\..\outside`} {
+		t.Run(bad, func(t *testing.T) {
+			root := t.TempDir()
+			out := filepath.Join(root, "site")
+			if err := os.MkdirAll(filepath.Join(out, "data"), 0750); err != nil {
+				t.Fatal(err)
+			}
+			sentinel := filepath.Join(out, "data", "build.json")
+			if err := os.WriteFile(sentinel, []byte("existing"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := Build(out, []assess.RunSummary{{RunID: id}, {RunID: bad}}, Options{}); err == nil {
+				t.Fatal("accepted invalid or duplicate ID")
+			}
+			if b, err := os.ReadFile(sentinel); err != nil || string(b) != "existing" {
+				t.Fatalf("existing export changed: %q, %v", b, err)
+			}
+			if _, err := os.Stat(filepath.Join(out, "data", "runs")); !os.IsNotExist(err) {
+				t.Fatalf("unexpected runs directory: %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(root, "outside.json")); !os.IsNotExist(err) {
+				t.Fatalf("unexpected outside file: %v", err)
+			}
+		})
+	}
+}
+
+func TestRejectUnsafeRunID(t *testing.T) {
+	site := t.TempDir()
+	err := Build(site, []assess.RunSummary{{RunID: "../../../../escape"}}, Options{})
+	if err == nil {
+		t.Fatal("unsafe run ID accepted")
+	}
+	if files, err := os.ReadDir(site); err != nil || len(files) != 0 {
+		t.Fatalf("failed render left outputs: %v, %v", files, err)
+	}
+}
+
+func TestCSVLiteralText(t *testing.T) {
+	level := 2
+	org := assess.Org{ID: "example", Name: " \t=1+1, \"example\"", Sector: "@sector", Level: &level, AtLeast: true}
+	org.Coverage.CertKeys = []string{"+key", "other"}
+	run := assess.RunSummary{
+		RunID: "2026-12-01T030000Z", Date: "-date", Orgs: []assess.Org{org},
+		ScanSource:  assess.ScanSource{ScannerVersion: "\u00a0@scanner", ScanOrgListCommit: "=revision"},
+		BuildSource: assess.BuildSource{Release: "+release", BuildCommit: "-build", OrgListCommit: "@list", RawCommit: "\n=raw"},
+	}
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{Build: run.BuildSource}); err != nil {
+		t.Fatal(err)
+	}
+	read := func(path string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join(dir, "data", path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	rows, err := csv.NewReader(strings.NewReader(string(read("latest.csv")))).ReadAll()
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("CSV rows = %v, error = %v", rows, err)
+	}
+	cells := map[string]string{}
+	for i, header := range rows[0] {
+		cells[header] = rows[1][i]
+	}
+	for field, want := range map[string]string{
+		"run_id": run.RunID, "date": "'-date", "id": "example", "name": "'" + org.Name,
+		"sector": "'@sector", "cert_keys": "'+key; other", "scanner_version": "'\u00a0@scanner",
+		"scan_org_list_commit": "'=revision", "release": "'+release", "build_commit": "'-build",
+		"org_list_commit": "'@list", "raw_commit": "'\n=raw", "level": "2", "at_least": "true",
+		"has_api_listed": "false",
+	} {
+		if cells[field] != want {
+			t.Errorf("%s = %q, want %q", field, cells[field], want)
+		}
+	}
+	for _, path := range []string{"latest.json", "runs/" + run.RunID + ".json"} {
+		var got assess.RunSummary
+		if err := json.Unmarshal(read(path), &got); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, run) {
+			t.Errorf("%s did not preserve the run: %+v", path, got)
+		}
 	}
 }

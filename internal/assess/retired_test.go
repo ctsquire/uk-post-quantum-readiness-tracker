@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/testpki"
@@ -42,6 +43,32 @@ func hasUnknown(e Endpoint, substr string) bool {
 		}
 	}
 	return false
+}
+
+func TestOrgLegacyTLSUsesWebObservations(t *testing.T) {
+	website := func(tls10 o) result.Record {
+		return web("www.org.test", result.RoleWebsite, acc, acc, acc, tls10, rej, "own")
+	}
+	login := web("login.org.test", result.RoleLogin, acc, acc, acc, rej, rej, "own")
+	mail := mailRec("mx.org.test", true, acc, acc)
+	for _, tc := range []struct {
+		name    string
+		records []result.Record
+		want    tri.State
+	}{
+		{"no records", nil, tri.Unknown},
+		{"only mail measured", []result.Record{mail}, tri.Unknown},
+		{"one web host accepts", []result.Record{website(acc), login}, tri.Yes},
+		{"all web hosts refuse", []result.Record{website(rej), login}, tri.No},
+		{"one web result inconclusive", []result.Record{website(er), login}, tri.Unknown},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ForOrg(org(true), tc.records).Coverage.AnyLegacyTLS
+			if got != tc.want {
+				t.Errorf("any_legacy_tls = %s, want %s", got, tc.want)
+			}
+		})
+	}
 }
 
 func TestRetiredVersionRefusals(t *testing.T) {
@@ -141,7 +168,7 @@ func TestRetiredHangupAgainstLocalServer(t *testing.T) {
 		// Windows can report a TCP reset or timeout even when the server sends
 		// FIN. Both are errors and must remain unknown. Linux CI requires EOF.
 		if runtime.GOOS == "windows" && got.Outcome == result.OutcomeError &&
-			(strings.Contains(got.Error, "forcibly closed") || strings.Contains(got.Error, "deadline exceeded")) {
+			(got.Error == diagnostic.Reset || got.Error == diagnostic.Timeout) {
 			for _, baselineOK := range []bool{false, true} {
 				if state, _ := retired(&got, baselineOK); state != tri.Unknown {
 					t.Errorf("%s reset with baseline=%v: got %s, want unknown", got.Name, baselineOK, state)
@@ -286,6 +313,8 @@ func serve(t *testing.T, cfg *tls.Config) (string, int) {
 				defer func() { _ = c.Close() }()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				_ = tls.Server(c, cfg).Handshake()
+				// Let the client read the TLS alert before closing the socket.
+				_, _ = io.Copy(io.Discard, c)
 			}(c)
 		}
 	}()

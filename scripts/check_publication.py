@@ -30,8 +30,9 @@ def read_export(url):
 def measurement(export):
     run_id = export["run_id"]
     finished_at = export["finished_at"]
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{6}Z", run_id):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{6}Z", run_id, re.ASCII):
         raise ValueError("invalid run ID")
+    datetime.strptime(run_id, "%Y-%m-%dT%H%M%SZ")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", finished_at):
         raise ValueError("invalid UTC completion time")
     return run_id, datetime.fromisoformat(finished_at.replace("Z", "+00:00"))

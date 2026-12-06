@@ -36,7 +36,7 @@ This rule is only for companies in one corporate group. For public bodies, treat
 
 Section 5 explains how shared hosts and hosts with an operator affect the levels.
 
-For each host we resolve its address and connect to the first IPv4 address. Every probe for that host uses the same address in that run.
+For websites and mail exchangers, we use the first public IPv4 address returned by DNS, or the first public IPv6 address if there is no eligible IPv4 address. We treat IPv4-mapped addresses as IPv4 and exclude private, local and special-purpose address space. The network-owner lookup and every connection to that host use the selected address for the run. If no address qualifies, the probes are skipped and readiness remains unknown.
 
 ## 2. The probes
 
@@ -52,11 +52,13 @@ A **probe** is one ordinary connection setup (a "TLS handshake") in which we off
 | `tls12_nofs` | TLS 1.2 with only RSA key exchange (no forward secrecy) | The server accepts connections without forward secrecy |
 | `tls11`, `tls10` | Only that retired version | The server still accepts a retired version |
 
-Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum. We record the first conversation's greeting and STARTTLS offer. If any mail probe completes a TLS handshake, we mark encryption as “yes”, even if the first greeting failed.
 
 The raw result records the negotiated key exchange group as `key_exchange` when the TLS library reports it. A successful baseline using a tested hybrid group or any successful hybrid-only probe establishes support. A negative assessment requires all three hybrid probes to be negative; a missing or inconclusive probe leaves it Unknown unless another observation establishes support. Older records have no new probes and therefore cannot establish a negative for all three. The baseline is Go's default offer, not a promise to reproduce every browser's preferences.
 
-For websites we also make **one ordinary request** for the homepage. We don't follow redirects. We keep only a fixed list of response headers that show which CDN or load balancer answered, plus two security headers. We never store cookies or headers that reveal software versions.
+For websites we also make **one ordinary request** for the homepage. We record its status and redirect target. We don't follow redirects. New scans keep only the part of a response header that helps identify which CDN or load balancer answered. For example, the record keeps `awselb` from an AWS load balancer's server name. For headers such as `CF-Ray`, it records `present` because the header name alone identifies the provider. Cookies, request identifiers and software versions are excluded from the stored headers.
+
+Two other headers record security and connection settings. For `Strict-Transport-Security` we keep the usual settings for requiring HTTPS (duration, coverage of subdomains and preloading). For `Alt-Svc` we keep ordinary HTTP/2 or HTTP/3 alternatives on the same host, or the instruction to clear them. If either value contains other details or exceeds 300 bytes, we record only `present`. Earlier published scans retain their original headers.
 
 We record the certificates the server sends and check them separately against standard trusted roots for the host name. A bad certificate is reported as such. It never hides the key-exchange result.
 
@@ -112,6 +114,8 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 | Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
+
+When replaying a saved scan, we use the current list of addresses. A web result counts for the organisation, host name and role recorded together in that scan. If a login was added later, or an address changed roles, its result for the new listing is unknown. For email we match the organisation and listed mail domain, including every mail server recorded for that domain. A listed domain with no observation leaves level 4 unconfirmed unless another result already rules it out.
 
 ### Shared and hosted platforms
 
@@ -183,6 +187,21 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 - `data/raw/<year>/<run-id>.jsonl.gz` holds gzip-compressed lines, one per address with everything observed. Older runs remain as uncompressed `.jsonl` files; the tracker reads both formats.
 - The published site has `data/latest.json`, `data/latest.csv`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files. These exports record the raw run ID, scanner version, register revisions and the commit used for scoring and rendering. The site also publishes its build inputs in `data/build.json`. See the [release procedure](RELEASES.md) for how these inputs are selected.
 - In the run summaries, `level_counts` counts each organisation once by its reported level (0–4, then no level). `level_at_least_counts` gives the subset reported as a lower bound, indexed by minimum level (0–4). Subtract that subset at each level to get the exact-level counts shown on the dashboard. The history export uses the same fields with an `_all` suffix for the overall counts. In the CSV, `at_least` marks lower bounds and a blank `level` means no level could be measured.
+- The CSV keeps spaces, commas and quotation marks in text fields. It uses standard CSV quoting so a comma inside a name stays in the same cell. If text begins with `=`, `+`, `-` or `@`, even after whitespace, control characters or a byte-order mark, the export puts an apostrophe before the entire value. This keeps formula-like text literal when a spreadsheet opens the file. Some readers display the apostrophe. Use the JSON export for exact source strings.
+- In an Aspose.Cells 26.11 CSV import with formula recognition and numeric conversion enabled, the protected value `'=1+1` was a text cell showing the apostrophe. A populated `level` imported as a number and `true` and `false` as booleans. Spreadsheet import settings can affect type detection. Select text for identifiers if their formatting matters.
+
+For a redirect, the raw HTTP record keeps the response status and the same attribution and security headers as any other response. The status establishes that the original server answered. Its headers can identify who handled that connection. The destination is never contacted. Its URL adds no evidence about the original connection, so new records omit `http.location`. Older records with that field still load. The interactive `discover` command can show a destination host from the response it just received.
+
+Connection diagnostics use the existing `error` string on DNS, network ownership, HTTP, SMTP, TLS probes and the port 25 check. Success omits the field. A failure records one of these short reasons.
+
+| Stage | Possible reasons |
+|---|---|
+| Transport | `connection timed out`, `operation cancelled`, `connection refused`, `connection reset`, `connection closed`, `could not connect` |
+| Lookup or skipped probe | `DNS lookup failed`, `network ownership record unavailable`, `no address available`, `no eligible public IP address`, `no MX records`, `port 25 is blocked where this scan ran` |
+| Web or mail conversation | `HTTP request failed`, `SMTP greeting or negotiation failed`, `server does not offer STARTTLS`, `SMTP reply line exceeds 512 bytes`, `SMTP reply exceeds 16 KiB` |
+| TLS | `TLS alert`, `server selected unsupported protocol version`, `TLS negotiation refused`, `invalid TLS record`, `TLS handshake failed` |
+
+The probe's `outcome` records whether the server accepted, explicitly refused, closed the connection, or gave no usable answer. A TCP connection refusal or reset leaves TLS support unknown. The separate `alert` field identifies a TLS alert received from the server. The derived endpoint lists DNS and probe reasons under `unknowns`. When rebuilding older runs, it describes unrecognised error text by the operation that failed. The same rule applies to the run summary's port 25 error. Certificate validation is a separate observation.
 
 The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.
 
