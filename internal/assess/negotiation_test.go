@@ -1,9 +1,10 @@
 package assess
 
 import (
+	"testing"
+
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
-	"testing"
 )
 
 func TestHybridEvidenceAndOlderRecords(t *testing.T) {
