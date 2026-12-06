@@ -138,6 +138,25 @@
       "mail_domains": []
     },
     {
+      "id": "bank-of-london-middle-east",
+      "name": "Bank of London and The Middle East plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 464292",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.blme.com",
+          "role": "website",
+          "source": "https://www.blme.com/products-and-services/savings/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank says its savings accounts have no online access after opening: https://www.blme.com/products-and-services/savings/faq/."
+    },
+    {
       "id": "bank-of-scotland",
       "name": "Bank of Scotland plc",
       "register": {
@@ -690,6 +709,37 @@
       "mail_domains": []
     },
     {
+      "id": "habib-bank-zurich",
+      "name": "Habib Bank Zurich Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 627671",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "habibbank.com",
+          "role": "website",
+          "source": "https://habibbank.com/gb/"
+        },
+        {
+          "host": "digital.habibbank.com",
+          "role": "login",
+          "source": "https://habibbank.com/gb/",
+          "note": "Personal savings online banking."
+        },
+        {
+          "host": "pds2.habibbank.com",
+          "role": "login",
+          "source": "https://habibbank.com/gb/",
+          "note": "UK online banking login linked from the group site."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Habib Bank Zurich plc is part of the Habib Bank AG Zurich group: https://habibbank.com/gb/."
+    },
+    {
       "id": "hampshire-trust-bank",
       "name": "Hampshire Trust Bank Plc",
       "register": {
@@ -856,6 +906,30 @@
       ],
       "mail_domains": [],
       "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
+    },
+    {
+      "id": "icici-bank-uk",
+      "name": "ICICI Bank UK Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 223268",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.icicibank.co.uk",
+          "role": "website",
+          "source": "https://www.icicibank.co.uk/"
+        },
+        {
+          "host": "infinity.icicibank.co.uk",
+          "role": "login",
+          "source": "https://www.icicibank.co.uk/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": []
     },
     {
       "id": "investec-bank",
@@ -1510,6 +1584,31 @@
       "notes": "Part of NatWest Group."
     },
     {
+      "id": "punjab-national-bank-international",
+      "name": "Punjab National Bank (International) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 459701",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.pnbint.com",
+          "role": "website",
+          "source": "https://www.pnbint.com/"
+        },
+        {
+          "host": "onlinepnbglobal.com",
+          "role": "login",
+          "source": "https://www.pnbint.com/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "PNBIL is a subsidiary of Punjab National Bank, India: https://www.pnbint.com/PNBIL/Home/Personal-Home."
+    },
+    {
       "id": "rci-bank-uk",
       "name": "RCI Bank UK Limited",
       "register": {
@@ -1747,6 +1846,31 @@
       "mail_domains": []
     },
     {
+      "id": "state-bank-of-india-uk",
+      "name": "State Bank of India (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 757156",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "sbiuk.statebank",
+          "role": "website",
+          "source": "https://sbiuk.statebank/"
+        },
+        {
+          "host": "www.onlinesbiglobal.statebank",
+          "role": "login",
+          "source": "https://sbiuk.statebank/",
+          "note": "Personal savings online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank provides personal current and savings accounts: https://sbiuk.statebank/instant-access-savings-account."
+    },
+    {
       "id": "suffolk-building-society",
       "name": "Suffolk Building Society",
       "register": {
@@ -1899,6 +2023,30 @@
           "host": "internetbanking.tsb.co.uk",
           "role": "login",
           "source": "https://www.tsb.co.uk/online-banking"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "turkish-bank-uk",
+      "name": "Turkish Bank (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204566",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.turkishbank.co.uk",
+          "role": "website",
+          "source": "https://www.turkishbank.co.uk/personal/direct-saving/"
+        },
+        {
+          "host": "onlinebanking.turkishbank.co.uk",
+          "role": "login",
+          "source": "https://www.turkishbank.co.uk/personal/direct-saving/",
+          "note": "Personal savings online banking."
         }
       ],
       "mail_domains": []
