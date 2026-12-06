@@ -51,11 +51,23 @@ fresh retry
 bash "$here/append-run.sh" "$candidate"
 grep -Fx "raw_revision=$raw" "$GITHUB_OUTPUT"
 
+# If a newer run is saved before publication, the refresh includes both.
+next=2026-12-02T030000Z
+mkdir -p "$tmp/next/2026"
+sed 's/2026-12-01/2026-12-02/g' "$meta" > "$tmp/next/2026/$next.run.json"
+sed 's/2026-12-01/2026-12-02/g' "$fixture/$run.jsonl" | gzip > "$tmp/next/2026/$next.jsonl.gz"
+"$tmp/pqtracker" validate-run "$(python3 "$here/raw-candidate.py" "$tmp/next" "$TAG" "$REVISION" "$INVENTORY")"
+fresh second
+bash "$here/append-run.sh" "$tmp/next"
+latest=$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/scan-results)
+test "$(git --git-dir="$tmp/origin.git" rev-parse "$latest^")" = "$raw"
+
 fresh refresh
 bash "$here/snapshot-raw.sh" "$raw"
-grep -Fx "raw_revision=$raw" "$GITHUB_OUTPUT"
+grep -Fx "raw_revision=$latest" "$GITHUB_OUTPUT"
 cmp "$meta" "raw/data/raw/2026/$run.run.json"
 cmp "$records" "raw/data/raw/2026/$run.jsonl.gz"
+cmp "$tmp/next/2026/$next.jsonl.gz" "raw/data/raw/2026/$next.jsonl.gz"
 
 # An unrelated commit cannot fulfil the refresh request.
 fresh unrelated
@@ -72,6 +84,6 @@ rm "$candidate/extra"
 printf 'invalid' > "$records"
 if "$tmp/pqtracker" validate-run "$meta"; then exit 1; fi
 if bash "$here/append-run.sh" "$candidate"; then exit 1; fi
-test "$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/scan-results)" = "$raw"
+test "$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/scan-results)" = "$latest"
 "$tmp/pqtracker" validate-run "$tmp/refresh/raw/data/raw/2026/$run.run.json"
 echo "Raw artifact validation, append, retry and refresh fixtures passed."

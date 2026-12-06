@@ -31,7 +31,8 @@ def metadata_path(root, tag, revision, inventory):
         raise ValueError("missing matching compressed records")
     data = json.loads(meta.read_bytes())
     if (
-        data.get("run_id") != run_id
+        not isinstance(data, dict)
+        or data.get("run_id") != run_id
         or data.get("scanner_version") != f"{tag}+{revision}"
         or data.get("org_list_commit") != inventory
     ):
@@ -41,4 +42,7 @@ def metadata_path(root, tag, revision, inventory):
 
 if __name__ == "__main__":
     root, tag, revision, inventory = sys.argv[1:]
-    print(metadata_path(Path(root), tag, revision, inventory).as_posix())
+    try:
+        print(metadata_path(Path(root), tag, revision, inventory).as_posix())
+    except (OSError, ValueError) as error:
+        sys.exit(f"Invalid raw artifact: {error}")
