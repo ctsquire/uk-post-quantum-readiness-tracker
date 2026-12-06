@@ -2,7 +2,7 @@
 
 A public, daily check of how far UK banks and building societies, central government departments and NHS trusts have moved to encryption that will stay safe once large quantum computers exist. The aim is to measure this honestly, without overstating it.
 
-**Status:** early. The scanner, the readiness levels, the dashboard and the automation work and are tested. The organisation list is a small checked sample of six organisations while the full list of about 300 is built ([issues #3–#5](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues)).
+See the [live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/) for the latest scan results and readiness history. The [organisation register](data/organisations/) lists the organisations and addresses the tracker checks, with their sources.
 
 ---
 
@@ -68,7 +68,7 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 
 ## Running it yourself
 
-You need [Go](https://go.dev/dl/) 1.24 or later. Go 1.24 added the hybrid post-quantum key exchange to its built-in encryption library, so no other software is needed.
+To run the tracker, install [Go](https://go.dev/dl/) 1.26 or later. The minimum Go version is set in [go.mod](go.mod). The tracker uses the Go standard library for hybrid post-quantum key exchange.
 
 ```sh
 go run ./cmd/pqtracker validate          # check the organisation list
@@ -99,9 +99,11 @@ docs/                 method and limitations
 
 All work is tracked as [GitHub issues](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues). Each issue is self-contained (why, what to do, what "done" means, and what it depends on), so one person or one fresh Claude chat can pick it up and finish it without the history of other conversations. Every pull request is reviewed by someone who didn't write it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Possible later phase
+## Certificate key research
 
-Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?". Tracked in [issue #11](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/11).
+The [certificate key research page](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/quantum.html) presents estimates of the qubits and time needed to break the certificate key types observed by the tracker under different hardware assumptions. The [research folder](research/) contains the estimates, inputs and instructions for reproducing them.
+
+## Reviewing the organisation register
 
 To review the NHS trust list against the NHS Organisation Data Service (ODS), run
 `go run ./cmd/pqtracker import nhs` from the repository root. It fetches each
