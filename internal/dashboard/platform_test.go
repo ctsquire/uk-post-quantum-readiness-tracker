@@ -58,9 +58,9 @@ func TestWebsiteCellAttribution(t *testing.T) {
 	} {
 		_, afterLink, found := strings.Cut(html, `href="org/`+id+`.html"`)
 		row, _, _ := strings.Cut(afterLink, "</tr>")
-		_, afterRowHeader, hasRowHeader := strings.Cut(row, "</th>")
-		cells := strings.Split(afterRowHeader, "</td>") // level, website, login, ...
-		if !found || !hasRowHeader || len(cells) < 3 {
+		_, dataCells, hasHeader := strings.Cut(row, "</th>")
+		cells := strings.Split(dataCells, "</td>")
+		if !found || !hasHeader || len(cells) < 3 {
 			t.Fatalf("missing comparison row or website cell for %s", id)
 		}
 		if got := strings.Join(strings.Fields(tags.ReplaceAllString(cells[1], "")), " "); got != want {
