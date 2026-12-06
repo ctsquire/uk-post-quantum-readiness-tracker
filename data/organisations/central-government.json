@@ -197,6 +197,16 @@
           "host": "accounts.manage-apprenticeships.service.gov.uk",
           "role": "login",
           "source": "https://www.gov.uk/sign-in-apprenticeship-service-account"
+        },
+        {
+          "host": "explore-education-statistics.service.gov.uk",
+          "role": "api",
+          "source": "https://www.api.gov.uk/dfe/explore-education-statistics-api/"
+        },
+        {
+          "host": "api.publish-teacher-training-courses.service.gov.uk",
+          "role": "api",
+          "source": "https://www.api.gov.uk/dfe/teacher-training-api/"
         }
       ],
       "mail_domains": [
@@ -686,6 +696,11 @@
           "operator": "Government Digital Service",
           "operator_source": "https://www.gov.uk/help/about-govuk",
           "note": "GOV.UK is run by the Government Digital Service and shared by departments."
+        },
+        {
+          "host": "manage-case.platform.hmcts.net",
+          "role": "login",
+          "source": "https://www.gov.uk/government/publications/myhmcts-how-to-issue-and-manage-a-money-claim-online/issue-an-online-money-claim-as-a-legal-professional"
         }
       ],
       "mail_domains": [
