@@ -87,9 +87,13 @@ var retiredNames = map[string]string{
 // Any other refusal, such as handshake_failure ("we have nothing in
 // common", which may only mean our cipher suites), is unknown. Records
 // written before the alert was stored (schema 1) have no alert name, so
-// their alert refusals are unknown too. Outcomes other than rejected are
-// read as for every other probe (see definite).
+// their alert refusals are unknown too. A hang-up is also unknown: it does
+// not say whether the version or another part of the offer was refused.
+// Other outcomes are read as for every other probe (see definite).
 func retired(p *result.Probe, baselineOK bool) (tri.State, string) {
+	if p != nil && p.Outcome == result.OutcomeClosed {
+		return tri.Unknown, fmt.Sprintf("%s: connection closed without an explanation, so we can't tell whether %s itself was refused", p.Name, retiredNames[p.Name])
+	}
 	if p == nil || p.Outcome != result.OutcomeRejected {
 		return definite(p, baselineOK), ""
 	}
