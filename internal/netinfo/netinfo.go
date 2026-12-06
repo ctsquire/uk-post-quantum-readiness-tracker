@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
@@ -43,7 +44,7 @@ func Resolve(ctx context.Context, r Resolver, host string) result.DNS {
 	}
 	addrs, err := r.LookupHost(ctx, host)
 	if err != nil {
-		out.Error = err.Error()
+		out.Error = diagnostic.FromError(err, diagnostic.DNS)
 		return out
 	}
 	out.Addresses = addrs
@@ -65,7 +66,7 @@ func Resolve(ctx context.Context, r Resolver, host string) result.DNS {
 		}
 	}
 	if out.Probed == "" {
-		out.Error = "no eligible public IP address"
+		out.Error = diagnostic.NoPublicAddress
 	}
 	return out
 }
@@ -138,21 +139,21 @@ func LookupASN(ctx context.Context, r Resolver, ip string) result.Network {
 	out := result.Network{Source: ASNSource}
 	q, err := originQuery(ip)
 	if err != nil {
-		out.Error = err.Error()
+		out.Error = diagnostic.NetworkRecord
 		return out
 	}
 	txts, err := r.LookupTXT(ctx, q)
 	if err != nil {
-		out.Error = err.Error()
+		out.Error = diagnostic.FromError(err, diagnostic.DNS)
 		return out
 	}
 	if len(txts) == 0 {
-		out.Error = "no origin record"
+		out.Error = diagnostic.NetworkRecord
 		return out
 	}
 	asn, prefix, err := ParseOriginTXT(txts[0])
 	if err != nil {
-		out.Error = err.Error()
+		out.Error = diagnostic.NetworkRecord
 		return out
 	}
 	out.ASN, out.Prefix = asn, prefix

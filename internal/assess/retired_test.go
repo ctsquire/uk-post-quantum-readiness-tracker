@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/testpki"
@@ -167,7 +168,7 @@ func TestRetiredHangupAgainstLocalServer(t *testing.T) {
 		// Windows can report a TCP reset or timeout even when the server sends
 		// FIN. Both are errors and must remain unknown. Linux CI requires EOF.
 		if runtime.GOOS == "windows" && got.Outcome == result.OutcomeError &&
-			(strings.Contains(got.Error, "forcibly closed") || strings.Contains(got.Error, "deadline exceeded")) {
+			(got.Error == diagnostic.Reset || got.Error == diagnostic.Timeout) {
 			for _, baselineOK := range []bool{false, true} {
 				if state, _ := retired(&got, baselineOK); state != tri.Unknown {
 					t.Errorf("%s reset with baseline=%v: got %s, want unknown", got.Name, baselineOK, state)

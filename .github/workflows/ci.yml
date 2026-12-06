@@ -48,6 +48,8 @@ jobs:
           test "$pass" -gt 0
       - name: Validate the organisation list
         run: go run ./cmd/pqtracker validate
+      - name: Test the collector inventory with a local fixture
+        run: python3 -B -m unittest scripts.test_scan_inventory
       - name: Test the bank review issue lifecycle with local fixtures
         run: node --test .github/scripts/bank-review-issue.test.cjs
       - name: Build the dashboard from stored results
@@ -60,6 +62,12 @@ jobs:
           go run ./cmd/pqtracker build -raw absent-raw-history -out empty-site
           grep -q 'No scans have run yet' empty-site/index.html
           jq -e '. == []' empty-site/data/history.json
+      - name: Check rendered level-2 chart contrast in both themes
+        run: |
+          go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"
+          python3 -m venv "$RUNNER_TEMP/chart-venv"
+          "$RUNNER_TEMP/chart-venv/bin/pip" install playwright==1.56.0 Pillow==11.3.0
+          "$RUNNER_TEMP/chart-venv/bin/python" scripts/test_chart_contrast.py "$RUNNER_TEMP/level2/index.html"
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
       - name: Check organisation history layout and keyboard scrolling in Chrome

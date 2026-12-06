@@ -2338,10 +2338,21 @@
           "role": "login",
           "source": "https://monzo.com/current-account/personal",
           "note": "The 'Web app login' link. A limited web view; full banking is in the app."
+        },
+        {
+          "host": "openbanking.monzo.com",
+          "role": "api",
+          "source": "https://docs.monzo.com/open-banking/",
+          "note": "Monzo's UK production Open Banking API for authorised providers."
         }
       ],
-      "mail_domains": [],
-      "notes": "Mainly an app bank. The web app offers limited access only."
+      "mail_domains": [
+        {
+          "domain": "monzo.com",
+          "source": "https://monzo.com/help/app-help/contacting-support"
+        }
+      ],
+      "notes": "Mainly an app bank. The web app offers limited access only. The daily scan covers the website and login. The API and customer mail domain are listed for reference."
     },
     {
       "id": "morgan-stanley-bank-international",

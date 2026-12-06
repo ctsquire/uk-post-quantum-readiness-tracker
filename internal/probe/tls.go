@@ -12,13 +12,12 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
-	"io"
 	"net"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
@@ -74,7 +73,7 @@ func (p *Prober) Run(ctx context.Context, target Target, specs []Spec, preamble 
 	for i, spec := range specs {
 		if i > 0 {
 			if err := p.sleep(ctx, p.Gap); err != nil {
-				out.Probes = append(out.Probes, result.Probe{Name: spec.Name, Outcome: result.OutcomeError, Error: err.Error()})
+				out.Probes = append(out.Probes, result.Probe{Name: spec.Name, Outcome: result.OutcomeError, Error: diagnostic.FromError(err, diagnostic.Handshake)})
 				continue
 			}
 		}
@@ -188,15 +187,18 @@ func Classify(err error) (result.Outcome, string) {
 
 	var dErr errDial
 	var pErr errPreamble
-	if errors.As(err, &dErr) || errors.As(err, &pErr) {
-		return result.OutcomeError, msg
+	if errors.As(err, &dErr) {
+		return result.OutcomeError, diagnostic.FromError(err, diagnostic.Connect)
 	}
-	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() {
-		return result.OutcomeError, msg
+	if errors.As(err, &pErr) {
+		if errors.Is(err, ErrNoSTARTTLS) {
+			return result.OutcomeError, diagnostic.NoSTARTTLS
+		}
+		return result.OutcomeError, diagnostic.FromError(err, diagnostic.SMTP)
 	}
-	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
-		return result.OutcomeError, msg
+	reason := diagnostic.FromError(err, diagnostic.Handshake)
+	if reason == diagnostic.Timeout || reason == diagnostic.Cancelled {
+		return result.OutcomeError, reason
 	}
 
 	// The server sent a TLS alert: an explicit refusal. Over TCP, Go reports
@@ -204,15 +206,17 @@ func Classify(err error) (result.Outcome, string) {
 	// error" (tls.AlertError is only used for QUIC and local alerts).
 	var op *net.OpError
 	if errors.As(err, &op) && op.Op == "remote error" {
-		return result.OutcomeRejected, msg
+		return result.OutcomeRejected, diagnostic.Alert
 	}
 	var alert tls.AlertError
 	if errors.As(err, &alert) {
-		return result.OutcomeRejected, msg
+		return result.OutcomeRejected, diagnostic.Alert
 	}
 	// The server answered, but with terms we did not offer.
+	if strings.Contains(msg, diagnostic.Version) {
+		return result.OutcomeRejected, diagnostic.Version
+	}
 	for _, s := range []string{
-		"server selected unsupported protocol version",
 		"server selected unsupported group",
 		"server chose an unconfigured cipher suite",
 		"protocol version not supported",
@@ -226,27 +230,26 @@ func Classify(err error) (result.Outcome, string) {
 		"server sent a ServerHello extension forbidden in TLS 1.3",
 	} {
 		if strings.Contains(msg, s) {
-			return result.OutcomeRejected, msg
+			return result.OutcomeRejected, diagnostic.Negotiation
 		}
 	}
 
 	// A TCP reset can come from the network or a middlebox. Keep it
 	// inconclusive even if another handshake to this address succeeded.
-	if errors.Is(err, syscall.ECONNRESET) || isWindowsReset(err) || strings.Contains(msg, "connection reset") {
-		return result.OutcomeError, msg
+	if reason == diagnostic.Reset || strings.Contains(msg, "connection reset") {
+		return result.OutcomeError, diagnostic.Reset
 	}
 
 	// The server hung up without explanation.
-	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
-		errors.Is(err, syscall.EPIPE) || strings.Contains(msg, "broken pipe") {
-		return result.OutcomeClosed, msg
+	if reason == diagnostic.Closed || strings.Contains(msg, "broken pipe") {
+		return result.OutcomeClosed, diagnostic.Closed
 	}
 	var rh tls.RecordHeaderError
 	if errors.As(err, &rh) {
 		// Not TLS at all (or a broken middlebox). Ambiguous.
-		return result.OutcomeClosed, msg
+		return result.OutcomeClosed, diagnostic.NonTLS
 	}
-	return result.OutcomeError, msg
+	return result.OutcomeError, reason
 }
 
 func (p *Prober) now() time.Time {
