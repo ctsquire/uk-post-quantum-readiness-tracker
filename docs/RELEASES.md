@@ -89,3 +89,29 @@ runs, and records it as active only after Pages succeeds. Verify
 they are to be used for rollback. If the older software cannot read a raw
 format already published or the current register, ship a compatibility fix
 as a new release with the desired scoring and rendering behavior.
+
+## Actions jobs and artifacts
+
+| Job | Repository token permissions | Handoff |
+| --- | --- | --- |
+| Daily scan · collect | Contents read, Actions read | Selects the scanner and inventory. Only a full run uploads a candidate and exports its immutable artifact ID. |
+| Daily scan · validate | Contents read | Downloads that ID, checks the expected source revisions and reads the candidate using the trusted reader on the workflow commit. |
+| Daily scan · append | Contents write | Downloads the same ID, adds the validated pair to `scan-results` and exports the resulting commit. |
+| Publish dashboard · build | Contents read, Actions read | Takes a fresh snapshot of the register and raw history, verifies the build metadata, then uploads a Pages artifact named for the run and attempt. A daily refresh requires the appended commit in that history. |
+| Publish dashboard · deploy | Pages write, ID token write | Deploys the artifact named by its successful build in the same workflow run. |
+| Publish dashboard · record | Contents write, Actions read | After a successful tag deployment, records that build's selected revision and evidence on `production-state`. |
+
+The daily refresh call declares the combined permission ceiling required by
+the reusable Pages workflow. The call has no runner. The called jobs receive
+the individual permissions above. An organisation-only diagnostic stops
+after collection. A blank-tag Pages refresh ends after deployment.
+
+The two writer jobs initially use the repository's Actions token to preserve
+the existing schedule. To switch their Git pushes to separate GitHub Apps,
+use the `raw-history-writer` and `production-state-writer` environments.
+Restrict each environment to protected `main`. In each, set the secret
+`WRITER_APP_PRIVATE_KEY` and then the variable `WRITER_APP_CLIENT_ID` for
+that environment's App. A configured App must issue a token for its writer
+job to proceed. Test both identities in staging before activating production
+ref rules. Each token needs Contents write for this repository. The recorder
+reads Release evidence with the job's Actions token.

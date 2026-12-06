@@ -2,6 +2,11 @@ name: Publish dashboard
 
 on:
   workflow_call:
+    inputs:
+      raw_revision:
+        description: Commit appended by the daily scan that this refresh must include
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -21,20 +26,22 @@ concurrency:
   queue: max
 
 jobs:
-  publish:
+  build:
     if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      tag: ${{ steps.production.outputs.tag }}
+      revision: ${{ steps.production.outputs.revision }}
+      evidence: ${{ steps.production.outputs.evidence }}
+      state_parent: ${{ steps.production.outputs.state_parent }}
+      artifact: ${{ steps.snapshot.outputs.artifact }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          persist-credentials: false
       - name: Resolve production code
         id: production
         env:
@@ -46,26 +53,21 @@ jobs:
         id: snapshot
         env:
           REVISION: ${{ steps.production.outputs.revision }}
+          REQUIRED_RAW: ${{ inputs.raw_revision }}
         run: |
-          echo "inventory=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git worktree add --detach source "$REVISION"
-          status=0
-          git ls-remote --exit-code --refs origin refs/heads/scan-results >/dev/null || status=$?
-          case "$status" in
-            0)
-              git fetch --no-tags --depth=1 origin refs/heads/scan-results
-              raw_revision=$(git rev-parse FETCH_HEAD)
-              mkdir raw
-              git archive "$raw_revision" data/raw | tar -x -C raw
-              echo "raw_revision=$raw_revision" >> "$GITHUB_OUTPUT"
-              ;;
-            2) echo "No raw history yet. Building the empty dashboard." ;;
-            *) exit "$status" ;;
-          esac
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          inventory=$(git rev-parse FETCH_HEAD)
+          mkdir inventory
+          git archive "$inventory" data/organisations | tar -x -C inventory
+          echo "inventory=$inventory" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/snapshot-raw.sh "$REQUIRED_RAW"
+          echo "artifact=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v7
         if: steps.production.outputs.revision != ''
         with:
           go-version-file: source/go.mod
+          cache: false
       - name: Build dashboard from the pinned inputs
         if: steps.production.outputs.revision != ''
         working-directory: source
@@ -76,20 +78,59 @@ jobs:
           RAW_REVISION: ${{ steps.snapshot.outputs.raw_revision }}
         run: |
           go run -ldflags "-X main.version=$TAG" ./cmd/pqtracker build \
-            -orgs ../data/organisations -raw ../raw/data/raw -out ../site \
+            -orgs ../inventory/data/organisations -raw ../raw/data/raw -out ../site \
             -build-commit "$REVISION" -org-commit "$INVENTORY" -raw-commit "$RAW_REVISION"
-      - uses: actions/configure-pages@v6
-        if: steps.production.outputs.revision != ''
+          jq -e --arg tag "$TAG" --arg rev "$REVISION" --arg inv "$INVENTORY" --arg raw "$RAW_REVISION" \
+            '.release == $tag and .build_commit == $rev and .org_list_commit == $inv and (.raw_commit // "") == $raw' \
+            ../site/data/build.json
       - uses: actions/upload-pages-artifact@v3
         if: steps.production.outputs.revision != ''
         with:
+          name: ${{ steps.snapshot.outputs.artifact }}
           path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.artifact != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        if: steps.production.outputs.revision != ''
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+
+  record:
+    needs: [build, deploy]
+    if: inputs.tag != '' && needs.deploy.result == 'success'
+    runs-on: ubuntu-24.04
+    environment: production-state-writer
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Mint the configured production-state writer token
+        id: writer
+        if: vars.WRITER_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WRITER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WRITER_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Record active release after successful deployment
-        if: steps.deployment.outcome == 'success' && inputs.tag != ''
         env:
-          TAG: ${{ steps.production.outputs.tag }}
-          REVISION: ${{ steps.production.outputs.revision }}
-        run: bash .github/scripts/production.sh record "$TAG" "$REVISION"
+          GH_TOKEN: ${{ github.token }}
+          WRITER_TOKEN: ${{ steps.writer.outputs.token || github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          REVISION: ${{ needs.build.outputs.revision }}
+          EVIDENCE: ${{ needs.build.outputs.evidence }}
+          STATE_PARENT: ${{ needs.build.outputs.state_parent }}
+        run: bash .github/scripts/production.sh record "$TAG" "$REVISION" "$EVIDENCE" "$STATE_PARENT"

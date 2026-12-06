@@ -1,7 +1,5 @@
 name: Daily scan
 
-# Store observations on scan-results so software releases can change
-# independently of collection and published raw history stays intact.
 on:
   schedule:
     - cron: "17 4 * * *"
@@ -20,20 +18,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scan:
+  collect:
     if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
     runs-on: ubuntu-24.04
-    outputs:
-      saved: ${{ steps.store.outputs.saved }}
+    permissions:
+      actions: read
+      contents: read
     timeout-minutes: 120
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      tag: ${{ steps.production.outputs.tag }}
+      revision: ${{ steps.production.outputs.revision }}
+      inventory: ${{ steps.snapshot.outputs.inventory }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          persist-credentials: false
       - name: Resolve promoted scanner
         id: production
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/production.sh resolve
       - name: Snapshot code and inventory
         if: steps.production.outputs.revision != ''
@@ -47,25 +51,11 @@ jobs:
         if: steps.production.outputs.revision != ''
         with:
           go-version-file: source/go.mod
+          cache: false
       - name: Validate the organisation list with the promoted scanner
         if: steps.production.outputs.revision != ''
         working-directory: source
         run: go run ./cmd/pqtracker validate -orgs ../data/organisations
-      - name: Prepare the scan-results branch
-        if: steps.production.outputs.revision != '' && inputs.only == ''
-        run: |
-          git config user.name "pqtracker-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          status=0
-          git ls-remote --exit-code --heads origin scan-results >/dev/null || status=$?
-          case "$status" in
-            0)
-              git fetch --no-tags --depth=1 origin refs/heads/scan-results:refs/heads/scan-results
-              git worktree add results scan-results
-              ;;
-            2) git worktree add --orphan -b scan-results results ;;
-            *) exit "$status" ;;
-          esac
       - name: Scan
         if: steps.production.outputs.revision != ''
         working-directory: source
@@ -76,30 +66,91 @@ jobs:
           REVISION: ${{ steps.production.outputs.revision }}
           INVENTORY: ${{ steps.snapshot.outputs.inventory }}
         run: |
-          out=../results/data/raw
           args=(-concurrency 8 -gap 1s -timeout 10s -retries 1)
-          if [ -n "$ONLY" ]; then out="$RUNNER_TEMP/raw"; args+=(-only "$ONLY"); fi
+          if [[ -n $ONLY ]]; then args+=(-only "$ONLY"); fi
           go run -ldflags "-X main.version=$TAG+$REVISION" ./cmd/pqtracker scan \
-            -orgs ../data/organisations -org-commit "$INVENTORY" -out "$out" "${args[@]}"
-      - name: Commit raw results to scan-results
-        id: store
+            -orgs ../data/organisations -org-commit "$INVENTORY" -out "$RUNNER_TEMP/candidate" "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        id: upload
         if: steps.production.outputs.revision != '' && inputs.only == ''
-        working-directory: results
-        env:
-          TAG: ${{ steps.production.outputs.tag }}
-          REVISION: ${{ steps.production.outputs.revision }}
-        run: |
-          git add data/raw
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Daily scan $(date -u +%Y-%m-%d) ($TAG, ${REVISION::7})"
-          git push origin scan-results
-          echo "saved=true" >> "$GITHUB_OUTPUT"
+        with:
+          name: raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 7
 
-  publish:
-    needs: scan
-    if: needs.scan.outputs.saved == 'true'
+  validate:
+    needs: collect
+    if: inputs.only == '' && needs.collect.outputs.artifact != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.collect.outputs.artifact }}
+          path: ${{ runner.temp }}/candidate
+          merge-multiple: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Verify candidate pair, source revisions and readability
+        env:
+          TAG: ${{ needs.collect.outputs.tag }}
+          REVISION: ${{ needs.collect.outputs.revision }}
+          INVENTORY: ${{ needs.collect.outputs.inventory }}
+        run: |
+          test "$INVENTORY" = "$GITHUB_SHA"
+          meta=$(python3 .github/scripts/raw-candidate.py "$RUNNER_TEMP/candidate" "$TAG" "$REVISION" "$INVENTORY")
+          go run ./cmd/pqtracker validate-run "$meta"
+
+  append:
+    needs: [collect, validate]
+    if: inputs.only == '' && needs.collect.outputs.artifact != ''
+    runs-on: ubuntu-24.04
+    environment: raw-history-writer
     permissions:
+      contents: write
+    outputs:
+      raw_revision: ${{ steps.save.outputs.raw_revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.collect.outputs.artifact }}
+          path: ${{ runner.temp }}/candidate
+          merge-multiple: true
+      - name: Mint the configured raw-history writer token
+        id: writer
+        if: vars.WRITER_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WRITER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WRITER_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Append the validated artifact to scan-results
+        id: save
+        env:
+          GH_TOKEN: ${{ steps.writer.outputs.token || github.token }}
+          TAG: ${{ needs.collect.outputs.tag }}
+          REVISION: ${{ needs.collect.outputs.revision }}
+          INVENTORY: ${{ needs.collect.outputs.inventory }}
+        run: bash .github/scripts/append-run.sh "$RUNNER_TEMP/candidate"
+
+  refresh:
+    needs: append
+    if: needs.append.outputs.raw_revision != ''
+    # A reusable workflow's caller must permit all its jobs, including the
+    # manual-only recorder. This call has no runner and cannot supply a tag.
+    permissions:
+      actions: read
       contents: write
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    with:
+      raw_revision: ${{ needs.append.outputs.raw_revision }}

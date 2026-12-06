@@ -61,3 +61,5 @@ jobs:
           jq -e '. == []' empty-site/data/history.json
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
+      - name: Exercise raw artifact validation, append and refresh with local Git fixtures
+        run: bash .github/scripts/handoff-test.sh
