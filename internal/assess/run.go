@@ -46,7 +46,7 @@ type EdgeStats struct {
 func Summarise(list []orgs.Organisation, run result.Run, records []result.Record) RunSummary {
 	s := RunSummary{
 		FinishedAt: run.FinishedAt.UTC(),
-		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
+		RunID:      run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
 		Vantage: run.Vantage, Port25: run.Port25,
 		Counts: map[string][6]int{}, AtLeastCounts: map[string][5]int{},
 	}
