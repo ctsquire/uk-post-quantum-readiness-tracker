@@ -13,13 +13,14 @@ const LevelUnknown = 5
 
 // RunSummary is everything derived from one stored run.
 type RunSummary struct {
-	RunID   string            `json:"run_id"`
-	Date    string            `json:"date"`
-	Vantage string            `json:"vantage"`
-	Port25  result.Port25     `json:"port25"`
-	Orgs    []Org             `json:"organisations"`
-	Counts  map[string][6]int `json:"level_counts"` // sector -> counts for levels 0-4 and unknown; "all" for everything
-	Edge    EdgeStats         `json:"web_hosts"`
+	RunID         string            `json:"run_id"`
+	Date          string            `json:"date"`
+	Vantage       string            `json:"vantage"`
+	Port25        result.Port25     `json:"port25"`
+	Orgs          []Org             `json:"organisations"`
+	Counts        map[string][6]int `json:"level_counts"`          // sector -> counts for levels 0-4 (including lower bounds) and unknown; "all" for everything
+	AtLeastCounts map[string][5]int `json:"level_at_least_counts"` // subset of Counts, indexed by the reported minimum level
+	Edge          EdgeStats         `json:"web_hosts"`
 }
 
 // EdgeStats is the headline "where does post-quantum come from" split,
@@ -41,7 +42,8 @@ type EdgeStats struct {
 func Summarise(list []orgs.Organisation, run result.Run, records []result.Record) RunSummary {
 	s := RunSummary{
 		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
-		Vantage: run.Vantage, Port25: run.Port25, Counts: map[string][6]int{},
+		Vantage: run.Vantage, Port25: run.Port25,
+		Counts: map[string][6]int{}, AtLeastCounts: map[string][5]int{},
 	}
 	for _, o := range list {
 		a := ForOrg(o, records)
@@ -54,6 +56,11 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 			c := s.Counts[key]
 			c[b]++
 			s.Counts[key] = c
+			minimums := s.AtLeastCounts[key]
+			if a.AtLeast {
+				minimums[b]++
+			}
+			s.AtLeastCounts[key] = minimums
 		}
 	}
 	sort.SliceStable(s.Orgs, func(i, j int) bool {

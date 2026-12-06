@@ -47,6 +47,8 @@ type Options struct {
 
 type segment struct {
 	Level   int
+	AtLeast bool
+	Heading string
 	Label   string
 	Count   int
 	Percent float64
@@ -61,7 +63,6 @@ type sectorBar struct {
 type page struct {
 	Opt         Options
 	Latest      *assess.RunSummary
-	History     []assess.RunSummary
 	Bars        []sectorBar
 	Levels      []string
 	OrgCount    int
@@ -86,7 +87,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	p := page{Opt: opt, History: runs, Levels: assess.LevelNames}
+	p := page{Opt: opt, Levels: assess.LevelNames}
 	if len(runs) > 0 {
 		latest := runs[len(runs)-1]
 		p.Latest = &latest
@@ -110,13 +111,16 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	type histRow struct {
-		RunID  string `json:"run_id"`
-		Date   string `json:"date"`
-		Counts [6]int `json:"level_counts_all"`
+		RunID         string `json:"run_id"`
+		Date          string `json:"date"`
+		Counts        [6]int `json:"level_counts_all"`
+		AtLeastCounts [5]int `json:"level_at_least_counts_all"`
 	}
 	hist := make([]histRow, 0, len(runs))
 	for _, r := range runs {
-		hist = append(hist, histRow{RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"]})
+		hist = append(hist, histRow{
+			RunID: r.RunID, Date: r.Date, Counts: r.Counts["all"], AtLeastCounts: r.AtLeastCounts["all"],
+		})
 	}
 	if err := writeJSON(filepath.Join(outDir, "data", "history.json"), hist); err != nil {
 		return err
@@ -143,7 +147,7 @@ func bars(s assess.RunSummary) []sectorBar {
 	var out []sectorBar
 	for _, sec := range sectorOrder {
 		c, ok := s.Counts[sec]
-		if !ok {
+		if !ok && sec != "all" {
 			continue
 		}
 		total := 0
@@ -151,20 +155,28 @@ func bars(s assess.RunSummary) []sectorBar {
 			total += n
 		}
 		b := sectorBar{Name: SectorNames[sec], Total: total}
-		for lvl := 0; lvl <= assess.LevelUnknown; lvl++ {
-			label := "No level (couldn't measure)"
-			if lvl < assess.LevelUnknown {
-				label = fmt.Sprintf("Level %d: %s", lvl, assess.LevelNames[lvl])
+		minimums := s.AtLeastCounts[sec]
+		for lvl, name := range assess.LevelNames {
+			heading := fmt.Sprintf("Exact level %d", lvl)
+			b.addSegment(lvl, false, heading, heading+": "+name, c[lvl]-minimums[lvl])
+			// The ladder can report a lower bound at levels 1–3.
+			if lvl > 0 && lvl < len(assess.LevelNames)-1 {
+				label := fmt.Sprintf("At least level %d", lvl)
+				b.addSegment(lvl, true, label, label, minimums[lvl])
 			}
-			pct := 0.0
-			if total > 0 {
-				pct = 100 * float64(c[lvl]) / float64(total)
-			}
-			b.Segments = append(b.Segments, segment{Level: lvl, Label: label, Count: c[lvl], Percent: pct})
 		}
+		b.addSegment(assess.LevelUnknown, false, "No level", "No level (couldn't measure)", c[assess.LevelUnknown])
 		out = append(out, b)
 	}
 	return out
+}
+
+func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
+	s := segment{Level: level, AtLeast: atLeast, Heading: heading, Label: label, Count: count}
+	if b.Total > 0 {
+		s.Percent = 100 * float64(count) / float64(b.Total)
+	}
+	b.Segments = append(b.Segments, s)
 }
 
 func writeJSON(path string, v any) error {
@@ -214,6 +226,9 @@ var funcs = template.FuncMap{
 	"levelName": func(o assess.Org) string {
 		if o.Level == nil {
 			return "Couldn't measure"
+		}
+		if o.AtLeast {
+			return "Higher readiness is unknown"
 		}
 		return assess.LevelNames[*o.Level]
 	},
