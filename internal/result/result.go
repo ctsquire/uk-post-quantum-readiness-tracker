@@ -146,8 +146,8 @@ type Network struct {
 // HTTP holds the response to one ordinary GET of "/".
 type HTTP struct {
 	Status   int               `json:"status,omitempty"`
-	Location string            `json:"location,omitempty"`
-	Headers  map[string]string `json:"headers,omitempty"` // only headers on the allow-list in probe/http.go
+	Location string            `json:"location,omitempty"` // historical records only
+	Headers  map[string]string `json:"headers,omitempty"`  // only headers on the allow-list in probe/http.go
 	Error    string            `json:"error,omitempty"`
 }
 

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/netinfo"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
@@ -215,9 +216,9 @@ func (s *Scanner) addMail(ctx context.Context, g *jobSet, list []orgs.Organisati
 	for _, d := range domains {
 		mxs, err := netinfo.LookupMX(ctx, s.Resolver, d, limit)
 		if err != nil || len(mxs) == 0 {
-			msg := "no MX records"
+			msg := diagnostic.NoMX
 			if err != nil {
-				msg = "MX lookup: " + err.Error()
+				msg = diagnostic.FromError(err, diagnostic.DNS)
 			}
 			rec := s.newRecord(runID, "", attribution{role: result.RoleMail, mailFor: d, orgIDs: owners[d]})
 			rec.Port = s.mailPort()
@@ -276,14 +277,14 @@ func (s *Scanner) scanHost(ctx context.Context, j hostJob, runID string, mailBlo
 		rec.Port = s.webPort()
 		specs := probe.WebSpecs()
 		if rec.DNS.Probed == "" {
-			rec.Probes = skipped(specs, "no address: "+rec.DNS.Error)
+			rec.Probes = skipped(specs, diagnostic.NoAddress)
 		} else {
 			prober.ALPN = []string{"h2", "http/1.1"}
 			o := prober.Run(ctx, probe.Target{Host: j.host, IP: rec.DNS.Probed, Port: rec.Port}, specs, nil)
 			rec.Probes, rec.Certs, rec.Verify = o.Probes, o.Certs, o.Verify
 			var h result.HTTP
 			if err := sleep(ctx, s.Config.PerHostGap); err != nil {
-				h.Error = "not attempted: " + err.Error()
+				h.Error = diagnostic.FromError(err, diagnostic.HTTP)
 			} else {
 				f := &probe.HTTPFetcher{Dialer: s.Dialer, Timeout: s.Config.HandshakeTimeout, UserAgent: s.Config.UserAgent}
 				h, _ = f.Fetch(ctx, j.host, rec.DNS.Probed, rec.Port)
@@ -299,13 +300,13 @@ func (s *Scanner) scanHost(ctx context.Context, j hostJob, runID string, mailBlo
 		specs := probe.MailSpecs()
 		switch {
 		case rec.DNS.Probed == "":
-			rec.Probes = skipped(specs, "no address: "+rec.DNS.Error)
+			rec.Probes = skipped(specs, diagnostic.NoAddress)
 		case mailBlocked:
-			rec.Probes = skipped(specs, "port 25 is blocked where this scan ran")
+			rec.Probes = skipped(specs, diagnostic.Port25)
 		default:
 			if connected {
 				if err := sleep(ctx, s.Config.PerHostGap); err != nil {
-					rec.Probes = skipped(specs, "not attempted: "+err.Error())
+					rec.Probes = skipped(specs, diagnostic.FromError(err, diagnostic.SMTP))
 					break
 				}
 			}

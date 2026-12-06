@@ -9,12 +9,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/diagnostic"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
 // ErrNoSTARTTLS means the mail server does not offer encryption at all.
 // Unlike other preamble errors this is a definite answer, not a glitch.
-var ErrNoSTARTTLS = errors.New("server does not offer STARTTLS")
+var ErrNoSTARTTLS = errors.New(diagnostic.NoSTARTTLS)
 
 // SMTPPreamble returns a Preamble that greets a mail server and asks it to
 // switch to TLS (the STARTTLS command), the same way every sending mail
@@ -29,7 +30,7 @@ func SMTPPreamble(heloName string, info *result.SMTP) Preamble {
 		first = false
 		if err != nil {
 			if record {
-				info.Error = "banner: " + err.Error()
+				info.Error = diagnostic.FromError(err, diagnostic.SMTP)
 			}
 			return err
 		}
@@ -37,12 +38,15 @@ func SMTPPreamble(heloName string, info *result.SMTP) Preamble {
 			info.Banner = truncate(firstLine(banner), 200)
 		}
 		if _, err := fmt.Fprintf(conn, "EHLO %s\r\n", heloName); err != nil {
+			if record {
+				info.Error = diagnostic.FromError(err, diagnostic.SMTP)
+			}
 			return err
 		}
 		ehlo, err := readReply(r, 250)
 		if err != nil {
 			if record {
-				info.Error = "ehlo: " + err.Error()
+				info.Error = diagnostic.FromError(err, diagnostic.SMTP)
 			}
 			return err
 		}
@@ -123,7 +127,7 @@ func Port25Open(ctx context.Context, d Dialer, target string, timeout time.Durat
 	defer cancel()
 	conn, err := d.DialContext(ctx, "tcp", target)
 	if err != nil {
-		out.Error = err.Error()
+		out.Error = diagnostic.FromError(err, diagnostic.Connect)
 		return out
 	}
 	defer func() { _ = conn.Close() }()
@@ -131,7 +135,7 @@ func Port25Open(ctx context.Context, d Dialer, target string, timeout time.Durat
 		_ = conn.SetDeadline(dl)
 	}
 	if _, err := readReply(bufio.NewReader(conn), 220); err != nil {
-		out.Error = "banner: " + err.Error()
+		out.Error = diagnostic.FromError(err, diagnostic.SMTP)
 		return out
 	}
 	_, _ = fmt.Fprint(conn, "QUIT\r\n")
