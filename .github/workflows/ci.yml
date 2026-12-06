@@ -61,3 +61,5 @@ jobs:
           jq -e '. == []' empty-site/data/history.json
       - name: Exercise production promotion and rollback with local Git fixtures
         run: bash .github/scripts/production-test.sh
+      - name: Exercise the publication archive with a local Git remote
+        run: python3 -B -m unittest scripts.test_pages_archive

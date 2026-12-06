@@ -99,6 +99,8 @@ jobs:
     needs: scan
     if: needs.scan.outputs.saved == 'true'
     permissions:
+      actions: read
+      deployments: read
       contents: write
       pages: write
       id-token: write
