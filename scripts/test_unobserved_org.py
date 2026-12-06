@@ -31,7 +31,7 @@ headers = before.rsplit("<th>Organisation</th>", 1)[1].split("</thead>", 1)[0]
 columns = ["Organisation", *re.findall(r"<th>(.*?)</th>", headers)]
 row_html, following = (before.rsplit("<tr>", 1)[1] + link + after).split("</tr>", 1)
 cells = [re.sub(r"<[^>]+>", "", cell).strip()
-         for cell in re.findall(r"<td\b[^>]*>(.*?)</td>", row_html, re.S)]
+         for _, cell in re.findall(r"<(th|td)\b[^>]*>(.*?)</\1>", row_html, re.S)]
 row = dict(zip(columns, cells, strict=True))
 assert row["Level"] == "No level" and row["Old TLS accepted"] == "Unknown", row
 assert empty_message in following.split("</details>", 1)[0]
