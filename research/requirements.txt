@@ -1,0 +1,4 @@
+# The compatibility estimator API is intentionally pinned: these versions
+# produced the saved results and the QDK's PSSPC model may change over time.
+qdk==1.34.0
+pyqir==0.12.9

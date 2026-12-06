@@ -1,0 +1,126 @@
+{
+  "gate_ns_e3": {
+    "qecScheme": {
+      "name": "surface_code",
+      "errorCorrectionThreshold": 0.01,
+      "crossingPrefactor": 0.03,
+      "distanceCoefficientPower": 0,
+      "logicalCycleTime": "(4 * twoQubitGateTime + 2 * oneQubitMeasurementTime) * codeDistance",
+      "physicalQubitsPerLogicalQubit": "2 * codeDistance * codeDistance",
+      "maxCodeDistance": 50
+    },
+    "errorBudget": 0.333,
+    "qubitParams": {
+      "instructionSet": "GateBased",
+      "name": "qubit_gate_ns_e3",
+      "oneQubitMeasurementTime": "100 ns",
+      "oneQubitGateTime": "50 ns",
+      "twoQubitGateTime": "50 ns",
+      "tGateTime": "50 ns",
+      "oneQubitMeasurementErrorRate": 0.001,
+      "oneQubitGateErrorRate": 0.001,
+      "twoQubitGateErrorRate": 0.001,
+      "tGateErrorRate": 0.001,
+      "idleErrorRate": 0.001
+    },
+    "constraints": {
+      "maxDistillationRounds": 3
+    },
+    "estimateType": "singlePoint"
+  },
+  "gate_ns_e4": {
+    "qecScheme": {
+      "name": "surface_code",
+      "errorCorrectionThreshold": 0.01,
+      "crossingPrefactor": 0.03,
+      "distanceCoefficientPower": 0,
+      "logicalCycleTime": "(4 * twoQubitGateTime + 2 * oneQubitMeasurementTime) * codeDistance",
+      "physicalQubitsPerLogicalQubit": "2 * codeDistance * codeDistance",
+      "maxCodeDistance": 50
+    },
+    "errorBudget": 0.333,
+    "qubitParams": {
+      "instructionSet": "GateBased",
+      "name": "qubit_gate_ns_e4",
+      "oneQubitMeasurementTime": "100 ns",
+      "oneQubitGateTime": "50 ns",
+      "twoQubitGateTime": "50 ns",
+      "tGateTime": "50 ns",
+      "oneQubitMeasurementErrorRate": 0.0001,
+      "oneQubitGateErrorRate": 0.0001,
+      "twoQubitGateErrorRate": 0.0001,
+      "tGateErrorRate": 0.0001,
+      "idleErrorRate": 0.0001
+    },
+    "constraints": {
+      "maxDistillationRounds": 3
+    },
+    "estimateType": "singlePoint"
+  },
+  "majorana_ns_e4": {
+    "qecScheme": {
+      "name": "floquet_code",
+      "errorCorrectionThreshold": 0.01,
+      "crossingPrefactor": 0.07,
+      "distanceCoefficientPower": 0,
+      "logicalCycleTime": "3 * oneQubitMeasurementTime * codeDistance",
+      "physicalQubitsPerLogicalQubit": "4 * codeDistance * codeDistance + 8 * (codeDistance - 1)",
+      "maxCodeDistance": 50
+    },
+    "errorBudget": 0.333,
+    "qubitParams": {
+      "instructionSet": "Majorana",
+      "name": "qubit_maj_ns_e4",
+      "oneQubitMeasurementTime": "100 ns",
+      "twoQubitJointMeasurementTime": "100 ns",
+      "tGateTime": "100 ns",
+      "oneQubitMeasurementErrorRate": {
+        "process": 0.0001,
+        "readout": 0.0001
+      },
+      "twoQubitJointMeasurementErrorRate": {
+        "process": 0.0001,
+        "readout": 0.0001
+      },
+      "tGateErrorRate": 0.05,
+      "idleErrorRate": 0.0001
+    },
+    "constraints": {
+      "maxDistillationRounds": 3
+    },
+    "estimateType": "singlePoint"
+  },
+  "majorana_ns_e6": {
+    "qecScheme": {
+      "name": "floquet_code",
+      "errorCorrectionThreshold": 0.01,
+      "crossingPrefactor": 0.07,
+      "distanceCoefficientPower": 0,
+      "logicalCycleTime": "3 * oneQubitMeasurementTime * codeDistance",
+      "physicalQubitsPerLogicalQubit": "4 * codeDistance * codeDistance + 8 * (codeDistance - 1)",
+      "maxCodeDistance": 50
+    },
+    "errorBudget": 0.333,
+    "qubitParams": {
+      "instructionSet": "Majorana",
+      "name": "qubit_maj_ns_e6",
+      "oneQubitMeasurementTime": "100 ns",
+      "twoQubitJointMeasurementTime": "100 ns",
+      "tGateTime": "100 ns",
+      "oneQubitMeasurementErrorRate": {
+        "process": 1e-06,
+        "readout": 1e-06
+      },
+      "twoQubitJointMeasurementErrorRate": {
+        "process": 1e-06,
+        "readout": 1e-06
+      },
+      "tGateErrorRate": 0.01,
+      "idleErrorRate": 1e-06
+    },
+    "constraints": {
+      "maxDistillationRounds": 3
+    },
+    "estimateType": "singlePoint"
+  }
+}

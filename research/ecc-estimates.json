@@ -1,0 +1,58 @@
+[
+  {
+    "curve": "P-256",
+    "profile": "gate_ns_e3",
+    "physical_qubits": 5874840,
+    "runtime_ns": 75054553510000,
+    "algorithmic_logical_qubits": 4380
+  },
+  {
+    "curve": "P-256",
+    "profile": "gate_ns_e4",
+    "physical_qubits": 1543800,
+    "runtime_ns": 39028367825200,
+    "algorithmic_logical_qubits": 4380
+  },
+  {
+    "curve": "P-256",
+    "profile": "majorana_ns_e4",
+    "physical_qubits": 3687120,
+    "runtime_ns": 29271275868900,
+    "algorithmic_logical_qubits": 4380
+  },
+  {
+    "curve": "P-256",
+    "profile": "majorana_ns_e6",
+    "physical_qubits": 1097760,
+    "runtime_ns": 15761456237100,
+    "algorithmic_logical_qubits": 4380
+  },
+  {
+    "curve": "P-384",
+    "profile": "gate_ns_e3",
+    "physical_qubits": 9821436,
+    "runtime_ns": 287301099852000,
+    "algorithmic_logical_qubits": 6462
+  },
+  {
+    "curve": "P-384",
+    "profile": "gate_ns_e4",
+    "physical_qubits": 2264796,
+    "runtime_ns": 138330159188000,
+    "algorithmic_logical_qubits": 6462
+  },
+  {
+    "curve": "P-384",
+    "profile": "majorana_ns_e4",
+    "physical_qubits": 5294424,
+    "runtime_ns": 103747619391000,
+    "algorithmic_logical_qubits": 6462
+  },
+  {
+    "curve": "P-384",
+    "profile": "majorana_ns_e6",
+    "physical_qubits": 1605768,
+    "runtime_ns": 55864102749000,
+    "algorithmic_logical_qubits": 6462
+  }
+]
