@@ -44,13 +44,23 @@ func TestHTTPHeaderEvidence(t *testing.T) {
 		{"long security setting", headers{"Strict-Transport-Security": "max-age=" + strings.Repeat("9", 300)}, headers{"strict-transport-security": "present"}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			responseRead := make(chan struct{})
 			srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				for k, v := range tc.sent {
 					w.Header().Set(k, v)
 				}
+				w.Header().Set("Content-Length", "0")
 				w.WriteHeader(http.StatusOK)
+				if err := http.NewResponseController(w).Flush(); err != nil {
+					t.Errorf("flush fixture headers: %v", err)
+					return
+				}
+				// The client disables keep-alives. Let it read the headers
+				// before returning from the handler closes the connection.
+				<-responseRead
 			}))
 			defer srv.Close()
+			defer close(responseRead)
 			addr := srv.Listener.Addr().(*net.TCPAddr)
 			f := probe.HTTPFetcher{Dialer: &net.Dialer{}, Timeout: 3 * time.Second}
 			got, _ := f.Fetch(t.Context(), "test.example", addr.IP.String(), addr.Port)

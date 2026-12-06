@@ -115,6 +115,8 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
 
+When replaying a saved scan, we use the current list of addresses. A web result counts for the organisation, host name and role recorded together in that scan. If a login was added later, or an address changed roles, its result for the new listing is unknown. For email we match the organisation and listed mail domain, including every mail server recorded for that domain. A listed domain with no observation leaves level 4 unconfirmed unless another result already rules it out.
+
 ### Shared and hosted platforms
 
 The levels must not give an organisation credit for work someone else did. Three kinds of host are run by someone else:
@@ -185,6 +187,8 @@ Published runs are kept on the [`scan-results` branch](https://github.com/ctsqui
 - `data/raw/<year>/<run-id>.jsonl.gz` holds gzip-compressed lines, one per address with everything observed. Older runs remain as uncompressed `.jsonl` files; the tracker reads both formats.
 - The published site has `data/latest.json`, `data/latest.csv`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files. These exports record the raw run ID, scanner version, register revisions and the commit used for scoring and rendering. The site also publishes its build inputs in `data/build.json`. See the [release procedure](RELEASES.md) for how these inputs are selected.
 - In the run summaries, `level_counts` counts each organisation once by its reported level (0–4, then no level). `level_at_least_counts` gives the subset reported as a lower bound, indexed by minimum level (0–4). Subtract that subset at each level to get the exact-level counts shown on the dashboard. The history export uses the same fields with an `_all` suffix for the overall counts. In the CSV, `at_least` marks lower bounds and a blank `level` means no level could be measured.
+- The CSV keeps spaces, commas and quotation marks in text fields. It uses standard CSV quoting so a comma inside a name stays in the same cell. If text begins with `=`, `+`, `-` or `@`, even after whitespace, control characters or a byte-order mark, the export puts an apostrophe before the entire value. This keeps formula-like text literal when a spreadsheet opens the file. Some readers display the apostrophe. Use the JSON export for exact source strings.
+- In an Aspose.Cells 26.11 CSV import with formula recognition and numeric conversion enabled, the protected value `'=1+1` was a text cell showing the apostrophe. A populated `level` imported as a number and `true` and `false` as booleans. Spreadsheet import settings can affect type detection. Select text for identifiers if their formatting matters.
 
 For a redirect, the raw HTTP record keeps the response status and the same attribution and security headers as any other response. The status establishes that the original server answered. Its headers can identify who handled that connection. The destination is never contacted. Its URL adds no evidence about the original connection, so new records omit `http.location`. Older records with that field still load. The interactive `discover` command can show a destination host from the response it just received.
 

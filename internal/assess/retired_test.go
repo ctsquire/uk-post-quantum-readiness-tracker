@@ -313,6 +313,8 @@ func serve(t *testing.T, cfg *tls.Config) (string, int) {
 				defer func() { _ = c.Close() }()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				_ = tls.Server(c, cfg).Handshake()
+				// Let the client read the TLS alert before closing the socket.
+				_, _ = io.Copy(io.Discard, c)
 			}(c)
 		}
 	}()
