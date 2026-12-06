@@ -144,6 +144,23 @@ Accepting connections without forward secrecy is reported separately and doesn't
 
 An organisation that puts everything behind a CDN or a hosted platform can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
 
+### Endpoint inventory and measurement coverage
+
+The dashboard counts each organisation once per role (website, login, API or
+email), within its sector and overall. Listed means the current inventory has
+at least one address for the role, or at least one email domain for email.
+Conclusive means the scan gives a definite yes or no on post-quantum key
+exchange for at least one currently listed address in that role, or for at
+least one mail server serving a currently listed email domain. A shared address
+can contribute to each organisation that lists it. One conclusive observation
+can coexist with missing or inconclusive results for other addresses in the role.
+
+The gap between total and listed counts organisations with no inventory for the
+role. The gap between listed and conclusive counts organisations with inventory
+but without a definite observation for the role. The per-organisation
+`has_*_listed` and `*_conclusive` fields in the CSV and JSON exports reproduce
+these counts (use `mail` for email).
+
 ## 6. Politeness
 
 | Setting | Daily scan |

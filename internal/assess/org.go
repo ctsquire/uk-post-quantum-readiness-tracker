@@ -2,6 +2,7 @@ package assess
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -51,9 +52,17 @@ type Coverage struct {
 	AnyNoFS       tri.State `json:"any_accepts_no_forward_secrecy"`
 	AnyPQCert     tri.State `json:"any_pq_certificate"`
 	CertKeys      []string  `json:"cert_keys"`
+	HasWebsite    bool      `json:"has_website_listed"`
 	HasLogin      bool      `json:"has_login_listed"`
 	HasAPI        bool      `json:"has_api_listed"`
 	HasMail       bool      `json:"has_mail_listed"`
+
+	// Conclusive means at least one currently listed endpoint had a definite
+	// PQ result, independently of the all-endpoints results above.
+	WebsiteConclusive bool `json:"website_conclusive"`
+	LoginConclusive   bool `json:"login_conclusive"`
+	APIConclusive     bool `json:"api_conclusive"`
+	MailConclusive    bool `json:"mail_conclusive"`
 
 	// OwnServerPQ above: hosts behind a CDN or a hosted platform count as
 	// "no"; shared hosts and hosts with a named third-party operator are
@@ -101,7 +110,7 @@ func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool
 		}
 	}
 	out.Endpoints = append(append([]Endpoint{}, web...), mail...)
-	out.Coverage = coverage(o, website, web, mail)
+	out.Coverage = coverage(o, listed, website, web, mail)
 	out.Level, out.AtLeast, out.Reasons = ladder(o.Name, website, web, mail, out.Coverage)
 	return out
 }
@@ -133,7 +142,7 @@ func roleOrder(r result.Role) int {
 	}
 }
 
-func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Coverage {
+func coverage(o orgs.Organisation, listed map[string]orgs.Endpoint, website *Endpoint, web, mail []Endpoint) Coverage {
 	c := Coverage{
 		WebsitePQ: tri.Unknown, WebsiteViaCDN: tri.Unknown,
 		LoginPQ: tri.Unknown, APIPQ: tri.Unknown, MailPQ: tri.Unknown, MailEncrypted: tri.Unknown,
@@ -152,12 +161,17 @@ func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Cove
 	var login, api, tls13, legacy, nofs, certpq, own []tri.State
 	keys := map[string]bool{}
 	for _, e := range web {
+		conclusive := e.PQ != tri.Unknown && listed[e.Host].Role == e.Role
 		switch e.Role {
 		case result.RoleLogin:
 			login = append(login, e.PQ)
+			c.LoginConclusive = c.LoginConclusive || conclusive
 		case result.RoleAPI:
 			api = append(api, e.PQ)
-		case result.RoleWebsite, result.RoleMail:
+			c.APIConclusive = c.APIConclusive || conclusive
+		case result.RoleWebsite:
+			c.WebsiteConclusive = c.WebsiteConclusive || conclusive
+		case result.RoleMail:
 		}
 		tls13 = append(tls13, e.TLS13)
 		legacy = append(legacy, e.Legacy)
@@ -175,8 +189,12 @@ func coverage(o orgs.Organisation, website *Endpoint, web, mail []Endpoint) Cove
 		mpq = append(mpq, e.PQ)
 		menc = append(menc, e.Encrypted)
 		certpq = append(certpq, e.CertPQ)
+		if e.PQ != tri.Unknown && !c.MailConclusive {
+			c.MailConclusive = slices.ContainsFunc(o.MailDomains, func(d orgs.Domain) bool { return d.Domain == e.MailFor })
+		}
 	}
 	for _, e := range o.Endpoints {
+		c.HasWebsite = c.HasWebsite || e.Role == result.RoleWebsite
 		c.HasLogin = c.HasLogin || e.Role == result.RoleLogin
 		c.HasAPI = c.HasAPI || e.Role == result.RoleAPI
 	}

@@ -63,10 +63,21 @@ type sectorBar struct {
 	Segments []segment
 }
 
+type roleCoverage struct {
+	Listed, Conclusive int
+}
+
+type coverageRow struct {
+	Name  string
+	Total int
+	Roles [4]roleCoverage // website, login, API, email
+}
+
 type page struct {
 	Opt         Options
 	Latest      *assess.RunSummary
 	Bars        []sectorBar
+	Coverage    []coverageRow
 	Levels      []string
 	OrgCount    int
 	HistoryBars []historyBar
@@ -96,6 +107,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 		p.Latest = &latest
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
+		p.Coverage = endpointCoverage(latest.Orgs)
 		if err := writeCSV(filepath.Join(outDir, "data", "latest.csv"), latest); err != nil {
 			return err
 		}
@@ -180,6 +192,32 @@ func bars(s assess.RunSummary) []sectorBar {
 		out = append(out, b)
 	}
 	return out
+}
+
+func endpointCoverage(organisations []assess.Org) []coverageRow {
+	rows := make([]coverageRow, 0, len(sectorOrder))
+	for _, sector := range sectorOrder {
+		row := coverageRow{Name: SectorNames[sector]}
+		for _, o := range organisations {
+			if sector != "all" && o.Sector != sector {
+				continue
+			}
+			row.Total++
+			c := o.Coverage
+			listed := [...]bool{c.HasWebsite, c.HasLogin, c.HasAPI, c.HasMail}
+			conclusive := [...]bool{c.WebsiteConclusive, c.LoginConclusive, c.APIConclusive, c.MailConclusive}
+			for i, hasRole := range listed {
+				if hasRole {
+					row.Roles[i].Listed++
+				}
+				if conclusive[i] {
+					row.Roles[i].Conclusive++
+				}
+			}
+		}
+		rows = append(rows, row)
+	}
+	return rows
 }
 
 func writeJSON(path string, v any) error {
@@ -313,14 +351,16 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) error {
 func writeCSV(path string, s assess.RunSummary) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
-	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed"}}
+	rows := [][]string{{"run_id", "date", "id", "name", "sector", "level", "at_least", "website_pq", "website_via_cdn", "login_pq", "api_pq", "mail_pq", "mail_encrypted", "own_server_pq", "all_web_tls13", "any_legacy_tls", "any_accepts_no_forward_secrecy", "any_pq_certificate", "cert_keys", "has_login_listed", "has_api_listed", "has_mail_listed", "website_run_by_others", "has_own_web_listed",
+		"has_website_listed", "website_conclusive", "login_conclusive", "api_conclusive", "mail_conclusive"}}
 	for _, o := range s.Orgs {
 		c := o.Coverage
 		level := ""
 		if o.Level != nil {
 			level = strconv.Itoa(*o.Level)
 		}
-		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb)})
+		rows = append(rows, []string{s.RunID, s.Date, o.ID, o.Name, o.Sector, level, strconv.FormatBool(o.AtLeast), c.WebsitePQ.String(), c.WebsiteViaCDN.String(), c.LoginPQ.String(), c.APIPQ.String(), c.MailPQ.String(), c.MailEncrypted.String(), c.OwnServerPQ.String(), c.AllWebTLS13.String(), c.AnyLegacyTLS.String(), c.AnyNoFS.String(), c.AnyPQCert.String(), strings.Join(c.CertKeys, "; "), strconv.FormatBool(c.HasLogin), strconv.FormatBool(c.HasAPI), strconv.FormatBool(c.HasMail), strconv.FormatBool(c.WebsiteRunByOthers), strconv.FormatBool(c.HasOwnWeb),
+			strconv.FormatBool(c.HasWebsite), strconv.FormatBool(c.WebsiteConclusive), strconv.FormatBool(c.LoginConclusive), strconv.FormatBool(c.APIConclusive), strconv.FormatBool(c.MailConclusive)})
 	}
 	if err := w.WriteAll(rows); err != nil {
 		return err

@@ -48,6 +48,7 @@ p, li { max-width: 72ch; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 th { color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+th[scope="row"] { position: static; }
 td.num { font-variant-numeric: tabular-nums; }
 .lv { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lv::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
@@ -112,6 +113,20 @@ a { color: var(--l3); }
 </table></div>
 </details>
 {{end}}
+
+<h3 id="endpoint-coverage">Endpoint coverage by sector</h3>
+<p class="small">Each role shows <strong>conclusive / listed</strong> organisation counts. An organisation counts once per role if it has a listed address or email domain. It counts as conclusive if the scan gave a definite yes or no on post-quantum key exchange for at least one of those addresses or one of the domain's mail servers. A shared address counts for each organisation that lists it.</p>
+<p class="small">The gap between total and listed shows how many organisations have no address listed for that role. The gap between listed and conclusive shows how many had only inconclusive or missing results.</p>
+<div class="scroll">
+<table aria-labelledby="endpoint-coverage">
+<thead><tr><th scope="col">Sector</th><th scope="col">Total</th><th scope="col">Website</th><th scope="col">Login</th><th scope="col">API</th><th scope="col">Email</th></tr></thead>
+<tbody>
+{{range .Coverage}}
+<tr><th scope="row">{{.Name}}</th><td class="num">{{.Total}}</td>{{range .Roles}}<td class="num">{{.Conclusive}} / {{.Listed}}</td>{{end}}</tr>
+{{end}}
+</tbody>
+</table>
+</div>
 
 <h2>What the levels mean</h2>
 <ol class="levels" start="0">
