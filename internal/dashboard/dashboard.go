@@ -143,6 +143,14 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 	return os.WriteFile(filepath.Join(outDir, "index.html"), buf.Bytes(), 0o644) //nolint:gosec // public site
 }
 
+func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
+	s := segment{Level: level, AtLeast: atLeast, Heading: heading, Label: label, Count: count}
+	if b.Total > 0 {
+		s.Percent = 100 * float64(count) / float64(b.Total)
+	}
+	b.Segments = append(b.Segments, s)
+}
+
 func bars(s assess.RunSummary) []sectorBar {
 	var out []sectorBar
 	for _, sec := range sectorOrder {
@@ -169,14 +177,6 @@ func bars(s assess.RunSummary) []sectorBar {
 		out = append(out, b)
 	}
 	return out
-}
-
-func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
-	s := segment{Level: level, AtLeast: atLeast, Heading: heading, Label: label, Count: count}
-	if b.Total > 0 {
-		s.Percent = 100 * float64(count) / float64(b.Total)
-	}
-	b.Segments = append(b.Segments, s)
 }
 
 func writeJSON(path string, v any) error {
