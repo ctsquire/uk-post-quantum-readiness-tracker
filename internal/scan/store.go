@@ -25,7 +25,7 @@ import (
 
 // Write stores one run. It refuses to overwrite an existing run.
 func Write(dir string, run result.Run, records []result.Record) (string, error) {
-	if len(run.RunID) < 4 {
+	if len(run.RunID) < 4 || !filepath.IsLocal(run.RunID) || filepath.Base(run.RunID) != run.RunID {
 		return "", fmt.Errorf("bad run id %q", run.RunID)
 	}
 	sub := filepath.Join(dir, run.RunID[:4])
@@ -40,43 +40,72 @@ func Write(dir string, run result.Run, records []result.Record) (string, error) 
 			return "", err
 		}
 	}
-	var buf bytes.Buffer
-	gz := gzip.NewWriter(&buf)
-	enc := json.NewEncoder(gz)
-	enc.SetEscapeHTML(false)
-	for _, r := range records {
-		if err := enc.Encode(r); err != nil {
-			return "", err
-		}
-	}
-	if err := gz.Close(); err != nil {
+	// Stage below the year directory so ReadAll cannot discover a partial
+	// run. Keep the normal year/filename layout for the supported reader.
+	stage, err := os.MkdirTemp(sub, ".candidate-")
+	if err != nil {
 		return "", err
 	}
-	if err := writeNewFile(base+".jsonl.gz", buf.Bytes()); err != nil {
+	defer func() { _ = os.RemoveAll(stage) }()
+	candidateDir := filepath.Join(stage, run.RunID[:4])
+	if err := os.Mkdir(candidateDir, 0o750); err != nil {
+		return "", err
+	}
+	candidate := filepath.Join(candidateDir, run.RunID)
+	if err := writeRecords(candidate+".jsonl.gz", records); err != nil {
 		return "", err
 	}
 	meta, err := json.MarshalIndent(run, "", "  ")
 	if err != nil {
 		return "", err
 	}
-	if err := writeNewFile(base+".run.json", append(meta, '\n')); err != nil {
+	if err := os.WriteFile(candidate+".run.json", append(meta, '\n'), 0o644); err != nil { //nolint:gosec // public data
 		return "", err
+	}
+	if err := ValidateRun(candidate + ".run.json"); err != nil {
+		return "", fmt.Errorf("candidate run: %w", err)
+	}
+	// Links publish the already validated bytes without replacing an existing
+	// file. The metadata is the reader's discovery point and appears last.
+	if err := os.Link(candidate+".jsonl.gz", base+".jsonl.gz"); err != nil {
+		return "", err
+	}
+	if err := os.Link(candidate+".run.json", base+".run.json"); err != nil {
+		return "", errors.Join(err, os.Remove(base+".jsonl.gz"))
 	}
 	return base, nil
 }
 
-// writeNewFile refuses to truncate a file created after the existence check.
-func writeNewFile(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // public data
+func writeRecords(path string, records []result.Record) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // new file in private staging directory, public data
 	if err != nil {
 		return err
 	}
-	_, writeErr := f.Write(data)
-	closeErr := f.Close()
-	if writeErr != nil {
-		return writeErr
+	gz := gzip.NewWriter(f)
+	enc := json.NewEncoder(gz)
+	enc.SetEscapeHTML(false)
+	for _, r := range records {
+		if err := enc.Encode(r); err != nil {
+			return errors.Join(err, f.Close())
+		}
 	}
-	return closeErr
+	return errors.Join(gz.Close(), f.Close())
+}
+
+// ValidateRun reads a candidate metadata/records pair with the dashboard's
+// reader and checks that all the expected observations are present.
+func ValidateRun(metaPath string) error {
+	if !strings.HasSuffix(metaPath, ".run.json") {
+		return errors.New("expected a .run.json metadata path")
+	}
+	sr, err := readRun(metaPath)
+	if err != nil {
+		return err
+	}
+	if len(sr.Records) != sr.Run.Endpoints {
+		return fmt.Errorf("read %d records, metadata declares %d endpoints", len(sr.Records), sr.Run.Endpoints)
+	}
+	return nil
 }
 
 // StoredRun is one run read back from disk.
@@ -163,5 +192,11 @@ func readRun(metaPath string) (StoredRun, error) {
 func strictUnmarshal(b []byte, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
-	return dec.Decode(v)
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if len(bytes.TrimSpace(b[dec.InputOffset():])) != 0 {
+		return errors.New("unexpected data after JSON value")
+	}
+	return nil
 }

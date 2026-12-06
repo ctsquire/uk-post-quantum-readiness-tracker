@@ -44,6 +44,32 @@ func hasUnknown(e Endpoint, substr string) bool {
 	return false
 }
 
+func TestOrgLegacyTLSUsesWebObservations(t *testing.T) {
+	website := func(tls10 o) result.Record {
+		return web("www.org.test", result.RoleWebsite, acc, acc, acc, tls10, rej, "own")
+	}
+	login := web("login.org.test", result.RoleLogin, acc, acc, acc, rej, rej, "own")
+	mail := mailRec("mx.org.test", true, acc, acc)
+	for _, tc := range []struct {
+		name    string
+		records []result.Record
+		want    tri.State
+	}{
+		{"no records", nil, tri.Unknown},
+		{"only mail measured", []result.Record{mail}, tri.Unknown},
+		{"one web host accepts", []result.Record{website(acc), login}, tri.Yes},
+		{"all web hosts refuse", []result.Record{website(rej), login}, tri.No},
+		{"one web result inconclusive", []result.Record{website(er), login}, tri.Unknown},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ForOrg(org(true), tc.records).Coverage.AnyLegacyTLS
+			if got != tc.want {
+				t.Errorf("any_legacy_tls = %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestRetiredVersionRefusals(t *testing.T) {
 	pv := result.Probe{Outcome: rej, Alert: "protocol_version", Error: "remote error: tls: protocol version not supported"}
 	hf := result.Probe{Outcome: rej, Alert: "handshake_failure", Error: "remote error: tls: handshake failure"}

@@ -267,7 +267,7 @@ func TestClassify(t *testing.T) {
 }
 
 // smtpServer speaks just enough SMTP to reach STARTTLS.
-func smtpServer(t *testing.T, cfg *tls.Config, offerTLS bool) (string, int) {
+func smtpServer(t *testing.T, cfg *tls.Config, ehloReply string) (string, int) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -289,13 +289,7 @@ func smtpServer(t *testing.T, cfg *tls.Config, offerTLS bool) (string, int) {
 				if !strings.HasPrefix(line, "EHLO ") {
 					return
 				}
-				if offerTLS {
-					_, _ = fmt.Fprint(c, "250-mx.test\r\n250-SIZE 1000\r\n250 STARTTLS\r\n")
-				} else {
-					_, _ = fmt.Fprint(c, "250-mx.test\r\n250 SIZE 1000\r\n")
-					_, _ = r.ReadString('\n') // the client sends QUIT after reading the EHLO reply
-					return
-				}
+				_, _ = fmt.Fprint(c, ehloReply)
 				if line, _ = r.ReadString('\n'); strings.TrimSpace(line) != "STARTTLS" {
 					return
 				}
@@ -314,7 +308,7 @@ func TestSMTPSTARTTLS(t *testing.T) {
 	c, pool := testpki.Cert(t, "ecdsa", "mx.test")
 	cfg := &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12,
 		CurvePreferences: []tls.CurveID{tls.X25519}}
-	ip, port := smtpServer(t, cfg, true)
+	ip, port := smtpServer(t, cfg, "250-mx.test\r\n250-SIZE 1000\r\n250 STARTTLS\r\n")
 	info := &result.SMTP{}
 	p := &Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second, Roots: pool}
 	out := p.Run(context.Background(), Target{Host: "mx.test", IP: ip, Port: port}, MailSpecs(), SMTPPreamble("probe.test", info))
@@ -329,7 +323,7 @@ func TestSMTPSTARTTLS(t *testing.T) {
 
 func TestSMTPWithoutSTARTTLS(t *testing.T) {
 	c, _ := testpki.Cert(t, "ecdsa", "mx.test")
-	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, false)
+	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, "250-mx.test\r\n250 SIZE 1000\r\n")
 	info := &result.SMTP{}
 	p := &Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second}
 	out := p.Run(context.Background(), Target{Host: "mx.test", IP: ip, Port: port}, MailSpecs()[:1], SMTPPreamble("probe.test", info))
@@ -341,9 +335,42 @@ func TestSMTPWithoutSTARTTLS(t *testing.T) {
 	}
 }
 
+func TestSMTPReplyBudgets(t *testing.T) {
+	cert, roots := testpki.Cert(t, "ecdsa", "mx.test")
+	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}
+	// Count the code, separator and CRLF in every line. Leave room at
+	// the end for a shorter continuation and the final STARTTLS offer.
+	line := "250-" + strings.Repeat("x", maxSMTPLineBytes-6) + "\r\n"
+	prefix := strings.Repeat(line, maxSMTPReplyBytes/maxSMTPLineBytes-1)
+	last := "250 STARTTLS\r\n"
+	fill := strings.Repeat("y", maxSMTPReplyBytes-len(prefix)-6-len(last))
+	for _, tc := range []struct {
+		name, reply, wantError string
+	}{
+		{"exact limits", prefix + "250-" + fill + "\r\n" + last, ""},
+		{"one byte over line limit", "250-" + strings.Repeat("x", maxSMTPLineBytes-5) + "\r\n", "ehlo: reply line exceeds 512 bytes"},
+		{"unterminated line", strings.Repeat("x", maxSMTPLineBytes), "ehlo: reply line exceeds 512 bytes"},
+		{"one byte over reply limit", prefix + "250-" + fill + "y\r\n" + last, "ehlo: reply exceeds 16 KiB"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ip, port := smtpServer(t, cfg, tc.reply)
+			info := &result.SMTP{}
+			p := &Prober{Dialer: &net.Dialer{}, Timeout: 3 * time.Second, Roots: roots}
+			out := p.Run(context.Background(), Target{Host: "mx.test", IP: ip, Port: port}, MailSpecs()[:1], SMTPPreamble("probe.test", info))
+			want := result.OutcomeAccepted
+			if tc.wantError != "" {
+				want = result.OutcomeError
+			}
+			if info.Error != tc.wantError || info.STARTTLSOffered != (tc.wantError == "") || out.Probes[0].Outcome != want {
+				t.Fatalf("SMTP = %+v, probe = %+v", info, out.Probes[0])
+			}
+		})
+	}
+}
+
 func TestPort25Open(t *testing.T) {
 	c, _ := testpki.Cert(t, "ecdsa", "mx.test")
-	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, true)
+	ip, port := smtpServer(t, &tls.Config{Certificates: []tls.Certificate{c}, MinVersion: tls.VersionTLS12}, "250 STARTTLS\r\n")
 	res := Port25Open(context.Background(), &net.Dialer{}, net.JoinHostPort(ip, strconv.Itoa(port)), time.Second)
 	if !res.Open {
 		t.Fatalf("expected open: %+v", res)
