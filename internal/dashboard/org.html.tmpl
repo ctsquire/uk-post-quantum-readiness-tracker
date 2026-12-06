@@ -14,6 +14,7 @@
     <p class="small">{{.RunID}} · {{.Vantage}}</p>
     <p class="lv" style="--c: var({{if eq (levelNum .Org) 5}}--lu{{else}}--l{{levelNum .Org}}{{end}})">{{level .Org}}: {{levelName .Org}}</p>
     <ul>{{range .Org.Reasons}}<li>{{.}}</li>{{end}}</ul>
+    {{template "loginCoverage" .Org.Coverage}}
   </header>
   <div class="endpoint-scroll" tabindex="0" role="region" aria-label="Addresses checked in scan {{.RunID}}">
     <table>
@@ -21,7 +22,9 @@
         <th scope="col">Address</th><th scope="col">Use</th><th scope="col">Results</th>
         <th scope="col">Handled by</th><th scope="col">Certificate</th>
       </tr></thead>
-      <tbody>{{range .Org.Endpoints}}
+      <tbody>{{if .Org.NoAddressRecords}}
+        <tr><td colspan="5">This run has no address records for this organisation.</td></tr>
+      {{end}}{{range .Org.Endpoints}}
         <tr>
           <td>{{.Host}}{{if .MailFor}} (mail for {{.MailFor}}){{end}}{{if .Shared}} (shared){{end}}{{with .Operator}} (run by {{.}}){{end}}</td>
           <td>{{.Role}}</td>
@@ -30,8 +33,6 @@
           <td>{{.CertKey}}<br>Post-quantum certificate: {{tri .CertPQ}}<br>Valid for name: {{tri .CertValid}}</td>
         </tr>
         {{if .Unknowns}}<tr><td colspan="5">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}
-      {{else}}
-        <tr><td colspan="5">This run has no address records for this organisation.</td></tr>
       {{end}}</tbody>
     </table>
   </div>
