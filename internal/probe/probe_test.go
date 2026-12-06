@@ -4,12 +4,14 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -189,27 +191,25 @@ func TestUnreachableIsErrorNotRejected(t *testing.T) {
 	}
 }
 
-func TestServerThatHangsUpIsClosed(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = ln.Close() })
+type hangUpDialer struct{}
+
+func (hangUpDialer) DialContext(context.Context, string, string) (net.Conn, error) {
+	client, server := net.Pipe()
 	go func() {
-		for {
-			c, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			// Read the ClientHello, then drop the connection.
-			buf := make([]byte, 512)
-			_, _ = c.Read(buf)
-			_ = c.Close()
+		defer func() { _ = server.Close() }()
+		// Read the ClientHello's TLS record and close the pipe without
+		// a reply. The client sees EOF without an OS-dependent TCP reset.
+		var header [5]byte
+		if _, err := io.ReadFull(server, header[:]); err == nil {
+			_, _ = io.CopyN(io.Discard, server, int64(binary.BigEndian.Uint16(header[3:])))
 		}
 	}()
-	ip, port := split(t, ln.Addr().String())
-	p := &Prober{Dialer: &net.Dialer{}, Timeout: 2 * time.Second}
-	out := p.Run(context.Background(), Target{Host: testHost, IP: ip, Port: port}, MailSpecs()[:2], nil)
+	return client, nil
+}
+
+func TestServerThatHangsUpIsClosed(t *testing.T) {
+	p := &Prober{Dialer: hangUpDialer{}, Timeout: 2 * time.Second}
+	out := p.Run(context.Background(), Target{Host: testHost}, MailSpecs()[:2], nil)
 	for _, pr := range out.Probes {
 		if pr.Outcome != result.OutcomeClosed {
 			t.Errorf("%s: got %s (%s), want closed", pr.Name, pr.Outcome, pr.Error)
@@ -250,6 +250,8 @@ func TestClassify(t *testing.T) {
 		{errors.New("tls: server selected unsupported protocol version 303"), result.OutcomeRejected},
 		{io.EOF, result.OutcomeClosed},
 		{fmt.Errorf("read: %w", io.ErrUnexpectedEOF), result.OutcomeClosed},
+		{fmt.Errorf("read: %w", syscall.ECONNRESET), result.OutcomeError},
+		{errors.New("read: connection reset by peer"), result.OutcomeError},
 		{errDial{errors.New("connection refused")}, result.OutcomeError},
 		{errPreamble{io.EOF}, result.OutcomeError}, // EOF before TLS is never a TLS refusal
 		{context.DeadlineExceeded, result.OutcomeError},

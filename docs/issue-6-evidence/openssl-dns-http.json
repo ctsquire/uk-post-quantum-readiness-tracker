@@ -1,0 +1,477 @@
+[
+  {
+    "host": "www.gov.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:27.528226+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 2a04:4e42:82::144\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: C=GB, ST=Greater London, L=London, O=Government Digital Service, CN=www.gov.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 2a04:4e42:82::144\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: C=GB, ST=Greater London, L=London, O=Government Digital Service, CN=www.gov.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK\nServer: nginx\nVia: 1.1 router, 1.1 varnish\nX-Served-By: cache-lhr-egll1980045-LHR\nX-Cache: HIT\nX-Timer: S1796512172.559724,VS0,VE0",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nwww.gov.uk\tcanonical name = www-cdn.production.govuk.service.gov.uk",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "www.barclays.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:30.283628+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 95.101.86.51\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: jurisdictionC=GB, businessCategory=Private Organization, serialNumber=00048839, C=GB, L=London, O=Barclays PLC, CN=www.barclays.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 95.101.86.51\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: jurisdictionC=GB, businessCategory=Private Organization, serialNumber=00048839, C=GB, L=London, O=Barclays PLC, CN=www.barclays.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nwww.barclays.co.uk\tcanonical name = www.barclays.co.uk.edgekey.net",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "app.starlingbank.com",
+    "port": 443,
+    "time": "2026-12-05T23:09:33.191886+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 2600:9000:2117:a600:11:6757:ae00:93a1\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN=app.starlingbank.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 2600:9000:2117:a600:11:6757:ae00:93a1\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN=app.starlingbank.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK\nServer: AmazonS3\nX-Cache: Miss from cloudfront\nVia: 1.1 606f9c421177580931dc34b848da537a.cloudfront.net (CloudFront)\nX-Amz-Cf-Id: UFjTA4ibCTnSKyh9Y0jD-XixwoXPqvNQwz6tHL1on_bz_GgoTEwbwg==",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\napp.starlingbank.com\tcanonical name = d2vl0renjsymk8.cloudfront.net",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "access.leedsbuildingsociety.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:36.010188+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 159.60.135.150\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: C=GB, ST=West Yorkshire, O=Leeds Building Society, CN=access.leedsbuildingsociety.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 159.60.135.150\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: C=GB, ST=West Yorkshire, O=Leeds Building Society, CN=access.leedsbuildingsociety.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 500 Internal Server Error\nServer: volt-adc",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\naccess.leedsbuildingsociety.co.uk\tcanonical name = ves-io-24d69b90-8db8-4b5c-8ace-2a7e4a3c4a70.ac.vh.ves.io",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "account.mortgages.westbrom.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:39.931345+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 35.178.105.226\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=*.mortgages.westbrom.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 35.178.105.226\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=*.mortgages.westbrom.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 403 Forbidden\nServer: nginx",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\naccount.mortgages.westbrom.co.uk\tcanonical name = thewestbrom-controller.onliberty.app",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "alderhey.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:44.288298+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 141.193.213.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=alderhey.nhs.uk\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 141.193.213.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=alderhey.nhs.uk\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 301 Moved Permanently\nServer: cloudflare\nX-Cache: HIT: 6\nCF-RAY: a656b87b1a26cda2-LHR",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nalderhey.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026120101\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "danskebank.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:47.414098+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 212.93.59.101\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: C=GB, ST=Northern Ireland, L=Belfast, O=Danske Bank A/S, CN=www.danskebank.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 212.93.59.101\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: C=GB, ST=Northern Ireland, L=Belfast, O=Danske Bank A/S, CN=www.danskebank.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 302 Found",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\ndanskebank.co.uk\n\tprimary name server = pdns109.ultradns.com\n\tresponsible mail addr = tech.brandshelter.com\n\tserial  = 2020013054\n\trefresh = 86400 (1 day)\n\tretry   = 86400 (1 day)\n\texpire  = 86400 (1 day)\n\tdefault TTL = 300 (5 mins)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "ghc.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:50.646630+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 62.182.18.204\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.gloscommunitydental.nhs.uk\nHash used: SHA384\nSignature type: ecdsa_secp384r1_sha384\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 62.182.18.204\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.gloscommunitydental.nhs.uk\nHash used: SHA384\nSignature type: ecdsa_secp384r1_sha384\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 301 Moved Permanently\nServer: LiteSpeed",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nnhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026120402\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "beverleybs.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:54.587288+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 80.66.202.151\n100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n"
+    },
+    "classical": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 80.66.202.151\n100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK\nServer: nginx",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nbeverleybs.co.uk\n\tprimary name server = ns15.domaincontrol.com\n\tresponsible mail addr = dns.jomax.net\n\tserial  = 2026102400\n\trefresh = 28800 (8 hours)\n\tretry   = 7200 (2 hours)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 600 (10 mins)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "bwc.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:09:58.383400+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 51.11.17.97\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 51.11.17.97\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=bwc.nhs.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 56,
+      "stdout": "",
+      "stderr": "curl: (56) schannel: server closed abruptly (missing close_notify)\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nbwc.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026093001\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "royaldevon.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:10:02.291751+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 143.42.254.148\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 143.42.254.148\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.royaldevon.nhs.uk\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 301 Moved\nServer: Varnish",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nroyaldevon.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026061702\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "beverleyonline.beverleybs.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:10:06.268425+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 20.90.125.18\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 20.90.125.18\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=*.beverleybs.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 302 Found",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nbeverleybs.co.uk\n\tprimary name server = ns15.domaincontrol.com\n\tresponsible mail addr = dns.jomax.net\n\tserial  = 2026102400\n\trefresh = 28800 (8 hours)\n\tretry   = 7200 (2 hours)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 600 (10 mins)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "connect.dudleybuildingsocietyonline.co.uk",
+    "port": 443,
+    "time": "2026-12-05T23:10:09.375860+00:00",
+    "pq": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 18.171.82.252\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 18.171.82.252\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN=dudleybuildingsocietyonline.co.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 403 Forbidden\nServer: awselb/2.0",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nconnect.dudleybuildingsocietyonline.co.uk\tcanonical name = dbs-prod-public-alb-460991614.eu-west-2.elb.amazonaws.com",
+      "stderr": "Non-authoritative answer:\n\n"
+    }
+  },
+  {
+    "host": "www.gwh.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:10:12.508594+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 213.175.216.100\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.gwh.nhs.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK\nServer: Microsoft-IIS/10.0",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\ngwh.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026091503\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "www.salisbury.nhs.uk",
+    "port": 443,
+    "time": "2026-12-05T23:10:15.974928+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 213.175.216.100\nwrite:errno=113\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 213.175.216.100\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=*.salisbury.nhs.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+    },
+    "headers": {
+      "exit": 0,
+      "stdout": "HTTP/1.1 200 OK",
+      "stderr": ""
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nsalisbury.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026111702\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "bedfordhospital-nhs-uk.mail.protection.outlook.com",
+    "port": 25,
+    "time": "2026-12-05T23:10:19.432250+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 2a01:111:f403:ca0b::1\n100000000A000000:error:0A000126:SSL routines::unexpected eof while reading:ssl/record/rec_layer_s3.c:698:\n"
+    },
+    "classical": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 2a01:111:f403:ca0b::1\n100000000A000000:error:0A000126:SSL routines::unexpected eof while reading:ssl/record/rec_layer_s3.c:698:\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "*** [resolver] can't find bedfordhospital-nhs-uk.mail.protection.outlook.com: Server failed\n\n"
+    }
+  },
+  {
+    "host": "eu-smtp-inbound-1.mimecast.com",
+    "port": 25,
+    "time": "2026-12-05T23:10:22.828418+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 91.220.42.211\n100000000A000000:error:0A0003F2:SSL routines:ssl3_read_bytes:ssl/tls alert unexpected message:ssl/record/rec_layer_s3.c:918:SSL alert number 10\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 91.220.42.211\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: C=GB, L=London, O=Mimecast Services Limited, CN=*.mimecast.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\n250 HELP\nDONE\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nmimecast.com\n\tprimary name server = dns01.mimecast.com\n\tresponsible mail addr = dns-admin.mimecast.com\n\tserial  = 1796369733\n\trefresh = 300 (5 mins)\n\tretry   = 300 (5 mins)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 86400 (1 day)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "d205489.a.ess.uk.barracudanetworks.com",
+    "port": 25,
+    "time": "2026-12-05T23:10:25.651973+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 18.133.136.188\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 18.133.136.188\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\ness.uk.barracudanetworks.com\n\tprimary name server = ns-877.awsdns-45.net\n\tresponsible mail addr = awsdns-hostmaster.amazon.com\n\tserial  = 1\n\trefresh = 7200 (2 hours)\n\tretry   = 900 (15 mins)\n\texpire  = 1209600 (14 days)\n\tdefault TTL = 86400 (1 day)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "mail1.wsh.nhs.uk",
+    "port": 25,
+    "time": "2026-12-05T23:10:28.542780+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 5.255.53.86\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 5.255.53.86\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nRequested Signature Algorithms: id-ml-dsa-65:id-ml-dsa-87:id-ml-dsa-44:ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:ed448:ecdsa_brainpoolP256r1_sha256:ecdsa_brainpoolP384r1_sha384:ecdsa_brainpoolP512r1_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512\nPeer certificate: CN=*.wsh.nhs.uk\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\n250 SIZE\nDONE\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nwsh.nhs.uk\n\tprimary name server = ns1.nhs.uk\n\tresponsible mail addr = hostmaster.nominet.uk\n\tserial  = 2026111901\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 3600 (1 hour)",
+      "stderr": ""
+    }
+  },
+  {
+    "host": "mail.nhs.uk",
+    "port": 25,
+    "time": "2026-12-05T23:10:32.140660+00:00",
+    "pq": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connecting to 155.231.208.128\n100000000A000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n"
+    },
+    "classical": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Connecting to 155.231.208.128\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nRequested Signature Algorithms: ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:ed448:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:ECDSA+SHA224:ECDSA+SHA1:RSA+SHA224:RSA+SHA1\nPeer certificate: C=GB, ST=Greater London, L=London, O=ACCENTURE (UK) LIMITED, CN=*.nhs.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\n250 8BITMIME\nDONE\n"
+    },
+    "dns": {
+      "exit": 0,
+      "stdout": "\nmail.nhs.uk\n\tprimary name server = ns1.nhs.net\n\tresponsible mail addr = hostmaster.ns1.nhs.net\n\tserial  = 2025031206\n\trefresh = 10800 (3 hours)\n\tretry   = 3600 (1 hour)\n\texpire  = 604800 (7 days)\n\tdefault TTL = 900 (15 mins)",
+      "stderr": ""
+    }
+  }
+]

@@ -230,10 +230,15 @@ func Classify(err error) (result.Outcome, string) {
 		}
 	}
 
+	// A TCP reset can come from the network or a middlebox. Keep it
+	// inconclusive even if another handshake to this address succeeded.
+	if errors.Is(err, syscall.ECONNRESET) || isWindowsReset(err) || strings.Contains(msg, "connection reset") {
+		return result.OutcomeError, msg
+	}
+
 	// The server hung up without explanation.
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
-		errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) ||
-		strings.Contains(msg, "connection reset") || strings.Contains(msg, "broken pipe") {
+		errors.Is(err, syscall.EPIPE) || strings.Contains(msg, "broken pipe") {
 		return result.OutcomeClosed, msg
 	}
 	var rh tls.RecordHeaderError
