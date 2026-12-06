@@ -232,7 +232,7 @@ func Classify(err error) (result.Outcome, string) {
 
 	// The server hung up without explanation.
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
-		errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) ||
+		errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) || isWindowsReset(err) ||
 		strings.Contains(msg, "connection reset") || strings.Contains(msg, "broken pipe") {
 		return result.OutcomeClosed, msg
 	}
