@@ -199,24 +199,19 @@ func TestOrganisationLinkShowsLatestAssessmentFirst(t *testing.T) {
 			if link == nil {
 				t.Fatal("dashboard missing organisation link")
 			}
-			var rows []string
-			for row := range strings.SplitSeq(read(link[1]), "<tr>") {
-				if strings.Contains(row, `class="lv"`) {
-					rows = append(rows, row)
-				}
+			summaries := regexp.MustCompile(`(?s)<header class="scan-summary">.*?</header>`).FindAllString(read(link[1]), -1)
+			if len(summaries) != len(history) {
+				t.Fatalf("found %d scan summaries, want %d", len(summaries), len(history))
 			}
-			if len(rows) != len(history) {
-				t.Fatalf("found %d assessment rows, want %d", len(rows), len(history))
-			}
-			for i, row := range rows {
+			for i, summary := range summaries {
 				want := history[len(history)-1-i]
 				level := "No level"
 				if want.Orgs[0].Level != nil {
 					level = "2"
 				}
-				for _, field := range []string{">" + want.Date + "<", want.RunID, ">" + level + ":", "<li>" + want.Orgs[0].Reasons[0] + "</li>"} {
-					if !strings.Contains(row, field) {
-						t.Errorf("assessment row %d missing %q", i+1, field)
+				for _, field := range []string{"<h2>Scan on " + want.Date + "</h2>", want.RunID, ">" + level + ":", "<li>" + want.Orgs[0].Reasons[0] + "</li>"} {
+					if !strings.Contains(summary, field) {
+						t.Errorf("scan summary %d missing %q", i+1, field)
 					}
 				}
 			}

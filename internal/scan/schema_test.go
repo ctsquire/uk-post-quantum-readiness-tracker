@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -64,9 +65,54 @@ func TestUnknownSchemaRefused(t *testing.T) {
 	}
 }
 
+func TestValidateRunRejectsTrailingData(t *testing.T) {
+	dir := t.TempDir()
+	id := "2026-12-01T030000Z"
+	writeRawRun(t, dir, id, strings.Replace(schema1Run, "%d", "1", 1), strings.TrimSpace(schema1Line)+" {}\n")
+	if err := ValidateRun(filepath.Join(dir, "2026", id+".run.json")); err == nil {
+		t.Fatal("accepted two JSON values on one record line")
+	}
+}
+
+func TestInvalidCandidateLeavesHistoryUsable(t *testing.T) {
+	dir := t.TempDir()
+	id := "2026-12-01T030000Z"
+	writeRawRun(t, dir, id, strings.Replace(schema1Run, "%d", "1", 1), schema1Line)
+	before, err := ReadAll(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := result.Run{Schema: result.SchemaVersion, RunID: "2026-12-02T030000Z", Endpoints: 1}
+	rec := result.Record{Schema: run.Schema, RunID: run.RunID}
+	for _, tc := range []struct {
+		name    string
+		records []result.Record
+	}{
+		{"missing record", nil},
+		{"record exceeds the raw reader limit", []result.Record{{Schema: run.Schema, RunID: run.RunID, Host: strings.Repeat("a", 16<<20)}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := Write(dir, run, tc.records); err == nil {
+				t.Fatal("accepted invalid candidate")
+			}
+			after, err := ReadAll(dir)
+			if err != nil || !reflect.DeepEqual(before, after) {
+				t.Fatalf("history after failed append = %+v, %v", after, err)
+			}
+			entries, err := os.ReadDir(filepath.Join(dir, "2026"))
+			if err != nil || len(entries) != 2 {
+				t.Fatalf("unexpected files after failed append: %v, %v", entries, err)
+			}
+		})
+	}
+	if _, err := Write(dir, run, []result.Record{rec}); err != nil {
+		t.Fatalf("retry corrected candidate: %v", err)
+	}
+}
+
 func TestAlertSurvivesWriteAndRead(t *testing.T) {
 	dir := t.TempDir()
-	run := result.Run{Schema: result.SchemaVersion, RunID: "2026-12-03T030000Z", StartedAt: time.Unix(0, 0).UTC()}
+	run := result.Run{Schema: result.SchemaVersion, RunID: "2026-12-03T030000Z", StartedAt: time.Unix(0, 0).UTC(), Endpoints: 1}
 	rec := result.Record{Schema: result.SchemaVersion, RunID: run.RunID, Host: "www.org.test", Role: result.RoleWebsite,
 		Probes: []result.Probe{{Name: result.ProbeTLS10, Outcome: result.OutcomeRejected, Alert: "handshake_failure"}}}
 	if _, err := Write(dir, run, []result.Record{rec}); err != nil {

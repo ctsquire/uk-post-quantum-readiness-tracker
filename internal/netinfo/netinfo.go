@@ -31,7 +31,8 @@ type Resolver interface {
 const ASNSource = "team-cymru-dns"
 
 // Resolve looks up a host's addresses and canonical name. The probed address
-// is the first IPv4 address (CI runners often lack IPv6), else the first.
+// is the first eligible IPv4 address (CI runners often lack IPv6), else
+// the first eligible IPv6 address. Keep the resolver's answers as evidence.
 func Resolve(ctx context.Context, r Resolver, host string) result.DNS {
 	var out result.DNS
 	if cname, err := r.LookupCNAME(ctx, host); err == nil {
@@ -45,19 +46,66 @@ func Resolve(ctx context.Context, r Resolver, host string) result.DNS {
 		out.Error = err.Error()
 		return out
 	}
-	sort.SliceStable(addrs, func(i, j int) bool {
-		return is4(addrs[i]) && !is4(addrs[j])
-	})
 	out.Addresses = addrs
-	if len(addrs) > 0 {
-		out.Probed = addrs[0]
+	for _, raw := range addrs {
+		addr, err := netip.ParseAddr(raw)
+		if err != nil || addr.Zone() != "" {
+			continue
+		}
+		addr = addr.Unmap()
+		if !publicDestination(addr) {
+			continue
+		}
+		if addr.Is4() {
+			out.Probed = addr.String()
+			break
+		}
+		if out.Probed == "" {
+			out.Probed = addr.String()
+		}
+	}
+	if out.Probed == "" {
+		out.Error = "no eligible public IP address"
 	}
 	return out
 }
 
-func is4(s string) bool {
-	a, err := netip.ParseAddr(s)
-	return err == nil && a.Is4()
+// Limit probes to ordinary public unicast space. Exclude special-purpose
+// protocol, transition, documentation and benchmarking allocations even
+// where an individual protocol service is globally reachable.
+// See the IANA IPv4 and IPv6 Special-Purpose Address Registries.
+var specialUse = [...]netip.Prefix{
+	netip.MustParsePrefix("0.0.0.0/8"),
+	netip.MustParsePrefix("100.64.0.0/10"),
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("192.0.2.0/24"),
+	netip.MustParsePrefix("192.31.196.0/24"),
+	netip.MustParsePrefix("192.52.193.0/24"),
+	netip.MustParsePrefix("192.88.99.0/24"),
+	netip.MustParsePrefix("192.175.48.0/24"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("198.51.100.0/24"),
+	netip.MustParsePrefix("203.0.113.0/24"),
+	netip.MustParsePrefix("240.0.0.0/4"),
+	netip.MustParsePrefix("2001::/23"),
+	netip.MustParsePrefix("2001:db8::/32"),
+	netip.MustParsePrefix("2002::/16"),
+	netip.MustParsePrefix("2620:4f:8000::/48"),
+	netip.MustParsePrefix("3fff::/20"),
+}
+
+var globalIPv6 = netip.MustParsePrefix("2000::/3")
+
+func publicDestination(a netip.Addr) bool {
+	if !a.IsGlobalUnicast() || a.IsPrivate() || (a.Is6() && !globalIPv6.Contains(a)) {
+		return false
+	}
+	for _, p := range specialUse {
+		if p.Contains(a) {
+			return false
+		}
+	}
+	return true
 }
 
 // LookupMX returns MX host names for a domain, best preference first, capped
