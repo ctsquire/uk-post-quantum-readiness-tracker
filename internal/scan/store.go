@@ -3,8 +3,11 @@ package scan
 import (
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -16,10 +19,9 @@ import (
 // Stored raw data layout, under data/raw:
 //
 //	2026/2026-12-07T030000Z.run.json   run metadata
-//	2026/2026-12-07T030000Z.jsonl      one record per line
+//	2026/2026-12-07T030000Z.jsonl.gz   compressed records (older runs use .jsonl)
 //
-// JSON Lines keeps diffs readable and lets anyone process the files with
-// standard tools.
+// JSON Lines can be processed with standard tools after decompression.
 
 // Write stores one run. It refuses to overwrite an existing run.
 func Write(dir string, run result.Run, records []result.Record) (string, error) {
@@ -31,28 +33,50 @@ func Write(dir string, run result.Run, records []result.Record) (string, error) 
 		return "", err
 	}
 	base := filepath.Join(sub, run.RunID)
-	if _, err := os.Stat(base + ".jsonl"); err == nil {
-		return "", fmt.Errorf("run %s already exists", run.RunID)
+	for _, suffix := range []string{".jsonl", ".jsonl.gz", ".run.json"} {
+		if _, err := os.Stat(base + suffix); err == nil {
+			return "", fmt.Errorf("run %s already exists", run.RunID)
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
 	}
 	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
+	gz := gzip.NewWriter(&buf)
+	enc := json.NewEncoder(gz)
 	enc.SetEscapeHTML(false)
 	for _, r := range records {
 		if err := enc.Encode(r); err != nil {
 			return "", err
 		}
 	}
-	if err := os.WriteFile(base+".jsonl", buf.Bytes(), 0o644); err != nil { //nolint:gosec // public data
+	if err := gz.Close(); err != nil {
+		return "", err
+	}
+	if err := writeNewFile(base+".jsonl.gz", buf.Bytes()); err != nil {
 		return "", err
 	}
 	meta, err := json.MarshalIndent(run, "", "  ")
 	if err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(base+".run.json", append(meta, '\n'), 0o644); err != nil { //nolint:gosec // public data
+	if err := writeNewFile(base+".run.json", append(meta, '\n')); err != nil {
 		return "", err
 	}
 	return base, nil
+}
+
+// writeNewFile refuses to truncate a file created after the existence check.
+func writeNewFile(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // public data
+	if err != nil {
+		return err
+	}
+	_, writeErr := f.Write(data)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	return closeErr
 }
 
 // StoredRun is one run read back from disk.
@@ -91,12 +115,35 @@ func readRun(metaPath string) (StoredRun, error) {
 	if !result.SchemaSupported(sr.Run.Schema) {
 		return sr, fmt.Errorf("schema %d not supported (want %d to %d)", sr.Run.Schema, result.MinSchemaVersion, result.SchemaVersion)
 	}
-	f, err := os.Open(strings.TrimSuffix(metaPath, ".run.json") + ".jsonl") //nolint:gosec // path comes from our own glob
+	base := strings.TrimSuffix(metaPath, ".run.json")
+	f, err := os.Open(base + ".jsonl.gz") //nolint:gosec // path comes from our own glob
+	compressed := err == nil
+	if compressed {
+		if _, statErr := os.Stat(base + ".jsonl"); statErr == nil {
+			_ = f.Close()
+			return sr, fmt.Errorf("both compressed and uncompressed records exist for %s", base)
+		} else if !errors.Is(statErr, os.ErrNotExist) {
+			_ = f.Close()
+			return sr, statErr
+		}
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		f, err = os.Open(base + ".jsonl") //nolint:gosec // path comes from our own glob
+	}
 	if err != nil {
 		return sr, err
 	}
 	defer func() { _ = f.Close() }()
-	sc := bufio.NewScanner(f)
+	var reader io.Reader = f
+	if compressed {
+		gz, err := gzip.NewReader(f)
+		if err != nil {
+			return sr, err
+		}
+		defer func() { _ = gz.Close() }()
+		reader = gz
+	}
+	sc := bufio.NewScanner(reader)
 	sc.Buffer(make([]byte, 0, 1<<20), 16<<20)
 	line := 0
 	for sc.Scan() {

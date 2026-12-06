@@ -5,6 +5,6 @@ Published scans are **not** stored here. They live on the [`scan-results` branch
 Layout (the same on both branches), one pair of files per scan, grouped by year:
 
 - `<run-id>.run.json`: when and where the scan ran, scanner version, settings, and whether port 25 was open.
-- `<run-id>.jsonl`: one line per address checked, with everything observed.
+- `<run-id>.jsonl.gz`: gzip-compressed JSON Lines, one line per address checked. Older published runs use uncompressed `<run-id>.jsonl`; they remain in place. Both formats are read by the tracker.
 
 These files are never edited by hand. The format is described in `internal/result/result.go` and [docs/METHOD.md](../../docs/METHOD.md).

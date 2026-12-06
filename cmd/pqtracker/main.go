@@ -146,7 +146,7 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	if err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(stderr, "wrote %d records to %s.jsonl in %s (port 25 open: %v)\n",
+	_, err = fmt.Fprintf(stderr, "wrote %d records to %s.jsonl.gz in %s (port 25 open: %v)\n",
 		len(records), base, time.Since(start).Round(time.Second), runMeta.Port25.Open)
 	return err
 }

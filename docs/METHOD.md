@@ -160,7 +160,7 @@ The pause applies to a host *name*. Two different names that lead to the same se
 Published runs are kept on the [`scan-results` branch](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/scan-results/data/raw) of the repository, under `data/raw`. Running the scanner yourself writes to `data/raw` in your own copy.
 
 - `data/raw/<year>/<run-id>.run.json` holds the run details: when, scanner version, where it ran, whether port 25 was open, and the settings above.
-- `data/raw/<year>/<run-id>.jsonl` holds one line per address with everything observed.
+- `data/raw/<year>/<run-id>.jsonl.gz` holds gzip-compressed lines, one per address with everything observed. Older runs remain as uncompressed `.jsonl` files; the tracker reads both formats.
 - The published site has `data/latest.json`, `data/history.json` and `data/runs/<run-id>.json`, all derived from the raw files.
 
 The raw format has a version number (`schema`). Readers refuse versions they don't understand rather than guessing. Older versions are still read, because published runs are never rewritten. Where an older run lacks something a newer rule needs, that answer is Unknown.
