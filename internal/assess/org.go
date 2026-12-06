@@ -39,22 +39,24 @@ type Org struct {
 
 // Coverage summarises each part of the organisation separately.
 type Coverage struct {
-	WebsitePQ     tri.State `json:"website_pq"`
-	WebsiteViaCDN tri.State `json:"website_via_cdn"`
-	LoginPQ       tri.State `json:"login_pq"` // all listed login hosts
-	APIPQ         tri.State `json:"api_pq"`   // all listed API hosts
-	MailPQ        tri.State `json:"mail_pq"`  // all MX hosts of all mail domains
-	MailEncrypted tri.State `json:"mail_encrypted"`
-	OwnServerPQ   tri.State `json:"own_server_pq"` // any web host the organisation runs itself with PQ; see below
-	AllWebTLS13   tri.State `json:"all_web_tls13"`
-	AnyLegacyTLS  tri.State `json:"any_legacy_tls"`
-	AnyNoFS       tri.State `json:"any_accepts_no_forward_secrecy"`
-	AnyPQCert     tri.State `json:"any_pq_certificate"`
-	CertKeys      []string  `json:"cert_keys"`
-	HasWebsite    bool      `json:"has_website_listed"`
-	HasLogin      bool      `json:"has_login_listed"`
-	HasAPI        bool      `json:"has_api_listed"`
-	HasMail       bool      `json:"has_mail_listed"`
+	WebsitePQ      tri.State `json:"website_pq"`
+	WebsiteViaCDN  tri.State `json:"website_via_cdn"`
+	LoginPQ        tri.State `json:"login_pq"` // all listed login hosts
+	APIPQ          tri.State `json:"api_pq"`   // all listed API hosts
+	MailPQ         tri.State `json:"mail_pq"`  // all MX hosts of all mail domains
+	MailEncrypted  tri.State `json:"mail_encrypted"`
+	OwnServerPQ    tri.State `json:"own_server_pq"` // any web host the organisation runs itself with PQ; see below
+	AllWebTLS13    tri.State `json:"all_web_tls13"`
+	AnyLegacyTLS   tri.State `json:"any_legacy_tls"`
+	AnyNoFS        tri.State `json:"any_accepts_no_forward_secrecy"`
+	AnyPQCert      tri.State `json:"any_pq_certificate"`
+	CertKeys       []string  `json:"cert_keys"`
+	HasWebsite     bool      `json:"has_website_listed"`
+	HasLogin       bool      `json:"has_login_listed"`
+	ListedLogins   int       `json:"listed_logins"`
+	MeasuredLogins int       `json:"measured_logins"`
+	HasAPI         bool      `json:"has_api_listed"`
+	HasMail        bool      `json:"has_mail_listed"`
 
 	// Conclusive means at least one currently listed endpoint had a definite
 	// PQ result, independently of the all-endpoints results above.
@@ -123,7 +125,7 @@ func listedResults(o orgs.Organisation, records []result.Record, shared map[stri
 	for _, listed := range o.Endpoints {
 		matches := byWeb[webKey{listed.Host, listed.Role}]
 		if len(matches) == 0 {
-			matches = []Endpoint{{Host: listed.Host, Role: listed.Role, Terminator: Terminator{Kind: KindUnknown},
+			matches = []Endpoint{{Host: listed.Host, Role: listed.Role, Missing: true, Terminator: Terminator{Kind: KindUnknown},
 				Unknowns: []string{"No observation for this listed address and role in this run."}}}
 		}
 		for _, e := range matches {
@@ -134,7 +136,7 @@ func listedResults(o orgs.Organisation, records []result.Record, shared map[stri
 	for _, d := range o.MailDomains {
 		matches := byDomain[d.Domain]
 		if len(matches) == 0 {
-			matches = []Endpoint{{Role: result.RoleMail, MailFor: d.Domain, Terminator: Terminator{Kind: KindUnknown},
+			matches = []Endpoint{{Role: result.RoleMail, MailFor: d.Domain, Missing: true, Terminator: Terminator{Kind: KindUnknown},
 				Unknowns: []string{"No observation for this listed mail domain in this run."}}}
 		}
 		mail = append(mail, matches...)
@@ -191,11 +193,13 @@ func coverage(website *Endpoint, web, mail []Endpoint) Coverage {
 	}
 	var login, api, tls13, legacy, nofs, certpq, own []tri.State
 	keys := map[string]bool{}
+	loginHosts := map[string]bool{}
 	for _, e := range web {
 		conclusive := e.PQ != tri.Unknown
 		switch e.Role {
 		case result.RoleLogin:
 			login = append(login, e.PQ)
+			loginHosts[e.Host] = !e.Missing
 			c.LoginConclusive = c.LoginConclusive || conclusive
 		case result.RoleAPI:
 			api = append(api, e.PQ)
@@ -223,6 +227,12 @@ func coverage(website *Endpoint, web, mail []Endpoint) Coverage {
 		c.MailConclusive = c.MailConclusive || e.PQ != tri.Unknown
 	}
 	c.HasLogin, c.HasAPI, c.HasMail = len(login) > 0, len(api) > 0, len(mail) > 0
+	c.ListedLogins = len(loginHosts)
+	for _, measured := range loginHosts {
+		if measured {
+			c.MeasuredLogins++
+		}
+	}
 	c.LoginPQ = andOrUnknown(login)
 	c.APIPQ = andOrUnknown(api)
 	c.MailPQ = andOrUnknown(mpq)
@@ -310,6 +320,9 @@ func ladder(name string, website *Endpoint, web, mail []Endpoint, c Coverage) (*
 	if website == nil {
 		return nil, false, []string{"No website result for this run."}
 	}
+	if website.Missing {
+		return nil, false, []string{missingWebReason(*website)}
+	}
 	if website.Reachable == tri.Unknown {
 		return nil, false, []string{"Could not confirm a connection to the listed website in this run, so no level is given."}
 	}
@@ -364,14 +377,22 @@ func ladder(name string, website *Endpoint, web, mail []Endpoint, c Coverage) (*
 			reasons = append(reasons, s.no)
 			return &level, false, reasons
 		case tri.Unknown:
-			reasons = append(reasons, s.unkwn)
 			if i == 0 {
-				return nil, false, reasons
+				for _, e := range web {
+					if e.Missing {
+						reasons = append(reasons, missingWebReason(e))
+					}
+				}
+				return nil, false, append(reasons, s.unkwn)
 			}
-			return &level, true, reasons
+			return &level, true, append(reasons, s.unkwn)
 		}
 	}
 	return &level, false, reasons
+}
+
+func missingWebReason(e Endpoint) string {
+	return fmt.Sprintf("This run has no observation for the listed %s at %s.", e.Role, e.Host)
 }
 
 func viaWhom(e *Endpoint) string {

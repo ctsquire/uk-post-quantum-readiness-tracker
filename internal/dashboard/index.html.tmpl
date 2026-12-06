@@ -160,7 +160,7 @@ a { color: var(--l3); }
   <td><strong><a href="org/{{.ID}}.html">{{.Name}}</a></strong><div class="small">{{sector .Sector}}</div></td>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
   <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with siteCDN .}} <span class="small">via {{.}}</span>{{end}}{{with sitePlatform .}} <span class="small">({{.}})</span>{{end}}</td>
-  <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{template "loginCoverage" .Coverage}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.AllWebTLS13}}">{{tri .Coverage.AllWebTLS13}}</td>

@@ -1,0 +1,42 @@
+{
+  "sector": "banks-and-building-societies",
+  "organisations": [
+    {
+      "id": "brown-shipley",
+      "name": "Brown Shipley & Co. Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 124548",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "brownshipley.com",
+          "role": "website",
+          "source": "https://brownshipley.com/en-gb/what-we-do"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        },
+        {
+          "host": "www.direct.aviva.co.uk",
+          "role": "login",
+          "source": "https://www.aviva.co.uk/help-and-support/investments/aviva-save/",
+          "shared": true,
+          "operator": "Aviva Insurance Limited",
+          "operator_source": "https://www.aviva.co.uk/services/about-our-business/products-and-services/digital-terms-and-conditions/",
+          "note": "MyAviva servicing for deposits opened through Aviva Save."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf. Its 2025 annual report describes deposits sourced through Raisin: https://find-and-update.company-information.service.gov.uk/company/00398426/filing-history/MzU0MDUzNTc4OWFkaXF6a2N4/document. Aviva Save also lists Brown Shipley easy access and fixed-rate savings (https://www.aviva.co.uk/investments/savings-accounts/easy-access/ and https://www.aviva.co.uk/investments/savings-accounts/fixed-rate/). These accounts are serviced through MyAviva (https://www.aviva.co.uk/help-and-support/investments/aviva-save/)."
+    }
+  ]
+}

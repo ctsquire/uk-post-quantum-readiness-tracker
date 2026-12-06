@@ -15,6 +15,7 @@ type Endpoint struct {
 	Host    string      `json:"host"`
 	Role    result.Role `json:"role"`
 	MailFor string      `json:"mail_for,omitempty"`
+	Missing bool        `json:"missing_observation,omitempty"` // no matching raw record
 	Shared  bool        `json:"shared,omitempty"`
 	// Operator is copied from the organisation list: who runs this host
 	// when it is not the organisation itself.

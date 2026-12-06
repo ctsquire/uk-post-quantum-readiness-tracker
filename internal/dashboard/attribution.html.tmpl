@@ -10,3 +10,5 @@
   {{with .Terminator.Source}}<div class="small"><a href="{{.}}">Source for organisational control</a></div>{{end}}
   {{with .OperatorSource}}<div class="small"><a href="{{.}}">Source for third-party operator</a></div>{{end}}
 {{end}}
+
+{{define "loginCoverage"}}{{if lt .MeasuredLogins .ListedLogins}}<div class="small">Listed logins measured: {{.MeasuredLogins}} of {{.ListedLogins}}</div>{{end}}{{end}}
