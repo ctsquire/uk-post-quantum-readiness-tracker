@@ -52,7 +52,7 @@ A **probe** is one ordinary connection setup (a "TLS handshake") in which we off
 | `tls12_nofs` | TLS 1.2 with only RSA key exchange (no forward secrecy) | The server accepts connections without forward secrecy |
 | `tls11`, `tls10` | Only that retired version | The server still accepts a retired version |
 
-Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum.
+Mail servers get `baseline`, the three hybrid probes and `tls13_classical`. Each mail probe needs a separate mail conversation (greeting, EHLO, STARTTLS), and we keep those to a minimum. We record the first conversation's greeting and STARTTLS offer. If any mail probe completes a TLS handshake, we mark encryption as “yes”, even if the first greeting failed.
 
 The raw result records the negotiated key exchange group as `key_exchange` when the TLS library reports it. A successful baseline using a tested hybrid group or any successful hybrid-only probe establishes support. A negative assessment requires all three hybrid probes to be negative; a missing or inconclusive probe leaves it Unknown unless another observation establishes support. Older records have no new probes and therefore cannot establish a negative for all three. The baseline is Go's default offer, not a promise to reproduce every browser's preferences.
 

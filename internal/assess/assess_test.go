@@ -72,6 +72,39 @@ func mailRec(host string, starttls bool, base, pq o) result.Record {
 	}
 }
 
+func TestMailEncryption(t *testing.T) {
+	failedGreeting := &result.SMTP{Error: "banner: unexpected reply 421"}
+	cases := []struct {
+		name   string
+		smtp   *result.SMTP
+		probes []result.Probe
+		want   tri.State
+	}{
+		{"baseline succeeds on retry", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: acc, Attempts: 2},
+		}, tri.Yes},
+		{"later probe succeeds after failed baseline", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er}, {Name: result.ProbeTLS13Classic, Outcome: acc},
+		}, tri.Yes},
+		{"no STARTTLS in EHLO reply", &result.SMTP{Banner: "mx ESMTP"}, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er},
+		}, tri.No},
+		{"failed greeting without a handshake", failedGreeting, []result.Probe{
+			{Name: result.ProbeBaseline, Outcome: er},
+		}, tri.Unknown},
+		{"advertised STARTTLS with rejected handshake", &result.SMTP{Banner: "mx ESMTP", STARTTLSOffered: true},
+			[]result.Probe{{Name: result.ProbeBaseline, Outcome: rej}}, tri.Yes},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := result.Record{Role: result.RoleMail, SMTP: tc.smtp, Probes: tc.probes}
+			if got := ForEndpoint(r).Encrypted; got != tc.want {
+				t.Errorf("encrypted = %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func org(mail bool) orgs.Organisation {
 	o := orgs.Organisation{ID: "org", Name: "Org", Sector: orgs.SectorBanks,
 		Endpoints: []orgs.Endpoint{
@@ -173,6 +206,23 @@ func TestClosedWithoutBaselineIsUnknown(t *testing.T) {
 	}
 }
 
+func TestMatchSuffix(t *testing.T) {
+	rules := []suffixRule{{"login.platform.test", "Login"}, {".edge.test", "Edge"}}
+	for _, tc := range []struct{ host, provider string }{
+		{"LOGIN.platform.test.", "Login"},
+		{"tenant.login.platform.test", ""},
+		{"otherlogin.platform.test", ""},
+		{"edge.test", "Edge"},
+		{"Tenant.Region.Edge.Test.", "Edge"},
+		{"otheredge.test", ""},
+	} {
+		got, ok := matchSuffix(tc.host, rules)
+		if got != tc.provider || ok != (tc.provider != "") {
+			t.Errorf("matchSuffix(%q) = (%q, %t), want provider %q", tc.host, got, ok, tc.provider)
+		}
+	}
+}
+
 func TestClassifyWeb(t *testing.T) {
 	cases := []struct {
 		name string
@@ -201,13 +251,24 @@ func TestClassifyWeb(t *testing.T) {
 }
 
 func TestClassifyMail(t *testing.T) {
-	got := ClassifyMail(result.Record{Host: "org-test.mail.protection.outlook.com"})
-	if got.Kind != KindMailProvider || got.Provider != "Microsoft 365" {
-		t.Errorf("%+v", got)
-	}
-	got = ClassifyMail(result.Record{Host: "eu-smtp-inbound-1.mimecast.com"})
-	if got.Provider != "Mimecast" {
-		t.Errorf("%+v", got)
+	for _, tc := range []struct {
+		host     string
+		kind     TerminatorKind
+		provider string
+	}{
+		{"org-test.mail.protection.outlook.com", KindMailProvider, "Microsoft 365"},
+		{"eu-smtp-inbound-1.mimecast.com", KindMailProvider, "Mimecast"},
+		{"SMTP.Google.Com.", KindMailProvider, "Google Workspace"},
+		{"othersmtp.google.com", KindUnknown, ""},
+		{"tenant.smtp.google.com", KindUnknown, ""},
+		{"aspmx.l.google.com", KindMailProvider, "Google Workspace"},
+		{"alt1.aspmx.l.google.com", KindMailProvider, "Google Workspace"},
+		{"otheraspmx.l.google.com", KindUnknown, ""},
+	} {
+		got := ClassifyMail(result.Record{Host: tc.host})
+		if got.Kind != tc.kind || got.Provider != tc.provider {
+			t.Errorf("%s: got %+v", tc.host, got)
+		}
 	}
 }
 
