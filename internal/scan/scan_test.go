@@ -7,7 +7,9 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"io"
 	"net"
+	"net/http"
 	"reflect"
 	"strings"
 	"sync"
@@ -78,7 +80,12 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				return
 			}
 			go func(c net.Conn) {
-				defer func() { _ = c.Close() }()
+				defer func() {
+					// Wait for the client to read the final reply or TLS alert before
+					// closing the socket. An early close can reset the peer on Windows.
+					_, _ = io.Copy(io.Discard, c)
+					_ = c.Close()
+				}()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
 					r := bufio.NewReader(c)
@@ -98,8 +105,11 @@ func serveTLS(t *testing.T, cfg *tls.Config, smtp bool) string {
 				}
 				// Answer one HTTP request with CDN-style headers.
 				if !smtp {
-					buf := make([]byte, 4096)
-					_, _ = tc.Read(buf)
+					req, err := http.ReadRequest(bufio.NewReader(tc))
+					if err != nil { // handshake-only probes close without sending a request
+						return
+					}
+					_ = req.Body.Close()
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nServer: cloudflare\r\nCF-Ray: abc\r\nSet-Cookie: secret=1\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
 			}(c)

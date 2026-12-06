@@ -41,6 +41,8 @@ func tlsServer(t *testing.T, cfg *tls.Config) (string, int) {
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				tc := tls.Server(c, cfg)
 				_ = tc.Handshake()
+				// Keep the socket open until the client has read the handshake or alert.
+				_, _ = io.Copy(io.Discard, c)
 			}(c)
 		}
 	}()
@@ -291,6 +293,7 @@ func smtpServer(t *testing.T, cfg *tls.Config, offerTLS bool) (string, int) {
 					_, _ = fmt.Fprint(c, "250-mx.test\r\n250-SIZE 1000\r\n250 STARTTLS\r\n")
 				} else {
 					_, _ = fmt.Fprint(c, "250-mx.test\r\n250 SIZE 1000\r\n")
+					_, _ = r.ReadString('\n') // the client sends QUIT after reading the EHLO reply
 					return
 				}
 				if line, _ = r.ReadString('\n'); strings.TrimSpace(line) != "STARTTLS" {
@@ -298,6 +301,9 @@ func smtpServer(t *testing.T, cfg *tls.Config, offerTLS bool) (string, int) {
 				}
 				_, _ = fmt.Fprint(c, "220 go ahead\r\n")
 				_ = tls.Server(c, cfg).Handshake()
+				// Let the client consume the handshake or alert and close first.
+				// Closing the socket immediately can reset the peer on Windows.
+				_, _ = io.Copy(io.Discard, c)
 			}(c)
 		}
 	}()
