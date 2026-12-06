@@ -714,6 +714,31 @@
       "mail_domains": []
     },
     {
+      "id": "handelsbanken",
+      "name": "Handelsbanken plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 806852",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.handelsbanken.co.uk",
+          "role": "website",
+          "source": "https://www.handelsbanken.co.uk/en/individual/ways-to-bank/online-banking"
+        },
+        {
+          "host": "secure.handelsbanken.com",
+          "role": "login",
+          "source": "https://www.handelsbanken.co.uk/en/individual/ways-to-bank/online-banking",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Handelsbanken says it sets no minimum income or asset criteria: https://www.handelsbanken.co.uk/en/becoming-a-customer."
+    },
+    {
       "id": "hanley-economic-building-society",
       "name": "Hanley Economic Building Society",
       "register": {
@@ -1509,6 +1534,31 @@
       "mail_domains": []
     },
     {
+      "id": "revolut-bank-uk",
+      "name": "Revolut Bank UK Ltd",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 981170",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.revolut.com",
+          "role": "website",
+          "source": "https://www.revolut.com/blog/post/revolut-login/"
+        },
+        {
+          "host": "app.revolut.com",
+          "role": "login",
+          "source": "https://www.revolut.com/blog/post/revolut-login/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Revolut Bank UK current accounts are being rolled out; some customers remain with the e-money firm: https://www.revolut.com/news/revolut_launches_uk_bank/."
+    },
+    {
       "id": "saffron-building-society",
       "name": "Saffron Building Society",
       "register": {
@@ -1873,6 +1923,30 @@
           "role": "login",
           "source": "https://www.utbank.co.uk/deposits/online-banking/",
           "note": "The online banking login link redirects from www.utbankdeposits.co.uk to this host."
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "vanquis-bank",
+      "name": "Vanquis Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 221156",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.vanquis.com",
+          "role": "website",
+          "source": "https://www.vanquis.com/login/"
+        },
+        {
+          "host": "secure.vanquissavings.co.uk",
+          "role": "login",
+          "source": "https://www.vanquis.com/login/",
+          "note": "Personal savings online banking."
         }
       ],
       "mail_domains": []
