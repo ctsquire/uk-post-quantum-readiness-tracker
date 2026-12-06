@@ -316,6 +316,8 @@ func TestClassifyHostedPlatforms(t *testing.T) {
 		prov        string
 	}{
 		{"login.microsoftonline.com", "", KindHostedPlatform, "Microsoft Entra ID"},
+		{"otherlogin.microsoftonline.com", "", KindUnknown, "EXAMPLE"},
+		{"login.bank.test", "tenant.login.microsoftonline.com", KindUnknown, "EXAMPLE"},
 		{"contoso.b2clogin.com", "", KindHostedPlatform, "Azure AD B2C"},
 		{"bank.okta.com", "", KindHostedPlatform, "Okta"},
 		{"id.bank.test", "bank-cd-abc123.edge.tenants.eu.auth0.com", KindHostedPlatform, "Auth0"},
