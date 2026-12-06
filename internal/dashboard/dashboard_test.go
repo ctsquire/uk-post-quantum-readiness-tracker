@@ -10,6 +10,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
 func TestBuildEmpty(t *testing.T) {
@@ -60,8 +61,8 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 }
 
 func TestHistoryPagesAndCSV(t *testing.T) {
-	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example"}}}
-	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {0, 0, 0, 0, 0, 1}}}
+	o := assess.Org{ID: "example", Name: `<script>bad</script>, Trust`, Sector: "nhs-trusts", Reasons: []string{"Reason <one>"}, Endpoints: []assess.Endpoint{{Host: "host.example", Role: result.RoleWebsite, Legacy: tri.Yes, NoFS: tri.No}, {Host: "mail.example", Role: result.RoleMail, Encrypted: tri.No}}}
+	a := assess.RunSummary{RunID: "first", Date: "2026-01-01", Orgs: []assess.Org{o}, Counts: map[string][6]int{"all": {99, 1, 0, 0, 0, 1}}}
 	b := a
 	b.RunID = "second"
 	b.Date = "2026-01-02"
@@ -73,7 +74,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "first", "second", "Reason &lt;one&gt;", "host.example"} {
+	for _, want := range []string{"&lt;script&gt;bad&lt;/script&gt;", "first", "second", "Reason &lt;one&gt;", "host.example", "Legacy TLS: Yes", "Accepts no forward secrecy: No", "Mail encrypted: No"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("organisation page missing %q", want)
 		}
@@ -85,7 +86,7 @@ func TestHistoryPagesAndCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level"} {
+	for _, want := range []string{"org/example.html", "data/latest.csv", "first", "second", "No level", "Level 1: Modern, not quantum-safe", "width: 0.9900990099009901%"} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index missing %q", want)
 		}

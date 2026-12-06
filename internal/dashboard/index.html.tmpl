@@ -151,9 +151,9 @@ a { color: var(--l3); }
 <h2>History</h2>
 <p class="small">Number of organisations at each level, per scan. Earlier scans are re-assessed with today's rules, so this table always compares like with like.</p>
 <div aria-hidden="true">
-{{range .HistoryBars}}<div class="bar-row"><div class="name">{{.Date}}<br><span class="small">{{.RunID}}</span></div><div class="bar">{{range .Bar.Segments}}{{if gt .Count 0}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}" style="--c: var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}}); flex: {{.Count}} 1 0" title="{{.Label}}: {{.Count}}">{{if ge .Percent 12.0}}{{if eq .Level 5}}Unknown{{else}}L{{.Level}}{{end}}: {{.Count}}{{end}}</div>{{end}}{{end}}</div><div class="tot">{{.Bar.Total}}</div></div>{{end}}
+{{range .HistoryBars}}<h3>{{.Date}} <span class="small">{{.RunID}}</span></h3>{{range .Bar.Segments}}{{if gt .Count 0}}<div class="bar-row"><div class="name">{{.Label}}</div><div class="bar"><div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}" style="--c: var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}}); width: {{.Percent}}%"></div></div><div class="tot">{{.Count}}</div></div>{{end}}{{end}}{{end}}
 </div>
-<p class="small">The table below gives the exact counts for each scan, including those too small to label in the chart.</p>
+<p class="small">The table below gives the exact counts for each scan, including zero counts.</p>
 <div class="scroll">
 <table>
 <thead><tr><th>Scan</th>{{range $i, $n := .Levels}}<th>Level {{$i}}</th>{{end}}<th>No level</th></tr></thead>
