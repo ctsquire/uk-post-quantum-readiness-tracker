@@ -16,12 +16,14 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/dashboard"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/scan"
@@ -47,9 +49,11 @@ func main() {
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: pqtracker <validate|scan|build|port25|discover> [flags]")
+		return errors.New("usage: pqtracker <validate|scan|build|port25|discover|import> [flags]")
 	}
 	switch args[0] {
+	case "import":
+		return cmdImport(ctx, args[1:], stdout)
 	case "validate":
 		return cmdValidate(args[1:], stdout)
 	case "scan":
@@ -225,4 +229,17 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+func cmdImport(ctx context.Context, args []string, stdout io.Writer) error {
+	if len(args) != 1 || args[0] != "nhs" {
+		return errors.New("usage: pqtracker import nhs")
+	}
+	report, err := nhsimport.Run(ctx, &http.Client{Timeout: 30 * time.Second}, "data/organisations/nhs-trusts.json", time.Now(), 100*time.Millisecond)
+	if err != nil {
+		return err
+	}
+	enc := json.NewEncoder(stdout)
+	enc.SetIndent("", "  ")
+	return enc.Encode(report)
 }

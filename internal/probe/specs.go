@@ -18,6 +18,8 @@ func WebSpecs() []Spec {
 	return []Spec{
 		baselineSpec(),
 		pqOnlySpec(),
+		hybridSpec(result.ProbePQP256, tls.SecP256r1MLKEM768),
+		hybridSpec(result.ProbePQP384, tls.SecP384r1MLKEM1024),
 		tls13ClassicalSpec(),
 		{Name: result.ProbeTLS12FS, Config: func(sn string) *tls.Config {
 			return &tls.Config{ //nolint:gosec // deliberately TLS 1.2 only: this probe measures TLS 1.2 support
@@ -39,12 +41,11 @@ func WebSpecs() []Spec {
 // MailSpecs is a shorter set for mail servers. Each probe needs a separate
 // SMTP conversation, so we ask only what the levels need.
 func MailSpecs() []Spec {
-	return []Spec{baselineSpec(), pqOnlySpec(), tls13ClassicalSpec()}
+	return []Spec{baselineSpec(), pqOnlySpec(), hybridSpec(result.ProbePQP256, tls.SecP256r1MLKEM768), hybridSpec(result.ProbePQP384, tls.SecP384r1MLKEM1024), tls13ClassicalSpec()}
 }
 
 // baselineSpec is what a current browser offers: TLS 1.2 or 1.3, with the
-// hybrid post-quantum key exchange X25519MLKEM768 preferred (Go's default
-// since 1.24) and classical fallbacks.
+// Go's default hybrid post-quantum groups and classical fallbacks.
 func baselineSpec() Spec {
 	return Spec{Name: result.ProbeBaseline, Config: func(sn string) *tls.Config {
 		return &tls.Config{ServerName: sn, MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
@@ -59,6 +60,13 @@ func pqOnlySpec() Spec {
 			ServerName: sn, MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13,
 			CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
 		}
+	}}
+}
+
+// hybridSpec offers one hybrid group so acceptance identifies that group.
+func hybridSpec(name string, group tls.CurveID) Spec {
+	return Spec{Name: name, Config: func(sn string) *tls.Config {
+		return &tls.Config{ServerName: sn, MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{group}}
 	}}
 }
 

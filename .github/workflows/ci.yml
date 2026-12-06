@@ -30,7 +30,7 @@ jobs:
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.5.0
+          version: v2.9.0
       - name: Test (race detector, coverage; fails on any skipped test)
         run: |
           set -o pipefail

@@ -63,7 +63,9 @@ const (
 
 // Probe names. Each is one TLS handshake offering a specific set of options.
 const (
-	ProbeBaseline     = "baseline"        // browser-like: TLS 1.2-1.3, hybrid PQ offered first
+	ProbeBaseline     = "baseline" // browser-like: TLS 1.2-1.3, hybrid PQ offered first
+	ProbePQP256       = "pq_p256_mlkem768"
+	ProbePQP384       = "pq_p384_mlkem1024"
 	ProbePQOnly       = "pq_only"         // TLS 1.3, only X25519MLKEM768 offered
 	ProbeTLS13Classic = "tls13_classical" // TLS 1.3, only classical key exchange
 	ProbeTLS12FS      = "tls12_fs"        // TLS 1.2, only forward-secret (ECDHE) suites
@@ -162,6 +164,7 @@ type Probe struct {
 	Outcome     Outcome `json:"outcome"`
 	Version     string  `json:"version,omitempty"`
 	CipherSuite string  `json:"cipher_suite,omitempty"`
+	KeyExchange string  `json:"key_exchange,omitempty"` // negotiated group, when known
 	ALPN        string  `json:"alpn,omitempty"`
 	// Alert is the name of the TLS alert the server sent to end the
 	// handshake, as listed in the IANA "TLS Alerts" registry (for example

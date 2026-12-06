@@ -21,7 +21,7 @@ type Endpoint struct {
 	Operator string `json:"operator,omitempty"`
 
 	Reachable  tri.State  `json:"reachable"`  // a browser-like (or mail-server-like) handshake worked
-	PQ         tri.State  `json:"pq"`         // accepts hybrid post-quantum key exchange X25519MLKEM768
+	PQ         tri.State  `json:"pq"`         // accepts at least one tested hybrid post-quantum key exchange
 	TLS13      tri.State  `json:"tls13"`      // supports TLS 1.3
 	Legacy     tri.State  `json:"legacy_tls"` // still accepts TLS 1.0 or 1.1
 	NoFS       tri.State  `json:"accepts_no_forward_secrecy"`
@@ -129,7 +129,12 @@ func ForEndpoint(r result.Record) Endpoint {
 		e.Reachable = tri.Unknown
 	}
 
-	e.PQ = definite(r.ProbeByName(result.ProbePQOnly), baseOK)
+	e.PQ = tri.Or(definite(r.ProbeByName(result.ProbePQOnly), baseOK),
+		definite(r.ProbeByName(result.ProbePQP256), baseOK),
+		definite(r.ProbeByName(result.ProbePQP384), baseOK))
+	if baseOK && (base.KeyExchange == "X25519MLKEM768" || base.KeyExchange == "SecP256r1MLKEM768" || base.KeyExchange == "SecP384r1MLKEM1024") {
+		e.PQ = tri.Yes
+	}
 	e.TLS13 = tri.Or(definite(r.ProbeByName(result.ProbeTLS13Classic), baseOK), e.PQ)
 	if baseOK && base.Version == "TLS 1.3" {
 		// The browser-like handshake itself agreed TLS 1.3.

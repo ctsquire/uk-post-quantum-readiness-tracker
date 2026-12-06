@@ -111,6 +111,9 @@ func (p *Prober) runOne(ctx context.Context, target Target, spec Spec, preamble 
 			pr.Version = tls.VersionName(state.Version)
 			pr.CipherSuite = tls.CipherSuiteName(state.CipherSuite)
 			pr.ALPN = state.NegotiatedProtocol
+			if state.CurveID != 0 {
+				pr.KeyExchange = state.CurveID.String()
+			}
 		}
 		if pr.Outcome == result.OutcomeAccepted || pr.Outcome == result.OutcomeRejected {
 			break

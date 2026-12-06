@@ -84,7 +84,7 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 		t.Fatal(err)
 	}
 	runs := []struct{ id, day, taxPQ string }{
-		{"2026-12-01T030000Z", "2026-12-01", "rejected"}, // HMRC's own login classical
+		{"2026-12-01T030000Z", "2026-12-01", "rejected"}, // old scan cannot exclude other hybrid groups
 		{"2026-12-02T030000Z", "2026-12-02", "accepted"}, // HMRC's own login post-quantum
 	}
 	for _, r := range runs {
@@ -126,7 +126,7 @@ func TestBuildRecomputesStoredRunsWithoutChangingThem(t *testing.T) {
 		} `json:"web_hosts"`
 	}
 	want := map[string]map[string]string{ // run -> org -> level
-		"2026-12-01T030000Z": {"department-for-work-pensions": "≥2", "hm-revenue-customs": "2"},
+		"2026-12-01T030000Z": {"department-for-work-pensions": "≥2", "hm-revenue-customs": "≥2"},
 		"2026-12-02T030000Z": {"department-for-work-pensions": "≥2", "hm-revenue-customs": "≥3"},
 	}
 	for _, r := range runs {

@@ -47,7 +47,7 @@ Each organisation gets one of five levels. Each level requires every level below
 | 3 | Quantum-safe on its own servers | At least one address the organisation runs itself accepts it. Addresses behind a CDN, on a hosted platform, run by another organisation, or shared with other organisations on our list (such as www.gov.uk) don't count. An address run by the organisation's own corporate group does count. |
 | 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
 
-"Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test for **X25519MLKEM768**, the hybrid method browsers use today. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
+"Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test **X25519MLKEM768**, **SecP256r1MLKEM768** and **SecP384r1MLKEM1024**. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
 
 Two rules keep the levels honest:
 
@@ -64,7 +64,7 @@ The exact rules are in [docs/METHOD.md](docs/METHOD.md).
 - **Repeated over time.** Scans run daily, and the dashboard shows the history.
 - **Polite connections only.** Every connection is an ordinary one of the kind a browser or mail server makes. We limit how many hosts we contact at once and pause between connections to the same host. The scanner identifies itself and links back here.
 - **Open about limits.** See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-- **Corrections.** Anyone can [request a correction](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).
+- **Corrections.** Anyone can [request a correction](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml). Read the [corrections and opt-out policy](docs/CORRECTIONS.md) and the [security and disclosure policy](SECURITY.md) before sharing sensitive information.
 
 ## Running it yourself
 
@@ -102,6 +102,15 @@ All work is tracked as [GitHub issues](https://github.com/ctsquire/uk-post-quant
 ## Possible later phase
 
 Use the Q# resource estimator (part of Microsoft's Quantum Development Kit) to estimate how large a quantum computer would need to be to break the certificate key types the scanner finds (for example RSA-2048 against ECDSA P-256), under different hardware assumptions. This would link the measurements to the question "how long have we got?". Tracked in [issue #11](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/11).
+
+To review the NHS trust list against the NHS Organisation Data Service (ODS), run
+`go run ./cmd/pqtracker import nhs` from the repository root. It fetches each
+record in turn and prints JSON with new candidate entries, listed trusts that
+have ended, and website differences. A blank ODS website means no website was
+listed. Review the candidates and sources by hand; the command does not edit the
+curated list. It also fetches listed trusts absent from the ODS search so their
+closure can be checked.
+
 
 ## Licence
 
