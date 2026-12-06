@@ -2,6 +2,7 @@ package assess
 
 import (
 	"sort"
+	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
@@ -13,6 +14,9 @@ const LevelUnknown = 5
 
 // RunSummary is everything derived from one stored run.
 type RunSummary struct {
+	// FinishedAt is the completion time recorded by the scanner.
+	FinishedAt time.Time `json:"finished_at,omitzero"`
+
 	RunID         string            `json:"run_id"`
 	Date          string            `json:"date"`
 	Vantage       string            `json:"vantage"`
@@ -41,7 +45,8 @@ type EdgeStats struct {
 // come out as unknown, never as "not ready".
 func Summarise(list []orgs.Organisation, run result.Run, records []result.Record) RunSummary {
 	s := RunSummary{
-		RunID: run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
+		FinishedAt: run.FinishedAt.UTC(),
+		RunID:      run.RunID, Date: run.StartedAt.UTC().Format("2006-01-02"),
 		Vantage: run.Vantage, Port25: run.Port25,
 		Counts: map[string][6]int{}, AtLeastCounts: map[string][5]int{},
 	}

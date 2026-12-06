@@ -33,6 +33,9 @@ var orgTmpl string
 //go:embed quantum.html
 var quantumPage []byte
 
+//go:embed freshness.js
+var freshnessScript []byte
+
 // SectorNames are display names for sector ids.
 var SectorNames = map[string]string{
 	orgs.SectorBanks:      "Banks and building societies",
@@ -112,6 +115,9 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) error {
 			return err
 		}
 		if err := writeJSON(filepath.Join(outDir, "data", "latest.json"), latest); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(outDir, "freshness.js"), freshnessScript, 0o644); err != nil { //nolint:gosec // public site
 			return err
 		}
 	}

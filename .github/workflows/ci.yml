@@ -53,4 +53,6 @@ jobs:
       - name: Build the dashboard from stored results
         run: |
           go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out site
+          node scripts/test_freshness.cjs site
+          python3 -B -m unittest scripts.test_publication
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json

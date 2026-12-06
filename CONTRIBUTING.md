@@ -11,6 +11,8 @@ Every piece of work is a [GitHub issue](https://github.com/ctsquire/uk-post-quan
 
 One issue, one branch (`issue-<N>-<short-name>`), one pull request that says `Closes #N`. Every pull request is reviewed by someone, or a fresh Claude chat, that didn't write it. Only the maintainer merges. If work turns up something new, open a new issue rather than widening the current one.
 
+See the [publication handover](docs/publication-handover.md) to monitor dashboard freshness and rebuild the site from saved scans.
+
 ## Before opening a pull request
 
 ```sh
