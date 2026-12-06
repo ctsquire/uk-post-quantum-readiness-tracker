@@ -1,7 +1,51 @@
 {
   "sector": "banks-and-building-societies",
-  "description": "WORK IN PROGRESS: this list is being extended and does not yet include every qualifying bank. The intended selection is every building society on the PRA list and UK-incorporated banks on the PRA list that offer personal current or savings accounts to the public, excluding private banks with wealth or invitation requirements, overseas branches and wholesale-only banks. One entry per authorised firm; other brands are additional endpoints. Source: PRA monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
+  "description": "WORK IN PROGRESS: the intended selection is every PRA-listed building society and UK-incorporated bank offering personal current or savings accounts to the public, excluding private banks with wealth or invitation requirements, overseas-incorporated branches and wholesale-only banks. Accounts of UK-incorporated banks booked in offshore branches and existing accounts with paused applications are included. One entry per authorised firm; brands and relevant third-party platforms are additional endpoints. The remaining eligibility and source gaps are documented in docs/bank-source-gaps.md; the list is not yet proven complete. Source: PRA monthly lists of banks and building societies (Bank of England). Firm reference numbers (FRNs) can be checked on the FCA Financial Services Register.",
   "organisations": [
+    {
+      "id": "access-bank-uk",
+      "name": "The Access Bank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 478415",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.sensiblesavings.co.uk",
+          "role": "website",
+          "source": "https://www.sensiblesavings.co.uk/why-choose-us/"
+        },
+        {
+          "host": "obank.theaccessbankukltd.net",
+          "role": "login",
+          "source": "https://www.theaccessbankukltd.co.uk/online-banking/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Sensible Savings is part of the bank; its fixed-rate bond has no online servicing: https://www.sensiblesavings.co.uk/media/2026/03/SS15-Sensible-Savings-Application-Form-V124-04.03.2026.pdf. Login is for the separate personal current-account service."
+    },
+    {
+      "id": "afin-bank",
+      "name": "Afin Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 1004742",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "afinbank.com",
+          "role": "website",
+          "source": "https://afinbank.com/savings/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Savings accounts are managed in the app: https://afinbank.com/savings/faqs/manage-my-account/."
+    },
     {
       "id": "aib-group-uk",
       "name": "AIB Group (UK) p.l.c.",
@@ -28,23 +72,28 @@
       "notes": "Brand: AIB (NI), personal banking in Northern Ireland."
     },
     {
-      "id": "afin-bank",
-      "name": "Afin Bank Limited",
+      "id": "al-rayan-bank",
+      "name": "Al Rayan Bank Limited",
       "register": {
         "name": "PRA list of banks (Bank of England); FCA register",
         "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 1004742",
+        "identifier": "FRN 229148",
         "checked": "2026-12-06"
       },
       "endpoints": [
         {
-          "host": "afinbank.com",
+          "host": "www.alrayanbank.co.uk",
           "role": "website",
-          "source": "https://afinbank.com/savings/"
+          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account"
+        },
+        {
+          "host": "digital.alrayanbank.co.uk",
+          "role": "login",
+          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account",
+          "note": "Personal savings online banking."
         }
       ],
-      "mail_domains": [],
-      "notes": "Savings accounts are managed in the app: https://afinbank.com/savings/faqs/manage-my-account/."
+      "mail_domains": []
     },
     {
       "id": "aldermore-bank",
@@ -71,28 +120,48 @@
       "mail_domains": []
     },
     {
-      "id": "al-rayan-bank",
-      "name": "Al Rayan Bank Limited",
+      "id": "allica-bank",
+      "name": "Allica Bank Limited",
       "register": {
         "name": "PRA list of banks (Bank of England); FCA register",
         "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 229148",
+        "identifier": "FRN 821851",
         "checked": "2026-12-06"
       },
       "endpoints": [
         {
-          "host": "www.alrayanbank.co.uk",
+          "host": "www.allica.bank",
           "role": "website",
-          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account"
+          "source": "https://www.allica.bank/personal-savings"
         },
         {
-          "host": "digital.alrayanbank.co.uk",
+          "host": "secure.allica.bank",
           "role": "login",
-          "source": "https://www.alrayanbank.co.uk/managing-your-savings-account",
-          "note": "Personal savings online banking."
+          "source": "https://www.allica.bank/personal-savings",
+          "note": "Personal online banking."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [],
+      "notes": "Personal savings."
+    },
+    {
+      "id": "arbuthnot-latham",
+      "name": "Arbuthnot Latham & Co., Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 143336",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.arbuthnotdirect.co.uk",
+          "role": "website",
+          "source": "https://www.arbuthnotdirect.co.uk/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Arbuthnot Direct is a trading name; personal fixed-term deposits are distributed through platform partners: https://www.arbuthnotdirect.co.uk/faqs. Its direct legacy login host needs verification."
     },
     {
       "id": "atom-bank",
@@ -112,6 +181,34 @@
       ],
       "mail_domains": [],
       "notes": "Personal savings accounts are managed in the app: https://www.atombank.co.uk/savings/instant-saver/."
+    },
+    {
+      "id": "bank-of-ceylon-uk",
+      "name": "Bank of Ceylon (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 514744",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "bankofceylon.co.uk",
+          "role": "website",
+          "source": "https://bankofceylon.co.uk/services/deposits/"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal current and savings accounts. A general deposit servicing login was not verified. The separate remittance service is described at https://bankofceylon.co.uk/remitwire-terms-and-conditions/. Raisin savings distribution: https://www.raisin.com/en-gb/bank/bank-of-ceylon-uk-ltd/."
     },
     {
       "id": "bank-of-china-uk",
@@ -305,6 +402,90 @@
       "mail_domains": []
     },
     {
+      "id": "bpi-europe",
+      "name": "Bank of the Philippine Islands (Europe) PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 455378",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bpi.com.ph",
+          "role": "website",
+          "source": "https://www.bpi.com.ph/europe/bank/star-account"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "S.T.A.R. savings; bank directs customers to BPI Online but its exact login host for this UK product needs verification. Raisin product information: https://api2.raisin.co.uk/dbs/v1/public/products/BPI001/document/product_information_sheet?distribution_channel_id=raisin_direct_retail_gbr&distributor_id=Raisin."
+    },
+    {
+      "id": "british-arab-commercial-bank",
+      "name": "British Arab Commercial Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204564",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.bacb.co.uk",
+          "role": "website",
+          "source": "https://files.bacb.co.uk/production/files/BACB_AnnualReportYE2025_WEB-Final.pdf?dm=1777368229"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Retail savings distributed through Raisin: see annual report page 133 and https://www.raisin.com/en-gb/bank/bacb/."
+    },
+    {
+      "id": "brown-shipley",
+      "name": "Brown Shipley & Co. Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 124548",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "brownshipley.com",
+          "role": "website",
+          "source": "https://brownshipley.com/en-gb/what-we-do"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Public savings via Raisin are distinct from its wealth-restricted private banking: https://www.raisin.com/en-gb/bank/brown-shipley/; bank-branded product terms: https://eu-assets.contentstack.com/v3/assets/blt9e536e7f163b7c56/bltd0b249f43cd84b5e/67a62ca1d8ca6b83b1ca7090/24.02.2025_Brown_Shipley_EA.pdf."
+    },
+    {
       "id": "buckinghamshire-building-society",
       "name": "Buckinghamshire Building Society",
       "register": {
@@ -377,6 +558,31 @@
       "notes": "Castle Trust Bank is a trading name of Castle Trust Capital plc."
     },
     {
+      "id": "cater-allen",
+      "name": "Cater Allen Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 178737",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.caterallen.co.uk",
+          "role": "website",
+          "source": "https://www.caterallen.co.uk/accounts/personal-banking/personal-notice-35-account"
+        },
+        {
+          "host": "digital.caterallenonline.co.uk",
+          "role": "login",
+          "source": "https://www.caterallen.co.uk/accounts/personal-banking/personal-notice-35-account",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal banking."
+    },
+    {
       "id": "charity-bank",
       "name": "The Charity Bank Limited",
       "register": {
@@ -439,11 +645,13 @@
           "host": "savings.chetwoodbank.co.uk",
           "role": "login",
           "source": "https://chetwoodbank.co.uk/savings/personal/easy-access",
-          "note": "Personal savings online banking."
+          "note": "Personal savings online banking.",
+          "operator": "Sandstone Technology",
+          "operator_source": "https://www.sandstonetechnology.com/news/chetwood-bank-partners-with-sandstone-technology-to-accelerate-launch-of-new-digital-savings-platform"
         }
       ],
       "mail_domains": [],
-      "notes": "Chetwood Bank is a trading name of Chetwood Financial Limited."
+      "notes": "Chetwood Bank is a trading name of Chetwood Financial Limited. SmartSave accounts have moved to Chetwood Bank: https://chetwoodbank.co.uk/savings/smartsave-to-chetwoodbank."
     },
     {
       "id": "chorley-building-society",
@@ -468,6 +676,25 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "clearbank",
+      "name": "ClearBank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 754568",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "clear.bank",
+          "role": "website",
+          "source": "https://clear.bank/learn/insights/which-banking-providers-support-fintechs-offering-savings-accounts"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Chip Financial Group Ltd distributes ClearBank personal savings through the Chip app: https://www.getchip.uk/how-we-protect-your-money. Chip access is app-only: https://www.getchip.uk/savings-accounts/instant-access-account."
     },
     {
       "id": "close-brothers",
@@ -742,6 +969,75 @@
       "mail_domains": []
     },
     {
+      "id": "fce-bank",
+      "name": "FCE Bank plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204469",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.fordmoney.co.uk",
+          "role": "website",
+          "source": "https://www.fordmoney.co.uk/regular-saver/"
+        },
+        {
+          "host": "secure.fordmoney.co.uk",
+          "role": "login",
+          "source": "https://www.fordmoney.co.uk/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Ford Money is a trading style of FCE Bank plc: https://www.fordmoney.co.uk/content/dam/fmny/uk/documents/Flexible-Saver-Product-Terms.pdf."
+    },
+    {
+      "id": "fcmb-bank-uk",
+      "name": "FCMB Bank (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 502704",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "fcmbuk.com",
+          "role": "website",
+          "source": "https://fcmbuk.com/personal-business-banking/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal current and savings accounts. Online banking evidence conflicts with the bank fraud notice; login unverified: https://fcmbuk.com/fraud-alert/."
+    },
+    {
+      "id": "fidbank-uk",
+      "name": "FidBank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 400712",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.fidbank.co.uk",
+          "role": "website",
+          "source": "https://www.fidbank.co.uk/personal-banking"
+        },
+        {
+          "host": "personal.fidbank.co.uk",
+          "role": "login",
+          "source": "https://fidbank.co.uk/digital_banking.html",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal digital banking."
+    },
+    {
       "id": "furness-building-society",
       "name": "Furness Building Society",
       "register": {
@@ -760,6 +1056,30 @@
           "host": "esavings.furnessbs.co.uk",
           "role": "login",
           "source": "https://www.furnessbs.co.uk/digital"
+        }
+      ],
+      "mail_domains": []
+    },
+    {
+      "id": "gatehouse-bank",
+      "name": "Gatehouse Bank Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 475346",
+        "checked": "2026-12-05"
+      },
+      "endpoints": [
+        {
+          "host": "gatehousebank.com",
+          "role": "website",
+          "source": "https://gatehousebank.com/personal/savings"
+        },
+        {
+          "host": "gatehousebanksavings.com",
+          "role": "login",
+          "source": "https://gatehousebank.com/personal/savings/savings-log-in",
+          "note": "Personal savings login."
         }
       ],
       "mail_domains": []
@@ -789,28 +1109,23 @@
       "mail_domains": []
     },
     {
-      "id": "gatehouse-bank",
-      "name": "Gatehouse Bank Plc",
+      "id": "goldman-sachs-international-bank",
+      "name": "Goldman Sachs International Bank",
       "register": {
         "name": "PRA list of banks (Bank of England); FCA register",
         "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 475346",
-        "checked": "2026-12-05"
+        "identifier": "FRN 124659",
+        "checked": "2026-12-06"
       },
       "endpoints": [
         {
-          "host": "gatehousebank.com",
+          "host": "www.marcus.co.uk",
           "role": "website",
-          "source": "https://gatehousebank.com/personal/savings"
-        },
-        {
-          "host": "gatehousebanksavings.com",
-          "role": "login",
-          "source": "https://gatehousebank.com/personal/savings/savings-log-in",
-          "note": "Personal savings login."
+          "source": "https://www.marcus.co.uk/uk/en/public-site/legal-information"
         }
       ],
-      "mail_domains": []
+      "mail_domains": [],
+      "notes": "Marcus savings; login on the website at https://www.marcus.co.uk/uk/en/login."
     },
     {
       "id": "habib-bank-zurich",
@@ -939,6 +1254,25 @@
       "mail_domains": []
     },
     {
+      "id": "hbl-bank-uk",
+      "name": "HBL Bank UK Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 188585",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "hblbankuk.com",
+          "role": "website",
+          "source": "https://hblbankuk.com/personal/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "The bank documents a new online platform but its final login host needs verification: https://hblbankuk.com/new-feature/."
+    },
+    {
       "id": "hinckley-rugby-building-society",
       "name": "Hinckley and Rugby Building Society",
       "register": {
@@ -993,25 +1327,6 @@
       "notes": "HSBC UK personal online banking starts on www.hsbc.co.uk itself, so it has no separate login host. Brands: HSBC UK, first direct and M&S Bank."
     },
     {
-      "id": "jp-morgan-europe-chase",
-      "name": "J.P. Morgan Europe Limited (Chase UK)",
-      "register": {
-        "name": "PRA list of banks (Bank of England); FCA register",
-        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 124579",
-        "checked": "2026-12-03"
-      },
-      "endpoints": [
-        {
-          "host": "www.chase.co.uk",
-          "role": "website",
-          "source": "https://www.chase.co.uk/gb/en/"
-        }
-      ],
-      "mail_domains": [],
-      "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
-    },
-    {
       "id": "icici-bank-uk",
       "name": "ICICI Bank UK Plc",
       "register": {
@@ -1036,6 +1351,25 @@
       "mail_domains": []
     },
     {
+      "id": "ifast-global-bank",
+      "name": "iFAST Global Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 716167",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.ifastgb.com",
+          "role": "website",
+          "source": "https://www.ifastgb.com/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal banking login is on the website at https://www.ifastgb.com/login."
+    },
+    {
       "id": "investec-bank",
       "name": "Investec Bank PLC",
       "register": {
@@ -1058,6 +1392,25 @@
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "jp-morgan-europe-chase",
+      "name": "J.P. Morgan Europe Limited (Chase UK)",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 124579",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.chase.co.uk",
+          "role": "website",
+          "source": "https://www.chase.co.uk/gb/en/"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "No web login: the site offers the Chase app only; its current account services table (https://www.chase.co.uk/gb/en/legal/information-about-current-account-services/) marks internet banking 'No' for every service."
     },
     {
       "id": "julian-hodge-bank",
@@ -1129,6 +1482,40 @@
       "notes": "The personal current account is managed in the app: https://production.kroo.com/documents/current-account-terms-and-conditions.html."
     },
     {
+      "id": "kuwait-finance-house",
+      "name": "Kuwait Finance House plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 131818",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.uk.kfh.com",
+          "role": "website",
+          "source": "https://www.uk.kfh.com/"
+        },
+        {
+          "host": "www.mye-bankonline.com",
+          "role": "login",
+          "source": "https://www.uk.kfh.com/security-information/",
+          "note": "Direct online banking."
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party savings platform."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Raisin offers personal savings from £1,000: https://www.raisin.com/en-gb/bank/kuwait-finance-house-plc/; KFH also identifies Insignis as a distributor: https://www.insigniscash.com/news/kuwait-finance-house-plc-joins-the-insignis-platform."
+    },
+    {
       "id": "leeds-building-society",
       "name": "Leeds Building Society",
       "register": {
@@ -1175,6 +1562,34 @@
       "mail_domains": []
     },
     {
+      "id": "lhv-bank",
+      "name": "LHV Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 993767",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.lhv.com",
+          "role": "website",
+          "source": "https://www.lhv.com/"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Direct personal accounts use the LHV app; savings are also distributed by other platforms: https://www.lhv.com/personal/savings/our-partners. Raisin account terms: https://api2.raisin.co.uk/dcms/v1/public/products/LHU199/document/product_information_sheet?distribution_channel_id=raisin_direct_retail_gbr&distributor_id=Raisin."
+    },
+    {
       "id": "lloyds-bank",
       "name": "Lloyds Bank plc",
       "register": {
@@ -1187,15 +1602,50 @@
         {
           "host": "www.lloydsbank.com",
           "role": "website",
-          "source": "https://www.lloydsbank.com/"
+          "source": "https://www.lloydsbank.com/",
+          "shared": true
         },
         {
           "host": "online.lloydsbank.co.uk",
           "role": "login",
-          "source": "https://www.lloydsbank.com/"
+          "source": "https://www.lloydsbank.com/",
+          "shared": true
         }
       ],
       "mail_domains": []
+    },
+    {
+      "id": "lloyds-bank-corporate-markets",
+      "name": "Lloyds Bank Corporate Markets plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 763256",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.lloydsbank.com",
+          "role": "website",
+          "source": "https://www.lloydsbank.com/international/products-and-services/current-accounts/international-plus-account.html",
+          "shared": true
+        },
+        {
+          "host": "online.lloydsbank.co.uk",
+          "role": "login",
+          "source": "https://www.lloydsbank.com/international/log-on.html",
+          "note": "Personal online banking.",
+          "shared": true
+        },
+        {
+          "host": "secure.currency.lloydsbank.com",
+          "role": "login",
+          "source": "https://www.lloydsbank.com/international/log-on.html",
+          "note": "International currency accounts."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "International accounts are held through the firm’s Jersey, Guernsey or Isle of Man branches. Currency banking uses secure.currency.lloydsbank.com: https://www.lloydsbank.com/international/log-on.html."
     },
     {
       "id": "loughborough-building-society",
@@ -1312,6 +1762,25 @@
       "mail_domains": []
     },
     {
+      "id": "methodist-chapel-aid",
+      "name": "Methodist Chapel Aid Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204508",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.mcafundingforchurches.co.uk",
+          "role": "website",
+          "source": "https://www.mcafundingforchurches.co.uk/deposits"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal deposits available to UK resident individuals; online servicing login not verified."
+    },
+    {
       "id": "metro-bank",
       "name": "Metro Bank PLC",
       "register": {
@@ -1359,6 +1828,25 @@
       "mail_domains": []
     },
     {
+      "id": "monument-bank",
+      "name": "Monument Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 849724",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.monument.co",
+          "role": "website",
+          "source": "https://www.monument.co/savings"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Direct savings are app-only: https://www.monument.co/faq."
+    },
+    {
       "id": "monzo-bank",
       "name": "Monzo Bank Limited",
       "register": {
@@ -1382,6 +1870,62 @@
       ],
       "mail_domains": [],
       "notes": "Mainly an app bank. The web app offers limited access only."
+    },
+    {
+      "id": "morgan-stanley-bank-international",
+      "name": "Morgan Stanley Bank International Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 195430",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.morganstanley.com",
+          "role": "website",
+          "source": "https://www.morganstanley.com/about-us-ir/subsidiaries"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal fixed-term deposits distributed and managed through Raisin: https://www.raisin.com/en-gb/newsroom/morgan-stanley-enters-uk-savings-market-through-partnership-with-raisin/. A bank-owned page describing the product was not found."
+    },
+    {
+      "id": "national-bank-of-egypt-uk",
+      "name": "National Bank of Egypt (UK) Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204520",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.nbeuk.com",
+          "role": "website",
+          "source": "https://www.nbeuk.com/"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings distributed through Raisin: https://www.raisin.com/en-gb/bank/national-bank-of-egypt/. Direct bank login needs verification."
     },
     {
       "id": "nationwide-building-society",
@@ -1670,6 +2214,42 @@
       "mail_domains": []
     },
     {
+      "id": "perenna-bank",
+      "name": "Perenna Bank PLC",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 956138",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "perenna.com",
+          "role": "website",
+          "source": "https://perenna.com/deposits"
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        },
+        {
+          "host": "auth.flagstoneim.com",
+          "role": "login",
+          "source": "https://www.flagstoneim.com/flagstone-login",
+          "operator": "Flagstone",
+          "operator_source": "https://perenna.com/deposits",
+          "note": "Third-party savings platform."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal deposits managed through Raisin and Flagstone, as described on the bank savings page."
+    },
+    {
       "id": "principality-building-society",
       "name": "Principality Building Society",
       "register": {
@@ -1722,30 +2302,6 @@
       "mail_domains": []
     },
     {
-      "id": "royal-bank-of-scotland",
-      "name": "The Royal Bank of Scotland plc",
-      "register": {
-        "name": "PRA list of banks (Bank of England); FCA register",
-        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 114724",
-        "checked": "2026-12-03"
-      },
-      "endpoints": [
-        {
-          "host": "www.rbs.co.uk",
-          "role": "website",
-          "source": "https://rbs.co.uk/website-terms-and-FSCS.html"
-        },
-        {
-          "host": "www.digitalbanking.rbs.co.uk",
-          "role": "login",
-          "source": "https://www.rbs.co.uk/ways-to-bank/register-for-digital-banking.html"
-        }
-      ],
-      "mail_domains": [],
-      "notes": "Part of NatWest Group."
-    },
-    {
       "id": "punjab-national-bank-international",
       "name": "Punjab National Bank (International) Limited",
       "register": {
@@ -1769,6 +2325,40 @@
       ],
       "mail_domains": [],
       "notes": "PNBIL is a subsidiary of Punjab National Bank, India: https://www.pnbint.com/PNBIL/Home/Personal-Home."
+    },
+    {
+      "id": "qib-uk",
+      "name": "QIB (UK) Plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 466577",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.qib-uk.com",
+          "role": "website",
+          "source": "https://www.qib-uk.com/en/ways-to-bank/online-service/internet-banking"
+        },
+        {
+          "host": "onlinebanking.qib-uk.com",
+          "role": "login",
+          "source": "https://www.qib-uk.com/en/ways-to-bank/online-service/internet-banking",
+          "note": "Personal online banking."
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party Raisin UK platform; the bank relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Public retail deposits through Raisin are separate from wealth-restricted private banking: https://www.qib-uk.com/wp-content/uploads/sites/2/2025/05/QIB_UK_Annual_Report_31_December_2024_HP-Signed.pdf."
     },
     {
       "id": "rci-bank-uk",
@@ -1819,6 +2409,25 @@
       "mail_domains": []
     },
     {
+      "id": "reliance-bank",
+      "name": "Reliance Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 204537",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.reliancebankltd.com",
+          "role": "website",
+          "source": "https://www.reliancebankltd.com/personal-banking"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings; digital banking is offered but its login host needs verification: https://www.reliancebankltd.com/personal-banking/90-day-notice-personal-savings-account."
+    },
+    {
       "id": "revolut-bank-uk",
       "name": "Revolut Bank UK Ltd",
       "register": {
@@ -1842,6 +2451,30 @@
       ],
       "mail_domains": [],
       "notes": "Revolut Bank UK current accounts are being rolled out; some customers remain with the e-money firm: https://www.revolut.com/news/revolut_launches_uk_bank/."
+    },
+    {
+      "id": "royal-bank-of-scotland",
+      "name": "The Royal Bank of Scotland plc",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 114724",
+        "checked": "2026-12-03"
+      },
+      "endpoints": [
+        {
+          "host": "www.rbs.co.uk",
+          "role": "website",
+          "source": "https://rbs.co.uk/website-terms-and-FSCS.html"
+        },
+        {
+          "host": "www.digitalbanking.rbs.co.uk",
+          "role": "login",
+          "source": "https://www.rbs.co.uk/ways-to-bank/register-for-digital-banking.html"
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Part of NatWest Group."
     },
     {
       "id": "saffron-building-society",
@@ -2172,6 +2805,40 @@
       "notes": "The main site has moved from www.teachersbs.co.uk to www.teachersbuildingsociety.co.uk; the member login still uses the older domain."
     },
     {
+      "id": "this-bank",
+      "name": "THIS Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 832786",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "thisbank.co.uk",
+          "role": "website",
+          "source": "https://thisbank.co.uk/savings/easy-access-savings-account/key-features-easy-access"
+        },
+        {
+          "host": "onlinebanking.thisbank.co.uk",
+          "role": "login",
+          "source": "https://thisbank.co.uk/savings/easy-access-savings-account/key-features-easy-access",
+          "note": "Personal online banking."
+        },
+        {
+          "host": "www.raisin.com",
+          "role": "login",
+          "source": "https://www.raisin.com/en-gb/login/",
+          "shared": true,
+          "operator": "Raisin Platforms Limited",
+          "operator_source": "https://www.raisin.com/en-gb/terms-and-conditions/",
+          "note": "Third-party savings platform; product relationship is documented in the organisation notes."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Personal savings. Raisin product distribution: https://www.raisin.com/en-gb/bank/this-bank-limited/."
+    },
+    {
       "id": "tipton-coseley-building-society",
       "name": "Tipton and Coseley Building Society",
       "register": {
@@ -2285,6 +2952,31 @@
       ],
       "mail_domains": [],
       "notes": "The linked login is for the Union Premier Bond."
+    },
+    {
+      "id": "united-national-bank",
+      "name": "United National Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 207381",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.ubluk.com",
+          "role": "website",
+          "source": "https://www.ubluk.com/personal-banking/personal-savings-accounts/easy-access-account/"
+        },
+        {
+          "host": "digitalbanking.ubluk.com",
+          "role": "login",
+          "source": "https://www.ubluk.com/news/phishing-protection-guidelines/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "UBL UK is the bank’s trading name."
     },
     {
       "id": "united-trust-bank",
@@ -2453,6 +3145,31 @@
       ],
       "mail_domains": [],
       "notes": "Brands: Yorkshire Building Society, Chelsea Building Society and Norwich & Peterborough."
+    },
+    {
+      "id": "zempler-bank",
+      "name": "Zempler Bank Limited",
+      "register": {
+        "name": "PRA list of banks (Bank of England); FCA register",
+        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+        "identifier": "FRN 671140",
+        "checked": "2026-12-06"
+      },
+      "endpoints": [
+        {
+          "host": "www.zemplerbank.com",
+          "role": "website",
+          "source": "https://www.zemplerbank.com/personal/current-account/"
+        },
+        {
+          "host": "servicing.zemplerbank.com",
+          "role": "login",
+          "source": "https://zemplerbank.com/help/app-online-banking/using-online-banking/how-to-log-in/",
+          "note": "Personal online banking."
+        }
+      ],
+      "mail_domains": [],
+      "notes": "Existing personal current accounts; new applications temporarily paused."
     },
     {
       "id": "zopa-bank",
