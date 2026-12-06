@@ -64,6 +64,7 @@ var trackerFRN = regexp.MustCompile(`^FRN ([1-9][0-9]{5,})$`)
 // Run compares the latest PRA lists with the tracker and reads the notice watch.
 // A failed source check returns an error instead of a partial report.
 func Run(ctx context.Context, orgDir, noticePath string, now time.Time) (Report, error) {
+	now = now.UTC()
 	list, err := orgs.LoadDir(orgDir)
 	if err != nil {
 		return Report{}, err
@@ -93,11 +94,11 @@ func Run(ctx context.Context, orgDir, noticePath string, now time.Time) (Report,
 	if !bankMonth.Equal(societyMonth) {
 		return Report{}, fmt.Errorf("PRA lists cover different months: %s and %s", bankURL, societyURL)
 	}
-	bankList, err := fetchSnapshot(ctx, client, bankURL, banks, bankMonth)
+	bankList, err := fetchSnapshot(ctx, client, bankURL, banks, bankMonth, now)
 	if err != nil {
 		return Report{}, err
 	}
-	societyList, err := fetchSnapshot(ctx, client, societyURL, societies, societyMonth)
+	societyList, err := fetchSnapshot(ctx, client, societyURL, societies, societyMonth, now)
 	if err != nil {
 		return Report{}, err
 	}

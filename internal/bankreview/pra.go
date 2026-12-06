@@ -23,13 +23,15 @@ const (
 )
 
 type listKind struct {
-	file, title, heading string
+	title, heading string
 }
 
 var (
-	banks      = listKind{"banks", "Banks", "Banks incorporated in the UK authorised to accept deposits"}
-	societies  = listKind{"building-societies", "Building Societies", "Building Societies incorporated in the UK"}
-	csvLink    = regexp.MustCompile(`(?i)\bhref\s*=\s*["']([^"']+\.csv(?:\?[^"']*)?)["']`)
+	banks      = listKind{"Banks", "Banks incorporated in the UK authorised to accept deposits"}
+	societies  = listKind{"Building Societies", "Building Societies incorporated in the UK"}
+	anchor     = regexp.MustCompile(`(?is)<a\b([^>]*)>(.*?)</a\s*>`)
+	href       = regexp.MustCompile(`(?i)\shref\s*=\s*(?:"([^"]*)"|'([^']*)')`)
+	htmlTag    = regexp.MustCompile(`<[^>]*>`)
 	frnPattern = regexp.MustCompile(`^[1-9][0-9]{5,}$`)
 )
 
@@ -49,27 +51,38 @@ func latestCSV(page []byte, kind listKind, now time.Time) (*url.URL, time.Time, 
 	if err != nil {
 		return nil, time.Time{}, err
 	}
-	filename := regexp.MustCompile(`^([0-9]{4})/` + kind.file + `-list-([0-9]{4})\.csv$`)
-	var latest *url.URL
+	// Rank advertised publications before resolving the winning link. An unusable
+	// current link must not turn an archived publication into the latest one.
+	prefix := "List of PRA-regulated " + kind.title + " - "
+	var attributes []byte
 	var month time.Time
-	for _, match := range csvLink.FindAllSubmatch(page, -1) {
-		u, err := base.Parse(html.UnescapeString(string(match[1])))
-		if err != nil || !officialURL(u) {
+	for _, match := range anchor.FindAllSubmatch(page, -1) {
+		label := html.UnescapeString(htmlTag.ReplaceAllString(string(match[2]), " "))
+		label = strings.Join(strings.Fields(label), " ")
+		suffix, ok := strings.CutPrefix(label, prefix)
+		if !ok {
 			continue
 		}
-		m := filename.FindStringSubmatch(strings.TrimPrefix(u.Path, csvPath))
-		if !strings.HasPrefix(u.Path, csvPath) || m == nil {
-			continue
+		period, _, _ := strings.Cut(suffix, "(")
+		date, err := time.Parse("January 2006", strings.TrimSpace(period))
+		if err != nil {
+			return nil, time.Time{}, fmt.Errorf("unexpected PRA publication label %q", label)
 		}
-		date, err := time.Parse("200601", m[1]+m[2][2:])
-		if err != nil || date.Format("0601") != m[2] || !date.After(month) {
-			continue
+		if date.After(month) {
+			attributes, month = match[1], date
 		}
-		latest, month = u, date
 	}
 	current := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-	if latest == nil || month.Before(current.AddDate(0, -1, 0)) || month.After(current) {
+	if month.Before(current.AddDate(0, -1, 0)) || month.After(current) {
 		return nil, time.Time{}, fmt.Errorf("no current or previous month PRA %s CSV on %s", kind.title, praURL)
+	}
+	link := href.FindSubmatch(attributes)
+	if link == nil {
+		return nil, time.Time{}, fmt.Errorf("missing PRA %s CSV link for %s", kind.title, month.Format("January 2006"))
+	}
+	latest, err := base.Parse(html.UnescapeString(string(link[1]) + string(link[2])))
+	if err != nil || !officialURL(latest) || !strings.HasPrefix(latest.Path, csvPath) || !strings.HasSuffix(strings.ToLower(latest.Path), ".csv") {
+		return nil, time.Time{}, fmt.Errorf("invalid PRA %s CSV link for %s", kind.title, month.Format("January 2006"))
 	}
 	return latest, month, nil
 }
@@ -98,7 +111,7 @@ func get(ctx context.Context, client *http.Client, address string) ([]byte, erro
 	return body, nil
 }
 
-func parseCSV(body []byte, kind listKind, month time.Time) (snapshot, error) {
+func parseCSV(body []byte, kind listKind, month, now time.Time) (snapshot, error) {
 	var s snapshot
 	reader := csv.NewReader(bytes.NewReader(bytes.TrimPrefix(body, []byte{0xef, 0xbb, 0xbf})))
 	reader.FieldsPerRecord = 3
@@ -108,7 +121,7 @@ func parseCSV(body []byte, kind listKind, month time.Time) (snapshot, error) {
 	}
 	prefix := "List of PRA-regulated " + kind.title + " as at "
 	s.firms = make(map[string]string)
-	var headed, inTable bool
+	var headed, inTable, separator bool
 	for _, row := range rows {
 		name, frn, lei := strings.TrimSpace(row[0]), strings.TrimSpace(row[1]), strings.TrimSpace(row[2])
 		if strings.HasPrefix(name, prefix) {
@@ -116,11 +129,21 @@ func parseCSV(body []byte, kind listKind, month time.Time) (snapshot, error) {
 			if err != nil || s.AsOf != "" || asOf.Format("2006-01") != month.Format("2006-01") {
 				return snapshot{}, fmt.Errorf("unexpected publication date in %q", name)
 			}
+			if asOf.After(now) {
+				return snapshot{}, fmt.Errorf("PRA publication date %s is after review day %s", asOf.Format(time.DateOnly), now.UTC().Format(time.DateOnly))
+			}
 			s.AsOf = asOf.Format(time.DateOnly)
 		}
 		if inTable {
 			if name == "" && frn == "" && lei == "" {
-				break
+				separator = true
+				continue
+			}
+			if separator {
+				if kind == banks && name == "Banks incorporated outside the UK authorised to accept deposits through a branch in the UK" && frn == "" && lei == "" {
+					break
+				}
+				return snapshot{}, fmt.Errorf("unexpected row after separator in PRA %s table: %q", kind.title, row)
 			}
 			if name == "" || !frnPattern.MatchString(frn) || s.firms[frn] != "" {
 				return snapshot{}, fmt.Errorf("invalid or duplicate PRA firm row %q", row)
@@ -144,12 +167,12 @@ func parseCSV(body []byte, kind listKind, month time.Time) (snapshot, error) {
 	return s, nil
 }
 
-func fetchSnapshot(ctx context.Context, client *http.Client, u *url.URL, kind listKind, month time.Time) (snapshot, error) {
+func fetchSnapshot(ctx context.Context, client *http.Client, u *url.URL, kind listKind, month, now time.Time) (snapshot, error) {
 	body, err := get(ctx, client, u.String())
 	if err != nil {
 		return snapshot{}, err
 	}
-	s, err := parseCSV(body, kind, month)
+	s, err := parseCSV(body, kind, month, now)
 	if err != nil {
 		return snapshot{}, fmt.Errorf("%s: %w", u, err)
 	}
