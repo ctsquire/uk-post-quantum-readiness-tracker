@@ -1,0 +1,15 @@
+{
+  "attempt": "1",
+  "chunks": [
+    "f34ab7f01b6f456be36cf4773da2220ac693a7b938302784c75f02fe46c0f812",
+    "311f9dd766f700026a29d93df6428c85610776ddb687151cd1faa51dde777b2a"
+  ],
+  "code": "8084e6643ece60f7c1e304fc1731c4a2e212b8e3",
+  "prepared_at": "2026-12-09T18:23:48+00:00",
+  "raw": "5951aab701360df00e55f81ad7644fccb9de3350",
+  "register": "8084e6643ece60f7c1e304fc1731c4a2e212b8e3",
+  "release": "v0.1.2",
+  "run": "48368095197",
+  "sha256": "dfe2d5bb372fe4c6573de44cd6c324fe9119515aa37c9d4faa7a17283b0c0d94",
+  "workflow_sha": "8084e6643ece60f7c1e304fc1731c4a2e212b8e3"
+}
