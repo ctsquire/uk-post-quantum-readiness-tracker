@@ -1,0 +1,1138 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "banks-and-building-societies",
+      "scope": "PRA building societies and UK-incorporated banks with evidenced personal deposit products",
+      "nation": "United Kingdom",
+      "as_of": "2026-12-01",
+      "source": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+      "complete": true,
+      "note": "All 42 building societies and 109 of 145 UK-incorporated banks. Count the authorised firm once across brands. Direct, intermediary and existing personal accounts qualify. Exclude private wealth, invitation-only and wholesale-only relationships.",
+      "members": [
+        {
+          "id": "FRN 149025",
+          "name": "ABC International Bank Plc",
+          "status": "assessed",
+          "tracker_id": "abc-international-bank"
+        },
+        {
+          "id": "FRN 478415",
+          "name": "The Access Bank UK Limited",
+          "status": "assessed",
+          "tracker_id": "access-bank-uk"
+        },
+        {
+          "id": "FRN 1004742",
+          "name": "Afin Bank Limited",
+          "status": "assessed",
+          "tracker_id": "afin-bank"
+        },
+        {
+          "id": "FRN 122088",
+          "name": "AIB Group (UK) p.l.c.",
+          "status": "assessed",
+          "tracker_id": "aib-group-uk"
+        },
+        {
+          "id": "FRN 229148",
+          "name": "Al Rayan Bank Limited",
+          "status": "assessed",
+          "tracker_id": "al-rayan-bank"
+        },
+        {
+          "id": "FRN 204503",
+          "name": "Aldermore Bank Plc",
+          "status": "assessed",
+          "tracker_id": "aldermore-bank"
+        },
+        {
+          "id": "FRN 821851",
+          "name": "Allica Bank Limited",
+          "status": "assessed",
+          "tracker_id": "allica-bank"
+        },
+        {
+          "id": "FRN 135327",
+          "name": "Alpha Bank London Limited",
+          "status": "assessed",
+          "tracker_id": "alpha-bank-london"
+        },
+        {
+          "id": "FRN 446951",
+          "name": "Arab Bank Europe plc",
+          "status": "assessed",
+          "tracker_id": "arab-bank-europe"
+        },
+        {
+          "id": "FRN 143336",
+          "name": "Arbuthnot Latham & Co., Limited",
+          "status": "assessed",
+          "tracker_id": "arbuthnot-latham"
+        },
+        {
+          "id": "FRN 661960",
+          "name": "Atom Bank PLC",
+          "status": "assessed",
+          "tracker_id": "atom-bank"
+        },
+        {
+          "id": "FRN 219523",
+          "name": "Bank of Beirut (UK) Ltd",
+          "status": "assessed",
+          "tracker_id": "bank-of-beirut-uk"
+        },
+        {
+          "id": "FRN 514744",
+          "name": "Bank of Ceylon (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "bank-of-ceylon-uk"
+        },
+        {
+          "id": "FRN 467410",
+          "name": "Bank of China (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "bank-of-china-uk"
+        },
+        {
+          "id": "FRN 512956",
+          "name": "Bank of Ireland (UK) plc",
+          "status": "assessed",
+          "tracker_id": "bank-of-ireland-uk"
+        },
+        {
+          "id": "FRN 464292",
+          "name": "Bank of London and The Middle East plc",
+          "status": "assessed",
+          "tracker_id": "bank-of-london-middle-east"
+        },
+        {
+          "id": "FRN 169628",
+          "name": "Bank of Scotland plc",
+          "status": "assessed",
+          "tracker_id": "bank-of-scotland"
+        },
+        {
+          "id": "FRN 122702",
+          "name": "Barclays Bank Plc",
+          "status": "assessed",
+          "tracker_id": "barclays-bank"
+        },
+        {
+          "id": "FRN 759676",
+          "name": "Barclays Bank UK PLC",
+          "status": "assessed",
+          "tracker_id": "barclays-bank-uk"
+        },
+        {
+          "id": "FRN 206026",
+          "name": "Bath Investment & Building Society",
+          "status": "assessed",
+          "tracker_id": "bath-building-society"
+        },
+        {
+          "id": "FRN 206064",
+          "name": "Beverley Building Society",
+          "status": "assessed",
+          "tracker_id": "beverley-building-society"
+        },
+        {
+          "id": "FRN 204478",
+          "name": "Birmingham Bank Limited",
+          "status": "assessed",
+          "tracker_id": "birmingham-bank"
+        },
+        {
+          "id": "FRN 455378",
+          "name": "Bank of the Philippine Islands (Europe) PLC",
+          "status": "assessed",
+          "tracker_id": "bpi-europe"
+        },
+        {
+          "id": "FRN 204564",
+          "name": "British Arab Commercial Bank plc",
+          "status": "assessed",
+          "tracker_id": "british-arab-commercial-bank"
+        },
+        {
+          "id": "FRN 124548",
+          "name": "Brown Shipley & Co. Limited",
+          "status": "assessed",
+          "tracker_id": "brown-shipley"
+        },
+        {
+          "id": "FRN 206022",
+          "name": "Buckinghamshire Building Society",
+          "status": "assessed",
+          "tracker_id": "buckinghamshire-building-society"
+        },
+        {
+          "id": "FRN 579415",
+          "name": "Cambridge & Counties Bank Limited",
+          "status": "assessed",
+          "tracker_id": "cambridge-and-counties-bank"
+        },
+        {
+          "id": "FRN 157223",
+          "name": "Cambridge Building Society",
+          "status": "assessed",
+          "tracker_id": "cambridge-building-society"
+        },
+        {
+          "id": "FRN 541910",
+          "name": "Castle Trust Capital PLC",
+          "status": "assessed",
+          "tracker_id": "castle-trust-capital"
+        },
+        {
+          "id": "FRN 178737",
+          "name": "Cater Allen Limited",
+          "status": "assessed",
+          "tracker_id": "cater-allen"
+        },
+        {
+          "id": "FRN 207701",
+          "name": "The Charity Bank Limited",
+          "status": "assessed",
+          "tracker_id": "charity-bank"
+        },
+        {
+          "id": "FRN 494549",
+          "name": "Charter Court Financial Services Limited",
+          "status": "assessed",
+          "tracker_id": "charter-court-financial-services"
+        },
+        {
+          "id": "FRN 740551",
+          "name": "Chetwood Financial Limited",
+          "status": "assessed",
+          "tracker_id": "chetwood-financial"
+        },
+        {
+          "id": "FRN 206023",
+          "name": "The Chorley and District Building Society (Chorley Building Society)",
+          "status": "assessed",
+          "tracker_id": "chorley-building-society"
+        },
+        {
+          "id": "FRN 754568",
+          "name": "ClearBank Limited",
+          "status": "assessed",
+          "tracker_id": "clearbank"
+        },
+        {
+          "id": "FRN 124750",
+          "name": "Close Brothers Limited",
+          "status": "assessed",
+          "tracker_id": "close-brothers"
+        },
+        {
+          "id": "FRN 121885",
+          "name": "The Co-operative Bank p.l.c.",
+          "status": "assessed",
+          "tracker_id": "co-operative-bank"
+        },
+        {
+          "id": "FRN 150892",
+          "name": "Coventry Building Society",
+          "status": "assessed",
+          "tracker_id": "coventry-building-society"
+        },
+        {
+          "id": "FRN 106074",
+          "name": "Cumberland Building Society",
+          "status": "assessed",
+          "tracker_id": "cumberland-building-society"
+        },
+        {
+          "id": "FRN 575105",
+          "name": "Cynergy Bank Plc",
+          "status": "assessed",
+          "tracker_id": "cynergy-bank"
+        },
+        {
+          "id": "FRN 205895",
+          "name": "Darlington Building Society",
+          "status": "assessed",
+          "tracker_id": "darlington-building-society"
+        },
+        {
+          "id": "FRN 848291",
+          "name": "DF Capital Bank Limited",
+          "status": "assessed",
+          "tracker_id": "df-capital-bank"
+        },
+        {
+          "id": "FRN 161294",
+          "name": "Dudley Building Society",
+          "status": "assessed",
+          "tracker_id": "dudley-building-society"
+        },
+        {
+          "id": "FRN 206078",
+          "name": "Earl Shilton Building Society",
+          "status": "assessed",
+          "tracker_id": "earl-shilton-building-society"
+        },
+        {
+          "id": "FRN 162090",
+          "name": "Ecology Building Society",
+          "status": "assessed",
+          "tracker_id": "ecology-building-society"
+        },
+        {
+          "id": "FRN 206080",
+          "name": "National Counties Building Society (Family Building Society)",
+          "status": "assessed",
+          "tracker_id": "family-building-society"
+        },
+        {
+          "id": "FRN 204469",
+          "name": "FCE Bank plc",
+          "status": "assessed",
+          "tracker_id": "fce-bank"
+        },
+        {
+          "id": "FRN 502704",
+          "name": "FCMB Bank (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "fcmb-bank-uk"
+        },
+        {
+          "id": "FRN 400712",
+          "name": "FidBank UK Limited",
+          "status": "assessed",
+          "tracker_id": "fidbank-uk"
+        },
+        {
+          "id": "FRN 216772",
+          "name": "FirstBank UK Limited",
+          "status": "assessed",
+          "tracker_id": "firstbank-uk"
+        },
+        {
+          "id": "FRN 159624",
+          "name": "Furness Building Society",
+          "status": "assessed",
+          "tracker_id": "furness-building-society"
+        },
+        {
+          "id": "FRN 475346",
+          "name": "Gatehouse Bank Plc",
+          "status": "assessed",
+          "tracker_id": "gatehouse-bank"
+        },
+        {
+          "id": "FRN 850286",
+          "name": "GB Bank Limited",
+          "status": "assessed",
+          "tracker_id": "gb-bank"
+        },
+        {
+          "id": "FRN 204471",
+          "name": "Ghana International Bank plc",
+          "status": "assessed",
+          "tracker_id": "ghana-international-bank"
+        },
+        {
+          "id": "FRN 124659",
+          "name": "Goldman Sachs International Bank",
+          "status": "assessed",
+          "tracker_id": "goldman-sachs-international-bank"
+        },
+        {
+          "id": "FRN 970920",
+          "name": "Griffin Bank Ltd",
+          "status": "assessed",
+          "tracker_id": "griffin-bank"
+        },
+        {
+          "id": "FRN 466611",
+          "name": "Guaranty Trust Bank (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "guaranty-trust-bank-uk"
+        },
+        {
+          "id": "FRN 627671",
+          "name": "Habib Bank Zurich Plc",
+          "status": "assessed",
+          "tracker_id": "habib-bank-zurich"
+        },
+        {
+          "id": "FRN 606934",
+          "name": "Hampden & Co plc",
+          "status": "assessed",
+          "tracker_id": "hampden-and-co"
+        },
+        {
+          "id": "FRN 204601",
+          "name": "Hampshire Trust Bank Plc",
+          "status": "assessed",
+          "tracker_id": "hampshire-trust-bank"
+        },
+        {
+          "id": "FRN 806852",
+          "name": "Handelsbanken plc",
+          "status": "assessed",
+          "tracker_id": "handelsbanken"
+        },
+        {
+          "id": "FRN 206024",
+          "name": "Hanley Economic Building Society",
+          "status": "assessed",
+          "tracker_id": "hanley-economic-building-society"
+        },
+        {
+          "id": "FRN 157260",
+          "name": "Harpenden Building Society",
+          "status": "assessed",
+          "tracker_id": "harpenden-building-society"
+        },
+        {
+          "id": "FRN 188585",
+          "name": "HBL Bank UK Limited",
+          "status": "assessed",
+          "tracker_id": "hbl-bank-uk"
+        },
+        {
+          "id": "FRN 206043",
+          "name": "Hinckley and Rugby Building Society",
+          "status": "assessed",
+          "tracker_id": "hinckley-rugby-building-society"
+        },
+        {
+          "id": "FRN 114216",
+          "name": "HSBC Bank plc",
+          "status": "assessed",
+          "tracker_id": "hsbc-bank"
+        },
+        {
+          "id": "FRN 765112",
+          "name": "HSBC UK Bank plc",
+          "status": "assessed",
+          "tracker_id": "hsbc-uk-bank"
+        },
+        {
+          "id": "FRN 223268",
+          "name": "ICICI Bank UK Plc",
+          "status": "assessed",
+          "tracker_id": "icici-bank-uk"
+        },
+        {
+          "id": "FRN 716167",
+          "name": "iFAST Global Bank Limited",
+          "status": "assessed",
+          "tracker_id": "ifast-global-bank"
+        },
+        {
+          "id": "FRN 172330",
+          "name": "Investec Bank PLC",
+          "status": "assessed",
+          "tracker_id": "investec-bank"
+        },
+        {
+          "id": "FRN 183722",
+          "name": "Jordan International Bank Plc",
+          "status": "assessed",
+          "tracker_id": "jordan-international-bank"
+        },
+        {
+          "id": "FRN 124579",
+          "name": "J.P. Morgan Europe Limited (Chase UK)",
+          "status": "assessed",
+          "tracker_id": "jp-morgan-europe-chase"
+        },
+        {
+          "id": "FRN 204439",
+          "name": "Julian Hodge Bank Limited",
+          "status": "assessed",
+          "tracker_id": "julian-hodge-bank"
+        },
+        {
+          "id": "FRN 400972",
+          "name": "Kingdom Bank Limited",
+          "status": "assessed",
+          "tracker_id": "kingdom-bank"
+        },
+        {
+          "id": "FRN 953772",
+          "name": "Kroo Bank Ltd",
+          "status": "assessed",
+          "tracker_id": "kroo-bank"
+        },
+        {
+          "id": "FRN 131818",
+          "name": "Kuwait Finance House plc",
+          "status": "assessed",
+          "tracker_id": "kuwait-finance-house"
+        },
+        {
+          "id": "FRN 164992",
+          "name": "Leeds Building Society",
+          "status": "assessed",
+          "tracker_id": "leeds-building-society"
+        },
+        {
+          "id": "FRN 100014",
+          "name": "Leek United Building Society (Leek Building Society)",
+          "status": "assessed",
+          "tracker_id": "leek-building-society"
+        },
+        {
+          "id": "FRN 993767",
+          "name": "LHV Bank Limited",
+          "status": "assessed",
+          "tracker_id": "lhv-bank"
+        },
+        {
+          "id": "FRN 119278",
+          "name": "Lloyds Bank plc",
+          "status": "assessed",
+          "tracker_id": "lloyds-bank"
+        },
+        {
+          "id": "FRN 763256",
+          "name": "Lloyds Bank Corporate Markets plc",
+          "status": "assessed",
+          "tracker_id": "lloyds-bank-corporate-markets"
+        },
+        {
+          "id": "FRN 157258",
+          "name": "Loughborough Building Society",
+          "status": "assessed",
+          "tracker_id": "loughborough-building-society"
+        },
+        {
+          "id": "FRN 206049",
+          "name": "The Mansfield Building Society",
+          "status": "assessed",
+          "tracker_id": "mansfield-building-society"
+        },
+        {
+          "id": "FRN 206041",
+          "name": "Market Harborough Building Society",
+          "status": "assessed",
+          "tracker_id": "market-harborough-building-society"
+        },
+        {
+          "id": "FRN 206050",
+          "name": "Marsden Building Society",
+          "status": "assessed",
+          "tracker_id": "marsden-building-society"
+        },
+        {
+          "id": "FRN 106184",
+          "name": "Melton Mowbray Building Society (The Melton)",
+          "status": "assessed",
+          "tracker_id": "melton-building-society"
+        },
+        {
+          "id": "FRN 204508",
+          "name": "Methodist Chapel Aid Limited",
+          "status": "assessed",
+          "tracker_id": "methodist-chapel-aid"
+        },
+        {
+          "id": "FRN 488982",
+          "name": "Metro Bank PLC",
+          "status": "assessed",
+          "tracker_id": "metro-bank"
+        },
+        {
+          "id": "FRN 206052",
+          "name": "Monmouthshire Building Society",
+          "status": "assessed",
+          "tracker_id": "monmouthshire-building-society"
+        },
+        {
+          "id": "FRN 849724",
+          "name": "Monument Bank Limited",
+          "status": "assessed",
+          "tracker_id": "monument-bank"
+        },
+        {
+          "id": "FRN 730427",
+          "name": "Monzo Bank Limited",
+          "status": "assessed",
+          "tracker_id": "monzo-bank"
+        },
+        {
+          "id": "FRN 195430",
+          "name": "Morgan Stanley Bank International Limited",
+          "status": "assessed",
+          "tracker_id": "morgan-stanley-bank-international"
+        },
+        {
+          "id": "FRN 204520",
+          "name": "National Bank of Egypt (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "national-bank-of-egypt-uk"
+        },
+        {
+          "id": "FRN 171532",
+          "name": "National Bank of Kuwait (International) Plc",
+          "status": "assessed",
+          "tracker_id": "national-bank-of-kuwait-international"
+        },
+        {
+          "id": "FRN 106078",
+          "name": "Nationwide Building Society",
+          "status": "assessed",
+          "tracker_id": "nationwide-building-society"
+        },
+        {
+          "id": "FRN 121878",
+          "name": "National Westminster Bank plc",
+          "status": "assessed",
+          "tracker_id": "natwest"
+        },
+        {
+          "id": "FRN 206077",
+          "name": "Newbury Building Society",
+          "status": "assessed",
+          "tracker_id": "newbury-building-society"
+        },
+        {
+          "id": "FRN 156058",
+          "name": "Newcastle Building Society",
+          "status": "assessed",
+          "tracker_id": "newcastle-building-society"
+        },
+        {
+          "id": "FRN 122261",
+          "name": "Northern Bank Limited (Danske Bank)",
+          "status": "assessed",
+          "tracker_id": "northern-bank-danske"
+        },
+        {
+          "id": "FRN 200785",
+          "name": "Nottingham Building Society",
+          "status": "assessed",
+          "tracker_id": "nottingham-building-society"
+        },
+        {
+          "id": "FRN 629564",
+          "name": "OakNorth Bank plc",
+          "status": "assessed",
+          "tracker_id": "oaknorth-bank"
+        },
+        {
+          "id": "FRN 530504",
+          "name": "OneSavings Bank Plc",
+          "status": "assessed",
+          "tracker_id": "onesavings-bank"
+        },
+        {
+          "id": "FRN 834822",
+          "name": "Oxbury Bank PLC",
+          "status": "assessed",
+          "tracker_id": "oxbury-bank"
+        },
+        {
+          "id": "FRN 604551",
+          "name": "Paragon Bank Plc",
+          "status": "assessed",
+          "tracker_id": "paragon-bank"
+        },
+        {
+          "id": "FRN 164473",
+          "name": "Penrith Building Society",
+          "status": "assessed",
+          "tracker_id": "penrith-building-society"
+        },
+        {
+          "id": "FRN 956138",
+          "name": "Perenna Bank PLC",
+          "status": "assessed",
+          "tracker_id": "perenna-bank"
+        },
+        {
+          "id": "FRN 204532",
+          "name": "Philippine National Bank (Europe) Plc",
+          "status": "assessed",
+          "tracker_id": "philippine-national-bank-europe"
+        },
+        {
+          "id": "FRN 155998",
+          "name": "Principality Building Society",
+          "status": "assessed",
+          "tracker_id": "principality-building-society"
+        },
+        {
+          "id": "FRN 161841",
+          "name": "Progressive Building Society",
+          "status": "assessed",
+          "tracker_id": "progressive-building-society"
+        },
+        {
+          "id": "FRN 459701",
+          "name": "Punjab National Bank (International) Limited",
+          "status": "assessed",
+          "tracker_id": "punjab-national-bank-international"
+        },
+        {
+          "id": "FRN 466577",
+          "name": "QIB (UK) Plc",
+          "status": "assessed",
+          "tracker_id": "qib-uk"
+        },
+        {
+          "id": "FRN 815220",
+          "name": "RCI Bank UK Limited",
+          "status": "assessed",
+          "tracker_id": "rci-bank-uk"
+        },
+        {
+          "id": "FRN 849404",
+          "name": "Recognise Bank Limited",
+          "status": "assessed",
+          "tracker_id": "recognise-bank"
+        },
+        {
+          "id": "FRN 755924",
+          "name": "Redwood Bank Limited",
+          "status": "assessed",
+          "tracker_id": "redwood-bank"
+        },
+        {
+          "id": "FRN 204537",
+          "name": "Reliance Bank Limited",
+          "status": "assessed",
+          "tracker_id": "reliance-bank"
+        },
+        {
+          "id": "FRN 981170",
+          "name": "Revolut Bank UK Ltd",
+          "status": "assessed",
+          "tracker_id": "revolut-bank-uk"
+        },
+        {
+          "id": "FRN 114724",
+          "name": "The Royal Bank of Scotland plc",
+          "status": "assessed",
+          "tracker_id": "royal-bank-of-scotland"
+        },
+        {
+          "id": "FRN 100015",
+          "name": "Saffron Building Society",
+          "status": "assessed",
+          "tracker_id": "saffron-building-society"
+        },
+        {
+          "id": "FRN 146003",
+          "name": "Santander Financial Services plc",
+          "status": "assessed",
+          "tracker_id": "santander-financial-services"
+        },
+        {
+          "id": "FRN 106054",
+          "name": "Santander UK plc",
+          "status": "assessed",
+          "tracker_id": "santander-uk"
+        },
+        {
+          "id": "FRN 206034",
+          "name": "Scottish Building Society",
+          "status": "assessed",
+          "tracker_id": "scottish-building-society"
+        },
+        {
+          "id": "FRN 204550",
+          "name": "Secure Trust Bank Public Limited Company",
+          "status": "assessed",
+          "tracker_id": "secure-trust-bank"
+        },
+        {
+          "id": "FRN 204574",
+          "name": "Shawbrook Bank Limited",
+          "status": "assessed",
+          "tracker_id": "shawbrook-bank"
+        },
+        {
+          "id": "FRN 153706",
+          "name": "Skipton Building Society",
+          "status": "assessed",
+          "tracker_id": "skipton-building-society"
+        },
+        {
+          "id": "FRN 206063",
+          "name": "The Stafford Railway Building Society",
+          "status": "assessed",
+          "tracker_id": "stafford-railway-building-society"
+        },
+        {
+          "id": "FRN 114276",
+          "name": "Standard Chartered Bank",
+          "status": "assessed",
+          "tracker_id": "standard-chartered-bank"
+        },
+        {
+          "id": "FRN 730166",
+          "name": "Starling Bank Limited",
+          "status": "assessed",
+          "tracker_id": "starling-bank"
+        },
+        {
+          "id": "FRN 757156",
+          "name": "State Bank of India (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "state-bank-of-india-uk"
+        },
+        {
+          "id": "FRN 954876",
+          "name": "StreamBank PLC",
+          "status": "assessed",
+          "tracker_id": "streambank"
+        },
+        {
+          "id": "FRN 104875",
+          "name": "Suffolk Building Society",
+          "status": "assessed",
+          "tracker_id": "suffolk-building-society"
+        },
+        {
+          "id": "FRN 206066",
+          "name": "Swansea Building Society",
+          "status": "assessed",
+          "tracker_id": "swansea-building-society"
+        },
+        {
+          "id": "FRN 204479",
+          "name": "Tandem Bank Limited",
+          "status": "assessed",
+          "tracker_id": "tandem-bank"
+        },
+        {
+          "id": "FRN 156580",
+          "name": "Teachers' Building Society",
+          "status": "assessed",
+          "tracker_id": "teachers-building-society"
+        },
+        {
+          "id": "FRN 930379",
+          "name": "The Bank of London Group Limited",
+          "status": "assessed",
+          "tracker_id": "the-bank-of-london-group"
+        },
+        {
+          "id": "FRN 832786",
+          "name": "THIS Bank Limited",
+          "status": "assessed",
+          "tracker_id": "this-bank"
+        },
+        {
+          "id": "FRN 159601",
+          "name": "Tipton and Coseley Building Society",
+          "status": "assessed",
+          "tracker_id": "tipton-coseley-building-society"
+        },
+        {
+          "id": "FRN 817008",
+          "name": "Triodos Bank UK Limited",
+          "status": "assessed",
+          "tracker_id": "triodos-bank-uk"
+        },
+        {
+          "id": "FRN 191240",
+          "name": "TSB Bank plc",
+          "status": "assessed",
+          "tracker_id": "tsb-bank"
+        },
+        {
+          "id": "FRN 204566",
+          "name": "Turkish Bank (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "turkish-bank-uk"
+        },
+        {
+          "id": "FRN 601551",
+          "name": "Union Bank of India (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "union-bank-of-india-uk"
+        },
+        {
+          "id": "FRN 207381",
+          "name": "United National Bank Limited",
+          "status": "assessed",
+          "tracker_id": "united-national-bank"
+        },
+        {
+          "id": "FRN 204463",
+          "name": "United Trust Bank Limited",
+          "status": "assessed",
+          "tracker_id": "united-trust-bank"
+        },
+        {
+          "id": "FRN 221156",
+          "name": "Vanquis Bank Limited",
+          "status": "assessed",
+          "tracker_id": "vanquis-bank"
+        },
+        {
+          "id": "FRN 195475",
+          "name": "Vernon Building Society",
+          "status": "assessed",
+          "tracker_id": "vernon-building-society"
+        },
+        {
+          "id": "FRN 738741",
+          "name": "Vida Bank Limited",
+          "status": "assessed",
+          "tracker_id": "vida-bank"
+        },
+        {
+          "id": "FRN 204571",
+          "name": "Weatherbys Bank Limited",
+          "status": "assessed",
+          "tracker_id": "weatherbys-bank"
+        },
+        {
+          "id": "FRN 104877",
+          "name": "West Bromwich Building Society",
+          "status": "assessed",
+          "tracker_id": "west-bromwich-building-society"
+        },
+        {
+          "id": "FRN 106085",
+          "name": "Yorkshire Building Society",
+          "status": "assessed",
+          "tracker_id": "yorkshire-building-society"
+        },
+        {
+          "id": "FRN 671140",
+          "name": "Zempler Bank Limited",
+          "status": "assessed",
+          "tracker_id": "zempler-bank"
+        },
+        {
+          "id": "FRN 451720",
+          "name": "Zenith Bank (UK) Limited",
+          "status": "assessed",
+          "tracker_id": "zenith-bank-uk"
+        },
+        {
+          "id": "FRN 800542",
+          "name": "Zopa Bank Limited",
+          "status": "assessed",
+          "tracker_id": "zopa-bank"
+        },
+        {
+          "id": "FRN 204424",
+          "name": "Bank Mandiri (Europe) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 454750",
+          "name": "Bank of Africa United Kingdom Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 768016",
+          "name": "Bank Of Baroda (UK) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204488",
+          "name": "Bank Saderat Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 208019",
+          "name": "Bank Sepah International Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 122093",
+          "name": "C. HOARE & CO.",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204451",
+          "name": "CAF BANK LIMITED",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 121873",
+          "name": "Clydesdale Bank Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 122287",
+          "name": "Coutts & Company",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 124269",
+          "name": "Credit Suisse (UK) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204456",
+          "name": "Crown Agents Bank Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 140848",
+          "name": "DB UK Bank Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 144036",
+          "name": "EFG Private Bank Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 124772",
+          "name": "Gulf International Bank (UK) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204481",
+          "name": "Havin Bank Ltd",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 543146",
+          "name": "HSBC INNOVATION BANK LIMITED",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 222030",
+          "name": "ICBC (London) plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 124823",
+          "name": "ICBC Standard Bank Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 575225",
+          "name": "Itau BBA International PLC",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 155240",
+          "name": "J.P. Morgan Securities plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204490",
+          "name": "KEXIM BANK (UK) LIMITED",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 207380",
+          "name": "Melli Bank plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 119256",
+          "name": "Mizuho International plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 121882",
+          "name": "NatWest Markets Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204419",
+          "name": "Nomura Bank International Plc.",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 208020",
+          "name": "Persia International Bank Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 116316",
+          "name": "Rathbones Investment Management Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 124543",
+          "name": "RBC Europe Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 144206",
+          "name": "SCHRODER & CO. LIMITED",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 223304",
+          "name": "SMBC Bank International plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 165556",
+          "name": "TD Bank Europe Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 183100",
+          "name": "The Bank of New York Mellon (International) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 119250",
+          "name": "Union Bancaire Privée (UK) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 695048",
+          "name": "United Bank for Africa (UK) Limited",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 204570",
+          "name": "Unity Trust Bank Plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 144003",
+          "name": "VTB Capital plc",
+          "status": "excluded",
+          "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        }
+      ]
+    }
+  ]
+}

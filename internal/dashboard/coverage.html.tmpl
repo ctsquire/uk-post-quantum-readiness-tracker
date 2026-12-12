@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK coverage and gaps | Post-quantum readiness tracker</title>
+<style>
+/* DASHBOARD STYLES */
+:focus-visible { outline:3px solid var(--l3);outline-offset:4px }
+.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:16px }
+article { border:1px solid var(--rule);border-radius:12px;padding:16px;overflow-wrap:anywhere }
+article h2 { margin:6px 0 10px }
+.tag { color:var(--ink-2);margin:0 }
+.counts { background:var(--panel);padding:12px;border-radius:8px }
+summary { cursor:pointer;padding:10px 0;font-weight:600 }
+label { display:inline-block;margin:0 12px 12px 0 }
+select { font:inherit;display:block;max-width:100%;background:var(--surface);color:var(--ink);padding:10px;border:1px solid var(--ink-2);border-radius:6px }
+article[hidden] { display:none }
+li { margin:6px 0 }
+</style>
+</head>
+<body><main>
+<a href="index.html">← UK readiness index</a>
+<h1>UK coverage and gaps</h1>
+<p>Each card describes one register or named sample. An organisation can appear in more than one jurisdiction. Do not add the cards together.</p>
+<p>Included organisations have an assessment record or a website entry. Pending entries await review and contribute no results. An assessment can have an unknown outcome. A website visit carries no readiness score.</p>
+<p><a href="data/coverage.json" download>Download membership and decisions (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/main/docs">Review methods</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md">Bank decisions by FRN</a></p>
+{{if .RunID}}<p>Results from <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>. Review dates are shown separately. We flag registers after 90 days.</p>{{else}}<p>No scan results available.</p>{{end}}
+<details id="matched" hidden>
+<summary>Compare level 2 or higher over time</summary>
+<p>The fixed group includes only IDs present in every register. Both columns use the current assessment rules. The services covered may have changed.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Register and fixed group results"><table><thead><tr><th scope="col">Run</th><th scope="col">Register at the time</th><th scope="col">Fixed group</th></tr></thead><tbody></tbody></table></div>
+<p><a href="data/matched.json" download>Download matched results and membership (JSON)</a></p>
+</details>
+<form hidden>
+<label>Sector<select id="sector"><option value="">All sectors</option></select></label>
+<label>Nation or jurisdiction<select id="nation"><option value="">All jurisdictions</option></select></label>
+<button type="reset">Clear filters</button>
+<p role="status"></p>
+</form>
+<div class="grid">
+{{range .Cohorts}}
+<article data-sector="{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}" data-nation="{{.Nation}}">
+<p class="tag">{{.Nation}} · <a href="sector/{{.Sector}}.html">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></p>
+<h2>{{.Scope}}</h2>
+<div class="counts">
+{{if .Bounded}}<strong>{{.Included}} of {{.Eligible}} eligible included</strong>{{else}}<strong>{{.Included}} included · Denominator unavailable</strong>{{end}}
+<br>{{.Assessed}} assessed · {{.Websites}} website only<br>{{.Pending}} pending · {{.Excluded}} excluded
+</div>
+{{if $.RunID}}{{if .Assessed}}<p>{{.Exact}} exact levels · {{.Minimum}} minimum levels · {{.Unknown}} unknown</p>{{end}}
+{{if .Websites}}<p>{{if not $.Collected}}Visits not collected{{else if .Visits}}{{.Visits}} of {{.Websites}} visits recorded · {{.Conclusive}} conclusive{{else}}No matching visits recorded{{end}}</p>{{end}}{{end}}
+<p>{{.Note}}</p>
+<p class="small"><a href="{{.Source}}">Source</a> · {{.AsOf}}<br><span data-review="{{.ReviewBy}}">Review by {{.ReviewBy}}</span></p>
+<details><summary>View {{len .Members}} decisions</summary><ul>{{range .Members}}
+<li>{{if and $.RunID (eq .Status "assessed")}}<a href="org/{{.TrackerID}}.html">{{.Name}}</a>{{else}}{{.Name}}{{end}} · {{.ID}} · <strong>{{.Status}}</strong>{{if .Reason}} · {{.Reason}}{{end}}</li>{{end}}</ul></details>
+</article>{{end}}
+</div>
+</main>
+<script>
+const form=document.querySelector("form"), cards=Array.from(document.querySelectorAll("article"));
+const fields=["sector","nation"];
+for (const field of fields) {
+  const values=new Set(cards.map(card=>card.dataset[field]));
+  for (const v of [...values].sort()) document.getElementById(field).add(new Option(v,v));
+}
+function filter() {
+  let n=0;
+  for (const card of cards) {
+    card.hidden=fields.some(k=>document.getElementById(k).value && document.getElementById(k).value!==card.dataset[k]);
+    if(!card.hidden) n++;
+  }
+  form.querySelector("[role=status]").textContent=n+" of "+cards.length+" lists shown";
+}
+form.addEventListener("change",filter);
+form.addEventListener("reset",()=>setTimeout(filter,0));
+form.hidden=false;
+filter();
+const today=new Date().toISOString().slice(0,10);
+for(const el of document.querySelectorAll("[data-review]")){
+  if(el.dataset.review<today) el.textContent="Review overdue since "+el.dataset.review;
+}
+if(location.protocol.startsWith("http")) fetch("data/matched.json").then(r=>r.json()).then(data=>{
+  const panel=document.getElementById("matched");
+  if((data.build_commit||"")!=={{.BuildCommit}} || (data.raw_commit||"")!=={{.RawCommit}} ||
+     (data.org_list_commit||"")!=={{.OrgListCommit}}) return;
+  if(!data.runs.length || data.runs.at(-1).run_id!=={{.RunID}}) return;
+  for(const run of data.runs){
+    const row=panel.querySelector("tbody").insertRow();
+    const heading=document.createElement("th");heading.scope="row";heading.textContent=run.run_id;row.append(heading);
+    for(const group of [run.current,run.matched]) row.insertCell().textContent=group.level_2_or_higher+" of "+group.organisations;
+  }
+  panel.hidden=false;
+}).catch(()=>{ /* Offline copies may only contain the administrative lists. */ });
+</script>
+</body></html>

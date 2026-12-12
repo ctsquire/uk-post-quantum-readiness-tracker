@@ -1,0 +1,31 @@
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { test } = require("node:test");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("playwright-core");
+
+test("keyboard filtering, review decisions and download at 320px", async t => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 720 } });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(pathToFileURL(path.resolve(process.argv[2], "coverage.html")).href);
+  const count = await page.locator("article").count();
+  assert.equal(await page.locator("#sector option").count(), 16);
+  await page.locator("#sector").selectOption({label:"Local government"});
+  await page.locator("#sector").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("End");
+  assert.equal(await page.locator("#nation").inputValue(), "Wales");
+  const visible = page.locator("article:visible");
+  assert.equal(await visible.count(), 1);
+  await visible.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await visible.locator("li:visible").count(), 22);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole("button", {name:"Clear filters"}).click();
+  await page.waitForFunction(n => document.querySelectorAll("article:not([hidden])").length === n, count);
+  assert.equal(await page.locator("a[download]").first().getAttribute("href"), "data/coverage.json");
+  assert.deepEqual(errors, []);
+});

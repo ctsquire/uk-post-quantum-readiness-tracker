@@ -152,7 +152,7 @@ func TestBuildSearchMetadata(t *testing.T) {
 			for _, entry := range sitemap.URLs {
 				got = append(got, entry.Location)
 			}
-			tc.urls = append(tc.urls, base+"compare.html")
+			tc.urls = append(tc.urls, base+"compare.html", base+"coverage.html")
 			for _, sector := range orgs.Sectors() {
 				tc.urls = append(tc.urls, base+"sector/"+sector.ID+".html")
 			}

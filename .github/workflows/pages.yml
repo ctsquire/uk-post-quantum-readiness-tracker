@@ -59,7 +59,7 @@ jobs:
           REQUIRED_RAW: ${{ inputs.raw_revision }}
         run: |
           git worktree add --detach source "$REVISION"
-          git fetch --no-tags --depth=1 origin refs/heads/main
+          git fetch --no-tags origin refs/heads/main
           inventory=$(git rev-parse FETCH_HEAD)
           mkdir inventory
           git archive "$inventory" data/organisations | tar -x -C inventory
@@ -94,6 +94,14 @@ jobs:
           args=()
           if [[ -z "$RAW_REVISION" ]]; then args+=(--empty); fi
           python3 scripts/check_replay.py raw/data/raw site --register inventory/data/organisations "${args[@]}"
+      - name: Verify coverage and reconstruct dated memberships
+        if: steps.production.outputs.revision != ''
+        working-directory: source
+        run: |
+          if [[ -f scripts/check_coverage.py ]]; then
+            python3 -B scripts/check_coverage.py ../site
+            python3 -B -m scripts.matched ../raw/data/raw ../site
+          fi
       - name: Package the verified site once for archive and deployment
         if: steps.production.outputs.revision != ''
         run: |
