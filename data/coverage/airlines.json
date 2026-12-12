@@ -1,0 +1,556 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "transport",
+      "nation": "United Kingdom",
+      "scope": "CAA Type A and Type B operating licence holders",
+      "as_of": "2026-12-12",
+      "source": "https://www.caa.co.uk/commercial-industry/airlines/licensing/licence-types/airline-licence-holders/",
+      "complete": true,
+      "note": "Review date of the CAA list. Each holder counts once regardless of routes and trading names. Pending holders await website and service review. Other transport modes are outside this count.",
+      "members": [
+        {
+          "id": "ch-05391365",
+          "name": "2Excel Aviation Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-06279646",
+          "name": "Air Tanker Services Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-12776510",
+          "name": "ASL Airlines UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-02571224",
+          "name": "BA Cityflyer Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-13734241",
+          "name": "BA Euroflyer Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-03666197",
+          "name": "BAe Systems (Corporate Air Travel) Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-00551102",
+          "name": "Bristow Helicopters Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-01777777",
+          "name": "British Airways plc",
+          "status": "website",
+          "reason": "Type A. Existing directory entry matches the active company.",
+          "tracker_id": "01777777"
+        },
+        {
+          "id": "ch-01671114",
+          "name": "DHL Air Limited",
+          "status": "pending",
+          "reason": "Type A. CAA uses the former name of DHL Air (UK) Limited."
+        },
+        {
+          "id": "ch-10886978",
+          "name": "EasyJet UK Limited",
+          "status": "pending",
+          "reason": "Type A. Separate company from easyJet Airline Company Limited (03034606)."
+        },
+        {
+          "id": "ch-ni683576",
+          "name": "Emerald Airlines UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-02739537",
+          "name": "Jet2.com Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-sc170072",
+          "name": "Loganair Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-06503461",
+          "name": "Maersk Air Cargo UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-13410611",
+          "name": "One Air Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-01917579",
+          "name": "Ryanair UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-02212225",
+          "name": "Titan Airways Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-00444359",
+          "name": "TUI Airways Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-01600117",
+          "name": "Virgin Atlantic Airways Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-09539561",
+          "name": "Virgin Atlantic International Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-05059096",
+          "name": "West Atlantic UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-10982241",
+          "name": "Wizz Air UK Limited",
+          "status": "pending",
+          "reason": "Type A."
+        },
+        {
+          "id": "ch-09665203",
+          "name": "A2B Heli Charters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-06762686",
+          "name": "Acropolis Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-sc303971",
+          "name": "Air Charter Scotland Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-10916899",
+          "name": "Above Aero AOC Ltd",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-08489950",
+          "name": "Apollo Air Services Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04330355",
+          "name": "Atlas Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03776034",
+          "name": "Babcock Mission Critical Services Onshore Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02651944",
+          "name": "Bookajet Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02980781",
+          "name": "Capital Air Services Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-08874961",
+          "name": "Cardinal Helicopter Services Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03188994",
+          "name": "Castle Air Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-07490287",
+          "name": "Catreus AOC Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02333041",
+          "name": "Centreline AV Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-00936569",
+          "name": "CHC Scotia Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01181855",
+          "name": "Cheshire Flying Services Limited t/a Ravenair",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-10781545",
+          "name": "Concierge U Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-ni611345",
+          "name": "Cutting Edge Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03876276",
+          "name": "Devon Air Ambulance Trading Company Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-05728943",
+          "name": "DEA Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01762483",
+          "name": "Directflight Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-07948303",
+          "name": "Dragonfly Aviation Services Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-sc820774",
+          "name": "DSP Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03887878",
+          "name": "EBG Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-14548162",
+          "name": "Elevate Air Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-05397840",
+          "name": "Essex & Herts Air Ambulance Trust",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02978848",
+          "name": "Executive Jet Charter Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-06528991",
+          "name": "Flexjet Operations Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-00845310",
+          "name": "FR Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01764148",
+          "name": "Gama Aviation (UK) Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-05252036",
+          "name": "Haverfordwest Air Charter Services Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02028932",
+          "name": "Heli Air Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04200787",
+          "name": "Helicentre Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-06492999",
+          "name": "Heliflight AOC Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-05914453",
+          "name": "IAS Medical Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01802523",
+          "name": "Isles Of Scilly Skybus Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04360602",
+          "name": "Kingmoor Aviation Limited t/a Helicentre Liverpool",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03117502",
+          "name": "London Executive Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02337239",
+          "name": "London's Air Ambulance Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02091552",
+          "name": "Looporder Limited t/a East Midlands Helicopters",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04287335",
+          "name": "Lydd Air Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02956375",
+          "name": "Multiflight Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-11038943",
+          "name": "MyHeli Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-09812608",
+          "name": "Naljets Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-11211178",
+          "name": "Netjets Air Transport UK Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-09900216",
+          "name": "NHV Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03756681",
+          "name": "Northumbria Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04278474",
+          "name": "Offshore Helicopter Services UK Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-09446206",
+          "name": "Oriens Flight Operations Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-sc157532",
+          "name": "PLM Dollar Group Limited t/a PDG Helicopters",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-12065239",
+          "name": "Regency Jet Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01880927",
+          "name": "RVL Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-06187045",
+          "name": "SaxonAir Charter Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02347024",
+          "name": "Sloane Helicopters Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-02974106",
+          "name": "Solent Helicopters Limited t/a Elite Helicopters",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01371670",
+          "name": "Starspeed Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03640741",
+          "name": "TAG Aviation (UK) Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-13433695",
+          "name": "Uni-Fly Heliworx Limited t/a Uni-Fly",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-03478429",
+          "name": "V21 Limited t/a Helicopter Services",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-05965737",
+          "name": "VLL Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-01170431",
+          "name": "Voluxis Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-07805796",
+          "name": "Wiltshire and Bath Air Ambulance Charity",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-ni072393",
+          "name": "Woodgate Aviation (NI) Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-04053524",
+          "name": "Yorkshire Air Ambulance Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "ch-ni673782",
+          "name": "247 Aviation Limited",
+          "status": "pending",
+          "reason": "Type B."
+        },
+        {
+          "id": "caa-aurigny-air-services",
+          "name": "Aurigny Air Services Limited",
+          "status": "excluded",
+          "reason": "Air Transport Licence only in this list. Outside the UK operating licence categories."
+        }
+      ]
+    },
+    {
+      "sector": "transport",
+      "nation": "United Kingdom",
+      "scope": "Other transport companies in the original website sample",
+      "as_of": "2026-12-12",
+      "source": "https://find-and-update.company-information.service.gov.uk/company/03034606",
+      "complete": false,
+      "note": "Retain the transport website entry from v1.0.1 outside the CAA operating licence list. The company register confirms identity only. The wider population is unbounded.",
+      "members": [
+        {
+          "id": "ch-03034606",
+          "name": "easyJet Airline Company Limited",
+          "status": "website",
+          "tracker_id": "03034606"
+        }
+      ]
+    }
+  ]
+}
