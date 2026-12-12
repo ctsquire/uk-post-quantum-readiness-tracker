@@ -27,13 +27,23 @@ func TestRedirectEvidence(t *testing.T) {
 	} {
 		t.Run(tc.location, func(t *testing.T) {
 			var requests atomic.Int32
+			responseRead := make(chan struct{})
 			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				requests.Add(1)
 				w.Header().Set("Location", tc.location)
 				w.Header().Set("Server", "cloudflare")
+				w.Header().Set("Content-Length", "0")
 				w.WriteHeader(http.StatusFound)
+				if err := http.NewResponseController(w).Flush(); err != nil {
+					t.Errorf("flush redirect headers: %v", err)
+					return
+				}
+				// Fetch disables keep-alives. Let it read the redirect before
+				// returning from the handler can close the connection.
+				<-responseRead
 			}))
 			defer server.Close()
+			defer close(responseRead)
 			f := probe.HTTPFetcher{Dialer: mapDialer{m: map[string]string{"192.0.2.1:443": server.Listener.Addr().String()}}, Timeout: 5 * time.Second}
 			h, page := f.Fetch(t.Context(), "origin.test", "192.0.2.1", 443)
 			raw, err := json.Marshal(h)
