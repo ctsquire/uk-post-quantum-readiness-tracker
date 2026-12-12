@@ -54,7 +54,7 @@ func Build(outDir string, runs []assess.RunSummary, opt Options) (err error) {
 
 	// Only these directories are shared with the caller. Never follow a link
 	// into an unrelated directory, even one elsewhere in the output tree.
-	for _, dir := range []string{"data", "data/runs", "org"} {
+	for _, dir := range []string{"data", "data/runs", "org", "sector", "group"} {
 		info, err := root.Lstat(dir)
 		switch {
 		case errors.Is(err, fs.ErrNotExist):
@@ -182,6 +182,15 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	}
 	for _, path := range []string{"index.html", "quantum.html", "data/build.json", "data/history.json"} {
 		owned[path] = true
+	}
+	if bytes.Contains(index, []byte(`href="data/directory.json"`)) {
+		data, err := read("data/directory.json")
+		if err != nil {
+			return nil, err
+		}
+		if err := previousDirectoryOutputs(data, owned); err != nil {
+			return nil, err
+		}
 	}
 	if len(rows) > 0 {
 		for _, path := range []string{"freshness.js", "data/latest.csv", "data/latest.json"} {

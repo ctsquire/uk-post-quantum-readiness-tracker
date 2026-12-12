@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
@@ -22,15 +21,14 @@ import (
 var directoryJSON []byte
 
 type directoryEntry struct {
-	Sector     string
-	Group      string
-	Name       string
-	PlanningID int
-	Number     string
-	Source     string
-	Checked    string
-	Hostname   string               `json:"-"`
-	Visit      *result.WebsiteVisit `json:"-"`
+	Sector     string `json:"sector"`
+	Group      string `json:"group,omitempty"`
+	Name       string `json:"name"`
+	PlanningID int    `json:"planningID,omitempty"`
+	Number     string `json:"number,omitempty"`
+	Source     string `json:"source"`
+	Checked    string `json:"checked"`
+	Hostname   string `json:"-"`
 }
 
 type sectorOption struct {
@@ -53,16 +51,16 @@ func DailyWebsites() ([]result.WebsiteVisit, error) {
 	return sites, nil
 }
 
-func (c directoryEntry) Outcome() string {
+func (c visitRecord) Outcome() string {
 	v := c.Visit
 	switch {
-	case v == nil:
+	case c.Status == "missing":
 		return "No visit recorded for this run"
-	case !v.Connected:
+	case c.Status == "unknown" && !v.Connected:
 		return "Unknown · Could not connect"
-	case strings.TrimSpace(v.KeyExchange) == "":
+	case c.Status == "unknown":
 		return "Unknown · Key exchange unavailable"
-	case assess.HybridKeyExchange(v.KeyExchange):
+	case c.Status == "hybrid":
 		return "Hybrid key exchange observed"
 	default:
 		return "Hybrid key exchange not observed on this visit"
