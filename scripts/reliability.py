@@ -36,6 +36,9 @@ def proof(run):
     paths = [f["filename"] for f in files if f["status"] == "added" and f["filename"].endswith(".run.json")]
     if len(paths) != 1:
         raise ValueError("expected one new raw pair")
+    records = paths[0].removesuffix(".run.json") + ".jsonl.gz"
+    if len(files) != 2 or not any(f["status"] == "added" and f["filename"] == records for f in files):
+        raise ValueError("missing paired observations")
     meta = read(paths[0], raw)
     key = meta["run_id"]
     if (not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{6}Z", key)

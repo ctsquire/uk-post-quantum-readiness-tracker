@@ -100,6 +100,8 @@ def check_index(site, run_ids):
 
     for i, row in enumerate(index["runs"]):
         run = json.loads((data / "runs" / (row["run_id"] + ".json")).read_bytes())
+        if "visits_collected" in row and row["visits_collected"] is not bool(run.get("website_visits")):
+            raise ValueError("index totals misstate visit collection")
         orgs = run["organisations"]
         exact = sum(o["level"] is not None and not o["at_least"] for o in orgs)
         minimum = sum(o["at_least"] for o in orgs)

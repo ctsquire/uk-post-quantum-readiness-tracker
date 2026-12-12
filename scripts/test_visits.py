@@ -1,7 +1,11 @@
 import unittest
 from datetime import date
 
-from scripts.reliability import window
+from unittest.mock import patch
+from io import BytesIO
+import json
+
+from scripts.reliability import window, proof
 from scripts.verify_visits import verify
 
 
@@ -24,6 +28,30 @@ class DailyProof(unittest.TestCase):
                 verify(dict(self.meta, website_visits=visits), self.directory)
         with self.assertRaisesRegex(ValueError, "pre-collection"):
             verify(dict(self.meta, schema=2), self.directory)
+
+    def test_paired_publication(self):
+        key = "2026-12-13T043000Z"
+        base = "data/raw/2026/" + key
+        files = [dict(status="added", filename=base + ext) for ext in (".run.json", ".jsonl.gz")]
+        run = dict(id=1, run_attempt=1, created_at="2026-12-13T04:29:00Z", updated_at="2026-12-13T05:30:00Z")
+        meta = dict(self.meta, scanner_version="v1.0.1+" + "a"*40, run_id=key,
+                    org_list_commit="b"*40, website_visits=[self.first, self.second])
+        public = dict(meta, scan_org_list_commit=meta["org_list_commit"])
+        success = dict(sha256="digest", succeeded_at=run["updated_at"])
+        def receipts():
+            return [dict(run="1", attempt="1", sha256="digest", raw="c"*40), success, meta, self.directory]
+        with patch("scripts.reliability.read", side_effect=receipts()), patch(
+                "scripts.reliability.api", return_value={"files": files}), patch(
+                "scripts.reliability.urlopen", return_value=BytesIO(json.dumps(public).encode())):
+            self.assertEqual(proof(run)["unknown"], 1)
+        with patch("scripts.reliability.read", side_effect=receipts()), patch(
+                "scripts.reliability.api", return_value={"files": files[:1]}):
+            with self.assertRaisesRegex(ValueError, "paired observations"):
+                proof(run)
+        success["sha256"] = "changed"
+        with patch("scripts.reliability.read", side_effect=receipts()):
+            with self.assertRaisesRegex(ValueError, "unmatched publication"):
+                proof(run)
 
     def test_only_consecutive_original_schedules(self):
         runs = [dict(event="schedule", head_branch="main", id=i, conclusion="success",

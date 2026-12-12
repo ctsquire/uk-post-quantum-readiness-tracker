@@ -124,7 +124,7 @@ a { color: var(--l3); }
   </div>
   <div><h3>Separate website sample</h3>
     <p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded{{else}}<b>Visits not collected</b>{{end}}</p>
-    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
+    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
   </div>
 </div>
 <p class="small">These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
