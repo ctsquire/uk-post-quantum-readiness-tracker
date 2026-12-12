@@ -33,6 +33,16 @@ def check_export(records, meta, base, summary, organisations):
         raise ValueError(f"{summary}: assessed organisations differ from the selected register")
 
 
+def visit_status(visit):
+    if visit is None:
+        return "missing"
+    if not visit["connected"] or not visit.get("key_exchange", "").strip():
+        return "unknown"
+    if visit["key_exchange"] in {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"}:
+        return "hybrid"
+    return "non_hybrid"
+
+
 def check_index(site, run_ids):
     """Reconcile the public time series against individual assessments and visits."""
     data = site / "data"
@@ -67,6 +77,15 @@ def check_index(site, run_ids):
         unknown = sum(o["level"] is None for o in orgs)
         confirmed = sum((o["level"] or 0) >= 2 for o in orgs)
         counts = Counter()
+        observed = {(v["id"], v["url"]): v for v in run.get("website_visits", [])}
+        by_sector = {}
+        for entry in directory["entries"]:
+            visit = observed.get((entry["id"], entry["source"]))
+            status = visit_status(visit)
+            record = entry["history"][i]
+            if (record["run_id"] != row["run_id"] or record["visit"] != visit or record["status"] != status):
+                raise ValueError(f"incorrect visit history for {entry['id']}")
+            by_sector.setdefault(entry["sector"], Counter())[status] += 1
         for sector in directory["sectors"]:
             history = sector["history"][i]
             if sector["assessed"]:
@@ -76,7 +95,11 @@ def check_index(site, run_ids):
                 if history["level_counts"] != levels or history["level_at_least_counts"] != bounds:
                     raise ValueError(f"sector counts differ for {sector['id']} in {row['run_id']}")
             else:
-                counts.update(history["visit_counts"])
+                outcomes = by_sector.get(sector["id"], Counter())
+                expected_counts = {k: outcomes[k] for k in ("hybrid", "non_hybrid", "unknown", "missing")}
+                if history["visit_counts"] != expected_counts:
+                    raise ValueError(f"incorrect visit counts for {sector['id']}")
+                counts.update(outcomes)
         visits = sum((v["id"], v["url"]) in sample for v in run.get("website_visits", []))
         expected = dict(organisations=len(orgs), exact=exact, minimum=minimum, unknown=unknown,
                         level_2_or_higher=confirmed, sample=len(sample), visits=visits,
