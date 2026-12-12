@@ -26,7 +26,10 @@ import (
 )
 
 // mapDialer sends connections for fake addresses to real local listeners.
-type mapDialer struct{ m map[string]string }
+type mapDialer struct {
+	m    map[string]string
+	logs map[string]*hostLog // optional, keyed by the same simulated addresses
+}
 
 func (d mapDialer) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
 	real, ok := d.m[addr]
@@ -34,7 +37,13 @@ func (d mapDialer) DialContext(ctx context.Context, network, addr string) (net.C
 		return nil, fmt.Errorf("dial %s: no route (test)", addr)
 	}
 	var nd net.Dialer
-	return nd.DialContext(ctx, network, real)
+	start := time.Now()
+	c, err := nd.DialContext(ctx, network, real)
+	log := d.logs[addr]
+	if err != nil || log == nil {
+		return c, err
+	}
+	return log.track(c, start), nil
 }
 
 type fakeResolver struct {
@@ -244,58 +253,41 @@ func TestPort25BlockedMakesMailSkipped(t *testing.T) {
 	}
 }
 
-// hostLog records every connection the local servers for one simulated host
-// accept, so tests can count connections and check that they never overlap
-// and are spaced out.
+// Measure the scanner's pause from client Close to the next DialContext.
+// The server may only finish draining the previous socket well into that pause.
+// The listeners still record what actually arrived on each connection.
 type hostLog struct {
-	handlers sync.WaitGroup // each accepted connection finishes recording before assertions
+	handlers sync.WaitGroup
 	mu       sync.Mutex
-	open     int
-	maxOpen  int
-	conns    []connEvent // in the order they were accepted
+	conns    []connEvent // in dial order
+	kinds    []string    // in accept order: TLS probe, HTTP GET or SMTP EHLO
 }
 
 type connEvent struct {
-	kind       string // "tls" (a probe), "http" (the homepage request) or "smtp" (EHLO seen)
-	start, end time.Time
+	start  time.Time
+	closed <-chan time.Time
 }
 
-func (l *hostLog) begin() int {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.open++
-	if l.open > l.maxOpen {
-		l.maxOpen = l.open
-	}
-	l.conns = append(l.conns, connEvent{kind: "tls", start: time.Now()})
-	return len(l.conns) - 1
+type loggedConn struct {
+	net.Conn
+	onClose func()
 }
 
-func (l *hostLog) finish(i int, kind string) {
+func (l *hostLog) track(c net.Conn, start time.Time) net.Conn {
+	closed := make(chan time.Time, 1)
 	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.open--
-	l.conns[i].end = time.Now()
-	if kind != "" {
-		l.conns[i].kind = kind
+	l.conns = append(l.conns, connEvent{start, closed})
+	l.mu.Unlock()
+	return &loggedConn{
+		Conn:    c,
+		onClose: sync.OnceFunc(func() { closed <- time.Now() }),
 	}
 }
 
-func (l *hostLog) snapshot() (conns []connEvent, maxOpen int) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return append([]connEvent(nil), l.conns...), l.maxOpen
-}
-
-func (l *hostLog) count(kind string) int {
-	conns, _ := l.snapshot()
-	n := 0
-	for _, c := range conns {
-		if c.kind == kind {
-			n++
-		}
-	}
-	return n
+func (c *loggedConn) Close() error {
+	err := c.Conn.Close()
+	c.onClose()
+	return err
 }
 
 // serveLogged is serveTLS with every connection written to log.
@@ -312,15 +304,18 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 			if err != nil {
 				return
 			}
-			i := log.begin()
-			log.handlers.Add(1)
-			go func(c *net.TCPConn) {
-				defer log.handlers.Done()
-				kind := ""
+			log.mu.Lock()
+			i := len(log.kinds)
+			log.kinds = append(log.kinds, "")
+			log.mu.Unlock()
+			log.handlers.Go(func() {
+				kind := "tls"
 				defer func() {
 					_ = c.CloseWrite()
 					closeAfterPeer(c)
-					log.finish(i, kind)
+					log.mu.Lock()
+					log.kinds[i] = kind
+					log.mu.Unlock()
 				}()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				if smtp {
@@ -349,25 +344,51 @@ func serveLogged(t *testing.T, cfg *tls.Config, smtp bool, log *hostLog) string 
 					kind = "http"
 					_, _ = fmt.Fprint(tc, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
 				}
-			}(c)
+			})
 		}
 	}()
 	return ln.Addr().String()
 }
 
-// checkPolite fails if two connections to one host overlapped, or if any
-// connection started less than half of gap after the previous one ended. (Half,
-// because the server notices a close slightly after the client makes it.)
-func checkPolite(t *testing.T, name string, log *hostLog, gap time.Duration) {
+// One set of probes per host, regardless of how many endpoints use it.
+var (
+	webConnections  = append(slices.Repeat([]string{"tls"}, 9), "http")
+	mailConnections = slices.Repeat([]string{"smtp"}, 5)
+)
+
+func checkPolite(t *testing.T, name string, log *hostLog, gap time.Duration, want []string) {
 	t.Helper()
-	conns, maxOpen := log.snapshot()
-	if maxOpen != 1 {
-		t.Errorf("%s: %d connections were open at once, want 1", name, maxOpen)
+	log.handlers.Wait()
+	log.mu.Lock()
+	conns, kinds := slices.Clone(log.conns), slices.Clone(log.kinds)
+	log.mu.Unlock()
+	if !slices.Equal(kinds, want) || len(conns) != len(want) {
+		t.Fatalf("%s: %d client connections, server saw %v, want %v", name, len(conns), kinds, want)
 	}
-	for i := 1; i < len(conns); i++ {
-		if pause := conns[i].start.Sub(conns[i-1].end); pause < gap/2 {
-			t.Errorf("%s: connection %d (%s) started %v after connection %d (%s) ended, want about %v",
-				name, i, conns[i].kind, pause, i-1, conns[i-1].kind, gap)
+
+	// net/http can close the client socket asynchronously, even after the
+	// server has finished. Wait for the timestamps, never between dials.
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	for i, c := range conns {
+		var end time.Time
+		select {
+		case end = <-c.closed:
+		case <-ctx.Done():
+			t.Fatalf("%s: connection %d (%s) still open", name, i, kinds[i])
+		}
+		if i+1 == len(conns) {
+			break
+		}
+		// A negative pause means the connections overlapped. Require the
+		// full gap except after Fetch, whose timer can start before Close.
+		minGap := gap
+		if kinds[i] == "http" {
+			minGap = gap / 2
+		}
+		if pause := conns[i+1].start.Sub(end); pause < minGap {
+			t.Errorf("%s: connection %d (%s) started %v after connection %d (%s) ended, want at least %v",
+				name, i+1, kinds[i+1], pause, i, kinds[i], minGap)
 		}
 	}
 }
@@ -390,11 +411,14 @@ func TestSharedHostsProbedOnce(t *testing.T) {
 	cert, pool := testpki.Cert(t, "ecdsa", "www.shared.test", "mx.hosted.test")
 	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
 	var web, mail hostLog
-	dialer := mapDialer{m: map[string]string{
-		"8.8.8.10:443":   serveLogged(t, cfg, false, &web),
-		"8.8.8.20:25":    serveLogged(t, cfg, true, &mail),
-		"port25.test:25": serveTLS(t, cfg, true),
-	}}
+	dialer := mapDialer{
+		logs: map[string]*hostLog{"8.8.8.10:443": &web, "8.8.8.20:25": &mail},
+		m: map[string]string{
+			"8.8.8.10:443":   serveLogged(t, cfg, false, &web),
+			"8.8.8.20:25":    serveLogged(t, cfg, true, &mail),
+			"port25.test:25": serveTLS(t, cfg, true),
+		},
+	}
 	res := fakeResolver{
 		hosts: map[string]string{"www.shared.test": "8.8.8.10", "mx.hosted.test": "8.8.8.20"},
 		mx: map[string][]*net.MX{
@@ -410,20 +434,8 @@ func TestSharedHostsProbedOnce(t *testing.T) {
 	}
 	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
 
-	// The client can finish its final handshake before the server records it.
-	web.handlers.Wait()
-	mail.handlers.Wait()
-	if n, h := web.count("tls"), web.count("http"); n != 9 || h != 1 {
-		t.Errorf("web host: %d probe connections and %d homepage requests, want 9 and 1 (once, not once per role)", n, h)
-	}
-	if n := mail.count("smtp"); n != 5 {
-		t.Errorf("MX host: %d SMTP conversations, want 5 (once, not once per mail domain)", n)
-	}
-	if conns, _ := web.snapshot(); len(conns) == 0 || conns[len(conns)-1].kind != "http" {
-		t.Errorf("the homepage request should be the last web connection: %+v", conns)
-	}
-	checkPolite(t, "web host", &web, gap)
-	checkPolite(t, "MX host", &mail, gap)
+	checkPolite(t, "web host", &web, gap, webConnections)
+	checkPolite(t, "MX host", &mail, gap, mailConnections)
 
 	// Records: one per endpoint, each attributed to its own organisation.
 	if len(recs) != 4 {
@@ -473,11 +485,14 @@ func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
 	cert, pool := testpki.Cert(t, "ecdsa", "mail.org.test")
 	cfg := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}}
 	var host hostLog // both listeners stand for the same host
-	dialer := mapDialer{m: map[string]string{
-		"8.8.8.30:443":   serveLogged(t, cfg, false, &host),
-		"8.8.8.30:25":    serveLogged(t, cfg, true, &host),
-		"port25.test:25": serveTLS(t, cfg, true),
-	}}
+	dialer := mapDialer{
+		logs: map[string]*hostLog{"8.8.8.30:443": &host, "8.8.8.30:25": &host},
+		m: map[string]string{
+			"8.8.8.30:443":   serveLogged(t, cfg, false, &host),
+			"8.8.8.30:25":    serveLogged(t, cfg, true, &host),
+			"port25.test:25": serveTLS(t, cfg, true),
+		},
+	}
 	res := fakeResolver{
 		hosts: map[string]string{"mail.org.test": "8.8.8.30"},
 		mx:    map[string][]*net.MX{"org.test": {{Host: "mail.org.test.", Pref: 10}}},
@@ -486,14 +501,10 @@ func TestWebAndMailOnOneHostDoNotOverlap(t *testing.T) {
 		Endpoints:   []orgs.Endpoint{{Host: "mail.org.test", Role: result.RoleAPI}},
 		MailDomains: []orgs.Domain{{Domain: "org.test"}}}}
 	_, recs := politeScanner(dialer, res, pool, gap).Run(context.Background(), list, "x")
-	host.handlers.Wait()
 	if len(recs) != 2 {
 		t.Fatalf("got %d records, want 2", len(recs))
 	}
-	if n, h, m := host.count("tls"), host.count("http"), host.count("smtp"); n != 9 || h != 1 || m != 5 {
-		t.Errorf("got %d probe connections, %d homepage requests and %d SMTP conversations, want 9, 1 and 5", n, h, m)
-	}
-	checkPolite(t, "host", &host, gap)
+	checkPolite(t, "host", &host, gap, slices.Concat(webConnections, mailConnections))
 }
 
 func keys(m map[string]result.Record) []string {
