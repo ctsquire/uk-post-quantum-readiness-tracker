@@ -1,0 +1,66 @@
+name: Monthly coverage register review
+
+on:
+  pull_request:
+  schedule:
+    - cron: '41 8 11 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest scripts.test_coverage_review
+
+  compare:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.save.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/coverage_review.py check
+      - id: save
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-review
+          path: coverage-review.json
+          if-no-files-found: error
+
+  report:
+    needs: compare
+    if: >-
+      ${{ !cancelled() && needs.compare.outputs.artifact != '' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: monthly-coverage-issue
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.compare.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/review
+      - name: Maintain one coverage review issue
+        working-directory: ${{ runner.temp }}/review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B "$GITHUB_WORKSPACE/scripts/coverage_review.py" sync
