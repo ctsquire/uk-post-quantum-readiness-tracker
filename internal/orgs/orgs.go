@@ -29,8 +29,6 @@ const (
 	SectorNHSTrusts  = "nhs-trusts"
 )
 
-var sectors = map[string]bool{SectorBanks: true, SectorCentralGov: true, SectorNHSTrusts: true}
-
 // File is one sector file.
 type File struct {
 	Sector        string         `json:"sector"`
@@ -132,7 +130,7 @@ func Parse(b []byte) (File, error) {
 	if dec.More() {
 		return f, fmt.Errorf("trailing data after JSON object")
 	}
-	if !sectors[f.Sector] {
+	if !assessedSector(f.Sector) {
 		return f, fmt.Errorf("unknown sector %q", f.Sector)
 	}
 	for i := range f.Organisations {
