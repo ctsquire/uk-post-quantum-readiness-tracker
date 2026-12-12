@@ -11,7 +11,17 @@ For each organisation, the [curated list](../data/organisations) gives:
 - any **API** hosts (published addresses other software connects to)
 - any **mail domains** (the part after the @ in its email addresses)
 
-For mail domains, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
+The [reference-only policy](../internal/orgs/reference_only.json) keeps three reviewed entries in the register outside the measurement inventory. The daily collector, the command-line scanner and the assessment all match the organisation, role and address together.
+
+| Organisation | Role | Address kept for reference |
+|---|---|---|
+| Food Standards Agency | API | `api.ratings.food.gov.uk` |
+| Monzo Bank Limited | API | `openbanking.monzo.com` |
+| Monzo Bank Limited | Email domain | `monzo.com` |
+
+Monzo's website at `monzo.com` and login at `web.monzo.com` remain in scope. The organisation pages show the reference entries separately with their sources. In the derived JSON they appear under `reference_only`, separate from `endpoints`.
+
+For mail domains in scope, we look up the domain's MX records. These are the DNS entries that say which servers receive its email. We check up to five, best first.
 
 We probe each **host name** once per run, however many times it appears on the list, and show the result everywhere it is used:
 
@@ -142,11 +152,14 @@ Levels then climb in order. A definite **no** stops the climb. An **unknown** st
 | Level 1 | Every web address (website, login, API) supports TLS 1.3, and none accepts TLS 1.0 or 1.1 |
 | Level 2 | The main website accepts post-quantum key exchange |
 | Level 3 | At least one web address under **documented organisational control** accepts it (see "Shared and hosted platforms" below) |
-| Level 4 | Every listed web address **and** every mail server accepts it. An organisation with no mail domain listed can't be confirmed at level 4 |
+| Level 4 | Every web address **and** every mail server in scope accepts it. An organisation with no mail domain in scope can't be confirmed at level 4 |
 
 If the main website couldn't be reached, or level 1 couldn't be checked, **no level** is given.
 
-When replaying a saved scan, we use the current list of addresses. A web result counts for the organisation, host name and role recorded together in that scan. If a login was added later, or an address changed roles, its result for the new listing is unknown. For email we match the organisation and listed mail domain, including every mail server recorded for that domain. A listed domain with no observation leaves level 4 unconfirmed unless another result already rules it out.
+When replaying a saved scan, we use the current measurement inventory. Reference-only entries have no effect on the level.
+
+- For web addresses we match the organisation, host name and role recorded together in that scan. If a login was added later, or an address changed roles, its result for the new listing is unknown. A missing observation leaves the level 1 test unknown unless another result already rules it out.
+- For email we match the organisation and mail domain in scope, including every mail server recorded for that domain. A missing observation for a domain leaves level 4 unconfirmed unless another result already rules it out.
 
 ### Shared and hosted platforms
 
@@ -169,7 +182,7 @@ How each level treats them:
 
 Because level 2 still depends on the main website, a shared website matters for everyone on it. If GOV.UK stopped accepting post-quantum key exchange, every department whose website is www.gov.uk would stop at level 1 at most, even one whose own login is post-quantum. That reflects what its visitors would get.
 
-For level 3, if **every** web host we list for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. A known CDN or hosted platform counts as No for this step. An unverified operator with a positive or unknown post-quantum result leaves level 3 unknown unless another endpoint qualifies. An endpoint with a confirmed negative result cannot qualify regardless of who runs it.
+For level 3, if **every** web host in scope for an organisation is shared or has a named operator, there is nothing of its own to check. The organisation is then shown as "at least 2" (≥ 2), with a reason saying this is a gap in our list, not a finding. This is common for government departments whose only listed host is www.gov.uk until their own services are added. A known CDN or hosted platform counts as No for this step. An unverified operator with a positive or unknown post-quantum result leaves level 3 unknown unless another endpoint qualifies. An endpoint with a confirmed negative result cannot qualify regardless of who runs it.
 
 The dashboard counts each web host once. It shows post-quantum results with unverified operators separately from unknown or conflicting probe results. A positive result on a shared host, hosted platform or host with a named third-party operator counts under shared or hosted platforms. Recognised CDN results count under CDN.
 
@@ -198,13 +211,18 @@ Expand the organisation's details on the dashboard to see individual mail result
 ### Endpoint inventory and measurement coverage
 
 The dashboard counts each organisation once per role (website, login, API or
-email), within its sector and overall. Listed means the current inventory has
+email), within its sector and overall. Listed means the current measurement inventory has
 at least one address for the role, or at least one email domain for email.
 Conclusive means the scan gives a definite yes or no on post-quantum key
 exchange for at least one currently listed address in that role, or for at
 least one mail server serving a currently listed email domain. A shared address
 can contribute to each organisation that lists it. One conclusive observation
 can coexist with missing or inconclusive results for other addresses in the role.
+
+Excluding the three reference entries reduces the API denominator from five
+organisations to three and the email denominator from 126 to 125 for the
+11 December 2026 register. The total stays at 384 organisations. We apply
+the same scope to earlier runs without changing the raw observations.
 
 The gap between total and listed counts organisations with no inventory for the
 role. The gap between listed and conclusive counts organisations with inventory

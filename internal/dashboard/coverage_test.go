@@ -119,3 +119,31 @@ func TestEndpointCoverageMatchesExports(t *testing.T) {
 		}
 	}
 }
+
+func TestReferenceEntriesDisplayedSeparately(t *testing.T) {
+	org := orgs.Organisation{ID: "monzo-bank", Name: "Monzo", Sector: orgs.SectorBanks,
+		Endpoints: []orgs.Endpoint{{Host: "monzo.com", Role: result.RoleWebsite},
+			{Host: "openbanking.monzo.com", Role: result.RoleAPI, Source: "https://example.test/api"}},
+		MailDomains: []orgs.Domain{{Domain: "monzo.com", Source: "https://example.test/mail"}}}
+	s := assess.Summarise([]orgs.Organisation{org}, result.Run{RunID: "2026-12-11T205902Z"}, nil)
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{s}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"index.html", "org/monzo-bank.html"} {
+		b, err := os.ReadFile(filepath.Join(dir, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		html := string(b)
+		if path == "index.html" && strings.Count(html, ">reference only<") != 2 {
+			t.Error("API and mail cells should distinguish reference entries from missing results")
+		}
+		for _, want := range []string{"For reference only", `href="https://example.test/api">openbanking.monzo.com</a>`,
+			`href="https://example.test/mail">monzo.com</a>`, "No observation for this listed address"} {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s missing %q", path, want)
+			}
+		}
+	}
+}

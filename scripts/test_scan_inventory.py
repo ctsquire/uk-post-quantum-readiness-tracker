@@ -39,21 +39,24 @@ class ScanInventoryTest(TestCase):
                     expected["organisations"].append(trust)
                 self.assertEqual(json.loads((after / old.name).read_text(encoding="utf-8")), expected)
 
-    def test_fsa_ratings_api_is_listed_but_excluded_from_collection(self):
+    def test_daily_inventory_preserves_all_but_three_register_entries(self):
+        def organisations(directory):
+            return {org["id"]: org for path in directory.glob("*.json")
+                    for org in json.loads(path.read_bytes())["organisations"]}
+
         source = Path(__file__).resolve().parents[1] / "data" / "organisations"
-        sector = "central-government.json"
-        published = json.loads((source / sector).read_text(encoding="utf-8"))
-        fsa = next(org for org in published["organisations"] if org["id"] == "food-standards-agency")
-        ratings = [ep for ep in fsa["endpoints"] if ep["host"] == "api.ratings.food.gov.uk"]
-        self.assertEqual([ep["role"] for ep in ratings], ["api"])
-        expected = dict(fsa, endpoints=[ep for ep in fsa["endpoints"] if ep not in ratings])
+        expected = organisations(source)
+        for org_id, host in [("food-standards-agency", "api.ratings.food.gov.uk"),
+                             ("monzo-bank", "openbanking.monzo.com")]:
+            entries = expected[org_id]["endpoints"]
+            entries.remove(next(e for e in entries if (e["role"], e["host"]) == ("api", host)))
+        domains = expected["monzo-bank"]["mail_domains"]
+        domains.remove(next(d for d in domains if d["domain"] == "monzo.com"))
 
         with TemporaryDirectory() as directory:
             destination = Path(directory) / "collector"
             prepare(source, destination)
-            collected = json.loads((destination / sector).read_text(encoding="utf-8"))
-            collected_fsa = next(org for org in collected["organisations"] if org["id"] == fsa["id"])
-            self.assertEqual(collected_fsa, expected)
+            self.assertEqual(organisations(destination), expected)
 
     def test_only_the_two_listed_monzo_entries_are_withheld(self):
         website = {"host": "monzo.com", "role": "website"}

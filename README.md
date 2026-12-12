@@ -56,7 +56,7 @@ Each organisation gets one of five levels. Each level requires every level below
 | 1 | Modern, not quantum-safe | Every address uses modern TLS, but the main website doesn't accept post-quantum key exchange. |
 | 2 | Quantum-safe main website | The main website accepts it. Where a shared platform such as www.gov.uk serves the website, the result describes that platform. |
 | 3 | Quantum-safe under documented organisational control | At least one web address accepts it and has a public source documenting control of its encryption settings by the organisation or its corporate group. Recognised CDN and hosted-platform endpoints, shared addresses and addresses with a named third-party operator are excluded. |
-| 4 | Quantum-safe everywhere we check | Every listed website, login, API and mail server accepts it. |
+| 4 | Quantum-safe everywhere we check | Every website, login, API and mail server [in scope](docs/METHOD.md#1-what-we-connect-to) accepts it. |
 
 "Key exchange" is how the two ends of a connection agree a secret key. Post-quantum key exchange is what defends against "harvest now, decrypt later". We test **X25519MLKEM768**, **SecP256r1MLKEM768** and **SecP384r1MLKEM1024**. "Hybrid" means it combines a classic method (X25519) with the new NIST standard (ML-KEM), so it is at least as strong as either.
 
