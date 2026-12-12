@@ -6,5 +6,61 @@
     "number": "01170825",
     "source": "https://www.glencore.com/who-we-are/transparency/group-entities",
     "checked": "2026-12-12"
+  },
+  {
+    "sector": "commodity-trading",
+    "group": "Shell",
+    "company": "Shell International Trading and Shipping Company Limited",
+    "number": "00525037",
+    "source": "https://www.shell.com/business-customers/trading-and-supply/general-trading-terms-and-conditions.html",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "energy-utilities",
+    "group": "EDF",
+    "company": "EDF Energy Customers Limited",
+    "number": "02228297",
+    "source": "https://www.edfenergy.com/about/financial-information",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "energy-utilities",
+    "group": "Octopus Energy",
+    "company": "Octopus Energy Limited",
+    "number": "09263424",
+    "source": "https://octopus.energy/policies/terms-of-use/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "telecommunications",
+    "group": "BT",
+    "company": "British Telecommunications Limited",
+    "number": "01800000",
+    "source": "https://business.bt.com/terms-and-conditions/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "telecommunications",
+    "group": "Vodafone",
+    "company": "Vodafone Limited",
+    "number": "01471587",
+    "source": "https://www.vodafone.co.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "insurance",
+    "group": "Allianz",
+    "company": "Allianz Insurance plc",
+    "number": "00084638",
+    "source": "https://www.allianz.co.uk/privacy-notice/terms-of-use.html",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "insurance",
+    "group": "Aviva",
+    "company": "Aviva Insurance Limited",
+    "number": "SC002116",
+    "source": "https://www.aviva.co.uk/services/about-our-business/about-us/aviva-company-details/",
+    "checked": "2026-12-12"
   }
 ]

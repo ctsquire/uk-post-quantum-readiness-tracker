@@ -8,6 +8,17 @@ The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a sta
 
 For each sample, check the legal name, number and active status at Companies House, match the company to a first-party group source and record the review date. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. The directory feeds the dashboard and has no effect on collection, readiness levels, exports or historical totals. Adding a measured sector requires a separate register review, including service attribution and the evidence rules below.
 
+The initial sample, checked on 12 December 2026, includes two UK companies per pilot sector. We chose examples with a public group link and a UK registration. The sample cannot establish the proportion of companies covered in each sector.
+
+| Sector | Groups in the sample |
+| --- | --- |
+| Energy and commodity trading | Glencore and Shell |
+| Energy and utilities | EDF and Octopus Energy |
+| Telecommunications | BT and Vodafone |
+| Insurance | Allianz and Aviva |
+
+Use the legal entity's activity to select one sector, even when the wider group operates in several. Check the registration number against the source where available, including after a name change. For insurers, confirm PRA authorisation. Recheck both links when updating an entry and remove it if the evidence no longer supports inclusion.
+
 ## 1. What we connect to
 
 For each organisation, the [curated list](../data/organisations) gives:
