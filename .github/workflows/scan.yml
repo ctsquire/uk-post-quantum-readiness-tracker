@@ -73,6 +73,7 @@ jobs:
       - name: Scan
         working-directory: source
         env:
+          PQTRACKER_DAILY_WEBSITES: "1"
           PQTRACKER_VANTAGE: "GitHub Actions ubuntu-24.04 runner"
           ONLY: ${{ inputs.only }}
           TAG: ${{ needs.select.outputs.tag }}

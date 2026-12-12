@@ -56,7 +56,7 @@ test("sector values are available by keyboard and hover tooltips dismiss with Es
   assert.equal(await tip.innerText(), text);
 });
 
-test("directory search keeps company identities separate from measurements", async (t) => {
+test("website visits stay separate from assessments and older runs show no inferred result", async (t) => {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -68,6 +68,15 @@ test("directory search keeps company identities separate from measurements", asy
   const rows = page.locator("#measurements tbody[data-name]");
   const count = await rows.count();
   assert.ok(count > 0);
+  const visits = page.locator("#companies .visit");
+  assert.equal(await visits.count(), 24);
+  assert.equal(await visits.getByText("No visit recorded for this run", { exact: true }).count(), 24);
+  assert.equal(await visits.locator("time").count(), 0);
+  assert.equal(await page.locator("#companies .lv").count(), 0);
+  assert.match(await page.locator("#companies").innerText(), /group or support site/);
+  const links = await visits.locator("a").evaluateAll(anchors => anchors.map(a => [a.textContent, a.href]));
+  assert.equal(links.length, 24);
+  for (const [label, href] of links) assert.equal(label, new URL(href).hostname);
   await sector.selectOption("commodity-trading");
   for (const query of ["gLenCoRe", "01170825"]) {
     await input.fill(query);
@@ -80,7 +89,7 @@ test("directory search keeps company identities separate from measurements", asy
   assert.match(await page.locator("#matches").innerText(), /No matches/);
   assert.equal(await page.locator("#companies").isVisible(), false);
   await input.fill("");
-  const pilots = sector.locator('option[data-status="Directory only"]');
+  const pilots = sector.locator('option[data-status="Website visits only"]');
   assert.equal(await pilots.count(), 12);
   for (const option of await pilots.all()) {
     await sector.selectOption(await option.getAttribute("value"));

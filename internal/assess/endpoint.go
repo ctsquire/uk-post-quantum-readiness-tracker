@@ -114,9 +114,14 @@ func retired(p *result.Probe, baselineOK bool) (tri.State, string) {
 		"so we can't tell whether %s itself was refused", p.Name, version)
 }
 
+// HybridKeyExchange reports whether a connection used a recognised hybrid group.
+func HybridKeyExchange(name string) bool {
+	return name == "X25519MLKEM768" || name == "SecP256r1MLKEM768" || name == "SecP384r1MLKEM1024"
+}
+
 // hybridPQ combines the baseline and the three hybrid-only offers.
 func hybridPQ(r result.Record, base *result.Probe, baseOK bool) (tri.State, string) {
-	if baseOK && (base.KeyExchange == "X25519MLKEM768" || base.KeyExchange == "SecP256r1MLKEM768" || base.KeyExchange == "SecP384r1MLKEM1024") {
+	if baseOK && HybridKeyExchange(base.KeyExchange) {
 		return tri.Yes, ""
 	}
 	pq := tri.No

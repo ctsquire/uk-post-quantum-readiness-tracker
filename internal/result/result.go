@@ -37,7 +37,8 @@ func ValidateRunID(id string) error {
 //	2: Probe.Alert added (the name of the TLS alert the server sent).
 //	   Version 1 records have no Alert; assess treats anything that needs
 //	   it as unknown.
-const SchemaVersion = 2
+//	3: optional website visits in run metadata, separate from scored records.
+const SchemaVersion = 3
 
 // MinSchemaVersion is the oldest raw format this code still reads. Older
 // published runs are never rewritten, so readers keep accepting them.
@@ -93,19 +94,30 @@ const (
 	ProbeTLS10        = "tls10"           // TLS 1.0 only, any cipher
 )
 
+// WebsiteVisit records one verified HTTPS request to a directory link.
+// A response without a reported group leaves KeyExchange empty.
+type WebsiteVisit struct {
+	ID          string    `json:"id"`
+	URL         string    `json:"url"`
+	At          time.Time `json:"at"`
+	Connected   bool      `json:"connected"`
+	KeyExchange string    `json:"key_exchange,omitempty"`
+}
+
 // Run describes one scan run. It is written alongside the records.
 type Run struct {
-	Schema         int       `json:"schema"`
-	RunID          string    `json:"run_id"`
-	StartedAt      time.Time `json:"started_at"`
-	FinishedAt     time.Time `json:"finished_at"`
-	ScannerVersion string    `json:"scanner_version"`
-	GoVersion      string    `json:"go_version"`
-	Vantage        string    `json:"vantage"`
-	OrgListCommit  string    `json:"org_list_commit,omitempty"`
-	Port25         Port25    `json:"port25"`
-	Settings       Settings  `json:"settings"`
-	Endpoints      int       `json:"endpoints"`
+	Schema         int            `json:"schema"`
+	RunID          string         `json:"run_id"`
+	StartedAt      time.Time      `json:"started_at"`
+	FinishedAt     time.Time      `json:"finished_at"`
+	ScannerVersion string         `json:"scanner_version"`
+	GoVersion      string         `json:"go_version"`
+	Vantage        string         `json:"vantage"`
+	OrgListCommit  string         `json:"org_list_commit,omitempty"`
+	Port25         Port25         `json:"port25"`
+	Settings       Settings       `json:"settings"`
+	Endpoints      int            `json:"endpoints"`
+	WebsiteVisits  []WebsiteVisit `json:"website_visits,omitempty"`
 }
 
 // Port25 records whether outbound SMTP worked from where the scan ran.

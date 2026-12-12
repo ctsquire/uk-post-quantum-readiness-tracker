@@ -4,6 +4,8 @@ Anyone can request a correction to the organisations or public addresses we chec
 
 An organisation may ask for an address or organisation to be removed from future scans. The maintainer will review the request and may ask for enough information to verify it. If accepted, the organisation list will be updated so that future scans omit the relevant entry. A shared address may still be scanned for another listed organisation; the maintainer will explain the outcome.
 
+For a directory website, remove the entry from `internal/dashboard/directory.json` and promote a release containing the change. The daily workflow uses the directory embedded in the promoted release. Updating the scored register alone leaves directory visits unchanged.
+
 When removing a whole NHS trust from future scans, record its ODS code as
 `excluded` in the [discovery decisions](../data/nhs-discovery/README.md) in the
 same change. This prevents the monthly register check from proposing it again.

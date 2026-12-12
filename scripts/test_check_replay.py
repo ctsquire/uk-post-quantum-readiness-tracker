@@ -16,9 +16,19 @@ class CandidateReplay(unittest.TestCase):
             raw, site = root / "raw", root / "site"
             year = raw / "2026"
             year.mkdir(parents=True)
+            visits = [
+                {"id": "example", "url": "https://example.test/", "at": "2026-12-01T03:00:00Z",
+                 "connected": True, "key_exchange": "X25519"},
+                {"id": "offline", "url": "https://offline.test/", "at": "2026-12-01T03:00:01Z",
+                 "connected": False},
+            ]
             for path in fixture.iterdir():
                 data = path.read_bytes()
-                (year / path.name).write_bytes(data)
+                current = json.loads(data)
+                current["schema"] = 3
+                if path.name.endswith(".run.json"):
+                    current["website_visits"] = visits
+                (year / path.name).write_text(json.dumps(current) + "\n")
                 # A second stored run uses schema 1, without newer optional fields.
                 older = json.loads(data.replace(b"2026-12-01", b"2026-11-30"))
                 older["schema"] = 1
@@ -30,7 +40,20 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
-            summary = next((site / "data/runs").glob("*.json"))
+            old, summary = sorted((site / "data/runs").glob("*.json"))
+            latest = site / "data/latest.json"
+            for path in (old, summary, latest):
+                with self.subTest(path=path.name):
+                    saved = path.read_bytes()
+                    result = json.loads(saved)
+                    if path == old:
+                        result["website_visits"] = visits
+                    else:
+                        del result["website_visits"]
+                    path.write_text(json.dumps(result))
+                    with self.assertRaisesRegex(ValueError, "latest.json" if path == latest else "website_visits"):
+                        check(raw, site)
+                    path.write_bytes(saved)
             saved_summary = summary.read_bytes()
             summary.write_text("{}")
             with self.assertRaisesRegex(ValueError, "run identity"):

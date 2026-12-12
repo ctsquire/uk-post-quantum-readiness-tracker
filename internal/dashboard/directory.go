@@ -7,15 +7,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"regexp"
 	"strings"
 	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
-// Only the renderer imports this file. Its URLs are evidence links.
+// Each public evidence link is also the exact URL for a daily website visit.
 //
 //go:embed directory.json
 var directoryJSON []byte
@@ -28,6 +29,8 @@ type directoryEntry struct {
 	Number     string
 	Source     string
 	Checked    string
+	Hostname   string               `json:"-"`
+	Visit      *result.WebsiteVisit `json:"-"`
 }
 
 type sectorOption struct {
@@ -36,6 +39,35 @@ type sectorOption struct {
 }
 
 var companyNumber = regexp.MustCompile(`^([A-Z]{2}|[0-9]{2})[0-9]{6}$`)
+
+// DailyWebsites returns the reviewed links and identities, without any results.
+func DailyWebsites() ([]result.WebsiteVisit, error) {
+	entries, _, err := directory(directoryJSON)
+	if err != nil {
+		return nil, err
+	}
+	sites := make([]result.WebsiteVisit, 0, len(entries))
+	for _, c := range entries {
+		sites = append(sites, result.WebsiteVisit{ID: c.identity(), URL: c.Source})
+	}
+	return sites, nil
+}
+
+func (c directoryEntry) Outcome() string {
+	v := c.Visit
+	switch {
+	case v == nil:
+		return "No visit recorded for this run"
+	case !v.Connected:
+		return "Unknown · Could not connect"
+	case strings.TrimSpace(v.KeyExchange) == "":
+		return "Unknown · Key exchange unavailable"
+	case assess.HybridKeyExchange(v.KeyExchange):
+		return "Hybrid key exchange observed"
+	default:
+		return "Hybrid key exchange not observed on this visit"
+	}
+}
 
 // English councils have a Planning Data entity ID. Companies and LLPs
 // have a Companies House number and an associated group or brand.
@@ -69,17 +101,18 @@ func directory(data []byte) ([]directoryEntry, []sectorOption, error) {
 		}
 	}
 	seen := map[string]bool{}
-	for _, c := range entries {
+	for i, c := range entries {
 		id := c.identity()
-		u, err := url.Parse(c.Source)
+		host := result.WebsiteHostname(c.Source)
 		_, dateErr := time.Parse("2006-01-02", c.Checked)
-		if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || dateErr != nil ||
+		if host == "" || dateErr != nil ||
 			strings.TrimSpace(c.Name) == "" || id == "" ||
 			seen[id] || status[c.Sector] == "" || status[c.Sector] == "Measured" {
 			return nil, nil, fmt.Errorf("invalid or duplicate directory entry %q in sector %q", c.Name, c.Sector)
 		}
+		entries[i].Hostname = host
 		seen[id] = true
-		status[c.Sector] = "Directory only"
+		status[c.Sector] = "Website visits only"
 	}
 	var options []sectorOption
 	for _, s := range orgs.Sectors() {

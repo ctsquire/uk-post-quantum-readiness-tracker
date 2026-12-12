@@ -148,6 +148,15 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	}
 	start := time.Now()
 	runMeta, records := s.Run(ctx, list, scan.RunID(start))
+	if includeDailyWebsites(*only, *dry) {
+		visits, err := dashboard.DailyWebsites()
+		if err != nil {
+			return err
+		}
+		visitWebsites(ctx, websiteClient(), s.Config.UserAgent, visits)
+		runMeta.WebsiteVisits = visits
+		runMeta.FinishedAt = time.Now().UTC()
+	}
 	if err := ctx.Err(); err != nil {
 		return fmt.Errorf("scan interrupted, nothing written: %w", err)
 	}

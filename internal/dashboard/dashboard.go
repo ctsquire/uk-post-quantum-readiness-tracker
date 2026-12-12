@@ -22,6 +22,7 @@ import (
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
@@ -131,6 +132,16 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		latest := runs[len(runs)-1]
 		latest.BuildSource = opt.Build
 		p.Latest = &latest
+		// Never carry a result forward from an older run or a different source page.
+		visits := make(map[string]*result.WebsiteVisit, len(latest.WebsiteVisits))
+		for i, visit := range latest.WebsiteVisits {
+			visits[visit.ID] = &latest.WebsiteVisits[i]
+		}
+		for i, c := range p.Directory {
+			if v := visits[c.identity()]; v != nil && v.URL == c.Source {
+				p.Directory[i].Visit = v
+			}
+		}
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
 		p.Coverage = endpointCoverage(latest.Orgs)

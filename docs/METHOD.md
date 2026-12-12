@@ -4,11 +4,11 @@ This page describes exactly what the scanner does and how results become levels.
 
 ### Sector coverage
 
-The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a stable identifier. Only measured sectors can enter the organisation register. Directory-only sectors have [sample UK organisations](../internal/dashboard/directory.json). Planned sectors have no entries.
+The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a stable identifier. Three sectors use the full organisation register. Twelve sectors have [sample UK organisations](../internal/dashboard/directory.json). Planned sectors have no entries.
 
-For companies and limited liability partnerships, check the legal name, number and active status at Companies House. Match the entity to a first-party source and record the review date. A display name may represent a brand or group. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. The directory feeds the dashboard and has no effect on collection, readiness levels, exports or historical totals. Adding a measured sector requires a separate register review, including service attribution and the evidence rules below.
+For companies and limited liability partnerships, check the legal name, number and active status at Companies House. Match the entity to a first-party source and record the review date. A display name may represent a brand or group. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. Each entry also links to a website we visit daily. These visits do not change readiness levels or chart totals. A full assessment requires a separate register review, including service attribution and the evidence rules below.
 
-The sample, checked on 12 December 2026, includes two UK organisations in each of the twelve directory-only sectors. We chose examples with public evidence of identity. The sample cannot establish the proportion of organisations covered in each sector.
+The sample, checked on 12 December 2026, includes two UK organisations in each of the twelve sectors with website visits only. We chose examples with public evidence of identity. The sample cannot establish the proportion of organisations covered in each sector.
 
 | Sector | Examples in the sample |
 | --- | --- |
@@ -28,6 +28,14 @@ The sample, checked on 12 December 2026, includes two UK organisations in each o
 For English higher education providers, check the [Office for Students register](https://www.officeforstudents.org.uk/for-providers/regulatory-resources/the-ofs-register/). For English councils, match the official website and authority name to the Planning Data entity, as for [Birmingham](https://www.planning.data.gov.uk/entity/44) and [Leeds](https://www.planning.data.gov.uk/entity/195). Council records use their Planning Data identifier and link directly to the council website.
 
 Use the legal entity's activity to select one sector, even when the wider group operates in several. Check the registration number against the source where available, including after a name change. For insurers, confirm PRA authorisation. Recheck both links when updating an entry and remove it if the evidence no longer supports inclusion.
+
+### Daily directory visits
+
+Each full daily run makes one HTTPS request for headers (HEAD) to each of the 24 first-party links in the directory shipped with the promoted release. These can include a group, help or careers site. We check the original connection only, using the standard Go client settings, certificate verification and a ten-second timeout. We do not follow redirects or save headers, page content or cookies. Even an HTTP error response can establish which key exchange the verified connection used.
+
+A recognised hybrid key exchange means this particular connection used post-quantum protection. A different exchange tells us only what the client and site agreed on that visit. A failed request or an unreported exchange leaves the result unknown. Results concern the named site only. They cannot establish who controls its encryption or whether a subsidiary, login, API or email service is protected.
+
+The daily workflow enables visits with `PQTRACKER_DAILY_WEBSITES=1`. Local scans default to off. Single-organisation scans, dry runs and dashboard builds never make directory visits. The raw run metadata, per-run JSON and `data/latest.json` include `website_visits` when available. Each record identifies the organisation, exact link, UTC attempt time, whether we received a verified HTTPS response and the negotiated group when available. The dashboard matches both identity and URL to the latest run. It never carries a result across a link change or backfills an earlier run.
 
 ## 1. What we connect to
 
@@ -301,3 +309,4 @@ The raw format has a version number (`schema`). Readers refuse versions they don
 |---|---|
 | 1 | First published format |
 | 2 | Each probe records the name of the TLS alert the server sent (`alert`), if any |
+| 3 | Run metadata can include daily directory website visits. Older runs have no visit data. |
