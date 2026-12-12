@@ -22,6 +22,7 @@ type indexRow struct {
 	Minimum        int    `json:"minimum"`
 	Unknown        int    `json:"unknown"`
 	Level2OrHigher int    `json:"level_2_or_higher"`
+	Collected      bool   `json:"visits_collected"`
 	Sample         int    `json:"sample"`
 	Visits         int    `json:"visits"`
 	Hybrid         int    `json:"hybrid"`
@@ -47,7 +48,7 @@ func nationalIndex(runs []assess.RunSummary, p page) publicIndex {
 		}
 	}
 	for i, run := range runs {
-		row := indexRow{RunID: run.RunID, Date: run.Date, Organisations: len(run.Orgs), Sample: len(p.Directory)}
+		row := indexRow{RunID: run.RunID, Date: run.Date, Organisations: len(run.Orgs), Sample: len(p.Directory), Collected: len(run.WebsiteVisits) > 0}
 		for _, o := range run.Orgs {
 			if o.Level == nil {
 				row.Unknown++

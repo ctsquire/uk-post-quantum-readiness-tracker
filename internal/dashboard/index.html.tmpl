@@ -123,8 +123,8 @@ a { color: var(--l3); }
     <p class="small">This includes minimum levels of 2 or above. A shared provider may protect the connection.</p>
   </div>
   <div><h3>Separate website sample</h3>
-    <p><b>{{.Visits}}</b> of {{.Sample}} visits recorded</p>
-    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else}}No visit data for this run.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
+    <p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded{{else}}<b>Visits not collected</b>{{end}}</p>
+    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
   </div>
 </div>
 <p class="small">These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
@@ -132,7 +132,7 @@ a { color: var(--l3); }
 <div class="scroll">
 <table aria-label="National coverage by run">
 <thead><tr><th scope="col">Run (UTC)</th><th scope="col">Level 2 or higher</th><th scope="col">No level</th><th scope="col">Visits recorded</th><th scope="col">Hybrid on visit</th></tr></thead>
-<tbody>{{range $.Index.Runs}}<tr><th scope="row">{{.RunID}}</th><td>{{.Level2OrHigher}} of {{.Organisations}}</td><td>{{.Unknown}}</td><td>{{.Visits}} of {{.Sample}}</td><td>{{if .Visits}}{{.Hybrid}}{{else}}No visit data{{end}}</td></tr>{{end}}</tbody>
+<tbody>{{range $.Index.Runs}}<tr><th scope="row">{{.RunID}}</th><td>{{.Level2OrHigher}} of {{.Organisations}}</td><td>{{.Unknown}}</td><td>{{if .Collected}}{{.Visits}} of {{.Sample}}{{else}}Not collected{{end}}</td><td>{{if .Visits}}{{.Hybrid}}{{else}}No visit data{{end}}</td></tr>{{end}}</tbody>
 </table>
 </div>
 <p><a href="data/index.json">National index (JSON)</a> · <a href="data/directory.json">Sectors and groups (JSON)</a> · <a href="data/latest.csv">Assessments (CSV)</a> · <a href="{{$.Opt.RepoURL}}/blob/{{or $.Opt.Build.BuildCommit "main"}}/docs/INDEX.md">Data guide and methodology review</a></p>
@@ -358,7 +358,7 @@ We count each address where a public source shows the organisation or its corpor
 {{end}}
 
 <h2>About this data</h2>
-<p><a href="data/directory.json">Download sector counts and website visit histories (JSON)</a></p>
+<p><a href="data/directory.json">Download sector counts and website visit histories (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/workflows/reliability.yml">Daily publication checks</a></p>
 <dl class="small" style="overflow-wrap: anywhere">
   {{with .Latest}}
   <dt>Latest raw run</dt><dd>{{.RunID}} · <a href="data/runs/{{.RunID}}.json">Download assessed results</a></dd>

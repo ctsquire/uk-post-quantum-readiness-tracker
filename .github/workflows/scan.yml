@@ -110,6 +110,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.select.outputs.revision }}
+          path: collector
+          persist-credentials: false
+          sparse-checkout: internal/dashboard
       - name: Verify candidate pair, source revisions and readability
         env:
           TAG: ${{ needs.select.outputs.tag }}
@@ -118,6 +124,7 @@ jobs:
         run: |
           meta=$(python3 .github/scripts/raw-candidate.py "$RUNNER_TEMP/candidate" "$TAG" "$REVISION" "$INVENTORY")
           go run ./cmd/pqtracker validate-run "$meta"
+          python3 scripts/verify_visits.py "$meta" collector/internal/dashboard/directory.json
 
   append:
     needs: [select, collect, validate]
