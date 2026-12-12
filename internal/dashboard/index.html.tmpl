@@ -182,7 +182,7 @@ a { color: var(--l3); }
         <td class="{{triClass .PQ}}">{{tri .PQ}}</td>
         <td class="{{triClass .TLS13}}">{{tri .TLS13}}</td>
         <td>{{template "attribution" .}}</td>
-        <td>{{.CertKey}}{{if eq (tri .CertValid) "No"}} <span class="small">(not valid for this name)</span>{{end}}</td>
+        <td>{{.CertKey}}<div class="small">Passed certificate validation: {{tri .CertValid}}</div></td>
       </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{end}}</tbody>
     </table>
   </div></details></td></tr>

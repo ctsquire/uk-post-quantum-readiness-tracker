@@ -80,7 +80,7 @@ def check_width(page, path, width):
         column = cert.bounding_box()
         assert bounds["x"] <= column["x"]
         assert column["x"] + column["width"] <= bounds["x"] + bounds["width"] + 1
-        expect(region.get_by_text("Valid for name:", exact=False)).to_be_visible()
+        expect(region.get_by_text("Passed certificate validation: Unknown", exact=False)).to_be_visible()
         assert labels.evaluate_all(positions) == before
 
         page.keyboard.press("Tab")
