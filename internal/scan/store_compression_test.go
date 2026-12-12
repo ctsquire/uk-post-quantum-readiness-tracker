@@ -1,9 +1,6 @@
 package scan
 
 import (
-	"bytes"
-	"compress/gzip"
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -85,24 +82,7 @@ func TestReadRejectsConflictingRunIdentity(t *testing.T) {
 		for _, suffix := range []string{".jsonl", ".jsonl.gz"} {
 			t.Run(tc.name+suffix, func(t *testing.T) {
 				dir := t.TempDir()
-				writeRawRun(t, dir, tc.stem, tc.metadata, tc.line)
-				if suffix == ".jsonl.gz" {
-					base := filepath.Join(dir, "2026", tc.stem)
-					var b bytes.Buffer
-					w := gzip.NewWriter(&b)
-					if _, err := io.WriteString(w, tc.line); err != nil {
-						t.Fatal(err)
-					}
-					if err := w.Close(); err != nil {
-						t.Fatal(err)
-					}
-					if err := os.WriteFile(base+suffix, b.Bytes(), 0600); err != nil {
-						t.Fatal(err)
-					}
-					if err := os.Remove(base + ".jsonl"); err != nil {
-						t.Fatal(err)
-					}
-				}
+				writeRawRunWithSuffix(t, dir, tc.stem, tc.metadata, tc.line, suffix)
 				if _, err := ReadAll(dir); err == nil {
 					t.Fatal("accepted conflicting identity")
 				}
