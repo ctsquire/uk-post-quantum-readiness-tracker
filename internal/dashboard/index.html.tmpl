@@ -68,12 +68,25 @@ ol.levels li { margin: 4px 0; }
 a { color: var(--l3); }
 @media (prefers-color-scheme: dark) { a { color: var(--l3); } }
 @media (max-width: 720px) { .bar-row { grid-template-columns: 1fr; } .scroll { overflow-x: auto; } }
+#directory { scroll-margin-top: 1rem; }
+.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin:16px 0 4px; }
+.filters label { flex:1 1 16rem; font-weight:600; min-width:0; }
+.filters :is(input,select,button) { display:block; padding:10px; min-height:44px; background:var(--surface); color:var(--ink); font:inherit; font-weight:400; border:1px solid var(--ink-2); border-radius:6px; }
+.filters :is(input,select) { width:100%; margin-top:4px; }
+.filters button { cursor:pointer; }
+#directory [hidden] { display:none; }
+.company-list { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; }
+.company-list li { border-left:3px solid var(--l3); padding:12px 16px; background:var(--panel); overflow-wrap:anywhere; }
+.company-list strong { display:block; font-size:1.1rem; }
+.company-list p { margin:4px 0; }
 </style>
 </head>
 <body>
 <main>
 <h1>UK post-quantum readiness tracker</h1>
 <p class="sub">How ready are UK banks, government departments and NHS trusts for encryption that stays safe against future quantum computers?</p>
+
+<p><a href="#directory">Find a company or organisation</a> · <a href="#sectors">Explore {{len .Sectors}} sectors</a></p>
 
 {{with .Latest}}
 {{if .FinishedAt.IsZero}}
@@ -158,14 +171,43 @@ We count each address where a public source shows the organisation or its corpor
 </ol>
 <p class="small">“≥ 2” means at least level 2. “Key exchange” is how the two ends of a connection agree a secret key. Post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
 
-<h2>Organisations</h2>
+{{end}}
+
+<section id="directory" aria-labelledby="find-title">
+<h2 id="find-title">Find a company or organisation</h2>
+<details id="sectors"><summary>Scope and status of all {{len .Sectors}} sectors</summary>
+<ul>{{range .Sectors}}<li><strong>{{.Name}}</strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
+</details>
+<div class="filters" hidden>
+  <label>Search by name or company number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
+  <label>Sector<select id="sector"><option value="">All sectors</option>
+    {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
+  </select></label>
+  <button type="button" id="reset-filter">Clear filters</button>
+</div>
+<p class="small" role="status" id="matches"></p>
+<div id="companies">
+<h3>Company directory · Unscored</h3>
+<p class="small">This sample links corporate groups to UK companies. We have checked the company identities. These entries have no readiness score and do not count towards the charts or the daily scan.</p>
+<ul class="company-list">{{range .Companies}}
+  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Company}} {{.Number}}">
+    <span class="small">{{sector .Sector}}</span>
+    <strong>{{.Group}}</strong>
+    <p>{{.Company}} · <a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">{{.Number}}</a></p>
+    <a class="small" href="{{.Source}}">Group evidence</a> <span class="small">· Checked {{.Checked}}</span>
+  </li>{{end}}
+</ul>
+</div>
+{{if .Latest}}
+<div id="measurements">
+<h3>Organisations in the tracker</h3>
 <p class="small">The last three columns cover websites, logins and APIs. Expand an organisation's details to see TLS 1.3 support and certificate keys for individual mail servers.</p>
 <p><a href="data/latest.csv">Download the latest data as CSV</a></p>
 <div class="scroll">
 <table>
 <thead><tr><th>Organisation</th><th>Level</th><th>Website</th><th>Login</th><th>API</th><th>Email</th><th>TLS 1.3 on all web addresses</th><th>Retired TLS accepted on any web address</th><th><a href="quantum.html">Web certificate keys</a></th></tr></thead>
-<tbody>
 {{range .Latest.Orgs}}
+<tbody data-sector="{{.Sector}}" data-name="{{.Name}}">
 <tr>
   <th scope="row"><strong><a href="org/{{.ID}}.html">{{.Name}}</a></strong><div class="small">{{sector .Sector}}</div></th>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
@@ -192,11 +234,57 @@ We count each address where a public source shows the organisation or its corpor
       </tr>{{if .Unknowns}}<tr><td colspan="6" class="small">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}{{end}}</tbody>
     </table>
   </div></details></td></tr>
-{{end}}
 </tbody>
+{{end}}
 </table>
 </div>
-
+</div>
+{{end}}
+</section>
+<script>
+(() => {
+  const root = document.getElementById("directory");
+  const scopes = root.querySelector("#sectors");
+  if (location.hash === "#sectors") scopes.open = true;
+  document.querySelector('a[href="#sectors"]').addEventListener("click", () => {
+    scopes.open = true;
+  });
+  const input = root.querySelector("#lookup");
+  const sector = root.querySelector("#sector");
+  const measured = root.querySelector("#measurements");
+  const entries = Array.from(root.querySelectorAll("[data-name]"));
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    let groups = 0, orgs = 0;
+    for (const row of entries) {
+      row.hidden = (sector.value !== "" && row.dataset.sector !== sector.value) ||
+        !row.dataset.name.toLowerCase().includes(query);
+      if (!row.hidden) {
+        if (row.tagName === "LI") groups++;
+        else orgs++;
+      }
+    }
+    root.querySelector("#companies").hidden = groups === 0;
+    if (measured) measured.hidden = orgs === 0;
+    const selected = sector.selectedOptions[0].dataset;
+    const count = groups + orgs === 0 ? "No matches." :
+      "Directory entries shown: " + groups + " · Tracker organisations shown: " + orgs;
+    root.querySelector("#matches").textContent = (selected.scope ? selected.scope + " " : "") +
+      (selected.status === "Planned" ? "Planned sector. No entries yet." : count);
+  }
+  root.querySelector(".filters").hidden = false;
+  input.addEventListener("input", filter);
+  sector.addEventListener("change", filter);
+  root.querySelector("#reset-filter").addEventListener("click", () => {
+    input.value = "";
+    sector.value = "";
+    filter();
+    input.focus();
+  });
+  filter();
+})();
+</script>
+{{if .Latest}}
 <h2>History</h2>
 <p class="small">Earlier scans are re-assessed with today's rules. The table includes every category for each scan, including zero counts.</p>
 {{with .HistoryBars}}
@@ -223,7 +311,7 @@ We count each address where a public source shows the organisation or its corpor
   {{with .Opt.Build.OrgListCommit}}<dt>Organisation register used to score</dt><dd><a href="{{$.Opt.RepoURL}}/tree/{{.}}/data/organisations">{{.}}</a></dd>{{end}}
   {{with .Opt.Build.RawCommit}}<dt>Raw history revision</dt><dd><a href="{{$.Opt.RepoURL}}/tree/{{.}}/data/raw">{{.}}</a></dd>{{end}}
 </dl>
-<p>Every number here is derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>. Read the <a href="{{.Opt.RepoURL}}/blob/main/docs/CORRECTIONS.md">corrections and opt-out policy</a> and <a href="{{.Opt.RepoURL}}/blob/main/SECURITY.md">security and disclosure policy</a> before sharing sensitive information.</p>
+<p>Readiness results are derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>. Read the <a href="{{.Opt.RepoURL}}/blob/main/docs/CORRECTIONS.md">corrections and opt-out policy</a> and <a href="{{.Opt.RepoURL}}/blob/main/SECURITY.md">security and disclosure policy</a> before sharing sensitive information.</p>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>

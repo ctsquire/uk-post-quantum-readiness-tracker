@@ -42,15 +42,20 @@ var freshnessScript []byte
 
 const siteURL = "https://ctsquire.github.io/uk-post-quantum-readiness-tracker/"
 
-// SectorNames are display names for sector ids.
-var SectorNames = map[string]string{
-	orgs.SectorBanks:      "Banks and building societies",
-	orgs.SectorCentralGov: "Central government departments",
-	orgs.SectorNHSTrusts:  "NHS trusts",
-	"all":                 "All organisations",
-}
+// SectorNames includes the directory labels. Only measured sectors have charts.
+var SectorNames, sectorOrder = sectorLabels()
 
-var sectorOrder = []string{orgs.SectorBanks, orgs.SectorCentralGov, orgs.SectorNHSTrusts, "all"}
+func sectorLabels() (map[string]string, []string) {
+	names := map[string]string{"all": "All organisations"}
+	var order []string
+	for _, s := range orgs.Sectors() {
+		names[s.ID] = s.Name
+		if s.Assessed {
+			order = append(order, s.ID)
+		}
+	}
+	return names, append(order, "all")
+}
 
 // Options configure the published source information and links.
 type Options struct {
@@ -84,6 +89,8 @@ type coverageRow struct {
 }
 
 type page struct {
+	Companies    []company
+	Sectors      []sectorOption
 	Opt          Options
 	CanonicalURL string
 	Latest       *assess.RunSummary
@@ -112,7 +119,11 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	p := page{Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
+	companies, sectors, err := directory(directoryJSON)
+	if err != nil {
+		return err
+	}
+	p := page{Companies: companies, Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
 		return err
 	}

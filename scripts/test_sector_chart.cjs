@@ -55,3 +55,33 @@ test("sector values are available by keyboard and hover tooltips dismiss with Es
   assert.ok(await tip.isVisible());
   assert.equal(await tip.innerText(), text);
 });
+
+test("directory search keeps company identities separate from measurements", async (t) => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(path.resolve(process.argv[2], "index.html")).href);
+  await page.getByText("Explore 15 sectors").click();
+  assert.ok(await page.locator("#sectors ul").isVisible());
+  const input = page.locator("#lookup");
+  const sector = page.locator("#sector");
+  const rows = page.locator("#measurements tbody[data-name]");
+  const count = await rows.count();
+  assert.ok(count > 0);
+  await sector.selectOption("commodity-trading");
+  for (const query of ["gLenCoRe", "01170825"]) {
+    await input.fill(query);
+    const result = page.locator("#companies li:visible");
+    assert.equal(await result.count(), 1);
+    assert.match(await result.innerText(), /Glencore UK Ltd/);
+    assert.equal(await page.locator("#measurements").isVisible(), false);
+  }
+  await sector.selectOption("manufacturing");
+  assert.match(await page.locator("#matches").innerText(), /Planned sector/);
+  assert.equal(await page.locator("#companies").isVisible(), false);
+  await page.getByText("Clear filters").click();
+  assert.equal(await page.locator("#measurements tbody[data-name]:visible").count(), count);
+  await input.fill(await rows.first().getAttribute("data-name"));
+  assert.ok(await rows.first().locator(":scope > tr.detail").isVisible());
+  assert.equal(await page.locator("#companies").isVisible(), false);
+});
