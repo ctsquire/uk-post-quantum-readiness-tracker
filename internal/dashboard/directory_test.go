@@ -79,7 +79,7 @@ func TestDailyWebsites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(visits) != 24 || len(visits) != len(entries) {
+	if len(visits) != 58 || len(visits) != len(entries) {
 		t.Fatalf("got %d visits for %d entries", len(visits), len(entries))
 	}
 	for i, c := range entries {

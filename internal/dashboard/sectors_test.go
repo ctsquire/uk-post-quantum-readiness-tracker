@@ -109,14 +109,20 @@ func TestDirectoryPages(t *testing.T) {
 			}
 			continue
 		}
-		want := visitCounts{Missing: 2}
+		sample := 0
+		for _, entry := range entries {
+			if entry.Sector == s.ID {
+				sample++
+			}
+		}
+		want := visitCounts{Missing: sample}
 		switch s.ID {
 		case "commodity-trading":
 			want = visitCounts{Hybrid: 1, NonHybrid: 1}
 		case "energy-utilities":
 			want = visitCounts{Unknown: 2}
 		}
-		if latest.Counts != nil || latest.Minimums != nil || *latest.Visits != want || s.History[0].Visits.Missing != 2 {
+		if latest.Counts != nil || latest.Minimums != nil || *latest.Visits != want || s.History[0].Visits.Missing != sample {
 			t.Errorf("incorrect visit counts for %s: %+v", s.ID, latest)
 		}
 	}
