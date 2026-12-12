@@ -33,7 +33,7 @@ row_html, following = (before.rsplit("<tr>", 1)[1] + link + after).split("</tr>"
 cells = [re.sub(r"<[^>]+>", "", cell).strip()
          for _, cell in re.findall(r"<(th|td)\b[^>]*>(.*?)</\1>", row_html, re.S)]
 row = dict(zip(columns, cells, strict=True))
-assert row["Level"] == "No level" and row["Old TLS accepted"] == "Unknown", row
+assert row["Level"] == "No level" and row["Retired TLS accepted on any web address"] == "Unknown", row
 assert empty_message in following.split("</details>", 1)[0]
 
 history = (site / f"org/{org_id}.html").read_text(encoding="utf-8")

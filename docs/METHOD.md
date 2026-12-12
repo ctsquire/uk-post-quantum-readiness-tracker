@@ -181,6 +181,20 @@ Accepting connections without forward secrecy is reported separately and doesn't
 
 An organisation that puts everything behind a CDN or a hosted platform can't pass level 2 on this scale, even if every connection is protected. That is deliberate: the levels describe the organisation's own systems. The separate coverage columns show the full picture.
 
+### Web TLS and certificate summaries
+
+The last three columns in the organisation table cover the listed websites, logins and APIs only. The same fields appear in the CSV and in each organisation's `coverage` object in the JSON.
+
+| Field | Meaning |
+|---|---|
+| `all_web_tls13` | Yes if every web address supports TLS 1.3. No if any web address lacks support. |
+| `any_legacy_tls` | Yes if any web address accepts TLS 1.0 or 1.1. No if every web address refuses both retired versions. |
+| `cert_keys` | The distinct key types seen in web server certificates, in sorted order. The CSV separates them with a semicolon and a space. |
+
+The two TLS fields are `unknown` when the web results cannot settle the question. A mail server can lack TLS 1.3 or present a different certificate key without changing any of these three fields.
+
+Expand the organisation's details on the dashboard to see individual mail results. In the JSON, look for `tls13` and `cert_key` on entries with `role` set to `mail` in the organisation's `endpoints` list.
+
 ### Endpoint inventory and measurement coverage
 
 The dashboard counts each organisation once per role (website, login, API or

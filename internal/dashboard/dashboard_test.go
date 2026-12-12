@@ -190,9 +190,6 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	if !strings.Contains(html, `href="quantum.html">Certificate keys</a>`) {
-		t.Error("certificate heading does not link to the resource page")
-	}
 	resourcePage, err := os.ReadFile(filepath.Join(dir, "quantum.html"))
 	if err != nil {
 		t.Fatal(err)
@@ -201,6 +198,57 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 		if !strings.Contains(string(resourcePage), want) {
 			t.Errorf("resource page missing %q", want)
 		}
+	}
+}
+
+func TestWebSummariesWithMail(t *testing.T) {
+	org := orgs.Organisation{ID: "example", Name: "Example", Sector: orgs.SectorBanks,
+		Endpoints:   []orgs.Endpoint{{Host: "www.example.test", Role: result.RoleWebsite}},
+		MailDomains: []orgs.Domain{{Domain: "example.test"}}}
+	records := []result.Record{
+		{Host: "www.example.test", Role: result.RoleWebsite, OrgIDs: []string{org.ID},
+			Certs: []result.CertInfo{{KeyAlgorithm: "ECDSA", Curve: "P-256"}},
+			Probes: []result.Probe{
+				{Name: result.ProbeBaseline, Outcome: result.OutcomeAccepted, Version: "TLS 1.3"},
+				{Name: result.ProbePQOnly, Outcome: result.OutcomeAccepted},
+				{Name: result.ProbeTLS10, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
+				{Name: result.ProbeTLS11, Outcome: result.OutcomeRejected, Alert: "protocol_version"},
+			}},
+		{Host: "mx.example.test", Role: result.RoleMail, MailFor: "example.test", OrgIDs: []string{org.ID},
+			Certs: []result.CertInfo{{KeyAlgorithm: "RSA", KeyBits: 2048}},
+			Probes: []result.Probe{
+				{Name: result.ProbeBaseline, Outcome: result.OutcomeAccepted, Version: "TLS 1.2"},
+				{Name: result.ProbeTLS13Classic, Outcome: result.OutcomeRejected},
+				{Name: result.ProbePQOnly, Outcome: result.OutcomeRejected},
+				{Name: result.ProbePQP256, Outcome: result.OutcomeRejected},
+				{Name: result.ProbePQP384, Outcome: result.OutcomeRejected},
+			}},
+	}
+	run := assess.Summarise([]orgs.Organisation{org}, result.Run{RunID: "2026-12-11T030000Z"}, records)
+	dir := t.TempDir()
+	if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := strings.Join(strings.Fields(string(page)), " ")
+	for _, want := range []string{
+		`<th>TLS 1.3 on all web addresses</th>`,
+		`<th>Retired TLS accepted on any web address</th>`,
+		`<th><a href="quantum.html">Web certificate keys</a></th>`,
+		`<td class="t-yes">Yes</td> <td class="t-no">No</td> <td>ECDSA-P-256</td>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("comparison table missing %q", want)
+		}
+	}
+	_, afterHost, found := strings.Cut(html, "<td>mx.example.test")
+	mailRow, _, _ := strings.Cut(afterHost, "</tr>")
+	if !found || !strings.Contains(mailRow, `<td>mail</td> <td class="t-no">No</td> <td class="t-no">No</td>`) ||
+		!strings.Contains(mailRow, "RSA-2048") {
+		t.Errorf("missing mail results for mx.example.test: %s", mailRow)
 	}
 }
 
