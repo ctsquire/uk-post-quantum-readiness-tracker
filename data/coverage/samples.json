@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "commodity-trading",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "GB wholesale power, metals and other trading firms need separate source lists. Group statements cannot establish UK subsidiary results. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-01170825",
+          "name": "Glencore UK Ltd.",
+          "tracker_id": "01170825",
+          "status": "website"
+        },
+        {
+          "id": "ch-00525037",
+          "name": "Shell International Trading and Shipping Company Limited",
+          "tracker_id": "00525037",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "education",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "Four national registers and the distinction between awarding bodies and teaching providers still need review. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-02609100",
+          "name": "BPP University Limited",
+          "tracker_id": "02609100",
+          "status": "website"
+        },
+        {
+          "id": "ch-07933838",
+          "name": "The University of Law Limited",
+          "tracker_id": "07933838",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "manufacturing",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "No population by activity, region or firm size has been verified. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-01261512",
+          "name": "Brompton Bicycle Limited",
+          "tracker_id": "01261512",
+          "status": "website"
+        },
+        {
+          "id": "ch-01672070",
+          "name": "Jaguar Land Rover Limited",
+          "tracker_id": "01672070",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "pharmaceuticals",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "Multiple MHRA sites and licences may belong to one legal entity. Manufacturers and wholesalers still need separate reconciliation. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-02723534",
+          "name": "AstraZeneca plc",
+          "tracker_id": "02723534",
+          "status": "website"
+        },
+        {
+          "id": "ch-00711851",
+          "name": "Glaxo Operations UK Limited",
+          "tracker_id": "00711851",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "professional-services",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "Accountancy, consulting and legal practices need separate eligibility rules. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-OC303675",
+          "name": "Deloitte LLP",
+          "tracker_id": "OC303675",
+          "status": "website"
+        },
+        {
+          "id": "ch-OC303525",
+          "name": "PricewaterhouseCoopers LLP",
+          "tracker_id": "OC303525",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "retail",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "No verified population by retail activity, size or nation is available. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-00519500",
+          "name": "Tesco Stores Limited",
+          "tracker_id": "00519500",
+          "status": "website"
+        },
+        {
+          "id": "ch-03261722",
+          "name": "Sainsbury's Supermarkets Ltd",
+          "tracker_id": "03261722",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "technology",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "Software, cloud and infrastructure providers overlap. Company activity codes alone are insufficient. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-01045967",
+          "name": "Sage (UK) Ltd",
+          "tracker_id": "01045967",
+          "status": "website"
+        },
+        {
+          "id": "ch-02174990",
+          "name": "Softcat plc",
+          "tracker_id": "02174990",
+          "status": "website"
+        }
+      ]
+    },
+    {
+      "sector": "telecommunications",
+      "nation": "United Kingdom",
+      "scope": "Two named UK legal entities from the v1.0.1 pilot directory",
+      "as_of": "2026-12-12",
+      "source": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/95090236c1b5964be48e61c3ca9110eca948aeb0/internal/dashboard/directory.json",
+      "complete": false,
+      "note": "Fixed and mobile providers overlap. Network operators and resellers need separate review. Fixed purposive sample selected by company number. No size or geographic weighting.",
+      "members": [
+        {
+          "id": "ch-01800000",
+          "name": "British Telecommunications Limited",
+          "tracker_id": "01800000",
+          "status": "website"
+        },
+        {
+          "id": "ch-01471587",
+          "name": "Vodafone Limited",
+          "tracker_id": "01471587",
+          "status": "website"
+        }
+      ]
+    }
+  ]
+}

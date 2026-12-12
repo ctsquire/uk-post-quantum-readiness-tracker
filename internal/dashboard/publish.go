@@ -186,6 +186,10 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	for _, path := range []string{"index.html", "quantum.html", "data/build.json", "data/history.json"} {
 		owned[path] = true
 	}
+	if bytes.Contains(index, []byte(`href="coverage.html"`)) {
+		owned["coverage.html"] = true
+		owned["data/coverage.json"] = true
+	}
 	if bytes.Contains(index, []byte(`href="data/directory.json"`)) {
 		data, err := read("data/directory.json")
 		if err != nil {
