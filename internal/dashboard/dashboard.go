@@ -22,7 +22,6 @@ import (
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
-	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 )
 
@@ -90,7 +89,7 @@ type coverageRow struct {
 }
 
 type page struct {
-	Directory    []directoryEntry
+	Directory    []directoryRecord
 	Sectors      []sectorOption
 	Opt          Options
 	CanonicalURL string
@@ -124,7 +123,10 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
-	p := page{Directory: entries, Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
+	p := page{Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
+	if err := writeDirectoryPages(outDir, runs, entries, &p); err != nil {
+		return err
+	}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
 		return err
 	}
@@ -132,16 +134,6 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		latest := runs[len(runs)-1]
 		latest.BuildSource = opt.Build
 		p.Latest = &latest
-		// Never carry a result forward from an older run or a different source page.
-		visits := make(map[string]*result.WebsiteVisit, len(latest.WebsiteVisits))
-		for i, visit := range latest.WebsiteVisits {
-			visits[visit.ID] = &latest.WebsiteVisits[i]
-		}
-		for i, c := range p.Directory {
-			if v := visits[c.identity()]; v != nil && v.URL == c.Source {
-				p.Directory[i].Visit = v
-			}
-		}
 		p.OrgCount = len(latest.Orgs)
 		p.Bars = bars(latest)
 		p.Coverage = endpointCoverage(latest.Orgs)
@@ -230,25 +222,29 @@ func bars(s assess.RunSummary) []sectorBar {
 		if !ok && sec != "all" {
 			continue
 		}
-		total := 0
-		for _, n := range c {
-			total += n
-		}
-		b := sectorBar{Name: SectorNames[sec], Total: total}
-		minimums := s.AtLeastCounts[sec]
-		for lvl, name := range assess.LevelNames {
-			heading := fmt.Sprintf("Exact level %d", lvl)
-			b.addSegment(lvl, false, heading, heading+": "+name, c[lvl]-minimums[lvl])
-			// The ladder can report a lower bound at levels 1–3.
-			if lvl > 0 && lvl < len(assess.LevelNames)-1 {
-				label := fmt.Sprintf("At least level %d", lvl)
-				b.addSegment(lvl, true, label, label, minimums[lvl])
-			}
-		}
-		b.addSegment(assess.LevelUnknown, false, "No level", "No level (couldn't measure)", c[assess.LevelUnknown])
-		out = append(out, b)
+		out = append(out, readinessBar(sec, c, s.AtLeastCounts[sec]))
 	}
 	return out
+}
+
+func readinessBar(sec string, c [6]int, minimums [5]int) sectorBar {
+	total := 0
+	for _, n := range c {
+		total += n
+	}
+	b := sectorBar{Name: SectorNames[sec], Total: total}
+
+	for lvl, name := range assess.LevelNames {
+		heading := fmt.Sprintf("Exact level %d", lvl)
+		b.addSegment(lvl, false, heading, heading+": "+name, c[lvl]-minimums[lvl])
+		// The ladder can report a lower bound at levels 1–3.
+		if lvl > 0 && lvl < len(assess.LevelNames)-1 {
+			label := fmt.Sprintf("At least level %d", lvl)
+			b.addSegment(lvl, true, label, label, minimums[lvl])
+		}
+	}
+	b.addSegment(assess.LevelUnknown, false, "No level", "No level (couldn't measure)", c[assess.LevelUnknown])
+	return b
 }
 
 func endpointCoverage(organisations []assess.Org) []coverageRow {
@@ -363,8 +359,7 @@ func writeOrgPages(outDir string, runs []assess.RunSummary) ([]sitemapURL, error
 		return nil, err
 	}
 	// Reuse the dashboard's validated palette and styles.
-	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
-	t, err := template.New("org").Funcs(funcs).Parse(strings.Replace(orgTmpl, "/* DASHBOARD STYLES */", style, 1) + attributionTmpl)
+	t, err := template.New("org").Funcs(funcs).Parse(withDashboardStyles(orgTmpl) + attributionTmpl)
 	if err != nil {
 		return nil, err
 	}

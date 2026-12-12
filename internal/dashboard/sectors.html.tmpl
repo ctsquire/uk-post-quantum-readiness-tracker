@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="pqtracker">
+<title>{{.Name}} | UK post-quantum readiness tracker</title>
+<meta name="description" content="{{if and .Sector .Sector.Assessed}}Readiness levels and scan history for {{.Name}}.{{else}}UK directory links and unscored website visit history for {{.Name}}.{{end}}">
+<link rel="canonical" href="{{.CanonicalURL}}">
+<style>
+/* DASHBOARD STYLES */
+main { overflow-wrap:anywhere; }
+nav { margin-bottom:24px; }
+.scroll { overflow-x:auto; }
+.history th { min-width:6rem; }
+.history th[scope=row] { min-width:12rem; }
+.history .bar { height:1.1rem; min-width:9rem; }
+.entry { border-top:1px solid var(--rule); margin-top:24px; }
+.entry h2 { margin-top:20px; }
+.entry p { margin:.5rem 0; }
+.entry summary { padding:12px 0; }
+.tile .n { font-size:1.6rem; }
+</style>
+</head>
+<body><main>
+<nav aria-label="Tracker"><a href="../index.html">UK tracker</a> · <a href="../index.html#sectors">All sectors</a> · <a href="../compare.html">Compare organisations</a></nav>
+<h1>{{.Name}}</h1>
+{{with .Sector}}<p class="sub">{{.Scope}}</p>{{else}}<p class="sub">Group or brand · UK entities in the directory</p>{{end}}
+
+{{if and .Sector .Sector.Assessed}}
+{{with .Latest}}
+<h2>Latest assessment · {{template "scan" .}}</h2>
+<p>{{.Bar.Total}} organisations in this sector. An “at least” result means the organisation reached the level shown and could have reached a higher one. “No level” means the checks could not establish a level.</p>
+<div class="tiles">{{range .Bar.Segments}}{{if .Count}}
+<div class="tile"><div class="n">{{.Count}} <span class="small">{{pct .Percent}}%</span></div><div class="k">{{.Label}}</div></div>
+{{end}}{{end}}</div>
+<p class="note">These results cover public connections. A shared website may be protected by its provider. <a href="../index.html#levels">How the levels work</a></p>
+<p><a href="#organisations">Jump to organisation histories</a></p>
+<h2>Readiness over time</h2>
+<div class="legend">{{range .Bar.Segments}}{{if not .AtLeast}}<span style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})">{{if eq .Level 5}}No level{{else}}Level {{.Level}}{{end}}</span>{{end}}{{end}}</div>
+<p class="small">Counts use the same assessment rules across all runs. Stripes on blue show lower bounds. Grey shows where we could not establish a level.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Readiness by scan">
+<table class="history">
+<thead><tr><th scope="col">Scan</th><th scope="col">Distribution</th>{{range .Bar.Segments}}<th scope="col">{{.Heading}}</th>{{end}}<th scope="col">Total</th></tr></thead>
+<tbody>{{range $.Sector.History}}
+<tr><th scope="row">{{template "scan" .}}</th>
+<td><div class="bar" aria-hidden="true">{{range .Bar.Segments}}{{if .Count}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}});flex:{{.Count}} 1 0"></div>{{end}}{{end}}</div></td>
+{{range .Bar.Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Bar.Total}}</td></tr>
+{{end}}</tbody></table></div>
+<h2 id="organisations">Organisation histories</h2>
+<p>Choose an organisation for its full history and the addresses behind its latest result.</p>
+<table><thead><tr><th scope="col">Organisation</th><th scope="col">Latest level</th></tr></thead>
+<tbody>{{range $.Orgs}}<tr><th scope="row"><a href="../org/{{.ID}}.html">{{.Name}}</a></th><td>{{level .}} · {{levelName .}}</td></tr>
+{{else}}<tr><td colspan="2">No organisations in this run.</td></tr>{{end}}</tbody></table>
+{{else}}<p class="note">No scans have run yet.</p>{{end}}
+
+{{else}}
+<p class="note"><strong>Website visits only · Unscored</strong><br>
+This small sample covers just the linked pages. A group or service provider may handle the connection. A visit cannot establish readiness for an organisation, group or sector.</p>
+<p>Hybrid key exchange combines traditional and post-quantum protection when a connection starts. A failed connection or an unavailable key exchange leaves the result unknown. A missing visit means the run has no record matching both the current identity and the exact link.</p>
+{{with .Sector}}
+{{with $.Latest}}
+<h2>Latest visits · {{template "scan" .}}</h2>
+<div class="tiles">
+<div class="tile"><div class="n">{{.Visits.Hybrid}}</div><div class="k">Hybrid observed</div></div>
+<div class="tile"><div class="n">{{.Visits.NonHybrid}}</div><div class="k">Hybrid not observed</div></div>
+<div class="tile"><div class="n">{{.Visits.Unknown}}</div><div class="k">Unknown</div></div>
+<div class="tile"><div class="n">{{.Visits.Missing}}</div><div class="k">No visit recorded</div></div>
+</div>
+<p><a href="#entries">Jump to the UK directory entries</a></p>
+<h2>Website visits over time</h2>
+<p class="small">Each row covers the same {{len $.Entries}} directory entries. Earlier runs may predate these visits.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Website visits by scan">
+<table class="history">
+<thead><tr><th scope="col">Scan</th><th scope="col">Hybrid observed</th><th scope="col">Hybrid not observed</th><th scope="col">Unknown</th><th scope="col">No visit recorded</th></tr></thead>
+<tbody>{{range $.Sector.History}}
+<tr><th scope="row">{{template "scan" .}}</th>
+<td class="num">{{.Visits.Hybrid}}</td><td class="num">{{.Visits.NonHybrid}}</td><td class="num">{{.Visits.Unknown}}</td><td class="num">{{.Visits.Missing}}</td></tr>
+{{end}}</tbody></table></div>
+{{else}}<p class="note">No scans have run yet.</p>{{end}}
+{{end}}
+{{if .Sector}}<h2 id="entries">UK directory entries</h2>{{end}}
+{{range .Entries}}
+<section class="entry">
+<h2>{{.Name}}</h2>
+<p>{{if $.Sector}}{{if .GroupID}}<a href="../group/{{.GroupID}}.html">{{.Group}} group page</a> · {{end}}{{else}}<a href="../sector/{{.Sector}}.html">{{sector .Sector}}</a> · {{end}}
+{{if .PlanningID}}<a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Planning Data entity {{.PlanningID}}</a>{{else}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">Companies House {{.Number}}</a>{{end}}</p>
+<p><a href="{{.Source}}">{{.Hostname}}</a> · Identity checked <time datetime="{{.Checked}}">{{.Checked}}</time></p>
+{{if .History}}
+<p><strong>Latest run · {{template "scan" .Latest}}</strong><br>{{.Latest.Outcome}}{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}} · {{template "visitTime" .Latest}}{{end}}</p>
+<details{{if not $.Sector}} open{{end}}><summary>Visit history for {{.Name}}</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Visit history for {{.Name}}">
+<table class="history">
+<thead><tr><th scope="col">Scan</th><th scope="col">Visit time</th><th scope="col">Result</th><th scope="col">Key exchange</th></tr></thead>
+<tbody>{{range .History}}<tr><th scope="row">{{template "scan" .}}</th><td>{{template "visitTime" .}}</td><td>{{.Outcome}}</td><td>{{if and .Visit .Visit.Connected .Visit.KeyExchange}}{{.Visit.KeyExchange}}{{else}}—{{end}}</td></tr>{{end}}</tbody>
+</table></div></details>
+{{else}}<p>No visits recorded yet.</p>{{end}}
+</section>
+{{else}}<p>No entries yet.</p>{{end}}
+{{end}}
+<h2>Data</h2>
+<p><a href="../data/directory.json">Download sector counts and website visit histories (JSON)</a> · <a href="../data/build.json">Build details</a></p>
+</main></body></html>
+{{define "scan"}}{{.Date}} <a class="small" href="../data/runs/{{.RunID}}.json">{{.RunID}}</a>{{end}}
+{{define "visitTime"}}{{if and .Visit (not .Visit.At.IsZero)}}<time datetime="{{.Visit.At.UTC.Format "2006-01-02T15:04:05Z"}}">{{.Visit.At.UTC.Format "2 Jan 2006 at 15:04:05 UTC"}}</time>{{else}}—{{end}}{{end}}
