@@ -189,6 +189,9 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
+	if err := writeComparison(outDir, entries, runs); err != nil {
+		return err
+	}
 	const quantumPath = "quantum.html"
 	quantumURL := siteURL + quantumPath
 	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site

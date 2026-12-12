@@ -218,5 +218,11 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 			owned["org/"+org.ID+".html"] = true
 		}
 	}
+	// A dashboard may predate comparisons. Leave any unrelated file alone.
+	if data, err := read("compare.html"); err == nil {
+		owned["compare.html"] = bytes.Contains(data, []byte(`<meta name="generator" content="pqtracker-compare">`))
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
 	return owned, nil
 }
