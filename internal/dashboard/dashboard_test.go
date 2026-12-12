@@ -31,6 +31,48 @@ func TestBuildEmpty(t *testing.T) {
 	}
 }
 
+func TestDocumentedControlHeadline(t *testing.T) {
+	for _, tc := range []struct {
+		count int
+		want  string
+	}{
+		{0, "0 of 3 web addresses checked"},
+		{2, "2 of 3 web addresses checked"},
+	} {
+		t.Run(tc.want, func(t *testing.T) {
+			// The only positive measurement has an unverified operator.
+			run := assess.RunSummary{RunID: "2026-12-07T030000Z", Edge: assess.EdgeStats{
+				Total: 3, DocumentedControl: tc.count, PQUnknownWho: 1, NotPQ: 1, Unknown: 1,
+			}}
+			dir := t.TempDir()
+			if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			page, err := os.ReadFile(filepath.Join(dir, "index.html"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			html := string(page)
+			if !strings.Contains(html, tc.want) || strings.Contains(html, "cannot confirm either level") != (tc.count == 0) {
+				t.Errorf("missing or incorrect evidence summary for %s", tc.want)
+			}
+			data, err := os.ReadFile(filepath.Join(dir, "data", "latest.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var export struct {
+				Hosts map[string]int `json:"web_hosts"`
+			}
+			if err := json.Unmarshal(data, &export); err != nil {
+				t.Fatal(err)
+			}
+			if got, ok := export.Hosts["documented_control"]; !ok || got != tc.count || export.Hosts["total"] != 3 {
+				t.Errorf("incorrect web_hosts export: %v", export.Hosts)
+			}
+		})
+	}
+}
+
 func TestBuildSearchMetadata(t *testing.T) {
 	const base = "https://ctsquire.github.io/uk-post-quantum-readiness-tracker/"
 	const sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9"

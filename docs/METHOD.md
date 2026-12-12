@@ -102,6 +102,35 @@ The assessment combines stored scan observations with the current curated list. 
 
 For mail, hosted email and email-security services (Microsoft 365, Google Workspace, Mimecast, Proofpoint and others) are recognised from their MX host names and labelled as such. Other mail operators remain unverified.
 
+### Reviewing public evidence of TLS control
+
+Save the [latest assessed results](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/latest.json) as `latest.json`. Keep the run ID and register revision with your review. Run this Python 3 example in the same directory to group unverified web addresses by priority. It skips mail, missing observations, shared hosts, named operators and recognised providers.
+
+```python
+import json
+from pathlib import Path
+
+run = json.loads(Path("latest.json").read_bytes())
+queue = set()
+for org in run["organisations"]:
+    for e in org["endpoints"]:
+        if e["role"] == "mail" or e.get("missing_observation") or e.get("shared"):
+            continue
+        if e.get("operator") or e["terminator"]["kind"] != "unknown":
+            continue
+        priority = 3
+        if e["pq"] == "yes":
+            priority = 1 if org["level"] == 2 and org["at_least"] else 2
+        queue.add((priority, org["id"], e["host"], e["role"], e["pq"]))
+for row in sorted(queue):
+    print(*row)
+```
+
+1. **Prioritise.** Start with positive results for organisations shown as “at least 2” (priority 1). Confirming control there could establish level 3. Then review other positives (2), followed by negative and unknown results (3). The same evidence standard applies to all three groups.
+2. **Verify the exact host.** Check the current listing and look for an official service description or provider document naming the host and saying who runs its public TLS service or controls its settings. A successful connection, a published address or a hosting clue alone cannot establish control. Check group relationships and the rules for public bodies in [section 1](#1-what-we-connect-to).
+3. **Record the decision.** Keep the address `source`. Add the public HTTPS link as `own_operator_source` only for verified organisational or corporate group control. For a third party use `operator` and `operator_source`. Leave uncertain cases unverified. In the review issue or pull request, record the date, organisation, host, role, sources checked and what each establishes or leaves open.
+4. **Check and maintain.** Run `go run ./cmd/pqtracker validate` and rebuild from saved results. Check the endpoint’s `terminator`, the headline counts and the organisation’s level. Recheck existing sources during register reviews and whenever the host or provider changes. Replace or remove evidence that no longer supports the claim, then rebuild. The current register applies to past runs too.
+
 ## 5. From endpoints to levels
 
 For each address we derive: reachable, post-quantum, TLS 1.3, retired TLS accepted, no-forward-secrecy accepted, encrypted (mail only: STARTTLS offered), certificate key, post-quantum certificate seen, certificate valid. Each is yes, no or unknown.
@@ -144,7 +173,9 @@ For level 3, if **every** web host we list for an organisation is shared or has 
 
 The dashboard counts each web host once. It shows post-quantum results with unverified operators separately from unknown or conflicting probe results. A positive result on a shared host, hosted platform or host with a named third-party operator counts under shared or hosted platforms. Recognised CDN results count under CDN.
 
-In the derived JSON, `web_hosts.pq_own` counts positive web hosts under documented organisational control. `web_hosts.pq_terminator_unknown` counts positive web hosts whose operators could not be verified. Each endpoint's `terminator` shows the classification and observations, with a `source` link for `kind: "own"`. A curated third-party operator appears in `operator` and `operator_source`. The CSV's `own_server_pq` also uses the level 3 rule. Each build applies the current evidence and rules to stored runs.
+In the derived JSON, `web_hosts.total` counts all distinct web host names recorded in the run. `web_hosts.documented_control` counts how many of those hosts have documented organisational control. A host counts once across roles, even if its post-quantum result is negative, unknown or conflicting. Shared hosts, named third-party operators, recognised CDNs and hosted platforms take precedence over a control source. A zero count means we lack qualifying evidence to confirm level 3 and therefore level 4, however many hosts accepted post-quantum key exchange.
+
+`web_hosts.pq_own` counts only the hosts with both documented control and a positive result. `web_hosts.pq_terminator_unknown` counts positive web hosts whose operators could not be verified. Each endpoint's `terminator` shows the classification and observations, with a `source` link for `kind: "own"`. A curated third-party operator appears in `operator` and `operator_source`. The CSV's `own_server_pq` also uses the level 3 rule. Each build applies the current evidence and rules to stored runs.
 
 Accepting connections without forward secrecy is reported separately and doesn't affect the level. It's common for compatibility reasons, and counting it would put most organisations at level 0 for something unrelated to quantum risk.
 

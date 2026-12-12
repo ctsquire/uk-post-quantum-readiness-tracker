@@ -105,6 +105,10 @@ a { color: var(--l3); }
   <div class="tile"><div class="n">{{.Latest.Edge.Unknown}}</div><div class="k">post-quantum result unknown or conflicting</div></div>
 </div>
 
+<p class="note"><strong>Documented control of web encryption (TLS) · {{.Latest.Edge.DocumentedControl}} of {{.Latest.Edge.Total}} web addresses checked</strong><br>
+We count each address where a public source shows the organisation or its corporate group runs the TLS service or controls its settings, whatever the scan result. Level 3 also needs a scan confirming post-quantum key exchange at that same address. Level 4 requires level 3 and support across all listed web and mail services.{{if eq .Latest.Edge.DocumentedControl 0}} Without that evidence we cannot confirm either level for any organisation.{{end}}
+<a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md#reviewing-public-evidence-of-tls-control">How to review the evidence</a></p>
+
 <h2>Readiness levels by sector</h2>
 <div class="legend">
   {{range $i, $n := .Levels}}<span style="--c: var(--l{{$i}})">Level {{$i}}: {{$n}}</span>{{end}}
