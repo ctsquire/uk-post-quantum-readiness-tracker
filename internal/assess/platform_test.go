@@ -135,15 +135,43 @@ func TestEdgeCountsEachWebHostOnce(t *testing.T) {
 	}
 }
 
+func TestEdgeDocumentedControlAcrossResults(t *testing.T) {
+	list := []orgs.Organisation{{ID: "a", Endpoints: []orgs.Endpoint{
+		{Host: "site.test", Role: result.RoleWebsite, OwnOperatorSource: ownSource},
+		{Host: "login.test", Role: result.RoleLogin, OwnOperatorSource: ownSource},
+		{Host: "api.test", Role: result.RoleAPI, OwnOperatorSource: ownSource},
+		{Host: "cdn.test", Role: result.RoleAPI, OwnOperatorSource: ownSource},
+		{Host: "missing.test", Role: result.RoleAPI, OwnOperatorSource: ownSource},
+	}}}
+	records := []result.Record{
+		pqRec("site.test", result.RoleWebsite, "own", "a"),
+		pqRec("site.test", result.RoleLogin, "own", "a"),
+		classicRec("login.test", result.RoleLogin, "own", "a"),
+		{Host: "api.test", Role: result.RoleAPI, OrgIDs: []string{"a"}},
+		pqRec("cdn.test", result.RoleAPI, "cdn", "a"),
+		mailRec("mx.test", true, acc, acc),
+	}
+	want := EdgeStats{Total: 4, DocumentedControl: 3, PQOwn: 1, NotPQ: 1, Unknown: 1, PQViaCDN: 1}
+	if got := Summarise(list, result.Run{}, records).Edge; got != want {
+		t.Fatalf("edge = %+v, want %+v", got, want)
+	}
+}
+
 func TestEdgeConflictsStayUnknown(t *testing.T) {
 	site := pqRec("host.test", result.RoleWebsite, "own", "a")
-	for _, other := range []result.Record{
-		classicRec("host.test", result.RoleLogin, "own", "a"),
-		pqRec("host.test", result.RoleLogin, "cdn", "a"),
+	list := []orgs.Organisation{{ID: "a", Endpoints: []orgs.Endpoint{
+		{Host: site.Host, Role: site.Role, OwnOperatorSource: ownSource},
+	}}}
+	for _, tc := range []struct {
+		other      result.Record
+		documented int
+	}{
+		{classicRec("host.test", result.RoleLogin, "own", "a"), 1},
+		{pqRec("host.test", result.RoleLogin, "cdn", "a"), 0},
 	} {
-		for _, records := range [][]result.Record{{site, other, site}, {other, site, site}} {
-			want := EdgeStats{Total: 1, Unknown: 1}
-			if got := Summarise(nil, result.Run{}, records).Edge; got != want {
+		for _, records := range [][]result.Record{{site, tc.other, site}, {tc.other, site, site}} {
+			want := EdgeStats{Total: 1, Unknown: 1, DocumentedControl: tc.documented}
+			if got := Summarise(list, result.Run{}, records).Edge; got != want {
 				t.Errorf("edge = %+v, want %+v", got, want)
 			}
 		}
@@ -234,7 +262,7 @@ func TestHostedPlatformLoginIsNotOwnServer(t *testing.T) {
 	if got.Kind != KindHostedPlatform || got.Provider != "Okta" || got.Evidence != "DNS alias smallbank.customdomains.okta.com" {
 		t.Fatalf("terminator = %+v", got)
 	}
-	if s.Edge.PQPlatform != 1 || s.Edge.PQOwn != 0 {
+	if s.Edge.PQPlatform != 1 || s.Edge.PQOwn != 0 || s.Edge.DocumentedControl != 0 {
 		t.Fatalf("edge = %+v", s.Edge)
 	}
 
@@ -262,7 +290,7 @@ func TestListedOperatorIsNotOwnServer(t *testing.T) {
 	if o.Endpoints[1].Operator != "Hosted Banking Ltd" || o.Endpoints[1].OperatorSource != "https://platform.test/clients" {
 		t.Fatalf("operator not carried to the endpoint: %+v", o.Endpoints[1])
 	}
-	if s.Edge.PQPlatform != 1 || s.Edge.PQOwn != 0 {
+	if s.Edge.PQPlatform != 1 || s.Edge.PQOwn != 0 || s.Edge.DocumentedControl != 0 {
 		t.Fatalf("edge = %+v", s.Edge)
 	}
 
@@ -371,7 +399,7 @@ func TestNetworkObservationsCannotEstablishOrganisationalControl(t *testing.T) {
 	got = find(t, s, bank.ID)
 	wantLevel(t, got, 3, true)
 	if term := got.Endpoints[1].Terminator; term.Kind != KindOwn || term.Source != ownSource ||
-		s.Edge != (EdgeStats{Total: 2, PQViaCDN: 1, PQOwn: 1}) {
+		s.Edge != (EdgeStats{Total: 2, DocumentedControl: 1, PQViaCDN: 1, PQOwn: 1}) {
 		t.Fatalf("sourced classification = %+v, headline = %+v", term, s.Edge)
 	}
 

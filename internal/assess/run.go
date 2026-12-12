@@ -49,7 +49,10 @@ type RunSummary struct {
 // counted once per web hostname across all roles and organisations in a run.
 // Conflicting headline observations for a host put it in Unknown.
 type EdgeStats struct {
-	Total        int `json:"total"`
+	Total int `json:"total"`
+	// DocumentedControl counts hosts classified as KindOwn across all probe results.
+	DocumentedControl int `json:"documented_control"`
+
 	PQViaCDN     int `json:"pq_via_cdn"`
 	PQPlatform   int `json:"pq_via_platform"` // hosted platform, shared host, or operator named in the list (not behind a CDN)
 	PQOwn        int `json:"pq_own"`          // documented organisational control
@@ -128,11 +131,19 @@ func Summarise(list []orgs.Organisation, run result.Run, records []result.Record
 		} else if h.pq != e.PQ || (h.pq == tri.Yes && h.kind != e.Terminator.Kind) {
 			h.pq = tri.Unknown
 		}
+		// Conflicting operator evidence rules out documented control even
+		// when the post-quantum result is negative or inconclusive.
+		if h.kind != e.Terminator.Kind {
+			h.kind = KindUnknown
+		}
 		hosts[r.Host] = h
 	}
 	for host, h := range hosts {
 		notOwn := shared[host] || operators[host]
 		s.Edge.Total++
+		if h.kind == KindOwn {
+			s.Edge.DocumentedControl++
+		}
 		switch h.pq {
 		case tri.Yes:
 			switch h.kind {
