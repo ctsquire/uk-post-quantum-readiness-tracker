@@ -1,6 +1,8 @@
 """Verify that the candidate build rendered every run in the pinned raw tree."""
 import argparse
 import gzip
+import html
+import re
 import json
 from collections import Counter
 from pathlib import Path
@@ -41,6 +43,33 @@ def visit_status(visit):
     if visit["key_exchange"] in {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"}:
         return "hybrid"
     return "non_hybrid"
+
+
+def check_pages(site, entries):
+    """Compare the actual human-readable rows with the reconciled data."""
+    labels = {"hybrid": "Hybrid key exchange observed",
+              "non_hybrid": "Hybrid key exchange not observed on this visit",
+              "missing": "No visit recorded for this run"}
+    for sector in {e["sector"] for e in entries}:
+        page = (site / "sector" / (sector + ".html")).read_text(encoding="utf-8")
+        sections = re.findall(r'<section class="entry">(.*?)</section>', page, re.S)
+        members = [e for e in entries if e["sector"] == sector]
+        if len(sections) != len(members):
+            raise ValueError(f"incorrect rendered directory for {sector}")
+        for entry in members:
+            matches = [s for s in sections if f"<h2>{entry['name']}</h2>" in html.unescape(s)
+                       and f'href="{entry["source"]}"' in html.unescape(s)]
+            if len(matches) != 1:
+                raise ValueError(f"incorrect rendered identity for {entry['id']}")
+            rows = re.findall(r'<tr><th scope="row">(.*?)</tr>', matches[0], re.S)
+            for row, record in zip(rows, entry["history"], strict=True):
+                visit = record["visit"] or {}
+                label = labels.get(record["status"])
+                if record["status"] == "unknown":
+                    label = "Unknown · " + ("Key exchange unavailable" if visit["connected"] else "Could not connect")
+                if (f'>{record["run_id"]}</a>' not in row or
+                        f"<td>{label}</td><td>{visit.get('key_exchange') or '—'}</td>" not in html.unescape(row)):
+                    raise ValueError(f"incorrect rendered outcome for {entry['id']}")
 
 
 def check_index(site, run_ids):
@@ -108,6 +137,9 @@ def check_index(site, run_ids):
         if (any(row[k] != v for k, v in expected.items()) or exact + minimum + unknown != len(orgs)
                 or visits + counts["missing"] != len(sample) or sum(counts.values()) != len(sample)):
             raise ValueError(f"index totals differ from observations for {row['run_id']}")
+
+
+    check_pages(site, directory["entries"])
 
 
 def check(raw, site, empty=False, register=Path("data/organisations")):

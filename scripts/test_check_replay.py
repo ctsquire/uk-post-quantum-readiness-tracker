@@ -41,6 +41,12 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            html = site / "sector" / (example["sector"] + ".html")
+            original = html.read_bytes()
+            html.write_bytes(original.replace(b"Could not connect", b"Wrong outcome"))
+            with self.assertRaisesRegex(ValueError, "incorrect rendered outcome"):
+                check(raw, site)
+            html.write_bytes(original)
             for name in ("index", "directory"):
                 path = site / "data" / (name + ".json")
                 saved = path.read_bytes()
