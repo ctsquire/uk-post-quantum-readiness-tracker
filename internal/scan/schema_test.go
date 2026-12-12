@@ -73,6 +73,18 @@ func TestOlderSchemaRunsStillRead(t *testing.T) {
 	}
 }
 
+func TestRejectLossyVisitsBeforeAppend(t *testing.T) {
+	dir := t.TempDir()
+	const id = "2026-12-01T030000Z"
+	meta := strings.TrimSuffix(strings.Replace(schema1Run, "%d", "3", 1), "}") +
+		`,"website_visits":[{"id":"example","url":"https://example.test/","at":"2026-12-01T03:01:00Z"}]}`
+	line := strings.Replace(schema1Line, `"schema":1`, `"schema":3`, 1)
+	writeRawRun(t, dir, id, meta, line)
+	if err := ValidateRun(filepath.Join(dir, "2026", id+".run.json")); err == nil || !strings.Contains(err.Error(), "cannot be reproduced") {
+		t.Fatalf("missing connected accepted: %v", err)
+	}
+}
+
 func TestUnknownSchemaRefused(t *testing.T) {
 	for _, v := range []string{"0", "99"} {
 		dir := t.TempDir()

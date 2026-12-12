@@ -25,6 +25,8 @@ def check_export(records, meta, base, summary, organisations):
     result = json.loads(summary.read_bytes())
     if result.get("run_id") != base:
         raise ValueError(f"{summary}: missing or incorrect run identity")
+    if result.get("website_visits", []) != meta.get("website_visits", []):
+        raise ValueError(f"{summary}: website_visits differ from run metadata")
     if result["web_hosts"]["total"] != len(hosts):
         raise ValueError(f"{summary}: web host count differs from observations")
     if Counter(org["id"] for org in result["organisations"]) != organisations:
@@ -64,6 +66,11 @@ def check(raw, site, empty=False, register=Path("data/organisations")):
     files = [p.stem for p in (site / "data/runs").glob("*.json")]
     if Counter(expected) != Counter(exported) or Counter(expected) != Counter(files):
         raise ValueError(f"expected {sorted(expected)}, history {sorted(exported)}, files {sorted(files)}")
+    if exported:
+        latest = site / "data/latest.json"
+        summary = site / "data/runs" / (exported[-1] + ".json")
+        if json.loads(latest.read_bytes()) != json.loads(summary.read_bytes()):
+            raise ValueError(f"{latest}: differs from {summary}")
     print(f"Verified candidate output for {len(expected)} stored runs")
 
 

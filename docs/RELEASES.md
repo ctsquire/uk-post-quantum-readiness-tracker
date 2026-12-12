@@ -194,6 +194,8 @@ Pages builds with the selected release and the exact register and raw commits ca
 
 To rehearse offline, extract the intended register and raw commits into separate directories. From the candidate source checkout run `go run ./cmd/pqtracker build -orgs /path/to/data/organisations -raw /path/to/data/raw -out /fresh/site`. Then run `python3 /path/to/main/scripts/check_replay.py /path/to/data/raw /fresh/site --register /path/to/data/organisations`. Use a fresh destination and pass `--empty` only for the initial deployment without a raw branch.
 
+After a schema 3 run has been published, use a schema 3 compatible release (v0.5.0 or later) for rebuilds. Older readers reject the new metadata. Preserve raw history and use the archived Pages artefact for a presentation-only recovery.
+
 For the historical boundary, reader and register `43440a1` can read `8297ec1` (plain JSON Lines). The gzip observations added in `16b799c` require a newer reader. Register `9eaa5fd` was used for that scan. Preserve each stored format and select a compatible release on rollback.
 
 ## Actions jobs and artifacts

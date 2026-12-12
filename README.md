@@ -4,7 +4,7 @@ A daily check of post-quantum encryption on public websites, logins, APIs and in
 
 **[Open the live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/)** to look up an organisation, see which connections were measured and follow its results over time.
 
-[Explore 15 sectors](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#sectors) or [search by organisation, group or registration number](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#directory). Three sectors have measurements. The other twelve have two sample organisations each. Directory entries such as Glencore UK Ltd. are unscored and excluded from the totals.
+[Explore 15 sectors](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#sectors) or [search by organisation, group or registration number](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#directory). Three sectors have organisation-level assessments. In the other twelve sectors, each daily run checks the public website linked to two sample organisations. These connection results appear separately from readiness scores and totals.
 
 The results describe the public connection. For example, a successful handshake at a content delivery network tells us how the connection to that provider is protected. The onward connection to the organisation’s own systems is outside the measurement.
 

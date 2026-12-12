@@ -1,11 +1,16 @@
 package dashboard
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
 func TestDirectoryScope(t *testing.T) {
@@ -37,6 +42,9 @@ func TestInvalidDirectory(t *testing.T) {
 	if _, _, err := directory([]byte(valid)); err != nil {
 		t.Fatal(err)
 	}
+	if _, _, err := directory([]byte(strings.ReplaceAll(valid, "example.org", "example.org:443"))); err != nil {
+		t.Fatal(err)
+	}
 	for _, bad := range []string{
 		"[]", valid + "[]", "[" + entry + "," + entry + "]",
 		"[" + council + "," + council + "]",
@@ -48,11 +56,97 @@ func TestInvalidDirectory(t *testing.T) {
 		strings.ReplaceAll(valid, "insurance", orgs.SectorBanks),
 		strings.ReplaceAll(valid, "SC002345", "123"),
 		strings.ReplaceAll(valid, "https", "http"),
+		strings.ReplaceAll(valid, "example.org", "user@example.org"),
+		strings.ReplaceAll(valid, "example.org", "example.org:8443"),
+		strings.ReplaceAll(valid, "example.org", "example.org:"),
+		strings.ReplaceAll(valid, "example.org", "example..org"),
+		strings.ReplaceAll(valid, "example.org", "example.org/%zz"),
 		strings.ReplaceAll(valid, "2026-12-12", "2026-02-30"),
 		strings.ReplaceAll(valid, "{", `{"score":2,`),
 	} {
 		if _, _, err := directory([]byte(bad)); err == nil {
 			t.Errorf("accepted %s", bad)
 		}
+	}
+}
+
+func TestDailyWebsites(t *testing.T) {
+	entries, _, err := directory(directoryJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	visits, err := DailyWebsites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(visits) != 24 || len(visits) != len(entries) {
+		t.Fatalf("got %d visits for %d entries", len(visits), len(entries))
+	}
+	for i, c := range entries {
+		if visits[i] != (result.WebsiteVisit{ID: c.identity(), URL: c.Source}) {
+			t.Errorf("unexpected website for %s: %+v", c.Name, visits[i])
+		}
+	}
+}
+
+func TestWebsiteVisitsOnDashboard(t *testing.T) {
+	build := func(runs ...assess.RunSummary) string {
+		t.Helper()
+		dir := t.TempDir()
+		if err := Build(dir, runs, Options{}); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(filepath.Join(dir, "index.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	sites, err := DailyWebsites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pending = "No visit recorded for this run"
+	previous := assess.RunSummary{RunID: "2026-12-11T030000Z"}
+	for _, html := range []string{build(), build(previous)} {
+		if strings.Count(html, pending) != len(sites) || strings.Contains(html, "Hybrid key exchange not observed") {
+			t.Fatal("missing visits must remain pending")
+		}
+	}
+
+	at := time.Date(2026, 12, 12, 4, 12, 34, 0, time.FixedZone("UTC+1", 3600))
+	visits := slices.Clone(sites[:7])
+	for i := range visits {
+		visits[i].At, visits[i].Connected, visits[i].KeyExchange = at, true, "X25519MLKEM768"
+	}
+	visits[1].KeyExchange = "X25519"
+	visits[2].Connected, visits[2].KeyExchange = false, ""
+	visits[3].KeyExchange = ""
+	visits[4].URL += "?old"
+	visits[5].ID = "99999999"
+	visits[6].At = at.AddDate(0, 0, -1)
+	previous.WebsiteVisits = visits[6:]
+	latest := assess.RunSummary{RunID: "2026-12-12T030000Z", WebsiteVisits: visits[:6]}
+	html := build(previous, latest)
+	for i, want := range []string{
+		"Hybrid key exchange observed",
+		"Hybrid key exchange not observed on this visit",
+		"Unknown · Could not connect",
+		"Unknown · Key exchange unavailable",
+		pending, // changed URL
+		pending, // changed identity
+		pending, // previous run only
+	} {
+		site := sites[i]
+		_, after, found := strings.Cut(html, `href="`+site.URL+`"`)
+		card, _, _ := strings.Cut(after, "</li>")
+		if !found || !strings.Contains(card, want) ||
+			strings.Contains(card, "<time") != (want != pending) ||
+			(want != pending && !strings.Contains(card, "12 Dec 2026 at 03:12:34 UTC")) {
+			t.Errorf("%s: expected %q with matching visit time, got %q", site.ID, want, card)
+		}
+	}
+	if strings.Count(html, pending) != len(sites)-4 {
+		t.Error("expected exactly four current website results")
 	}
 }

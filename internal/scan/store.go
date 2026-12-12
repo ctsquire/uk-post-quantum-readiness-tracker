@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 
@@ -137,6 +138,29 @@ func ReadAll(dir string) ([]StoredRun, error) {
 	return out, nil
 }
 
+// The publication check compares the JSON values with the raw metadata.
+// Reject lossy input (for example a missing connected flag) before append.
+func checkVisitReplay(raw []byte, visits []result.WebsiteVisit) error {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return err
+	}
+	data, present := fields["website_visits"]
+	if !present && len(visits) == 0 {
+		return nil
+	}
+	encoded, err := json.Marshal(visits)
+	if err != nil {
+		return err
+	}
+	var original, replayed any
+	if len(visits) == 0 || json.Unmarshal(data, &original) != nil ||
+		json.Unmarshal(encoded, &replayed) != nil || !reflect.DeepEqual(original, replayed) {
+		return errors.New("website visits cannot be reproduced exactly")
+	}
+	return nil
+}
+
 func readRun(metaPath string) (StoredRun, error) {
 	var sr StoredRun
 	b, err := os.ReadFile(metaPath) //nolint:gosec // path comes from our own glob
@@ -148,6 +172,12 @@ func readRun(metaPath string) (StoredRun, error) {
 	}
 	if !result.SchemaSupported(sr.Run.Schema) {
 		return sr, fmt.Errorf("schema %d not supported (want %d to %d)", sr.Run.Schema, result.MinSchemaVersion, result.SchemaVersion)
+	}
+	if err := sr.Run.ValidateWebsiteVisits(); err != nil {
+		return sr, err
+	}
+	if err := checkVisitReplay(b, sr.Run.WebsiteVisits); err != nil {
+		return sr, err
 	}
 	base := strings.TrimSuffix(metaPath, ".run.json")
 	if err := result.ValidateRunID(sr.Run.RunID); err != nil {
