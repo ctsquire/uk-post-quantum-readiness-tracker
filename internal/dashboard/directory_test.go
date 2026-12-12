@@ -31,13 +31,19 @@ func TestDirectoryScope(t *testing.T) {
 }
 
 func TestInvalidDirectory(t *testing.T) {
-	const entry = `{"sector":"insurance","group":"Example","company":"Example Ltd","number":"SC002345","source":"https://example.org/","checked":"2026-12-12"}`
-	valid := "[" + entry + "]"
+	const entry = `{"sector":"insurance","group":"Example","name":"Example Ltd","number":"SC002345","source":"https://example.org/","checked":"2026-12-12"}`
+	const council = `{"sector":"local-government","name":"Sample Council","planningID":123,"source":"https://example.gov.uk/","checked":"2026-12-12"}`
+	valid := "[" + entry + "," + council + "]"
 	if _, _, err := directory([]byte(valid)); err != nil {
 		t.Fatal(err)
 	}
 	for _, bad := range []string{
 		"[]", valid + "[]", "[" + entry + "," + entry + "]",
+		"[" + council + "," + council + "]",
+		strings.ReplaceAll(valid, "insurance", "local-government"),
+		strings.ReplaceAll(valid, "local-government", "retail"),
+		strings.ReplaceAll(valid, "123", "-1"),
+		strings.ReplaceAll(valid, `"planningID":123`, `"planningID":123,"number":"01234567"`),
 		strings.ReplaceAll(valid, "insurance", "unlisted"),
 		strings.ReplaceAll(valid, "insurance", orgs.SectorBanks),
 		strings.ReplaceAll(valid, "SC002345", "123"),

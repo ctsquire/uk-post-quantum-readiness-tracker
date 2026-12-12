@@ -89,7 +89,7 @@ type coverageRow struct {
 }
 
 type page struct {
-	Companies    []company
+	Directory    []directoryEntry
 	Sectors      []sectorOption
 	Opt          Options
 	CanonicalURL string
@@ -119,11 +119,11 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	companies, sectors, err := directory(directoryJSON)
+	entries, sectors, err := directory(directoryJSON)
 	if err != nil {
 		return err
 	}
-	p := page{Companies: companies, Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
+	p := page{Directory: entries, Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
 		return err
 	}

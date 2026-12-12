@@ -2,7 +2,7 @@
   {
     "sector": "commodity-trading",
     "group": "Glencore",
-    "company": "Glencore UK Ltd.",
+    "name": "Glencore UK Ltd.",
     "number": "01170825",
     "source": "https://www.glencore.com/who-we-are/transparency/group-entities",
     "checked": "2026-12-12"
@@ -10,7 +10,7 @@
   {
     "sector": "commodity-trading",
     "group": "Shell",
-    "company": "Shell International Trading and Shipping Company Limited",
+    "name": "Shell International Trading and Shipping Company Limited",
     "number": "00525037",
     "source": "https://www.shell.com/business-customers/trading-and-supply/general-trading-terms-and-conditions.html",
     "checked": "2026-12-12"
@@ -18,7 +18,7 @@
   {
     "sector": "energy-utilities",
     "group": "EDF",
-    "company": "EDF Energy Customers Limited",
+    "name": "EDF Energy Customers Limited",
     "number": "02228297",
     "source": "https://www.edfenergy.com/about/financial-information",
     "checked": "2026-12-12"
@@ -26,7 +26,7 @@
   {
     "sector": "energy-utilities",
     "group": "Octopus Energy",
-    "company": "Octopus Energy Limited",
+    "name": "Octopus Energy Limited",
     "number": "09263424",
     "source": "https://octopus.energy/policies/terms-of-use/",
     "checked": "2026-12-12"
@@ -34,7 +34,7 @@
   {
     "sector": "telecommunications",
     "group": "BT",
-    "company": "British Telecommunications Limited",
+    "name": "British Telecommunications Limited",
     "number": "01800000",
     "source": "https://business.bt.com/terms-and-conditions/",
     "checked": "2026-12-12"
@@ -42,7 +42,7 @@
   {
     "sector": "telecommunications",
     "group": "Vodafone",
-    "company": "Vodafone Limited",
+    "name": "Vodafone Limited",
     "number": "01471587",
     "source": "https://www.vodafone.co.uk/",
     "checked": "2026-12-12"
@@ -50,7 +50,7 @@
   {
     "sector": "insurance",
     "group": "Allianz",
-    "company": "Allianz Insurance plc",
+    "name": "Allianz Insurance plc",
     "number": "00084638",
     "source": "https://www.allianz.co.uk/privacy-notice/terms-of-use.html",
     "checked": "2026-12-12"
@@ -58,9 +58,135 @@
   {
     "sector": "insurance",
     "group": "Aviva",
-    "company": "Aviva Insurance Limited",
+    "name": "Aviva Insurance Limited",
     "number": "SC002116",
     "source": "https://www.aviva.co.uk/services/about-our-business/about-us/aviva-company-details/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "retail",
+    "group": "Tesco",
+    "name": "Tesco Stores Limited",
+    "number": "00519500",
+    "source": "https://www.tesco.com/shop/zone/general-terms-and-conditions",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "retail",
+    "group": "Sainsbury's",
+    "name": "Sainsbury's Supermarkets Ltd",
+    "number": "03261722",
+    "source": "https://help.sainsburys.co.uk/help/terms-and-conditions/smart-shop-terms",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "transport",
+    "group": "easyJet",
+    "name": "easyJet Airline Company Limited",
+    "number": "03034606",
+    "source": "https://careers.easyjet.com/en/privacy-notice",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "transport",
+    "group": "British Airways",
+    "name": "British Airways plc",
+    "number": "01777777",
+    "source": "https://www.britishairways.com/content/information/about-ba/head-office",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "technology",
+    "group": "Sage",
+    "name": "Sage (UK) Ltd",
+    "number": "01045967",
+    "source": "https://www.sage.com/en-gb/legal/terms-and-conditions/website-terms-of-use/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "technology",
+    "group": "Softcat",
+    "name": "Softcat plc",
+    "number": "02174990",
+    "source": "https://www.softcat.com/about-us/investor-centre",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "pharmaceuticals",
+    "group": "AstraZeneca",
+    "name": "AstraZeneca plc",
+    "number": "02723534",
+    "source": "https://www.astrazeneca.com/legal-notice-and-terms-of-use.html",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "pharmaceuticals",
+    "group": "GSK",
+    "name": "Glaxo Operations UK Limited",
+    "number": "00711851",
+    "source": "https://www.gsk.com/media/5ladhmeu/modern-slavery-act-statement-2025.pdf#page=7",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "manufacturing",
+    "group": "Brompton",
+    "name": "Brompton Bicycle Limited",
+    "number": "01261512",
+    "source": "https://www.brompton.com/legal/cookies",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "manufacturing",
+    "group": "Jaguar Land Rover",
+    "name": "Jaguar Land Rover Limited",
+    "number": "01672070",
+    "source": "https://www.jlr.com/retailer-systems-privacy-policy",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "education",
+    "group": "BPP Group",
+    "name": "BPP University Limited",
+    "number": "02609100",
+    "source": "https://www.bpp.com/about-bpp/group-structure",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "education",
+    "group": "Global University Systems",
+    "name": "The University of Law Limited",
+    "number": "07933838",
+    "source": "https://www.law.ac.uk/about/management-and-governance/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "professional-services",
+    "group": "Deloitte",
+    "name": "Deloitte LLP",
+    "number": "OC303675",
+    "source": "https://www.deloitte.com/uk/en/legal/regulators-and-provision-service-regulations.html",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "professional-services",
+    "group": "PwC",
+    "name": "PricewaterhouseCoopers LLP",
+    "number": "OC303525",
+    "source": "https://www.pwc.co.uk/who-we-are/governance/legal-disclaimer.html",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Birmingham City Council",
+    "planningID": 44,
+    "source": "https://www.birmingham.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Leeds City Council",
+    "planningID": 195,
+    "source": "https://www.leeds.gov.uk/",
     "checked": "2026-12-12"
   }
 ]

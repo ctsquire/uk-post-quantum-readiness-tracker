@@ -4,18 +4,28 @@ This page describes exactly what the scanner does and how results become levels.
 
 ### Sector coverage
 
-The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a stable identifier. Only measured sectors can enter the organisation register. Directory-only sectors have [sample UK companies](../internal/dashboard/directory.json). Planned sectors have no entries.
+The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a stable identifier. Only measured sectors can enter the organisation register. Directory-only sectors have [sample UK organisations](../internal/dashboard/directory.json). Planned sectors have no entries.
 
-For each sample, check the legal name, number and active status at Companies House, match the company to a first-party group source and record the review date. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. The directory feeds the dashboard and has no effect on collection, readiness levels, exports or historical totals. Adding a measured sector requires a separate register review, including service attribution and the evidence rules below.
+For companies and limited liability partnerships, check the legal name, number and active status at Companies House. Match the entity to a first-party source and record the review date. A display name may represent a brand or group. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. The directory feeds the dashboard and has no effect on collection, readiness levels, exports or historical totals. Adding a measured sector requires a separate register review, including service attribution and the evidence rules below.
 
-The initial sample, checked on 12 December 2026, includes two UK companies per pilot sector. We chose examples with a public group link and a UK registration. The sample cannot establish the proportion of companies covered in each sector.
+The sample, checked on 12 December 2026, includes two UK organisations in each of the twelve directory-only sectors. We chose examples with public evidence of identity. The sample cannot establish the proportion of organisations covered in each sector.
 
-| Sector | Groups in the sample |
+| Sector | Examples in the sample |
 | --- | --- |
 | Energy and commodity trading | Glencore and Shell |
 | Energy and utilities | EDF and Octopus Energy |
 | Telecommunications | BT and Vodafone |
 | Insurance | Allianz and Aviva |
+| Retail | Tesco and Sainsbury's |
+| Transport | easyJet and British Airways |
+| Technology | Sage and Softcat |
+| Pharmaceuticals | AstraZeneca and GSK |
+| Manufacturing | Brompton and Jaguar Land Rover |
+| Education | BPP University and The University of Law |
+| Professional services | Deloitte and PwC |
+| Local government | Birmingham City Council and Leeds City Council |
+
+For English higher education providers, check the [Office for Students register](https://www.officeforstudents.org.uk/for-providers/regulatory-resources/the-ofs-register/). For English councils, match the official website and authority name to the Planning Data entity, as for [Birmingham](https://www.planning.data.gov.uk/entity/44) and [Leeds](https://www.planning.data.gov.uk/entity/195). Council records use their Planning Data identifier and link directly to the council website.
 
 Use the legal entity's activity to select one sector, even when the wider group operates in several. Check the registration number against the source where available, including after a name change. For insurers, confirm PRA authorisation. Recheck both links when updating an entry and remove it if the evidence no longer supports inclusion.
 
