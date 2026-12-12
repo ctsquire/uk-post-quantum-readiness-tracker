@@ -71,6 +71,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/chart-test" --ignore-scripts --no-audit --no-fund playwright-core@1.65.2
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site
+          NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_compare.cjs site empty-site
       - name: Check rendered level-2 chart contrast in both themes
         run: |
           go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"
