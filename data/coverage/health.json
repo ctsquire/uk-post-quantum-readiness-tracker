@@ -1,0 +1,2325 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "nhs-trusts",
+      "nation": "England",
+      "scope": "NHS trusts without foundation status",
+      "as_of": "2026-12-12",
+      "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?PrimaryRoleId=RO197&Status=Active&Limit=1000",
+      "complete": true,
+      "note": "No active foundation trust role (RO57). Active NHS Organisation Data Service (ODS) records with primary role RO197 in England, excluding trusts whose legal end date has passed. Three Welsh records appear under Wales only.",
+      "members": [
+        {
+          "id": "ods-rvn",
+          "name": "Avon and Wiltshire Mental Health Partnership NHS Trust",
+          "status": "assessed",
+          "tracker_id": "avon-and-wiltshire-mental-health-partnership-nhs-trust"
+        },
+        {
+          "id": "ods-rf4",
+          "name": "Barking, Havering and Redbridge University Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "barking-havering-and-redbridge-university-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-r1h",
+          "name": "Barts Health NHS Trust",
+          "status": "assessed",
+          "tracker_id": "barts-health-nhs-trust"
+        },
+        {
+          "id": "ods-rxq",
+          "name": "Buckinghamshire Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "buckinghamshire-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-ryx",
+          "name": "Central London Community Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "central-london-community-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-ryg",
+          "name": "Coventry and Warwickshire Partnership NHS Trust",
+          "status": "assessed",
+          "tracker_id": "coventry-and-warwickshire-partnership-nhs-trust"
+        },
+        {
+          "id": "ods-rj6",
+          "name": "Croydon Health Services NHS Trust",
+          "status": "assessed",
+          "tracker_id": "croydon-health-services-nhs-trust"
+        },
+        {
+          "id": "ods-rn7",
+          "name": "Dartford and Gravesham NHS Trust",
+          "status": "assessed",
+          "tracker_id": "dartford-and-gravesham-nhs-trust"
+        },
+        {
+          "id": "ods-rwv",
+          "name": "Devon Partnership NHS Trust",
+          "status": "assessed",
+          "tracker_id": "devon-partnership-nhs-trust"
+        },
+        {
+          "id": "ods-rjn",
+          "name": "East Cheshire NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-cheshire-nhs-trust"
+        },
+        {
+          "id": "ods-rxr",
+          "name": "East Lancashire Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-lancashire-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rx9",
+          "name": "East Midlands Ambulance Service NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-midlands-ambulance-service-nhs-trust"
+        },
+        {
+          "id": "ods-rxc",
+          "name": "East Sussex Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-sussex-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rwh",
+          "name": "East and North Hertfordshire Teaching NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-and-north-hertfordshire-teaching-nhs-trust"
+        },
+        {
+          "id": "ods-ryc",
+          "name": "East of England Ambulance Service NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-of-england-ambulance-service-nhs-trust"
+        },
+        {
+          "id": "ods-ry3",
+          "name": "East of England Community Health and Care NHS Trust",
+          "status": "assessed",
+          "tracker_id": "east-of-england-community-health-and-care-nhs-trust"
+        },
+        {
+          "id": "ods-rvr",
+          "name": "Epsom and St Helier University Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "epsom-and-st-helier-university-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rlt",
+          "name": "George Eliot Hospital NHS Trust",
+          "status": "assessed",
+          "tracker_id": "george-eliot-hospital-nhs-trust"
+        },
+        {
+          "id": "ods-r1a",
+          "name": "Herefordshire and Worcestershire Health and Care NHS Trust",
+          "status": "assessed",
+          "tracker_id": "herefordshire-and-worcestershire-health-and-care-nhs-trust"
+        },
+        {
+          "id": "ods-ry4",
+          "name": "Hertfordshire Community NHS Trust",
+          "status": "assessed",
+          "tracker_id": "hertfordshire-community-nhs-trust"
+        },
+        {
+          "id": "ods-rwa",
+          "name": "Hull University Teaching Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "hull-university-teaching-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-ryj",
+          "name": "Imperial College Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "imperial-college-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-r1f",
+          "name": "Isle of Wight NHS Trust",
+          "status": "assessed",
+          "tracker_id": "isle-of-wight-nhs-trust"
+        },
+        {
+          "id": "ods-rxy",
+          "name": "Kent and Medway Mental Health NHS Trust",
+          "status": "assessed",
+          "tracker_id": "kent-and-medway-mental-health-nhs-trust"
+        },
+        {
+          "id": "ods-ry6",
+          "name": "Leeds Community Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "leeds-community-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rr8",
+          "name": "Leeds Teaching Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "leeds-teaching-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rt5",
+          "name": "Leicestershire Partnership NHS Trust",
+          "status": "assessed",
+          "tracker_id": "leicestershire-partnership-nhs-trust"
+        },
+        {
+          "id": "ods-rj2",
+          "name": "Lewisham and Greenwich NHS Trust",
+          "status": "assessed",
+          "tracker_id": "lewisham-and-greenwich-nhs-trust"
+        },
+        {
+          "id": "ods-ry5",
+          "name": "Lincolnshire Community Health Services NHS Trust",
+          "status": "assessed",
+          "tracker_id": "lincolnshire-community-health-services-nhs-trust"
+        },
+        {
+          "id": "ods-rru",
+          "name": "London Ambulance Service NHS Trust",
+          "status": "assessed",
+          "tracker_id": "london-ambulance-service-nhs-trust"
+        },
+        {
+          "id": "ods-r1k",
+          "name": "London North West University Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "london-north-west-university-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rwf",
+          "name": "Maidstone and Tunbridge Wells NHS Trust",
+          "status": "assessed",
+          "tracker_id": "maidstone-and-tunbridge-wells-nhs-trust"
+        },
+        {
+          "id": "ods-rbn",
+          "name": "Mersey and West Lancashire Teaching Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "mersey-and-west-lancashire-teaching-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rxf",
+          "name": "Mid Yorkshire Teaching NHS Trust",
+          "status": "assessed",
+          "tracker_id": "mid-yorkshire-teaching-nhs-trust"
+        },
+        {
+          "id": "ods-rly",
+          "name": "North Staffordshire Combined Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "north-staffordshire-combined-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rx7",
+          "name": "North West Ambulance Service NHS Trust",
+          "status": "assessed",
+          "tracker_id": "north-west-ambulance-service-nhs-trust"
+        },
+        {
+          "id": "ods-rns",
+          "name": "Northampton General Hospital NHS Trust",
+          "status": "assessed",
+          "tracker_id": "northampton-general-hospital-nhs-trust"
+        },
+        {
+          "id": "ods-rx1",
+          "name": "Nottingham University Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "nottingham-university-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-k0n6a",
+          "name": "Online NHS Trust",
+          "status": "assessed",
+          "tracker_id": "online-nhs-trust"
+        },
+        {
+          "id": "ods-rhu",
+          "name": "Portsmouth Hospitals University NHS Trust",
+          "status": "assessed",
+          "tracker_id": "portsmouth-hospitals-university-nhs-trust"
+        },
+        {
+          "id": "ods-ref",
+          "name": "Royal Cornwall Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "royal-cornwall-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-ran",
+          "name": "Royal National Orthopaedic Hospital NHS Trust",
+          "status": "assessed",
+          "tracker_id": "royal-national-orthopaedic-hospital-nhs-trust"
+        },
+        {
+          "id": "ods-rxk",
+          "name": "Sandwell and West Birmingham Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "sandwell-and-west-birmingham-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-r1d",
+          "name": "Shropshire Community Health NHS Trust",
+          "status": "assessed",
+          "tracker_id": "shropshire-community-health-nhs-trust"
+        },
+        {
+          "id": "ods-rqy",
+          "name": "South West London and St George's Mental Health NHS Trust",
+          "status": "assessed",
+          "tracker_id": "south-west-london-and-st-georges-mental-health-nhs-trust"
+        },
+        {
+          "id": "ods-rtp",
+          "name": "Surrey and Sussex Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "surrey-and-sussex-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rqw",
+          "name": "The Princess Alexandra Hospital NHS Trust",
+          "status": "assessed",
+          "tracker_id": "the-princess-alexandra-hospital-nhs-trust"
+        },
+        {
+          "id": "ods-rl4",
+          "name": "The Royal Wolverhampton NHS Trust",
+          "status": "assessed",
+          "tracker_id": "the-royal-wolverhampton-nhs-trust"
+        },
+        {
+          "id": "ods-rxw",
+          "name": "The Shrewsbury and Telford Hospital NHS Trust",
+          "status": "assessed",
+          "tracker_id": "the-shrewsbury-and-telford-hospital-nhs-trust"
+        },
+        {
+          "id": "ods-rwd",
+          "name": "United Lincolnshire Teaching Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "united-lincolnshire-teaching-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rkb",
+          "name": "University Hospitals Coventry and Warwickshire NHS Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-coventry-and-warwickshire-nhs-trust"
+        },
+        {
+          "id": "ods-rk9",
+          "name": "University Hospitals Plymouth NHS Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-plymouth-nhs-trust"
+        },
+        {
+          "id": "ods-rwe",
+          "name": "University Hospitals of Leicester NHS Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-of-leicester-nhs-trust"
+        },
+        {
+          "id": "ods-rje",
+          "name": "University Hospitals of North Midlands NHS Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-of-north-midlands-nhs-trust"
+        },
+        {
+          "id": "ods-rbk",
+          "name": "Walsall Healthcare NHS Trust",
+          "status": "assessed",
+          "tracker_id": "walsall-healthcare-nhs-trust"
+        },
+        {
+          "id": "ods-rwg",
+          "name": "West Hertfordshire Teaching Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "west-hertfordshire-teaching-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rkl",
+          "name": "West London NHS Trust",
+          "status": "assessed",
+          "tracker_id": "west-london-nhs-trust"
+        },
+        {
+          "id": "ods-rke",
+          "name": "Whittington Health NHS Trust",
+          "status": "assessed",
+          "tracker_id": "whittington-health-nhs-trust"
+        },
+        {
+          "id": "ods-rwp",
+          "name": "Worcestershire Acute Hospitals NHS Trust",
+          "status": "assessed",
+          "tracker_id": "worcestershire-acute-hospitals-nhs-trust"
+        },
+        {
+          "id": "ods-rlq",
+          "name": "Wye Valley NHS Trust",
+          "status": "assessed",
+          "tracker_id": "wye-valley-nhs-trust"
+        },
+        {
+          "id": "ods-rx8",
+          "name": "Yorkshire Ambulance Service NHS Trust",
+          "status": "assessed",
+          "tracker_id": "yorkshire-ambulance-service-nhs-trust"
+        },
+        {
+          "id": "ods-rrp",
+          "name": "Barnet, Enfield and Haringey Mental Health NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2024-10-31."
+        },
+        {
+          "id": "ods-rc1",
+          "name": "Bedford Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-03-31."
+        },
+        {
+          "id": "ods-rxh",
+          "name": "Brighton and Sussex University Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2021-03-31."
+        },
+        {
+          "id": "ods-ryv",
+          "name": "Cambridgeshire Community Services NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2026-03-31."
+        },
+        {
+          "id": "ods-ryk",
+          "name": "Dudley Integrated Health and Care NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2024-09-30."
+        },
+        {
+          "id": "ods-rc3",
+          "name": "Ealing Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2014-09-30."
+        },
+        {
+          "id": "ods-r1j",
+          "name": "Gloucestershire Care Services NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2019-09-30."
+        },
+        {
+          "id": "ods-rqn",
+          "name": "Hammersmith Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2007-09-30."
+        },
+        {
+          "id": "ods-ry9",
+          "name": "Hounslow and Richmond Community Healthcare NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2024-10-31."
+        },
+        {
+          "id": "ods-rgq",
+          "name": "Ipswich Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2018-06-30."
+        },
+        {
+          "id": "ods-ry1",
+          "name": "Liverpool Community Health NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2018-03-31."
+        },
+        {
+          "id": "ods-rq8",
+          "name": "Mid Essex Hospital Services NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-03-31."
+        },
+        {
+          "id": "ods-ryh",
+          "name": "NHS Direct NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2014-03-31."
+        },
+        {
+          "id": "ods-rvj",
+          "name": "North Bristol NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2026-06-30."
+        },
+        {
+          "id": "ods-rnl",
+          "name": "North Cumbria University Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2019-09-30."
+        },
+        {
+          "id": "ods-rap",
+          "name": "North Middlesex University Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2024-12-31."
+        },
+        {
+          "id": "ods-rv8",
+          "name": "North West London Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2014-09-30."
+        },
+        {
+          "id": "ods-rbf",
+          "name": "Nuffield Orthopaedic Centre NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2011-11-01."
+        },
+        {
+          "id": "ods-rw6",
+          "name": "Pennine Acute Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2021-09-30."
+        },
+        {
+          "id": "ods-rq6",
+          "name": "Royal Liverpool and Broadgreen University Hospitals NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2019-09-30."
+        },
+        {
+          "id": "ods-rpr",
+          "name": "Royal West Sussex NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2009-03-31."
+        },
+        {
+          "id": "ods-rcc",
+          "name": "Scarborough and North East Yorkshire Health Care NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2012-06-30."
+        },
+        {
+          "id": "ods-r1c",
+          "name": "Solent NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2024-09-30."
+        },
+        {
+          "id": "ods-ryq",
+          "name": "South London Healthcare NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2013-09-30."
+        },
+        {
+          "id": "ods-rvy",
+          "name": "Southport and Ormskirk Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2023-06-30."
+        },
+        {
+          "id": "ods-r1e",
+          "name": "Staffordshire and Stoke on Trent Partnership NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2018-05-31."
+        },
+        {
+          "id": "ods-rfw",
+          "name": "West Middlesex University Hospital NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2015-08-31."
+        },
+        {
+          "id": "ods-ra3",
+          "name": "Weston Area Health NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-03-31."
+        },
+        {
+          "id": "ods-rn1",
+          "name": "Winchester and Eastleigh Healthcare NHS Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2012-01-09."
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "England",
+      "scope": "NHS foundation trusts",
+      "as_of": "2026-12-12",
+      "source": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?PrimaryRoleId=RO197&Status=Active&Limit=1000",
+      "complete": true,
+      "note": "Active foundation trust role (RO57). Active NHS Organisation Data Service (ODS) records with primary role RO197 in England, excluding trusts whose legal end date has passed. Three Welsh records appear under Wales only.",
+      "members": [
+        {
+          "id": "ods-rcf",
+          "name": "Airedale NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "airedale-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbs",
+          "name": "Alder Hey Children's NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "alder-hey-childrens-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtk",
+          "name": "Ashford and St Peter's Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "ashford-and-st-peters-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rff",
+          "name": "Barnsley Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "barnsley-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rc9",
+          "name": "Bedfordshire Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "bedfordshire-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rwx",
+          "name": "Berkshire Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "berkshire-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ryw",
+          "name": "Birmingham Community Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "birmingham-community-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rq3",
+          "name": "Birmingham Women's and Children's NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "birmingham-womens-and-childrens-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxt",
+          "name": "Birmingham and Solihull Mental Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "birmingham-and-solihull-mental-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxl",
+          "name": "Blackpool Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "blackpool-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rmc",
+          "name": "Bolton NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "bolton-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rae",
+          "name": "Bradford Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "bradford-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ra7",
+          "name": "Bristol NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "bristol-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rwy",
+          "name": "Calderdale and Huddersfield NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "calderdale-and-huddersfield-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgt",
+          "name": "Cambridge University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "cambridge-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rt1",
+          "name": "Cambridgeshire and Peterborough NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "cambridgeshire-and-peterborough-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rv3",
+          "name": "Central and North West London NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "central-and-north-west-london-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rqm",
+          "name": "Chelsea and Westminster Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "chelsea-and-westminster-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxa",
+          "name": "Cheshire and Wirral Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "cheshire-and-wirral-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rfs",
+          "name": "Chesterfield Royal Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "chesterfield-royal-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rj8",
+          "name": "Cornwall Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "cornwall-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rjr",
+          "name": "Countess of Chester Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "countess-of-chester-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxp",
+          "name": "County Durham and Darlington NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "county-durham-and-darlington-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rx4",
+          "name": "Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "cumbria-northumberland-tyne-and-wear-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ry8",
+          "name": "Derbyshire Community Health Services NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "derbyshire-community-health-services-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxm",
+          "name": "Derbyshire Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "derbyshire-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rp5",
+          "name": "Doncaster and Bassetlaw Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "doncaster-and-bassetlaw-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbd",
+          "name": "Dorset County Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "dorset-county-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rdy",
+          "name": "Dorset Healthcare University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "dorset-healthcare-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rvv",
+          "name": "East Kent Hospitals University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "east-kent-hospitals-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rwk",
+          "name": "East London NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "east-london-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rde",
+          "name": "East Suffolk and North Essex NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "east-suffolk-and-north-essex-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-r1l",
+          "name": "Essex Partnership University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "essex-partnership-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rdu",
+          "name": "Frimley Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "frimley-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rr7",
+          "name": "Gateshead Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "gateshead-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtq",
+          "name": "Gloucestershire Health and Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "gloucestershire-health-and-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rte",
+          "name": "Gloucestershire Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "gloucestershire-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rp4",
+          "name": "Great Ormond Street Hospital for Children NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "great-ormond-street-hospital-for-children-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rn3",
+          "name": "Great Western Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "great-western-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxv",
+          "name": "Greater Manchester Mental Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "greater-manchester-mental-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rj1",
+          "name": "Guy's and St Thomas' NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "guys-and-st-thomas-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rn5",
+          "name": "Hampshire Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "hampshire-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rw1",
+          "name": "Hampshire and Isle of Wight Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "hampshire-and-isle-of-wight-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rcd",
+          "name": "Harrogate and District NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "harrogate-and-district-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rwr",
+          "name": "Hertfordshire Partnership University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "hertfordshire-partnership-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rqx",
+          "name": "Homerton Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "homerton-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rv9",
+          "name": "Humber Teaching NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "humber-teaching-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgp",
+          "name": "James Paget University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "james-paget-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ryy",
+          "name": "Kent Community Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "kent-community-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rnq",
+          "name": "Kettering General Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "kettering-general-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rjz",
+          "name": "King's College Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "kings-college-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rax",
+          "name": "Kingston and Richmond NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "kingston-and-richmond-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rw5",
+          "name": "Lancashire & South Cumbria NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "lancashire-and-south-cumbria-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxn",
+          "name": "Lancashire Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "lancashire-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgd",
+          "name": "Leeds and York Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "leeds-and-york-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rp7",
+          "name": "Lincolnshire Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "lincolnshire-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbq",
+          "name": "Liverpool Heart and Chest Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "liverpool-heart-and-chest-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rem",
+          "name": "Liverpool University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "liverpool-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rep",
+          "name": "Liverpool Women's NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "liverpool-womens-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-r0a",
+          "name": "Manchester University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "manchester-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rpa",
+          "name": "Medway NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "medway-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rw4",
+          "name": "Mersey Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "mersey-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbt",
+          "name": "Mid Cheshire Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "mid-cheshire-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-raj",
+          "name": "Mid and South Essex NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "mid-and-south-essex-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rre",
+          "name": "Midlands Partnership University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "midlands-partnership-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rd8",
+          "name": "Milton Keynes University Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "milton-keynes-university-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rp6",
+          "name": "Moorfields Eye Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "moorfields-eye-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rm1",
+          "name": "Norfolk and Norwich University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "norfolk-and-norwich-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rmy",
+          "name": "Norfolk and Suffolk NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "norfolk-and-suffolk-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rww",
+          "name": "North Cheshire and Mersey NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-cheshire-and-mersey-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rnn",
+          "name": "North Cumbria Integrated Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-cumbria-integrated-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rx6",
+          "name": "North East Ambulance Service NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-east-ambulance-service-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rat",
+          "name": "North East London NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-east-london-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-g6v2s",
+          "name": "North London NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-london-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rvw",
+          "name": "North Tees and Hartlepool NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-tees-and-hartlepool-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgn",
+          "name": "North West Anglia NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "north-west-anglia-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rp1",
+          "name": "Northamptonshire Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "northamptonshire-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rm3",
+          "name": "Northern Care Alliance NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "northern-care-alliance-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rjl",
+          "name": "Northern Lincolnshire and Goole NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "northern-lincolnshire-and-goole-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtf",
+          "name": "Northumbria Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "northumbria-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rha",
+          "name": "Nottinghamshire Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "nottinghamshire-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rnu",
+          "name": "Oxford Health NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "oxford-health-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rth",
+          "name": "Oxford University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "oxford-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rpg",
+          "name": "Oxleas NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "oxleas-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rt2",
+          "name": "Pennine Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "pennine-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rpc",
+          "name": "Queen Victoria Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "queen-victoria-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxe",
+          "name": "Rotherham Doncaster and South Humber NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "rotherham-doncaster-and-south-humber-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rhw",
+          "name": "Royal Berkshire NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-berkshire-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rh8",
+          "name": "Royal Devon University Healthcare NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-devon-university-healthcare-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ral",
+          "name": "Royal Free London NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-free-london-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgm",
+          "name": "Royal Papworth Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-papworth-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ra2",
+          "name": "Royal Surrey NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-surrey-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rd1",
+          "name": "Royal United Hospitals Bath NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "royal-united-hospitals-bath-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rnz",
+          "name": "Salisbury NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "salisbury-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rcu",
+          "name": "Sheffield Children's NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "sheffield-childrens-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rhq",
+          "name": "Sheffield Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "sheffield-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rk5",
+          "name": "Sherwood Forest Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "sherwood-forest-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rh5",
+          "name": "Somerset NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "somerset-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rye",
+          "name": "South Central Ambulance Service NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-central-ambulance-service-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ryd",
+          "name": "South East Coast Ambulance Service NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-east-coast-ambulance-service-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rv5",
+          "name": "South London and Maudsley NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-london-and-maudsley-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtr",
+          "name": "South Tees Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-tees-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-r0b",
+          "name": "South Tyneside and Sunderland NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-tyneside-and-sunderland-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rjc",
+          "name": "South Warwickshire University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-warwickshire-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxg",
+          "name": "South West Yorkshire Partnership Teaching NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-west-yorkshire-partnership-teaching-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ryf",
+          "name": "South Western Ambulance Service NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "south-western-ambulance-service-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rj7",
+          "name": "St George's University Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "st-georges-university-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rwj",
+          "name": "Stockport NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "stockport-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rxx",
+          "name": "Surrey and Borders Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "surrey-and-borders-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rdr",
+          "name": "Sussex Community NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "sussex-community-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rx2",
+          "name": "Sussex Partnership NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "sussex-partnership-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rmp",
+          "name": "Tameside and Glossop Integrated Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "tameside-and-glossop-integrated-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rx3",
+          "name": "Tees, Esk and Wear Valleys NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "tees-esk-and-wear-valleys-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbv",
+          "name": "The Christie NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-christie-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ren",
+          "name": "The Clatterbridge Cancer Centre NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-clatterbridge-cancer-centre-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rna",
+          "name": "The Dudley Group NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-dudley-group-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ras",
+          "name": "The Hillingdon Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-hillingdon-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtd",
+          "name": "The Newcastle upon Tyne Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-newcastle-upon-tyne-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rcx",
+          "name": "The Queen Elizabeth Hospital, King's Lynn, NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-queen-elizabeth-hospital-kings-lynn-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rl1",
+          "name": "The Robert Jones and Agnes Hunt Orthopaedic Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-robert-jones-and-agnes-hunt-orthopaedic-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rfr",
+          "name": "The Rotherham NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-rotherham-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rpy",
+          "name": "The Royal Marsden NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-royal-marsden-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rrj",
+          "name": "The Royal Orthopaedic Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-royal-orthopaedic-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ret",
+          "name": "The Walton Centre NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "the-walton-centre-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ra9",
+          "name": "Torbay and South Devon NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "torbay-and-south-devon-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rrv",
+          "name": "University College London Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-college-london-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rhm",
+          "name": "University Hospital Southampton NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospital-southampton-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rrk",
+          "name": "University Hospitals Birmingham NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-birmingham-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-r0d",
+          "name": "University Hospitals Dorset NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-dorset-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ryr",
+          "name": "University Hospitals Sussex NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-sussex-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtg",
+          "name": "University Hospitals of Derby and Burton NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-of-derby-and-burton-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rtx",
+          "name": "University Hospitals of Morecambe Bay NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "university-hospitals-of-morecambe-bay-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rya",
+          "name": "West Midlands Ambulance Service University NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "west-midlands-ambulance-service-university-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rgr",
+          "name": "West Suffolk NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "west-suffolk-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-ry7",
+          "name": "Wirral Community Health and Care NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "wirral-community-health-and-care-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rbl",
+          "name": "Wirral University Teaching Hospital NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "wirral-university-teaching-hospital-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rrf",
+          "name": "Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "wrightington-wigan-and-leigh-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rcb",
+          "name": "York and Scarborough Teaching Hospitals NHS Foundation Trust",
+          "status": "assessed",
+          "tracker_id": "york-and-scarborough-teaching-hospitals-nhs-foundation-trust"
+        },
+        {
+          "id": "ods-rdd",
+          "name": "Basildon and Thurrock University Hospitals NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-03-31."
+        },
+        {
+          "id": "ods-rlu",
+          "name": "Birmingham Women's NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2017-01-31."
+        },
+        {
+          "id": "ods-ry2",
+          "name": "Bridgewater Community Healthcare NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2026-03-31."
+        },
+        {
+          "id": "ods-rjf",
+          "name": "Burton Hospitals NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2018-06-30."
+        },
+        {
+          "id": "ods-rw3",
+          "name": "Central Manchester University Hospitals NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2017-09-30."
+        },
+        {
+          "id": "ods-rr1",
+          "name": "Heart of England NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2018-04-01."
+        },
+        {
+          "id": "ods-rd7",
+          "name": "Heatherwood and Wexham Park Hospitals NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2014-09-30."
+        },
+        {
+          "id": "ods-rrd",
+          "name": "North Essex Partnership University NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2017-03-31."
+        },
+        {
+          "id": "ods-rd3",
+          "name": "Poole Hospital NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-09-30."
+        },
+        {
+          "id": "ods-rwn",
+          "name": "South Essex Partnership University NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2017-03-31."
+        },
+        {
+          "id": "ods-re9",
+          "name": "South Tyneside NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2019-03-31."
+        },
+        {
+          "id": "ods-rba",
+          "name": "Taunton and Somerset NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-03-31."
+        },
+        {
+          "id": "ods-rnk",
+          "name": "Tavistock and Portman NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2026-03-31."
+        },
+        {
+          "id": "ods-rdz",
+          "name": "The Royal Bournemouth and Christchurch Hospitals NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2020-09-30."
+        },
+        {
+          "id": "ods-rm2",
+          "name": "University Hospital of South Manchester NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2017-09-30."
+        },
+        {
+          "id": "ods-ra4",
+          "name": "Yeovil District Hospital NHS Foundation Trust",
+          "status": "excluded",
+          "reason": "ODS legal end date 2023-03-31."
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Scotland",
+      "scope": "Territorial NHS boards",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.scot/publications/national-public-bodies-directory/pages/health-bodies/",
+      "complete": true,
+      "note": "The 14 territorial boards listed before the national bodies. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "scot-ayrshire-arran",
+          "name": "NHS Ayrshire & Arran",
+          "status": "pending"
+        },
+        {
+          "id": "scot-borders",
+          "name": "NHS Borders",
+          "status": "pending"
+        },
+        {
+          "id": "scot-dumfries-galloway",
+          "name": "NHS Dumfries & Galloway",
+          "status": "pending"
+        },
+        {
+          "id": "scot-fife",
+          "name": "NHS Fife",
+          "status": "pending"
+        },
+        {
+          "id": "scot-forth-valley",
+          "name": "NHS Forth Valley",
+          "status": "pending"
+        },
+        {
+          "id": "scot-grampian",
+          "name": "NHS Grampian",
+          "status": "pending"
+        },
+        {
+          "id": "scot-greater-glasgow-clyde",
+          "name": "NHS Greater Glasgow and Clyde",
+          "status": "pending"
+        },
+        {
+          "id": "scot-highland",
+          "name": "NHS Highland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-lanarkshire",
+          "name": "NHS Lanarkshire",
+          "status": "pending"
+        },
+        {
+          "id": "scot-lothian",
+          "name": "NHS Lothian",
+          "status": "pending"
+        },
+        {
+          "id": "scot-orkney",
+          "name": "NHS Orkney",
+          "status": "pending"
+        },
+        {
+          "id": "scot-shetland",
+          "name": "NHS Shetland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-tayside",
+          "name": "NHS Tayside",
+          "status": "pending"
+        },
+        {
+          "id": "scot-western-isles",
+          "name": "NHS Western Isles",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Scotland",
+      "scope": "National health bodies",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.scot/publications/national-public-bodies-directory/pages/health-bodies/",
+      "complete": true,
+      "note": "All other health bodies in the Scottish directory, including the Mental Welfare Commission. Public Services Delivery Scotland replaces two former entries. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "scot-his",
+          "name": "Healthcare Improvement Scotland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-mwc",
+          "name": "Mental Welfare Commission for Scotland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-nhs24",
+          "name": "NHS 24",
+          "status": "pending"
+        },
+        {
+          "id": "scot-nwtc",
+          "name": "National Waiting Times Centre Board",
+          "status": "pending"
+        },
+        {
+          "id": "scot-phs",
+          "name": "Public Health Scotland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-psds",
+          "name": "Public Services Delivery Scotland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-sas",
+          "name": "Scottish Ambulance Service Board",
+          "status": "pending"
+        },
+        {
+          "id": "scot-state-hospital",
+          "name": "State Hospital Board for Scotland",
+          "status": "pending"
+        },
+        {
+          "id": "scot-nes",
+          "name": "NHS Education for Scotland",
+          "status": "excluded",
+          "reason": "Removed from the Scottish directory on 8 May 2026 when Public Services Delivery Scotland was added."
+        },
+        {
+          "id": "scot-nss",
+          "name": "NHS National Services Scotland",
+          "status": "excluded",
+          "reason": "Removed from the Scottish directory on 8 May 2026 when Public Services Delivery Scotland was added."
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Wales",
+      "scope": "Local health boards",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.wales/nhs-wales-health-boards-and-trusts",
+      "complete": true,
+      "note": "One entry per board across Welsh and English names. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "wales-aneurin-bevan",
+          "name": "Aneurin Bevan University Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-betsi-cadwaladr",
+          "name": "Betsi Cadwaladr University Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-cardiff-vale",
+          "name": "Cardiff and Vale University Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-cwm-taf-morgannwg",
+          "name": "Cwm Taf Morgannwg University Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-hywel-dda",
+          "name": "Hywel Dda University Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-powys",
+          "name": "Powys Teaching Health Board",
+          "status": "pending"
+        },
+        {
+          "id": "wales-swansea-bay",
+          "name": "Swansea Bay University Health Board",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Wales",
+      "scope": "NHS trusts",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.wales/nhs-wales-health-boards-and-trusts",
+      "complete": true,
+      "note": "The three Welsh trusts are also in the ODS list. Their ODS codes are counted here only. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "ods-ryt",
+          "name": "Public Health Wales NHS Trust",
+          "status": "pending"
+        },
+        {
+          "id": "ods-rqf",
+          "name": "Velindre University NHS Trust",
+          "status": "pending"
+        },
+        {
+          "id": "ods-rt4",
+          "name": "Welsh Ambulance Services NHS Trust",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Wales",
+      "scope": "Special health authorities",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.wales/nhs-wales-health-boards-and-trusts",
+      "complete": true,
+      "note": "The two special health authorities in the related organisations list. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "wales-dhcw",
+          "name": "Digital Health and Care Wales",
+          "status": "pending"
+        },
+        {
+          "id": "wales-heiw",
+          "name": "Health Education and Improvement Wales",
+          "status": "pending"
+        },
+        {
+          "id": "wales-nwssp",
+          "name": "NHS Wales Shared Services Partnership",
+          "status": "excluded",
+          "reason": "Shared services hosted by Velindre, outside the board, trust and special health authority categories."
+        }
+      ]
+    },
+    {
+      "sector": "nhs-trusts",
+      "nation": "Northern Ireland",
+      "scope": "Health and Social Care trusts",
+      "as_of": "2026-12-12",
+      "source": "https://www.nidirect.gov.uk/contacts/health-and-social-care-trusts",
+      "complete": true,
+      "note": "Five area trusts and the regional ambulance trust. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "hsc-belfast",
+          "name": "Belfast Health and Social Care Trust",
+          "status": "pending"
+        },
+        {
+          "id": "hsc-northern",
+          "name": "Northern Health and Social Care Trust",
+          "status": "pending"
+        },
+        {
+          "id": "hsc-nias",
+          "name": "Northern Ireland Ambulance Service HSC Trust",
+          "status": "pending"
+        },
+        {
+          "id": "hsc-south-eastern",
+          "name": "South Eastern Health and Social Care Trust",
+          "status": "pending"
+        },
+        {
+          "id": "hsc-southern",
+          "name": "Southern Health and Social Care Trust",
+          "status": "pending"
+        },
+        {
+          "id": "hsc-western",
+          "name": "Western Health and Social Care Trust",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "central-government",
+      "nation": "United Kingdom",
+      "scope": "Ministerial departments",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.uk/api/organisations",
+      "complete": true,
+      "note": "UK government jurisdiction, regardless of headquarters or geographical remit. Closed GOV.UK records are excluded.",
+      "members": [
+        {
+          "id": "govuk-attorney-generals-office",
+          "name": "Attorney General's Office",
+          "status": "assessed",
+          "tracker_id": "attorney-generals-office"
+        },
+        {
+          "id": "govuk-cabinet-office",
+          "name": "Cabinet Office",
+          "status": "assessed",
+          "tracker_id": "cabinet-office"
+        },
+        {
+          "id": "govuk-department-for-business-innovation-science-and-trade",
+          "name": "Department for Business, Innovation, Science and Trade",
+          "status": "assessed",
+          "tracker_id": "department-for-business-innovation-science-and-trade"
+        },
+        {
+          "id": "govuk-department-for-digital-culture-media-and-sport",
+          "name": "Department for Digital, Culture, Media and Sport",
+          "status": "assessed",
+          "tracker_id": "department-for-digital-culture-media-and-sport"
+        },
+        {
+          "id": "govuk-department-for-education",
+          "name": "Department for Education",
+          "status": "assessed",
+          "tracker_id": "department-for-education"
+        },
+        {
+          "id": "govuk-department-for-energy-security-and-net-zero",
+          "name": "Department for Energy Security and Net Zero",
+          "status": "assessed",
+          "tracker_id": "department-for-energy-security-and-net-zero"
+        },
+        {
+          "id": "govuk-department-for-environment-food-rural-affairs",
+          "name": "Department for Environment, Food & Rural Affairs",
+          "status": "assessed",
+          "tracker_id": "department-for-environment-food-rural-affairs"
+        },
+        {
+          "id": "govuk-department-for-transport",
+          "name": "Department for Transport",
+          "status": "assessed",
+          "tracker_id": "department-for-transport"
+        },
+        {
+          "id": "govuk-department-for-work-pensions",
+          "name": "Department for Work and Pensions",
+          "status": "assessed",
+          "tracker_id": "department-for-work-pensions"
+        },
+        {
+          "id": "govuk-department-of-health-and-social-care",
+          "name": "Department of Health and Social Care",
+          "status": "assessed",
+          "tracker_id": "department-of-health-and-social-care"
+        },
+        {
+          "id": "govuk-foreign-commonwealth-development-office",
+          "name": "Foreign, Commonwealth & Development Office",
+          "status": "assessed",
+          "tracker_id": "foreign-commonwealth-development-office"
+        },
+        {
+          "id": "govuk-hm-treasury",
+          "name": "HM Treasury",
+          "status": "assessed",
+          "tracker_id": "hm-treasury"
+        },
+        {
+          "id": "govuk-home-office",
+          "name": "Home Office",
+          "status": "assessed",
+          "tracker_id": "home-office"
+        },
+        {
+          "id": "govuk-ministry-of-defence",
+          "name": "Ministry of Defence",
+          "status": "assessed",
+          "tracker_id": "ministry-of-defence"
+        },
+        {
+          "id": "govuk-ministry-of-housing-communities-local-government",
+          "name": "Ministry of Housing, Communities and Local Government",
+          "status": "assessed",
+          "tracker_id": "ministry-of-housing-communities-local-government"
+        },
+        {
+          "id": "govuk-ministry-of-justice",
+          "name": "Ministry of Justice",
+          "status": "assessed",
+          "tracker_id": "ministry-of-justice"
+        },
+        {
+          "id": "govuk-northern-ireland-office",
+          "name": "Northern Ireland Office",
+          "status": "assessed",
+          "tracker_id": "northern-ireland-office"
+        },
+        {
+          "id": "govuk-office-of-the-advocate-general-for-scotland",
+          "name": "Office of the Advocate General for Scotland",
+          "status": "assessed",
+          "tracker_id": "office-of-the-advocate-general-for-scotland"
+        },
+        {
+          "id": "govuk-the-office-of-the-leader-of-the-house-of-commons",
+          "name": "Office of the Leader of the House of Commons",
+          "status": "assessed",
+          "tracker_id": "the-office-of-the-leader-of-the-house-of-commons"
+        },
+        {
+          "id": "govuk-office-of-the-leader-of-the-house-of-lords",
+          "name": "Office of the Leader of the House of Lords",
+          "status": "assessed",
+          "tracker_id": "office-of-the-leader-of-the-house-of-lords"
+        },
+        {
+          "id": "govuk-scotland-office",
+          "name": "Scotland Office",
+          "status": "assessed",
+          "tracker_id": "scotland-office"
+        },
+        {
+          "id": "govuk-uk-export-finance",
+          "name": "UK Export Finance",
+          "status": "assessed",
+          "tracker_id": "uk-export-finance"
+        },
+        {
+          "id": "govuk-wales-office",
+          "name": "Wales Office",
+          "status": "assessed",
+          "tracker_id": "wales-office"
+        },
+        {
+          "id": "govuk-department-for-business-and-trade",
+          "name": "Department for Business and Trade",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-business-energy-and-industrial-strategy",
+          "name": "Department for Business, Energy & Industrial Strategy",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-business-enterprise-and-regulatory-reform",
+          "name": "Department for Business, Enterprise and Regulatory Reform",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-business-innovation-skills",
+          "name": "Department for Business, Innovation & Skills",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-children-schools-and-families",
+          "name": "Department for Children, Schools and Families",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-constitutional-affairs",
+          "name": "Department for Constitutional Affairs",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-culture-media-and-sport",
+          "name": "Department for Culture, Media and Sport",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-digital-culture-media-sport",
+          "name": "Department for Digital, Culture, Media & Sport (2017 to 2023)",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-education-and-skills",
+          "name": "Department for Education and Skills",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-employment-and-learning",
+          "name": "Department for Employment and Learning",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-exiting-the-european-union",
+          "name": "Department for Exiting the European Union",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-innovation-universities-and-skills",
+          "name": "Department for Innovation, Universities and Skills",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-international-development",
+          "name": "Department for International Development",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-science-innovation-and-technology",
+          "name": "Department for Science, Innovation and Technology",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-for-social-development",
+          "name": "Department for Social Development",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-agriculture-and-rural-development",
+          "name": "Department of Agriculture and Rural Development",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-constitutional-affairs",
+          "name": "Department of Constitutional Affairs",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-culture-arts-and-leisure",
+          "name": "Department of Culture, Arts and Leisure",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-energy-climate-change",
+          "name": "Department of Energy & Climate Change",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-enterprise-trade-and-investment",
+          "name": "Department of Enterprise, Trade and Investment (Northern Ireland)",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-finance-and-personnel-for-northern-ireland",
+          "name": "Department of Finance and Personnel for Northern Ireland",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-health-social-services-and-public-safety",
+          "name": "Department of Health, Social Services and Public Safety",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-inland-revenue",
+          "name": "Department of Inland Revenue",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-social-security",
+          "name": "Department of Social Security",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-trade-and-industry",
+          "name": "Department of Trade and Industry",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-department-of-the-environment",
+          "name": "Department of the Environment (Northern Ireland)",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-exchequer-and-audit-department",
+          "name": "Exchequer and Audit Department",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-foreign-commonwealth-office",
+          "name": "Foreign & Commonwealth Office",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-lord-chancellors-department",
+          "name": "Lord Chancellor's Department",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-ministry-of-housing-communities-and-local-government-2018-2021",
+          "name": "Ministry of Housing, Communities & Local Government (2018 to 2021)",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-office-of-the-secretary-of-state-for-scotland",
+          "name": "Office of the Secretary of State for Scotland",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-office-of-the-secretary-of-state-for-wales",
+          "name": "Office of the Secretary of State for Wales",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-scottish-office",
+          "name": "Scottish Office",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        }
+      ]
+    },
+    {
+      "sector": "central-government",
+      "nation": "United Kingdom",
+      "scope": "Non-ministerial departments",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.uk/api/organisations",
+      "complete": true,
+      "note": "UK government jurisdiction, regardless of headquarters or geographical remit. Closed GOV.UK records are excluded. Exempt records are pending register review because the existing tracker selection covers only live GOV.UK entries.",
+      "members": [
+        {
+          "id": "govuk-competition-and-markets-authority",
+          "name": "Competition and Markets Authority",
+          "status": "assessed",
+          "tracker_id": "competition-and-markets-authority"
+        },
+        {
+          "id": "govuk-crown-prosecution-service",
+          "name": "Crown Prosecution Service",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-food-standards-agency",
+          "name": "Food Standards Agency",
+          "status": "assessed",
+          "tracker_id": "food-standards-agency"
+        },
+        {
+          "id": "govuk-forestry-commission",
+          "name": "Forestry Commission",
+          "status": "assessed",
+          "tracker_id": "forestry-commission"
+        },
+        {
+          "id": "govuk-government-actuarys-department",
+          "name": "Government Actuary's Department",
+          "status": "assessed",
+          "tracker_id": "government-actuarys-department"
+        },
+        {
+          "id": "govuk-government-legal-department",
+          "name": "Government Legal Department",
+          "status": "assessed",
+          "tracker_id": "government-legal-department"
+        },
+        {
+          "id": "govuk-land-registry",
+          "name": "HM Land Registry",
+          "status": "assessed",
+          "tracker_id": "land-registry"
+        },
+        {
+          "id": "govuk-hm-revenue-customs",
+          "name": "HM Revenue & Customs",
+          "status": "assessed",
+          "tracker_id": "hm-revenue-customs"
+        },
+        {
+          "id": "govuk-national-crime-agency",
+          "name": "National Crime Agency",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-nsandi",
+          "name": "National Savings and Investments",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-office-of-rail-and-road",
+          "name": "Office of Rail and Road",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-ofgem",
+          "name": "Ofgem",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-ofqual",
+          "name": "Ofqual",
+          "status": "assessed",
+          "tracker_id": "ofqual"
+        },
+        {
+          "id": "govuk-ofsted",
+          "name": "Ofsted",
+          "status": "assessed",
+          "tracker_id": "ofsted"
+        },
+        {
+          "id": "govuk-the-water-services-regulation-authority",
+          "name": "Ofwat",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-serious-fraud-office",
+          "name": "Serious Fraud Office",
+          "status": "assessed",
+          "tracker_id": "serious-fraud-office"
+        },
+        {
+          "id": "govuk-supreme-court-of-the-united-kingdom",
+          "name": "Supreme Court of the United Kingdom",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-charity-commission",
+          "name": "The Charity Commission",
+          "status": "assessed",
+          "tracker_id": "charity-commission"
+        },
+        {
+          "id": "govuk-the-national-archives",
+          "name": "The National Archives",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-uk-statistics-authority",
+          "name": "UK Statistics Authority",
+          "status": "pending",
+          "reason": "GOV.UK status is exempt. Department awaits separate register review."
+        },
+        {
+          "id": "govuk-office-of-fair-trading",
+          "name": "Office of Fair Trading",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-office-of-rail-regulation",
+          "name": "Office of Rail Regulation",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-treasury-solicitor-s-department",
+          "name": "Treasury Solicitor’s Department",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        },
+        {
+          "id": "govuk-uk-trade-investment",
+          "name": "UK Trade & Investment",
+          "status": "excluded",
+          "reason": "GOV.UK marks this departmental record closed."
+        }
+      ]
+    },
+    {
+      "sector": "central-government",
+      "nation": "Northern Ireland",
+      "scope": "Devolved government",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.uk/api/organisations",
+      "complete": true,
+      "note": "One executive per devolved nation. GOV.UK labels these entries exempt. Internal directorates and legislatures are outside this scope. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "govuk-northern-ireland-executive",
+          "name": "Northern Ireland Executive",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "central-government",
+      "nation": "Scotland",
+      "scope": "Devolved government",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.uk/api/organisations",
+      "complete": true,
+      "note": "One executive per devolved nation. GOV.UK labels these entries exempt. Internal directorates and legislatures are outside this scope. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "govuk-the-scottish-government",
+          "name": "The Scottish Government",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "central-government",
+      "nation": "Wales",
+      "scope": "Devolved government",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.uk/api/organisations",
+      "complete": true,
+      "note": "One executive per devolved nation. GOV.UK labels these entries exempt. Internal directorates and legislatures are outside this scope. Pending review for inclusion in the tracker. No assessment or website entry.",
+      "members": [
+        {
+          "id": "govuk-welsh-government",
+          "name": "Welsh Government",
+          "status": "pending"
+        }
+      ]
+    }
+  ]
+}
