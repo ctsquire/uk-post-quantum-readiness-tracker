@@ -1,0 +1,2367 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "local-government",
+      "nation": "England",
+      "scope": "Active principal councils, counting county and district tiers separately, including the City of London and Isles of Scilly",
+      "as_of": "2026-12-12",
+      "source": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&period=all&limit=500",
+      "complete": true,
+      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "members": [
+        {
+          "id": "planning:100",
+          "name": "London Borough of Croydon",
+          "status": "pending"
+        },
+        {
+          "id": "planning:10000",
+          "name": "Cumberland Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:10001",
+          "name": "Westmorland and Furness Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:10003",
+          "name": "Somerset Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:10004",
+          "name": "North Yorkshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:10005",
+          "name": "York and North Yorkshire Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:10006",
+          "name": "North East Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:10007",
+          "name": "East Midlands Combined County Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:101",
+          "name": "Dacorum Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:102",
+          "name": "Darlington Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:103",
+          "name": "Dartford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:104",
+          "name": "Daventry District Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:105",
+          "name": "Derbyshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:106",
+          "name": "Derbyshire Dales District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:107",
+          "name": "Derby City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:108",
+          "name": "Devon County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:109",
+          "name": "Doncaster Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:109"
+        },
+        {
+          "id": "planning:110",
+          "name": "Dorset County Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:111",
+          "name": "Dover District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:112",
+          "name": "Dorset Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:113",
+          "name": "Dudley Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:113"
+        },
+        {
+          "id": "planning:114",
+          "name": "Durham County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:115",
+          "name": "London Borough of Ealing",
+          "status": "pending"
+        },
+        {
+          "id": "planning:116",
+          "name": "Eastbourne Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:117",
+          "name": "Eastleigh Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:118",
+          "name": "East Cambridgeshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:119",
+          "name": "East Devon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:120",
+          "name": "Eden District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:121",
+          "name": "East Dorset District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:122",
+          "name": "East Hampshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:123",
+          "name": "East Hertfordshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:124",
+          "name": "East Lindsey District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:125",
+          "name": "Elmbridge Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:126",
+          "name": "London Borough of Enfield",
+          "status": "pending"
+        },
+        {
+          "id": "planning:127",
+          "name": "East Northamptonshire Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:128",
+          "name": "Epping Forest District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:129",
+          "name": "Epsom and Ewell Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:130",
+          "name": "Erewash Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:131",
+          "name": "East Riding of Yorkshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:132",
+          "name": "East Suffolk Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:133",
+          "name": "Essex County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:134",
+          "name": "East Staffordshire Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:135",
+          "name": "East Sussex County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:136",
+          "name": "Exeter City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:137",
+          "name": "Fareham Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:138",
+          "name": "Fenland District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:139",
+          "name": "Forest of Dean District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:140",
+          "name": "Forest Heath District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:141",
+          "name": "Fylde Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:142",
+          "name": "Gateshead Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:142"
+        },
+        {
+          "id": "planning:143",
+          "name": "Gedling Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:144",
+          "name": "Greater London Authority",
+          "status": "excluded",
+          "reason": "Regional authority."
+        },
+        {
+          "id": "planning:145",
+          "name": "Gloucester City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:146",
+          "name": "Gloucestershire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:147",
+          "name": "Greater Manchester Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:148",
+          "name": "Gosport Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:149",
+          "name": "Gravesham Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:150",
+          "name": "Royal Borough of Greenwich",
+          "status": "pending"
+        },
+        {
+          "id": "planning:151",
+          "name": "Guildford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:152",
+          "name": "Great Yarmouth Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:153",
+          "name": "Havant Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:154",
+          "name": "Hambleton District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:155",
+          "name": "Harrogate Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:156",
+          "name": "Halton Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:157",
+          "name": "Hampshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:158",
+          "name": "Harborough District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:159",
+          "name": "Harlow District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:160",
+          "name": "Hastings Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:161",
+          "name": "Hart District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:162",
+          "name": "London Borough of Havering",
+          "status": "pending"
+        },
+        {
+          "id": "planning:163",
+          "name": "London Borough of Hackney",
+          "status": "pending"
+        },
+        {
+          "id": "planning:164",
+          "name": "Herefordshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:165",
+          "name": "Hertsmere Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:166",
+          "name": "High Peak Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:167",
+          "name": "London Borough of Hillingdon",
+          "status": "pending"
+        },
+        {
+          "id": "planning:168",
+          "name": "Hinckley and Bosworth Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:169",
+          "name": "London Borough of Hammersmith & Fulham",
+          "status": "pending"
+        },
+        {
+          "id": "planning:170",
+          "name": "London Borough of Hounslow",
+          "status": "pending"
+        },
+        {
+          "id": "planning:171",
+          "name": "Horsham District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:172",
+          "name": "Hartlepool Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:173",
+          "name": "Hertfordshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:174",
+          "name": "London Borough of Harrow",
+          "status": "pending"
+        },
+        {
+          "id": "planning:175",
+          "name": "London Borough of Haringey",
+          "status": "pending"
+        },
+        {
+          "id": "planning:176",
+          "name": "Huntingdonshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:177",
+          "name": "Hyndburn Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:178",
+          "name": "Council of the Isles of Scilly",
+          "status": "pending"
+        },
+        {
+          "id": "planning:179",
+          "name": "Isle of Wight Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:180",
+          "name": "Ipswich Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:181",
+          "name": "London Borough of Islington",
+          "status": "pending"
+        },
+        {
+          "id": "planning:182",
+          "name": "Royal Borough of Kensington and Chelsea",
+          "status": "pending"
+        },
+        {
+          "id": "planning:183",
+          "name": "Kent County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:184",
+          "name": "Kettering Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:185",
+          "name": "Hull City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:186",
+          "name": "Borough Council of King's Lynn and West Norfolk",
+          "status": "pending"
+        },
+        {
+          "id": "planning:187",
+          "name": "Kirklees Council",
+          "status": "website",
+          "tracker_id": "planning:187"
+        },
+        {
+          "id": "planning:188",
+          "name": "Royal Borough of Kingston upon Thames",
+          "status": "pending"
+        },
+        {
+          "id": "planning:189",
+          "name": "Knowsley Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:189"
+        },
+        {
+          "id": "planning:190",
+          "name": "Lancaster City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:191",
+          "name": "Lancashire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:192",
+          "name": "London Borough of Lambeth",
+          "status": "pending"
+        },
+        {
+          "id": "planning:193",
+          "name": "Leicester City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:194",
+          "name": "Liverpool City Region",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:195",
+          "name": "Leeds City Council",
+          "status": "website",
+          "tracker_id": "planning:195"
+        },
+        {
+          "id": "planning:196",
+          "name": "Leicestershire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:197",
+          "name": "Lewes District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:198",
+          "name": "London Borough of Lewisham",
+          "status": "pending"
+        },
+        {
+          "id": "planning:199",
+          "name": "City of Lincoln Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:200",
+          "name": "Lichfield District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:201",
+          "name": "Lincolnshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:202",
+          "name": "Liverpool City Council",
+          "status": "website",
+          "tracker_id": "planning:202"
+        },
+        {
+          "id": "planning:203",
+          "name": "City of London Corporation",
+          "status": "pending"
+        },
+        {
+          "id": "planning:204",
+          "name": "Luton Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:205",
+          "name": "Maidstone Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:206",
+          "name": "Maldon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:207",
+          "name": "Manchester City Council",
+          "status": "website",
+          "tracker_id": "planning:207"
+        },
+        {
+          "id": "planning:208",
+          "name": "Mansfield District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:209",
+          "name": "Malvern Hills District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:210",
+          "name": "Middlesbrough Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:211",
+          "name": "Mid Devon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:212",
+          "name": "Medway Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:213",
+          "name": "Melton Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:214",
+          "name": "Mendip District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:215",
+          "name": "Milton Keynes City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:216",
+          "name": "Mole Valley District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:217",
+          "name": "London Borough of Merton",
+          "status": "pending"
+        },
+        {
+          "id": "planning:218",
+          "name": "Mid Sussex District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:219",
+          "name": "Mid Suffolk District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:220",
+          "name": "Northumberland County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:221",
+          "name": "North Devon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:222",
+          "name": "North Dorset District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:223",
+          "name": "Newark and Sherwood District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:224",
+          "name": "Newcastle-under-Lyme Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:225",
+          "name": "North East Combined Authority",
+          "status": "excluded",
+          "reason": "Ended on 2024-05-06."
+        },
+        {
+          "id": "planning:226",
+          "name": "North East Derbyshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:227",
+          "name": "North East Lincolnshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:228",
+          "name": "Newcastle City Council",
+          "status": "website",
+          "tracker_id": "planning:228"
+        },
+        {
+          "id": "planning:229",
+          "name": "New Forest District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:230",
+          "name": "Norfolk County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:231",
+          "name": "Nottingham City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:232",
+          "name": "North Hertfordshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:233",
+          "name": "North Kesteven District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:234",
+          "name": "North Lincolnshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:235",
+          "name": "North Norfolk District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:236",
+          "name": "Northampton Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:237",
+          "name": "Norwich City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:238",
+          "name": "North Somerset Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:239",
+          "name": "North of Tyne Combined Authority",
+          "status": "excluded",
+          "reason": "Ended on 2024-05-07."
+        },
+        {
+          "id": "planning:240",
+          "name": "Northamptonshire County Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:241",
+          "name": "Nottinghamshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:242",
+          "name": "North Tyneside Council",
+          "status": "website",
+          "tracker_id": "planning:242"
+        },
+        {
+          "id": "planning:243",
+          "name": "Nuneaton and Bedworth Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:244",
+          "name": "North Warwickshire Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:245",
+          "name": "North West Leicestershire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:246",
+          "name": "London Borough of Newham",
+          "status": "pending"
+        },
+        {
+          "id": "planning:247",
+          "name": "North Yorkshire County Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:248",
+          "name": "Oadby and Wigston Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:249",
+          "name": "Oldham Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:249"
+        },
+        {
+          "id": "planning:250",
+          "name": "Oxfordshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:251",
+          "name": "Oxford City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:252",
+          "name": "Pendle Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:253",
+          "name": "Plymouth City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:254",
+          "name": "Borough of Poole",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:255",
+          "name": "Portsmouth City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:256",
+          "name": "Preston City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:257",
+          "name": "Peterborough City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:258",
+          "name": "Purbeck District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:259",
+          "name": "Redcar and Cleveland Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:26",
+          "name": "Adur District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:260",
+          "name": "Rochdale Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:260"
+        },
+        {
+          "id": "planning:261",
+          "name": "London Borough of Redbridge",
+          "status": "pending"
+        },
+        {
+          "id": "planning:262",
+          "name": "Reading Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:263",
+          "name": "Redditch Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:264",
+          "name": "Reigate and Banstead Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:265",
+          "name": "Ribble Valley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:266",
+          "name": "London Borough of Richmond upon Thames",
+          "status": "pending"
+        },
+        {
+          "id": "planning:267",
+          "name": "Richmondshire District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:268",
+          "name": "Rochford District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:269",
+          "name": "Rother District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:27",
+          "name": "Allerdale Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:270",
+          "name": "Rossendale Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:271",
+          "name": "Rotherham Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:271"
+        },
+        {
+          "id": "planning:272",
+          "name": "Rugby Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:273",
+          "name": "Rushmoor Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:274",
+          "name": "Runnymede Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:275",
+          "name": "Rushcliffe Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:276",
+          "name": "Rutland County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:277",
+          "name": "Ryedale District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:278",
+          "name": "St Albans City and District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:279",
+          "name": "Sandwell Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:279"
+        },
+        {
+          "id": "planning:28",
+          "name": "Amber Valley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:280",
+          "name": "South Bucks District Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:281",
+          "name": "South Cambridgeshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:282",
+          "name": "Scarborough Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:283",
+          "name": "South Yorkshire Mayoral Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:284",
+          "name": "South Derbyshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:285",
+          "name": "St Edmundsbury Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:286",
+          "name": "Sedgemoor District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:287",
+          "name": "Selby District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:288",
+          "name": "Sevenoaks District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:289",
+          "name": "Suffolk County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:29",
+          "name": "Arun District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:290",
+          "name": "Sefton Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:290"
+        },
+        {
+          "id": "planning:291",
+          "name": "South Gloucestershire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:292",
+          "name": "South Hams District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:293",
+          "name": "Folkestone and Hythe Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:294",
+          "name": "Sheffield City Council",
+          "status": "website",
+          "tracker_id": "planning:294"
+        },
+        {
+          "id": "planning:295",
+          "name": "St Helens Council",
+          "status": "website",
+          "tracker_id": "planning:295"
+        },
+        {
+          "id": "planning:296",
+          "name": "South Holland District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:297",
+          "name": "Shropshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:298",
+          "name": "South Kesteven District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:299",
+          "name": "Stockport Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:299"
+        },
+        {
+          "id": "planning:30",
+          "name": "Ashford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:300",
+          "name": "South Lakeland District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:301",
+          "name": "Salford City Council",
+          "status": "website",
+          "tracker_id": "planning:301"
+        },
+        {
+          "id": "planning:302",
+          "name": "Slough Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:303",
+          "name": "Sunderland City Council",
+          "status": "website",
+          "tracker_id": "planning:303"
+        },
+        {
+          "id": "planning:304",
+          "name": "South Norfolk District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:305",
+          "name": "South Northamptonshire Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:306",
+          "name": "Solihull Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:306"
+        },
+        {
+          "id": "planning:307",
+          "name": "Somerset County Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:308",
+          "name": "Southend-on-Sea Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:309",
+          "name": "South Oxfordshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:31",
+          "name": "Ashfield District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:310",
+          "name": "Spelthorne Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:311",
+          "name": "South Ribble Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:312",
+          "name": "Surrey County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:313",
+          "name": "South Somerset District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:314",
+          "name": "South Staffordshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:315",
+          "name": "Stafford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:316",
+          "name": "Stoke-on-Trent City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:317",
+          "name": "Staffordshire Moorlands District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:318",
+          "name": "Southampton City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:319",
+          "name": "London Borough of Sutton",
+          "status": "pending"
+        },
+        {
+          "id": "planning:32",
+          "name": "Aylesbury Vale District Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:320",
+          "name": "Stroud District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:321",
+          "name": "Stratford-on-Avon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:322",
+          "name": "Staffordshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:323",
+          "name": "Stockton-on-Tees Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:324",
+          "name": "Stevenage Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:325",
+          "name": "South Tyneside Council",
+          "status": "website",
+          "tracker_id": "planning:325"
+        },
+        {
+          "id": "planning:326",
+          "name": "Suffolk Coastal District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:327",
+          "name": "Surrey Heath Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:328",
+          "name": "Swindon Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:329",
+          "name": "London Borough of Southwark",
+          "status": "pending"
+        },
+        {
+          "id": "planning:33",
+          "name": "Babergh District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:330",
+          "name": "Swale Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:331",
+          "name": "Somerset West and Taunton Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:332",
+          "name": "Tameside Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:332"
+        },
+        {
+          "id": "planning:333",
+          "name": "Tandridge District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:334",
+          "name": "Taunton Deane Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:335",
+          "name": "Tamworth Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:336",
+          "name": "Teignbridge District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:337",
+          "name": "Tendring District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:338",
+          "name": "Test Valley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:339",
+          "name": "Tewkesbury Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:34",
+          "name": "Bassetlaw District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:340",
+          "name": "Telford & Wrekin Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:341",
+          "name": "Thanet District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:342",
+          "name": "Three Rivers District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:343",
+          "name": "Thurrock Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:344",
+          "name": "Torbay Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:345",
+          "name": "Tonbridge and Malling Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:346",
+          "name": "Torridge District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:347",
+          "name": "Trafford Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:347"
+        },
+        {
+          "id": "planning:348",
+          "name": "Tunbridge Wells Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:349",
+          "name": "Tees Valley Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:35",
+          "name": "Basildon Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:350",
+          "name": "London Borough of Tower Hamlets",
+          "status": "pending"
+        },
+        {
+          "id": "planning:351",
+          "name": "Uttlesford District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:352",
+          "name": "Vale of White Horse District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:353",
+          "name": "Waverley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:354",
+          "name": "Warwickshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:355",
+          "name": "Watford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:356",
+          "name": "Waveney District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:357",
+          "name": "Warwick District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:358",
+          "name": "West Berkshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:359",
+          "name": "West Devon Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:36",
+          "name": "Basingstoke and Deane Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:360",
+          "name": "West Dorset District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:361",
+          "name": "Wealden District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:362",
+          "name": "West of England Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:363",
+          "name": "Wellingborough Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:364",
+          "name": "Welwyn Hatfield Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:365",
+          "name": "Weymouth and Portland Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:366",
+          "name": "London Borough of Waltham Forest",
+          "status": "pending"
+        },
+        {
+          "id": "planning:367",
+          "name": "Wigan Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:367"
+        },
+        {
+          "id": "planning:368",
+          "name": "Wiltshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:369",
+          "name": "Winchester City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:37",
+          "name": "Barrow-in-Furness Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:370",
+          "name": "Wakefield Metropolitan District Council",
+          "status": "website",
+          "tracker_id": "planning:370"
+        },
+        {
+          "id": "planning:371",
+          "name": "West Lancashire Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:372",
+          "name": "West Lindsey District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:373",
+          "name": "Walsall Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:373"
+        },
+        {
+          "id": "planning:374",
+          "name": "City of Wolverhampton Council",
+          "status": "website",
+          "tracker_id": "planning:374"
+        },
+        {
+          "id": "planning:375",
+          "name": "West Midlands Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:376",
+          "name": "London Borough of Wandsworth",
+          "status": "pending"
+        },
+        {
+          "id": "planning:377",
+          "name": "Royal Borough of Windsor and Maidenhead",
+          "status": "pending"
+        },
+        {
+          "id": "planning:378",
+          "name": "Worcester City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:379",
+          "name": "Woking Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:38",
+          "name": "Bath and North East Somerset Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:380",
+          "name": "Wokingham Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:381",
+          "name": "Worcestershire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:382",
+          "name": "Worthing Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:383",
+          "name": "West Oxfordshire District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:384",
+          "name": "Wirral Borough Council",
+          "status": "website",
+          "tracker_id": "planning:384"
+        },
+        {
+          "id": "planning:385",
+          "name": "Warrington Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:386",
+          "name": "West Suffolk Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:387",
+          "name": "City of Westminster",
+          "status": "pending"
+        },
+        {
+          "id": "planning:388",
+          "name": "West Somerset District Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:389",
+          "name": "West Sussex County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:39",
+          "name": "Blackburn with Darwen Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:390",
+          "name": "Wychavon District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:391",
+          "name": "West Yorkshire Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:392",
+          "name": "Wyre Forest District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:393",
+          "name": "Wycombe District Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:394",
+          "name": "Wyre Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:395",
+          "name": "City of York Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:40",
+          "name": "Bedford Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:41",
+          "name": "London Borough of Barking and Dagenham",
+          "status": "pending"
+        },
+        {
+          "id": "planning:42",
+          "name": "London Borough of Brent",
+          "status": "pending"
+        },
+        {
+          "id": "planning:43",
+          "name": "London Borough of Bexley",
+          "status": "pending"
+        },
+        {
+          "id": "planning:44",
+          "name": "Birmingham City Council",
+          "status": "website",
+          "tracker_id": "planning:44"
+        },
+        {
+          "id": "planning:45",
+          "name": "Buckinghamshire County Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:46",
+          "name": "Blaby District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:47",
+          "name": "Bournemouth Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:48",
+          "name": "London Borough of Barnet",
+          "status": "pending"
+        },
+        {
+          "id": "planning:49",
+          "name": "Brighton and Hove City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:50",
+          "name": "Barnsley Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:50"
+        },
+        {
+          "id": "planning:501908",
+          "name": "North Northamptonshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:501909",
+          "name": "West Northamptonshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:51",
+          "name": "Bolton Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:51"
+        },
+        {
+          "id": "planning:52",
+          "name": "Bolsover District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:53",
+          "name": "Boston Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:54",
+          "name": "Bournemouth, Christchurch and Poole Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:55",
+          "name": "Blackpool Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:56",
+          "name": "Braintree District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:57",
+          "name": "Bracknell Forest Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:58",
+          "name": "City of Bradford Metropolitan District Council",
+          "status": "website",
+          "tracker_id": "planning:58"
+        },
+        {
+          "id": "planning:59",
+          "name": "Breckland District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:60",
+          "name": "Bromsgrove District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:61",
+          "name": "Broadland District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:62",
+          "name": "Broxtowe Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:63",
+          "name": "Brentwood Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:64",
+          "name": "Broxbourne Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:65",
+          "name": "London Borough of Bromley",
+          "status": "pending"
+        },
+        {
+          "id": "planning:66",
+          "name": "Bristol City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:67",
+          "name": "Buckinghamshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:68",
+          "name": "Burnley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:69",
+          "name": "Bury Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:69"
+        },
+        {
+          "id": "planning:70",
+          "name": "Cambridge City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:71",
+          "name": "Cambridgeshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:72",
+          "name": "Cannock Chase District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:73",
+          "name": "Carlisle City Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:74",
+          "name": "Castle Point Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:75",
+          "name": "Canterbury City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:76",
+          "name": "Central Bedfordshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:77",
+          "name": "Charnwood Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:78",
+          "name": "Christchurch Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2019-03-31."
+        },
+        {
+          "id": "planning:79",
+          "name": "Cheshire East Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:80",
+          "name": "Chichester District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:81",
+          "name": "Chelmsford City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:82",
+          "name": "Chiltern District Council",
+          "status": "excluded",
+          "reason": "Ended on 2020-03-31."
+        },
+        {
+          "id": "planning:83",
+          "name": "Chorley Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:84",
+          "name": "Cherwell District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:85",
+          "name": "Chesterfield Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:86",
+          "name": "Cheltenham Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:87",
+          "name": "Cheshire West and Chester Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:88",
+          "name": "Calderdale Metropolitan Borough Council",
+          "status": "website",
+          "tracker_id": "planning:88"
+        },
+        {
+          "id": "planning:89",
+          "name": "Cumbria County Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-04-01."
+        },
+        {
+          "id": "planning:90",
+          "name": "London Borough of Camden",
+          "status": "pending"
+        },
+        {
+          "id": "planning:91",
+          "name": "Colchester City Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:92",
+          "name": "Cornwall Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:93",
+          "name": "Copeland Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:94",
+          "name": "Corby Borough Council",
+          "status": "excluded",
+          "reason": "Ended on 2021-03-31."
+        },
+        {
+          "id": "planning:95",
+          "name": "Cotswold District Council",
+          "status": "pending"
+        },
+        {
+          "id": "planning:96",
+          "name": "Coventry City Council",
+          "status": "website",
+          "tracker_id": "planning:96"
+        },
+        {
+          "id": "planning:97",
+          "name": "Cambridgeshire and Peterborough Combined Authority",
+          "status": "excluded",
+          "reason": "Combined authority."
+        },
+        {
+          "id": "planning:98",
+          "name": "Craven District Council",
+          "status": "excluded",
+          "reason": "Ended on 2023-03-31."
+        },
+        {
+          "id": "planning:99",
+          "name": "Crawley Borough Council",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "local-government",
+      "nation": "Scotland",
+      "scope": "Councils for the 32 Scottish council areas",
+      "as_of": "2026-12-12",
+      "source": "https://www.mygov.scot/contact-local-council",
+      "complete": true,
+      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "members": [
+        {
+          "id": "gss:S12000005",
+          "name": "Clackmannanshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000006",
+          "name": "Dumfries and Galloway Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000008",
+          "name": "East Ayrshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000010",
+          "name": "East Lothian Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000011",
+          "name": "East Renfrewshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000013",
+          "name": "Comhairle nan Eilean Siar",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000014",
+          "name": "Falkirk Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000017",
+          "name": "Highland Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000018",
+          "name": "Inverclyde Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000019",
+          "name": "Midlothian Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000020",
+          "name": "Moray Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000021",
+          "name": "North Ayrshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000023",
+          "name": "Orkney Islands Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000026",
+          "name": "Scottish Borders Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000027",
+          "name": "Shetland Islands Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000028",
+          "name": "South Ayrshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000029",
+          "name": "South Lanarkshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000030",
+          "name": "Stirling Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000033",
+          "name": "Aberdeen City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000034",
+          "name": "Aberdeenshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000035",
+          "name": "Argyll and Bute Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000036",
+          "name": "Edinburgh Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000038",
+          "name": "Renfrewshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000039",
+          "name": "West Dunbartonshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000040",
+          "name": "West Lothian Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000041",
+          "name": "Angus Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000042",
+          "name": "Dundee City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000045",
+          "name": "East Dunbartonshire Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000047",
+          "name": "Fife Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000048",
+          "name": "Perth and Kinross Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000049",
+          "name": "Glasgow City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:S12000050",
+          "name": "North Lanarkshire Council",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "local-government",
+      "nation": "Wales",
+      "scope": "County and county borough councils responsible for council tax",
+      "as_of": "2026-12-12",
+      "source": "https://www.gov.wales/local-authority-council-tax-contacts",
+      "complete": true,
+      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "members": [
+        {
+          "id": "gss:W06000001",
+          "name": "Isle of Anglesey County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000002",
+          "name": "Gwynedd Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000003",
+          "name": "Conwy County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000004",
+          "name": "Denbighshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000005",
+          "name": "Flintshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000006",
+          "name": "Wrexham County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000008",
+          "name": "Ceredigion County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000009",
+          "name": "Pembrokeshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000010",
+          "name": "Carmarthenshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000011",
+          "name": "City and County of Swansea",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000012",
+          "name": "Neath Port Talbot County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000013",
+          "name": "Bridgend County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000014",
+          "name": "Vale of Glamorgan Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000015",
+          "name": "City of Cardiff Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000016",
+          "name": "Rhondda Cynon Taf County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000018",
+          "name": "Caerphilly County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000019",
+          "name": "Blaenau Gwent County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000020",
+          "name": "Torfaen County Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000021",
+          "name": "Monmouthshire County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000022",
+          "name": "Newport City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000023",
+          "name": "Powys County Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:W06000024",
+          "name": "Merthyr Tydfil County Borough Council",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "local-government",
+      "nation": "Northern Ireland",
+      "scope": "District councils, including those styled as cities or boroughs",
+      "as_of": "2026-12-12",
+      "source": "https://www.nidirect.gov.uk/contacts/local-councils-in-northern-ireland",
+      "complete": true,
+      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "members": [
+        {
+          "id": "gss:N09000001",
+          "name": "Antrim and Newtownabbey Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000002",
+          "name": "Armagh City, Banbridge and Craigavon Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000003",
+          "name": "Belfast City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000004",
+          "name": "Causeway Coast and Glens Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000005",
+          "name": "Derry City and Strabane District Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000006",
+          "name": "Fermanagh and Omagh District Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000007",
+          "name": "Lisburn and Castlereagh City Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000008",
+          "name": "Mid and East Antrim Borough Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000009",
+          "name": "Mid Ulster District Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000010",
+          "name": "Newry, Mourne and Down District Council",
+          "status": "pending"
+        },
+        {
+          "id": "gss:N09000011",
+          "name": "Ards and North Down Borough Council",
+          "status": "pending"
+        }
+      ]
+    }
+  ]
+}
