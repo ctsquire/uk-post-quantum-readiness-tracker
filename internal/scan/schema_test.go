@@ -1,6 +1,7 @@
 package scan
 
 import (
+	"bytes"
 	"compress/gzip"
 	"io"
 	"os"
@@ -17,6 +18,11 @@ import (
 // the test can hold data in an older format.
 func writeRawRun(t *testing.T, dir, runID, runJSON, jsonl string) {
 	t.Helper()
+	writeRawRunWithSuffix(t, dir, runID, runJSON, jsonl, ".jsonl")
+}
+
+func writeRawRunWithSuffix(t *testing.T, dir, runID, runJSON, jsonl, suffix string) {
+	t.Helper()
 	sub := filepath.Join(dir, runID[:4])
 	if err := os.MkdirAll(sub, 0o750); err != nil {
 		t.Fatal(err)
@@ -24,7 +30,19 @@ func writeRawRun(t *testing.T, dir, runID, runJSON, jsonl string) {
 	if err := os.WriteFile(filepath.Join(sub, runID+".run.json"), []byte(runJSON), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sub, runID+".jsonl"), []byte(jsonl), 0o600); err != nil {
+	records := []byte(jsonl)
+	if suffix == ".jsonl.gz" {
+		var b bytes.Buffer
+		w := gzip.NewWriter(&b)
+		if _, err := w.Write(records); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.Close(); err != nil {
+			t.Fatal(err)
+		}
+		records = b.Bytes()
+	}
+	if err := os.WriteFile(filepath.Join(sub, runID+suffix), records, 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -65,6 +83,32 @@ func TestUnknownSchemaRefused(t *testing.T) {
 	}
 }
 
+func TestRejectsObservationSchemaMismatch(t *testing.T) {
+	const id = "2026-12-01T030000Z"
+	const meta = `{"schema":2,"run_id":"` + id + `","endpoints":2}`
+	const first = `{"schema":2,"run_id":"` + id + `"}` + "\n\n"
+	for _, tc := range []struct{ name, second, want string }{
+		{"missing", `{"run_id":"` + id + `"}`, "line 3: missing or zero observation schema"},
+		{"zero", `{"schema":0,"run_id":"` + id + `"}`, "line 3: missing or zero observation schema"},
+		{"incompatible", schema1Line, "line 3: observation schema 1 differs from metadata 2"},
+		{"unsupported", `{"schema":99,"run_id":"` + id + `"}`, "line 3: observation schema 99 differs from metadata 2"},
+	} {
+		for _, suffix := range []string{".jsonl", ".jsonl.gz"} {
+			t.Run(tc.name+suffix, func(t *testing.T) {
+				dir := t.TempDir()
+				writeRawRunWithSuffix(t, dir, id, meta, first+tc.second, suffix)
+				metaPath := filepath.Join(dir, "2026", id+".run.json")
+				if err := ValidateRun(metaPath); err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Errorf("ValidateRun error = %v, want %q", err, tc.want)
+				}
+				if _, err := ReadAll(dir); err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Errorf("ReadAll error = %v, want %q", err, tc.want)
+				}
+			})
+		}
+	}
+}
+
 func TestValidateRunRejectsTrailingData(t *testing.T) {
 	dir := t.TempDir()
 	id := "2026-12-01T030000Z"
@@ -89,6 +133,7 @@ func TestInvalidCandidateLeavesHistoryUsable(t *testing.T) {
 		records []result.Record
 	}{
 		{"missing record", nil},
+		{"unsupported observation schema", []result.Record{{Schema: 99, RunID: run.RunID}}},
 		{"record exceeds the raw reader limit", []result.Record{{Schema: run.Schema, RunID: run.RunID, Host: strings.Repeat("a", 16<<20)}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

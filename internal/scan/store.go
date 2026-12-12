@@ -198,6 +198,12 @@ func readRun(metaPath string) (StoredRun, error) {
 		if r.RunID != sr.Run.RunID {
 			return sr, fmt.Errorf("line %d: run ID %q differs from metadata %q", line, r.RunID, sr.Run.RunID)
 		}
+		if r.Schema == 0 {
+			return sr, fmt.Errorf("line %d: missing or zero observation schema (metadata %d)", line, sr.Run.Schema)
+		}
+		if r.Schema != sr.Run.Schema {
+			return sr, fmt.Errorf("line %d: observation schema %d differs from metadata %d", line, r.Schema, sr.Run.Schema)
+		}
 		sr.Records = append(sr.Records, r)
 	}
 	return sr, sc.Err()
