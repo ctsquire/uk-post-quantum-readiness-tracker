@@ -37,7 +37,7 @@
           <td>{{.Role}}</td>
           <td>Reachable: {{tri .Reachable}}<br>Post-quantum: {{tri .PQ}}<br>TLS 1.3: {{tri .TLS13}}{{if eq .Role "mail"}}<br>Mail encrypted: {{tri .Encrypted}}{{else}}<br>Legacy TLS: {{tri .Legacy}}<br>Accepts no forward secrecy: {{tri .NoFS}}{{end}}</td>
           <td>{{template "attribution" .}}</td>
-          <td>{{.CertKey}}<br>Post-quantum certificate: {{tri .CertPQ}}<br>Valid for name: {{tri .CertValid}}</td>
+          <td>{{.CertKey}}<br>Post-quantum certificate: {{tri .CertPQ}}<br>Passed certificate validation: {{tri .CertValid}}</td>
         </tr>
         {{if .Unknowns}}<tr><td colspan="5">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}
       {{end}}</tbody>
