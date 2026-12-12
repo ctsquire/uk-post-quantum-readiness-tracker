@@ -162,44 +162,6 @@ func TestBuildEscapesAndRenders(t *testing.T) {
 	}
 }
 
-func TestCertificateValidation(t *testing.T) {
-	const diagnostic = "x509: certificate signed by unknown authority"
-	for _, tc := range []struct {
-		name   string
-		verify *result.CertVerify
-		want   string
-	}{
-		{"valid", &result.CertVerify{Valid: true}, "Yes"},
-		{"untrusted chain", &result.CertVerify{Valid: false, Error: diagnostic}, "No"},
-		{"unknown", nil, "Unknown"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			endpoint := assess.ForEndpoint(result.Record{Host: "example.test", Role: result.RoleWebsite, Verify: tc.verify})
-			org := assess.Org{ID: "example", Name: "Example", Endpoints: []assess.Endpoint{endpoint}}
-			run := assess.RunSummary{RunID: "2026-12-11T205902Z", Orgs: []assess.Org{org}}
-			dir := t.TempDir()
-			if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
-				t.Fatal(err)
-			}
-			for _, page := range []string{"index.html", "org/example.html"} {
-				b, err := os.ReadFile(filepath.Join(dir, page))
-				if err != nil {
-					t.Fatal(err)
-				}
-				html := string(b)
-				if want := "Passed certificate validation: " + tc.want; !strings.Contains(html, want) {
-					t.Errorf("%s missing %q", page, want)
-				}
-				for _, unwanted := range []string{"not valid for this name", "Valid for name", diagnostic} {
-					if strings.Contains(html, unwanted) {
-						t.Errorf("%s contains %q", page, unwanted)
-					}
-				}
-			}
-		})
-	}
-}
-
 func TestOrganisationDisclosures(t *testing.T) {
 	two, zero := 2, 0
 	run := assess.RunSummary{RunID: "2026-12-06T133651Z"}
@@ -533,5 +495,43 @@ func TestCSVLiteralText(t *testing.T) {
 		if !reflect.DeepEqual(got, run) {
 			t.Errorf("%s did not preserve the run: %+v", path, got)
 		}
+	}
+}
+
+func TestCertificateValidation(t *testing.T) {
+	const diagnostic = "x509: certificate signed by unknown authority"
+	for _, tc := range []struct {
+		name   string
+		verify *result.CertVerify
+		want   string
+	}{
+		{"valid", &result.CertVerify{Valid: true}, "Yes"},
+		{"untrusted chain", &result.CertVerify{Valid: false, Error: diagnostic}, "No"},
+		{"unknown", nil, "Unknown"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			endpoint := assess.ForEndpoint(result.Record{Host: "example.test", Role: result.RoleWebsite, Verify: tc.verify})
+			org := assess.Org{ID: "example", Name: "Example", Endpoints: []assess.Endpoint{endpoint}}
+			run := assess.RunSummary{RunID: "2026-12-11T205902Z", Orgs: []assess.Org{org}}
+			dir := t.TempDir()
+			if err := Build(dir, []assess.RunSummary{run}, Options{}); err != nil {
+				t.Fatal(err)
+			}
+			for _, page := range []string{"index.html", "org/example.html"} {
+				b, err := os.ReadFile(filepath.Join(dir, page))
+				if err != nil {
+					t.Fatal(err)
+				}
+				html := string(b)
+				if want := "Passed certificate validation: " + tc.want; !strings.Contains(html, want) {
+					t.Errorf("%s missing %q", page, want)
+				}
+				for _, unwanted := range []string{"not valid for this name", "Valid for name", diagnostic} {
+					if strings.Contains(html, unwanted) {
+						t.Errorf("%s contains %q", page, unwanted)
+					}
+				}
+			}
+		})
 	}
 }
