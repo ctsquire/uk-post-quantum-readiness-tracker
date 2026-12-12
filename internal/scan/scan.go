@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/x509"
 	"runtime"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -65,7 +66,7 @@ type hostJob struct {
 	mail []attribution // one per mail domain this host receives mail for; empty if none
 }
 
-// Run scans every endpoint of every organisation and returns the run
+// Run scans the measurement inventory of each organisation and returns the run
 // metadata and one record per endpoint, sorted for stable diffs.
 //
 // An endpoint is a (host, role) pair for web hosts and a (mail domain, MX
@@ -90,6 +91,10 @@ func (s *Scanner) Run(ctx context.Context, list []orgs.Organisation, runID strin
 		},
 	}
 
+	list = slices.Clone(list)
+	for i, o := range list {
+		list[i], _ = o.Inventory()
+	}
 	g := newJobs()
 	s.addWeb(g, list)
 	var records []result.Record

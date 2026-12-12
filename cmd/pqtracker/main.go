@@ -3,7 +3,7 @@
 //
 //	pqtracker validate   check the organisation list
 //	pqtracker validate-run <path.run.json>   read back one raw run before append
-//	pqtracker scan       probe every endpoint and store raw results
+//	pqtracker scan       probe in-scope endpoints and store raw results
 //	pqtracker build      assess all stored runs and build the website
 //	pqtracker port25     check whether outbound port 25 works here
 //	pqtracker discover   suggest login/API hosts from a homepage, for review
@@ -93,12 +93,16 @@ func cmdValidate(args []string, stdout io.Writer) error {
 		return err
 	}
 	counts := map[string]int{}
-	hosts := 0
+	web, mail, references := 0, 0, 0
 	for _, o := range list {
 		counts[o.Sector]++
-		hosts += len(o.Endpoints)
+		inventory, refs := o.Inventory()
+		web += len(inventory.Endpoints)
+		mail += len(inventory.MailDomains)
+		references += len(refs)
 	}
-	_, err = fmt.Fprintf(stdout, "ok: %d organisations (%v), %d web endpoints\n", len(list), counts, hosts)
+	_, err = fmt.Fprintf(stdout, "ok: %d organisations (%v), %d web endpoints and %d mail domains in scope, %d reference-only entries\n",
+		len(list), counts, web, mail, references)
 	return err
 }
 

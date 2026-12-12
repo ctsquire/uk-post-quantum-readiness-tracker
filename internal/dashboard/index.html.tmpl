@@ -131,8 +131,8 @@ a { color: var(--l3); }
 {{end}}
 
 <h3 id="endpoint-coverage">Endpoint coverage by sector</h3>
-<p class="small">Each role shows <strong>conclusive / listed</strong> organisation counts. An organisation counts once per role if it has a listed address or email domain. It counts as conclusive if the scan gave a definite yes or no on post-quantum key exchange for at least one of those addresses or one of the domain's mail servers. A shared address counts for each organisation that lists it.</p>
-<p class="small">The gap between total and listed shows how many organisations have no address listed for that role. The gap between listed and conclusive shows how many had only inconclusive or missing results.</p>
+<p class="small">Each role shows <strong>conclusive / listed</strong> organisation counts. Listed means the organisation has at least one address or email domain in scope for that role. Each organisation counts once per role. It counts as conclusive if the scan gave a definite yes or no on post-quantum key exchange for at least one of those addresses or one of the domain's mail servers. A shared address counts for each organisation that lists it.</p>
+<p class="small">We exclude reference-only entries from scans, levels and coverage counts. The gap between total and listed shows how many organisations have no address in scope for that role. The gap between listed and conclusive shows how many had only inconclusive or missing results.</p>
 <div class="scroll">
 <table aria-labelledby="endpoint-coverage">
 <thead><tr><th scope="col">Sector</th><th scope="col">Total</th><th scope="col">Website</th><th scope="col">Login</th><th scope="col">API</th><th scope="col">Email</th></tr></thead>
@@ -150,7 +150,7 @@ a { color: var(--l3); }
   <li><strong>Modern, not quantum-safe.</strong> Every web address uses modern TLS, but the main website does not accept post-quantum key exchange.</li>
   <li><strong>Quantum-safe main website.</strong> The main website accepts post-quantum key exchange. If the main website is a shared platform, such as www.gov.uk for government departments, this describes that platform rather than the organisation.</li>
   <li><strong>Quantum-safe under documented organisational control.</strong> At least one web address accepts post-quantum key exchange and has a public source showing that the organisation or its corporate group controls the encryption settings. Recognised CDN and hosted-platform endpoints, shared addresses and addresses with a named third-party operator are excluded.</li>
-  <li><strong>Quantum-safe everywhere we check.</strong> Every listed website, login, API and mail server accepts it.</li>
+  <li><strong>Quantum-safe everywhere we check.</strong> Every website, login, API and mail server in scope accepts it.</li>
 </ol>
 <p class="small">“≥ 2” means at least level 2. “Key exchange” is how the two ends of a connection agree a secret key. Post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
 
@@ -166,14 +166,15 @@ a { color: var(--l3); }
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
   <td class="{{triClass .Coverage.WebsitePQ}}">{{tri .Coverage.WebsitePQ}}{{with .MainWebsite}}{{template "websiteQualifier" .}}{{end}}</td>
   <td class="{{triClass .Coverage.LoginPQ}}">{{if .Coverage.HasLogin}}{{tri .Coverage.LoginPQ}}{{template "loginCoverage" .Coverage}}{{else}}<span class="small">none listed</span>{{end}}</td>
-  <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
-  <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.APIPQ}}">{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else if .HasReference "api"}}<span class="small">reference only</span>{{else}}<span class="small">none listed</span>{{end}}</td>
+  <td class="{{triClass .Coverage.MailPQ}}">{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else if .HasReference "mail"}}<span class="small">reference only</span>{{else}}<span class="small">none listed</span>{{end}}</td>
   <td class="{{triClass .Coverage.AllWebTLS13}}">{{tri .Coverage.AllWebTLS13}}</td>
   <td class="{{triClass .Coverage.AnyLegacyTLS}}">{{tri .Coverage.AnyLegacyTLS}}</td>
   <td>{{join .Coverage.CertKeys ", "}}</td>
 </tr>
 <tr class="detail"><td colspan="9"><details><summary>Why {{.Name}} has {{if .Level}}{{if .AtLeast}}at least {{end}}level {{.Level}}{{else}}no level{{end}}, and each address checked</summary><div class="inner">
     <ul>{{range .Reasons}}<li>{{.}}</li>{{end}}</ul>
+    {{template "references" .ReferenceOnly}}
     <table aria-label="Addresses checked for {{.Name}} in run {{$.Latest.RunID}}">
       <thead><tr><th>Address</th><th>Use</th><th>Post-quantum</th><th>TLS 1.3</th><th>Handled by</th><th>Certificate</th></tr></thead>
       <tbody>{{if .NoAddressRecords}}<tr><td colspan="6">This run has no address records for this organisation.</td></tr>{{end}}{{range .Endpoints}}<tr>

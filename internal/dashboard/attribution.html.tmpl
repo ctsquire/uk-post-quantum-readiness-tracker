@@ -24,3 +24,9 @@
 {{end}}
 
 {{define "loginCoverage"}}{{if lt .MeasuredLogins .ListedLogins}}<div class="small">Listed logins measured: {{.MeasuredLogins}} of {{.ListedLogins}}</div>{{end}}{{end}}
+
+{{define "references"}}{{with .}}
+  <p><strong>For reference only</strong></p>
+  <p>We keep the following addresses in the register but exclude them from scans, levels and coverage counts.</p>
+  <ul>{{range .}}<li>{{if eq .Role "mail"}}Email domain{{else if eq .Role "api"}}API{{else}}{{.Role}}{{end}} <a href="{{.Source}}">{{.Address}}</a></li>{{end}}</ul>
+{{end}}{{end}}

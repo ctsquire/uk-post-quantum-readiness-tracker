@@ -1,0 +1,9 @@
+{
+  "food-standards-agency": {
+    "api": ["api.ratings.food.gov.uk"]
+  },
+  "monzo-bank": {
+    "api": ["openbanking.monzo.com"],
+    "mail": ["monzo.com"]
+  }
+}

@@ -594,3 +594,28 @@ func TestWebAndMXUseSelectedDestination(t *testing.T) {
 		})
 	}
 }
+
+func TestScanSkipsOnlyReferenceEntries(t *testing.T) {
+	api := orgs.Endpoint{Host: "openbanking.monzo.com", Role: result.RoleAPI}
+	list := []orgs.Organisation{
+		{ID: "monzo-bank", Endpoints: []orgs.Endpoint{{Host: "monzo.com", Role: result.RoleWebsite}, api},
+			MailDomains: []orgs.Domain{{Domain: "monzo.com"}, {Domain: "other.test"}}},
+		{ID: "food-standards-agency", Endpoints: []orgs.Endpoint{{Host: "api.ratings.food.gov.uk", Role: result.RoleAPI}}},
+		{ID: "another-bank", Endpoints: []orgs.Endpoint{api}},
+	}
+	// With no DNS answers, each attempted web host and mail domain still
+	// produces a record, without opening any connections.
+	s := Scanner{Resolver: fakeResolver{}}
+	_, records := s.Run(t.Context(), list, "test")
+	var got []string
+	for _, r := range records {
+		got = append(got, fmt.Sprintf("%s %s %v", r.Role, r.Host+r.MailFor, r.OrgIDs))
+	}
+	want := []string{"api openbanking.monzo.com [another-bank]", "mail other.test [monzo-bank]", "website monzo.com [monzo-bank]"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("scan inventory = %v, want %v", got, want)
+	}
+	if len(list[0].Endpoints) != 2 || list[0].MailDomains[0].Domain != "monzo.com" {
+		t.Fatal("scan changed the register")
+	}
+}

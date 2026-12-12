@@ -34,9 +34,15 @@ type Org struct {
 	Reasons []string `json:"reasons"`
 
 	// Separate fields, so the level never hides the detail.
-	Coverage         Coverage   `json:"coverage"`
-	Endpoints        []Endpoint `json:"endpoints"`
-	NoAddressRecords bool       `json:"no_address_records,omitempty"` // no raw record carried this organisation ID
+	Coverage         Coverage         `json:"coverage"`
+	Endpoints        []Endpoint       `json:"endpoints"`
+	ReferenceOnly    []orgs.Reference `json:"reference_only,omitempty"`
+	NoAddressRecords bool             `json:"no_address_records,omitempty"` // no raw record carried this organisation ID
+}
+
+// HasReference reports whether this role has any reference-only entries.
+func (o Org) HasReference(role result.Role) bool {
+	return slices.ContainsFunc(o.ReferenceOnly, func(r orgs.Reference) bool { return r.Role == role })
 }
 
 // MainWebsite returns the assessed endpoint used for the website result.
@@ -96,8 +102,9 @@ func ForOrg(o orgs.Organisation, records []result.Record) Org {
 }
 
 func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool) Org {
-	out := Org{ID: o.ID, Name: o.Name, Sector: o.Sector}
-	web, mail, noRecords := listedResults(o, records, shared)
+	inventory, refs := o.Inventory()
+	out := Org{ID: o.ID, Name: o.Name, Sector: o.Sector, ReferenceOnly: refs}
+	web, mail, noRecords := listedResults(inventory, records, shared)
 	out.NoAddressRecords = noRecords
 	sort.SliceStable(web, func(i, j int) bool { return roleOrder(web[i].Role) < roleOrder(web[j].Role) })
 	out.Endpoints = append(append([]Endpoint{}, web...), mail...)
@@ -107,7 +114,7 @@ func forOrg(o orgs.Organisation, records []result.Record, shared map[string]bool
 	return out
 }
 
-// listedResults matches a run to the current register. A missing web address
+// listedResults matches a run to the current inventory. A missing web address
 // or mail domain contributes one unknown. A mail domain can have several MX
 // records, all of which contribute to its coverage.
 func listedResults(o orgs.Organisation, records []result.Record, shared map[string]bool) (web, mail []Endpoint, noRecords bool) {

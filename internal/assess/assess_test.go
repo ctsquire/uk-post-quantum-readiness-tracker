@@ -343,3 +343,48 @@ func TestSummariseCountsSharedHostOnce(t *testing.T) {
 		t.Fatalf("new org should have no level: %+v", s.Orgs[0])
 	}
 }
+
+func TestReferenceOnlyAndMissingObservations(t *testing.T) {
+	monzo := orgs.Organisation{ID: "monzo-bank", Endpoints: []orgs.Endpoint{
+		{Host: "monzo.com", Role: result.RoleWebsite},
+		{Host: "web.monzo.com", Role: result.RoleLogin},
+		{Host: "openbanking.monzo.com", Role: result.RoleAPI},
+	}, MailDomains: []orgs.Domain{{Domain: "monzo.com"}}}
+	fsa := dept("food-standards-agency", "Food Standards Agency", orgs.Endpoint{Host: "api.ratings.food.gov.uk", Role: result.RoleAPI})
+	fsa.MailDomains = []orgs.Domain{{Domain: "food.gov.uk"}}
+	records := []result.Record{
+		pqRec("monzo.com", result.RoleWebsite, "cdn", monzo.ID),
+		pqRec("web.monzo.com", result.RoleLogin, "unknown", monzo.ID),
+		pqRec("www.gov.uk", result.RoleWebsite, "cdn", fsa.ID),
+	}
+	summary := Summarise([]orgs.Organisation{monzo, fsa}, result.Run{}, records)
+	bank, agency := find(t, summary, monzo.ID), find(t, summary, fsa.ID)
+	wantLevel(t, bank, 2, true)
+	wantLevel(t, agency, 2, true)
+	if len(bank.ReferenceOnly) != 2 || len(bank.Endpoints) != 2 || bank.Coverage.HasAPI || bank.Coverage.HasMail {
+		t.Fatalf("unexpected bank inventory: %+v", bank)
+	}
+	if len(agency.ReferenceOnly) != 1 || agency.Coverage.HasAPI || !agency.Coverage.HasMail || agency.Coverage.MailPQ != tri.Unknown {
+		t.Fatalf("unexpected agency inventory: %+v", agency)
+	}
+
+	// A positive historical result for a reference-only domain cannot
+	// substitute for the missing measurement of another mail domain.
+	monzo.Endpoints[1].OwnOperatorSource = ownSource
+	monzo.MailDomains = append(monzo.MailDomains, orgs.Domain{Domain: "new.test"})
+	old := mailRec("mx.test", true, acc, acc)
+	old.OrgIDs, old.MailFor = []string{monzo.ID}, "monzo.com"
+	mail := ForOrg(monzo, append(records, old))
+	wantLevel(t, mail, 3, true)
+	if !mail.Coverage.HasMail || mail.Coverage.MailConclusive || mail.Coverage.MailPQ != tri.Unknown {
+		t.Fatalf("missing mail must leave level 4 unknown: %+v", mail)
+	}
+
+	// An additional API is in scope even for an organisation with an excluded API.
+	monzo.Endpoints = append(monzo.Endpoints, orgs.Endpoint{Host: "new.test", Role: result.RoleAPI})
+	missing := ForOrg(monzo, records)
+	if missing.Level != nil || !missing.Coverage.HasAPI || missing.Coverage.AllWebTLS13 != tri.Unknown {
+		t.Fatalf("missing API must leave foundations unknown: %+v", missing)
+	}
+	wantReason(t, missing, 0, "new.test")
+}
