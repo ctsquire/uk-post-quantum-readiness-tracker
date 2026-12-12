@@ -24,6 +24,8 @@ test("keyboard filtering, review decisions and download at 320px", async t => {
   await page.keyboard.press("Enter");
   assert.equal(await visible.locator("li:visible").count(), 22);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.addStyleTag({content:"body { font-family:monospace; font-size:20px }"});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.getByRole("button", {name:"Clear filters"}).click();
   await page.waitForFunction(n => document.querySelectorAll("article:not([hidden])").length === n, count);
   assert.equal(await page.locator("a[download]").first().getAttribute("href"), "data/coverage.json");

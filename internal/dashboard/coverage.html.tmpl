@@ -13,8 +13,10 @@ article h2 { margin:6px 0 10px }
 .tag { color:var(--ink-2);margin:0 }
 .counts { background:var(--panel);padding:12px;border-radius:8px }
 summary { cursor:pointer;padding:10px 0;font-weight:600 }
-label { display:inline-block;margin:0 12px 12px 0 }
-select { font:inherit;display:block;max-width:100%;background:var(--surface);color:var(--ink);padding:10px;border:1px solid var(--ink-2);border-radius:6px }
+main { overflow-wrap:anywhere }
+label { display:inline-block;width:min(100%,22rem);margin:0 0 12px;vertical-align:top }
+@media (max-width:40rem) { label { display:block;width:100% } }
+select { font:inherit;display:block;width:100%;min-width:0;max-width:100%;background:var(--surface);color:var(--ink);padding:10px;border:1px solid var(--ink-2);border-radius:6px }
 article[hidden] { display:none }
 li { margin:6px 0 }
 </style>
