@@ -2,6 +2,8 @@
 
 Please read this before quoting a result.
 
+**The index covers a defined register and a separate website sample.** The national overview counts the assessed register, including entries without enough evidence for a level. The other twelve sectors each start with two examples. These are selected for verifiable identities and public evidence. They cannot estimate sector-wide or national adoption. A visit to a group, help or recruitment page describes that connection alone. See the [index guide](INDEX.md) for the denominators and time series.
+
 **It only sees the outside.** We see what any visitor on the internet sees. Internal systems, links between organisations, staff VPNs, and data stored on disk are all invisible to us. An organisation can be well advanced internally and still score low here, or the reverse.
 
 **It only sees what is on our list.** Level 4 means "everything we check", not "everything the organisation runs". If our list misses an organisation's main login site, so does the result. The list is curated and sourced so that gaps can be found and fixed. Please [tell us](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/new?template=correction.yml).

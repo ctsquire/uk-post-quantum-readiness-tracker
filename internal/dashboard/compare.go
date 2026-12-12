@@ -6,7 +6,6 @@ import (
 	"html/template"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
@@ -39,16 +38,8 @@ func comparisonLevel(o assess.Org) string {
 }
 
 func comparisonVisit(v result.WebsiteVisit) string {
-	switch {
-	case !v.Connected:
-		return "Unknown · Could not connect"
-	case strings.TrimSpace(v.KeyExchange) == "":
-		return "Unknown · Key exchange unavailable"
-	case assess.HybridKeyExchange(v.KeyExchange):
-		return "Hybrid key exchange observed"
-	default:
-		return "Hybrid key exchange not observed on this visit"
-	}
+	var counts visitCounts
+	return (visitRecord{Visit: &v, Status: counts.add(&v)}).Outcome()
 }
 
 func comparisonData(entries []directoryEntry, runs []assess.RunSummary) comparison {
@@ -92,11 +83,10 @@ func comparisonData(entries []directoryEntry, runs []assess.RunSummary) comparis
 }
 
 func writeComparison(outDir string, entries []directoryEntry, runs []assess.RunSummary) error {
-	style := strings.SplitN(strings.SplitN(indexTmpl, "<style>", 2)[1], "</style>", 2)[0]
 	t, err := template.New("compare").Funcs(funcs).Funcs(template.FuncMap{
 		"comparisonLevel": comparisonLevel,
 		"visitID":         directoryEntry.identity,
-	}).Parse(strings.Replace(compareTmpl, "/* DASHBOARD STYLES */", style, 1) + attributionTmpl)
+	}).Parse(withDashboardStyles(compareTmpl) + attributionTmpl)
 	if err != nil {
 		return err
 	}

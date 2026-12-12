@@ -89,6 +89,7 @@ type coverageRow struct {
 }
 
 type page struct {
+	Index        publicIndex
 	Directory    []directoryRecord
 	Sectors      []sectorOption
 	Opt          Options
@@ -125,6 +126,10 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 	p := page{Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeDirectoryPages(outDir, runs, entries, &p); err != nil {
+		return err
+	}
+	p.Index = nationalIndex(runs, p)
+	if err := writeJSON(filepath.Join(outDir, "data", "index.json"), p.Index); err != nil {
 		return err
 	}
 	if err := writeJSON(filepath.Join(outDir, "data", "build.json"), opt.Build); err != nil {
@@ -196,7 +201,19 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := writeHTML(filepath.Join(outDir, "index.html"), t, p); err != nil {
 		return err
 	}
-	return writeSitemap(filepath.Join(outDir, "sitemap.xml"), append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...))
+	urls := append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...)
+	urls = append(urls, sitemapURL{siteURL + "compare.html"})
+	for _, sector := range p.Sectors {
+		urls = append(urls, sitemapURL{siteURL + "sector/" + sector.ID + ".html"})
+	}
+	groups := make(map[string]bool)
+	for _, e := range p.Directory {
+		if e.GroupID != "" && !groups[e.GroupID] {
+			groups[e.GroupID] = true
+			urls = append(urls, sitemapURL{siteURL + "group/" + e.GroupID + ".html"})
+		}
+	}
+	return writeSitemap(filepath.Join(outDir, "sitemap.xml"), urls)
 }
 
 func writeHTML(path string, t *template.Template, data any) error {

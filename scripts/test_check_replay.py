@@ -16,10 +16,11 @@ class CandidateReplay(unittest.TestCase):
             raw, site = root / "raw", root / "site"
             year = raw / "2026"
             year.mkdir(parents=True)
+            example = json.loads(Path("internal/dashboard/directory.json").read_bytes())[0]
             visits = [
                 {"id": "example", "url": "https://example.test/", "at": "2026-12-01T03:00:00Z",
                  "connected": True, "key_exchange": "X25519"},
-                {"id": "offline", "url": "https://offline.test/", "at": "2026-12-01T03:00:01Z",
+                {"id": example["number"], "url": example["source"], "at": "2026-12-01T03:00:01Z",
                  "connected": False},
             ]
             for path in fixture.iterdir():
@@ -40,6 +41,32 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            for name in ("index", "directory"):
+                path = site / "data" / (name + ".json")
+                saved = path.read_bytes()
+                doc = json.loads(saved)
+                if name == "index":
+                    doc["runs"][0]["level_2_or_higher"] += 1
+                else:
+                    sector = next(s for s in doc["sectors"] if s["assessed"])
+                    sector["history"][0]["level_counts"][0] += 1
+                path.write_text(json.dumps(doc))
+                with self.assertRaisesRegex(ValueError, "index totals|sector counts"):
+                    check(raw, site)
+                path.write_bytes(saved)
+            # Even matching sector and national totals must agree with the original visit.
+            index_path, directory_path = site / "data/index.json", site / "data/directory.json"
+            index_bytes, directory_bytes = index_path.read_bytes(), directory_path.read_bytes()
+            idx, directory = json.loads(index_bytes), json.loads(directory_bytes)
+            idx["runs"][-1].update(hybrid=1, inconclusive=0)
+            sector = next(s for s in directory["sectors"] if s["id"] == example["sector"])
+            sector["history"][-1]["visit_counts"].update(hybrid=1, unknown=0)
+            index_path.write_text(json.dumps(idx))
+            directory_path.write_text(json.dumps(directory))
+            with self.assertRaisesRegex(ValueError, "incorrect visit counts"):
+                check(raw, site)
+            index_path.write_bytes(index_bytes)
+            directory_path.write_bytes(directory_bytes)
             old, summary = sorted((site / "data/runs").glob("*.json"))
             latest = site / "data/latest.json"
             for path in (old, summary, latest):
