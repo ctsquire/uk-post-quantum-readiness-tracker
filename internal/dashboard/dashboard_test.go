@@ -81,7 +81,7 @@ func TestBuildSearchMetadata(t *testing.T) {
 	staticPages := []struct {
 		file, path, title, description string
 	}{
-		{"index.html", "", "UK Post-Quantum Cryptography Adoption | Readiness Tracker", "Daily measurements of post-quantum TLS on public web and inbound mail endpoints"},
+		{"index.html", "", "UK post-quantum readiness index | Daily tracker", "Daily measurements of post-quantum TLS on public web and inbound mail endpoints"},
 		{"quantum.html", "quantum.html", "Quantum resources and TLS certificate keys", "Compare estimates of the quantum computing resources"},
 	}
 	for _, tc := range []struct {
@@ -151,6 +151,25 @@ func TestBuildSearchMetadata(t *testing.T) {
 			got := make([]string, 0, len(sitemap.URLs))
 			for _, entry := range sitemap.URLs {
 				got = append(got, entry.Location)
+			}
+			tc.urls = append(tc.urls, base+"compare.html")
+			for _, sector := range orgs.Sectors() {
+				tc.urls = append(tc.urls, base+"sector/"+sector.ID+".html")
+			}
+			var directory struct {
+				Entries []struct {
+					GroupID string `json:"group_id"`
+				} `json:"entries"`
+			}
+			if err := json.Unmarshal(read("data/directory.json"), &directory); err != nil {
+				t.Fatal(err)
+			}
+			seen := map[string]bool{}
+			for _, item := range directory.Entries {
+				if item.GroupID != "" && !seen[item.GroupID] {
+					tc.urls = append(tc.urls, base+"group/"+item.GroupID+".html")
+					seen[item.GroupID] = true
+				}
 			}
 			if !reflect.DeepEqual(got, tc.urls) {
 				t.Errorf("sitemap URLs = %v, want %v", got, tc.urls)

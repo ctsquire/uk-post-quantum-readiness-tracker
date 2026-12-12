@@ -40,6 +40,19 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            for name in ("index", "directory"):
+                path = site / "data" / (name + ".json")
+                saved = path.read_bytes()
+                doc = json.loads(saved)
+                if name == "index":
+                    doc["runs"][0]["level_2_or_higher"] += 1
+                else:
+                    sector = next(s for s in doc["sectors"] if s["assessed"])
+                    sector["history"][0]["level_counts"][0] += 1
+                path.write_text(json.dumps(doc))
+                with self.assertRaisesRegex(ValueError, "index totals|sector counts"):
+                    check(raw, site)
+                path.write_bytes(saved)
             old, summary = sorted((site / "data/runs").glob("*.json"))
             latest = site / "data/latest.json"
             for path in (old, summary, latest):

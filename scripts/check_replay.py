@@ -33,6 +33,60 @@ def check_export(records, meta, base, summary, organisations):
         raise ValueError(f"{summary}: assessed organisations differ from the selected register")
 
 
+def check_index(site, run_ids):
+    """Reconcile the public time series against individual assessments and visits."""
+    data = site / "data"
+    build = json.loads((data / "build.json").read_bytes())
+    path = data / "index.json"
+    # The publisher can still rebuild releases from before the index existed.
+    if not path.exists() and build.get("release", "").startswith("v0."):
+        return
+    index = json.loads(path.read_bytes())
+    directory = json.loads((data / "directory.json").read_bytes())
+    for doc in (index, directory):
+        if doc["schema_version"] != 1 or any(doc.get(k) != v for k, v in build.items()):
+            raise ValueError("index schema or build provenance mismatch")
+    if [r["run_id"] for r in index["runs"]] != run_ids:
+        raise ValueError("index history differs from published runs")
+
+    assessed = {s["id"] for s in directory["sectors"] if s["assessed"]}
+    sample = {(e["id"], e["source"]) for e in directory["entries"]}
+    other = {e["sector"] for e in directory["entries"]}
+    if (len(sample) != len(directory["entries"]) or assessed & other or
+            index["assessment_sectors"] != len(assessed) or index["website_sectors"] != len(other)):
+        raise ValueError("inconsistent index populations")
+    for sector in directory["sectors"]:
+        if [r["run_id"] for r in sector["history"]] != run_ids:
+            raise ValueError("sector history differs from published runs")
+
+    for i, row in enumerate(index["runs"]):
+        run = json.loads((data / "runs" / (row["run_id"] + ".json")).read_bytes())
+        orgs = run["organisations"]
+        exact = sum(o["level"] is not None and not o["at_least"] for o in orgs)
+        minimum = sum(o["at_least"] for o in orgs)
+        unknown = sum(o["level"] is None for o in orgs)
+        confirmed = sum((o["level"] or 0) >= 2 for o in orgs)
+        counts = Counter()
+        for sector in directory["sectors"]:
+            history = sector["history"][i]
+            if sector["assessed"]:
+                members = [o for o in orgs if o["sector"] == sector["id"]]
+                levels = [sum(o["level"] == n for o in members) for n in (0, 1, 2, 3, 4, None)]
+                bounds = [sum(o["at_least"] and o["level"] == n for o in members) for n in range(5)]
+                if history["level_counts"] != levels or history["level_at_least_counts"] != bounds:
+                    raise ValueError(f"sector counts differ for {sector['id']} in {row['run_id']}")
+            else:
+                counts.update(history["visit_counts"])
+        visits = sum((v["id"], v["url"]) in sample for v in run.get("website_visits", []))
+        expected = dict(organisations=len(orgs), exact=exact, minimum=minimum, unknown=unknown,
+                        level_2_or_higher=confirmed, sample=len(sample), visits=visits,
+                        hybrid=counts["hybrid"], other=counts["non_hybrid"],
+                        inconclusive=counts["unknown"], date=run["date"])
+        if (any(row[k] != v for k, v in expected.items()) or exact + minimum + unknown != len(orgs)
+                or visits + counts["missing"] != len(sample) or sum(counts.values()) != len(sample)):
+            raise ValueError(f"index totals differ from observations for {row['run_id']}")
+
+
 def check(raw, site, empty=False, register=Path("data/organisations")):
     if empty:
         if raw.exists() and any(raw.rglob("*")):
@@ -71,6 +125,7 @@ def check(raw, site, empty=False, register=Path("data/organisations")):
         summary = site / "data/runs" / (exported[-1] + ".json")
         if json.loads(latest.read_bytes()) != json.loads(summary.read_bytes()):
             raise ValueError(f"{latest}: differs from {summary}")
+    check_index(site, exported)
     print(f"Verified candidate output for {len(expected)} stored runs")
 
 

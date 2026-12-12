@@ -171,6 +171,9 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	// Older dashboards predate the generator marker and sitemap.
 	if bytes.Contains(index, []byte(`<meta name="generator" content="pqtracker">`)) {
 		owned["sitemap.xml"] = true
+		if bytes.Contains(index, []byte(`<link rel="alternate" type="application/json" href="data/index.json">`)) {
+			owned["data/index.json"] = true
+		}
 	} else if !bytes.Contains(index, []byte("<title>UK post-quantum readiness tracker</title>")) {
 		return nil, fmt.Errorf("existing index.html is not the dashboard")
 	}

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
-<title>UK Post-Quantum Cryptography Adoption | Readiness Tracker</title>
-<meta name="description" content="Daily measurements of post-quantum TLS on public web and inbound mail endpoints for UK banks, government departments and NHS trusts.">
+<title>UK post-quantum readiness index | Daily tracker</title>
+<meta name="description" content="Daily measurements of post-quantum TLS on public web and inbound mail endpoints in three sectors, with separate website observations across twelve more UK sectors.">
+<link rel="alternate" type="application/json" href="data/index.json">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
 :root {
@@ -29,6 +30,13 @@ h2 { font-size: 1.25rem; margin: 40px 0 8px; }
 p, li { max-width: 72ch; }
 .sub { color: var(--ink-2); margin: 0 0 16px; }
 .note { background: var(--panel); border-left: 4px solid var(--l2); padding: 12px 16px; border-radius: 4px; }
+.overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+.overview > div { padding:18px 20px; background:var(--panel); }
+.overview h3 { font-size:1rem; margin:0; }
+.overview p { margin:6px 0 0; }
+.overview b { font-variant-numeric:tabular-nums; color:var(--l3); font-size:1.8rem; margin-right:4px; }
+.overview progress { accent-color:var(--l3); width:100%; height:12px; }
+#overview h2 { margin:16px 0 10px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
 .tile { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
 .tile .n { font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -85,8 +93,8 @@ a { color: var(--l3); }
 </head>
 <body>
 <main>
-<h1>UK post-quantum readiness tracker</h1>
-<p class="sub">How ready are UK banks, government departments and NHS trusts for encryption that stays safe against future quantum computers?</p>
+<h1>UK post-quantum readiness index</h1>
+<p class="sub">Daily evidence from public connections across {{len .Sectors}} UK sectors. Coverage varies by sector.</p>
 
 <p><a href="#directory">Find a company or organisation</a> · <a href="#sectors">Explore {{len .Sectors}} sectors</a> · <a href="compare.html">Compare organisations</a></p>
 
@@ -101,6 +109,36 @@ a { color: var(--l3); }
 {{end}}
 {{end}}
 
+{{with .Index.Latest}}
+<section id="overview" aria-labelledby="overview-title">
+<h2 id="overview-title">National overview</h2>
+<div class="overview">
+  <div><h3>Organisations assessed</h3>
+    <p><b>{{.Organisations}}</b> across {{$.Index.AssessmentSectors}} sectors</p>
+    <p class="small">{{.Exact}} exact levels, {{.Minimum}} minimum levels and {{.Unknown}} without enough evidence to assign a level.</p>
+  </div>
+  <div><h3>Confirmed at level 2 or higher</h3>
+    <p><b>{{.Level2OrHigher}}</b> of {{.Organisations}} organisations</p>
+    {{if .Organisations}}<progress aria-label="Level 2 or higher" value="{{.Level2OrHigher}}" max="{{.Organisations}}"></progress>{{end}}
+    <p class="small">This includes minimum levels of 2 or above. A shared provider may protect the connection.</p>
+  </div>
+  <div><h3>Separate website sample</h3>
+    <p><b>{{.Visits}}</b> of {{.Sample}} visits recorded</p>
+    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else}}No visit data for this run.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
+  </div>
+</div>
+<p class="small">These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
+<details><summary>View trends and download data</summary>
+<div class="scroll">
+<table aria-label="National coverage by run">
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Level 2 or higher</th><th scope="col">No level</th><th scope="col">Visits recorded</th><th scope="col">Hybrid on visit</th></tr></thead>
+<tbody>{{range $.Index.Runs}}<tr><th scope="row">{{.RunID}}</th><td>{{.Level2OrHigher}} of {{.Organisations}}</td><td>{{.Unknown}}</td><td>{{.Visits}} of {{.Sample}}</td><td>{{if .Visits}}{{.Hybrid}}{{else}}No visit data{{end}}</td></tr>{{end}}</tbody>
+</table>
+</div>
+<p><a href="data/index.json">National index (JSON)</a> · <a href="data/directory.json">Sectors and groups (JSON)</a> · <a href="data/latest.csv">Assessments (CSV)</a> · <a href="{{$.Opt.RepoURL}}/blob/{{or $.Opt.Build.BuildCommit "main"}}/docs/INDEX.md">Data guide and methodology review</a></p>
+</details>
+</section>
+{{end}}
 <p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. The same goes for shared platforms: most government departments' websites are on GOV.UK, run by the Government Digital Service, and some sign-in pages run on hosted platforms that many organisations buy. We show all of that separately from what an organisation has done on its own servers, logins, APIs and email. Shared and hosted platforms count towards "everywhere we check", because visitors really are protected there, but never as an organisation's own servers. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
 
 {{if not .Latest}}
