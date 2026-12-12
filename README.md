@@ -6,7 +6,7 @@ The **UK post-quantum readiness index** brings together daily assessments of pub
 
 **[Open the live dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/)** to look up an organisation, see which connections were measured and follow its results over time.
 
-[Explore 15 sectors](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#sectors) or [search by organisation, group or registration number](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#directory). Three sectors have organisation-level assessments. In the other twelve sectors, each daily run checks the public website linked to two sample organisations. These connection results appear separately from readiness scores and totals.
+[Explore 15 sectors](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#sectors) or [search by organisation, group or registration number](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#directory). Three sectors have organisation-level assessments. The separate daily website sample covers [36 English metropolitan district councils](docs/councils.md) and two examples in each of eleven other sectors. These connection results appear separately from readiness scores and totals.
 
 The results describe the public connection. For example, a successful handshake at a content delivery network tells us how the connection to that provider is protected. The onward connection to the organisation’s own systems is outside the measurement.
 

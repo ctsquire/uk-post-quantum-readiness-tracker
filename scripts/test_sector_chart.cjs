@@ -69,13 +69,13 @@ test("website visits stay separate from assessments and older runs show no infer
   const count = await rows.count();
   assert.ok(count > 0);
   const visits = page.locator("#companies .visit");
-  assert.equal(await visits.count(), 24);
-  assert.equal(await visits.getByText("No visit recorded for this run", { exact: true }).count(), 24);
+  assert.equal(await visits.count(), 58);
+  assert.equal(await visits.getByText("No visit recorded for this run", { exact: true }).count(), 58);
   assert.equal(await visits.locator("time").count(), 0);
   assert.equal(await page.locator("#companies .lv").count(), 0);
   assert.match(await page.locator("#companies").innerText(), /group or support site/);
   const links = await visits.locator("a").evaluateAll(anchors => anchors.map(a => [a.textContent, a.href]));
-  assert.equal(links.length, 24);
+  assert.equal(links.length, 58);
   for (const [label, href] of links) assert.equal(label, new URL(href).hostname);
   await sector.selectOption("commodity-trading");
   for (const query of ["gLenCoRe", "01170825"]) {
@@ -92,11 +92,15 @@ test("website visits stay separate from assessments and older runs show no infer
   const pilots = sector.locator('option[data-status="Website visits only"]');
   assert.equal(await pilots.count(), 12);
   for (const option of await pilots.all()) {
-    await sector.selectOption(await option.getAttribute("value"));
-    assert.equal(await page.locator("#companies li:visible").count(), 2);
+    const id = await option.getAttribute("value");
+    await sector.selectOption(id);
+    assert.equal(await page.locator("#companies li:visible").count(), id === "local-government" ? 36 : 2);
     assert.equal(await page.locator("#measurements").isVisible(), false);
   }
   await sector.selectOption("local-government");
+  await input.fill("South Tyneside");
+  assert.equal(await page.locator("#companies li:visible .visit a").getAttribute("href"),
+    "https://www.southtyneside.gov.uk/");
   await input.fill("Leeds");
   const council = page.locator("#companies li:visible");
   assert.equal(await council.getByText("Local authority record").getAttribute("href"),

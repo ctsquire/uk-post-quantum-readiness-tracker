@@ -27,7 +27,7 @@ Open the Actions summary for counts and download the **directory-review**
 artifact for the comparison date, individual results and register links.
 On 12 December 2026 all 22 companies and partnerships and both councils
 matched. The comparison found 34 other active metropolitan district councils.
-These counts describe that run only.
+These counts describe that run only. The [council review](councils.md) records their subsequent inclusion.
 
 ## Read the evidence
 

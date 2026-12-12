@@ -177,6 +177,13 @@
   },
   {
     "sector": "local-government",
+    "name": "Barnsley Metropolitan Borough Council",
+    "planningID": 50,
+    "source": "https://www.barnsley.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
     "name": "Birmingham City Council",
     "planningID": 44,
     "source": "https://www.birmingham.gov.uk/",
@@ -184,9 +191,240 @@
   },
   {
     "sector": "local-government",
+    "name": "Bolton Metropolitan Borough Council",
+    "planningID": 51,
+    "source": "https://www.bolton.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Bury Metropolitan Borough Council",
+    "planningID": 69,
+    "source": "https://www.bury.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Calderdale Metropolitan Borough Council",
+    "planningID": 88,
+    "source": "https://www.calderdale.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "City of Bradford Metropolitan District Council",
+    "planningID": 58,
+    "source": "https://www.bradford.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "City of Wolverhampton Council",
+    "planningID": 374,
+    "source": "https://www.wolverhampton.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Coventry City Council",
+    "planningID": 96,
+    "source": "https://www.coventry.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Doncaster Metropolitan Borough Council",
+    "planningID": 109,
+    "source": "https://www.doncaster.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Dudley Metropolitan Borough Council",
+    "planningID": 113,
+    "source": "https://www.dudley.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Gateshead Metropolitan Borough Council",
+    "planningID": 142,
+    "source": "https://www.gateshead.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Kirklees Council",
+    "planningID": 187,
+    "source": "https://www.kirklees.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Knowsley Metropolitan Borough Council",
+    "planningID": 189,
+    "source": "https://www.knowsley.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
     "name": "Leeds City Council",
     "planningID": 195,
     "source": "https://www.leeds.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Liverpool City Council",
+    "planningID": 202,
+    "source": "https://liverpool.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Manchester City Council",
+    "planningID": 207,
+    "source": "https://www.manchester.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Newcastle City Council",
+    "planningID": 228,
+    "source": "https://www.newcastle.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "North Tyneside Council",
+    "planningID": 242,
+    "source": "https://my.northtyneside.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Oldham Metropolitan Borough Council",
+    "planningID": 249,
+    "source": "https://www.oldham.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Rochdale Metropolitan Borough Council",
+    "planningID": 260,
+    "source": "https://www.rochdale.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Rotherham Metropolitan Borough Council",
+    "planningID": 271,
+    "source": "https://www.rotherham.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Salford City Council",
+    "planningID": 301,
+    "source": "https://www.salford.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Sandwell Metropolitan Borough Council",
+    "planningID": 279,
+    "source": "https://www.sandwell.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Sefton Metropolitan Borough Council",
+    "planningID": 290,
+    "source": "https://www.sefton.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Sheffield City Council",
+    "planningID": 294,
+    "source": "https://www.sheffield.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Solihull Metropolitan Borough Council",
+    "planningID": 306,
+    "source": "https://www.solihull.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "South Tyneside Council",
+    "planningID": 325,
+    "source": "https://www.southtyneside.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "St Helens Council",
+    "planningID": 295,
+    "source": "https://www.sthelens.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Stockport Metropolitan Borough Council",
+    "planningID": 299,
+    "source": "https://www.stockport.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Sunderland City Council",
+    "planningID": 303,
+    "source": "https://www.sunderland.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Tameside Metropolitan Borough Council",
+    "planningID": 332,
+    "source": "https://www.tameside.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Trafford Metropolitan Borough Council",
+    "planningID": 347,
+    "source": "https://www.trafford.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Wakefield Metropolitan District Council",
+    "planningID": 370,
+    "source": "https://www.wakefield.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Walsall Metropolitan Borough Council",
+    "planningID": 373,
+    "source": "https://go.walsall.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Wigan Metropolitan Borough Council",
+    "planningID": 367,
+    "source": "https://www.wigan.gov.uk/",
+    "checked": "2026-12-12"
+  },
+  {
+    "sector": "local-government",
+    "name": "Wirral Borough Council",
+    "planningID": 384,
+    "source": "https://www.wirral.gov.uk/",
     "checked": "2026-12-12"
   }
 ]

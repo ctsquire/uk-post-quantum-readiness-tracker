@@ -81,7 +81,7 @@ func TestComparisonPublish(t *testing.T) {
 		return string(data)
 	}
 	if html := build(run); strings.Contains(html, run.Orgs[0].Name) ||
-		!strings.Contains(html, "Level 0") || strings.Count(html, `data-id="visit:`) != 24 {
+		!strings.Contains(html, "Level 0") || strings.Count(html, `data-id="visit:`) != 58 {
 		t.Fatal("expected escaped name, level zero and all website examples")
 	}
 	if html := build(); !strings.Contains(html, "No scans have run yet") || strings.Contains(html, "example.html") {

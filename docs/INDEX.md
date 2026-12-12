@@ -14,7 +14,7 @@ The index describes the public connections in this register. It cannot estimate 
 
 These counts overlap. Never add them together. An organisation at level 2 met the lower levels and showed post-quantum support on its main website. A provider may handle that connection. Level 3 also requires evidence of control. Level 4 also requires support across all listed web and mail services. The [assessment method](METHOD.md#5-from-endpoints-to-levels) specifies the conditions.
 
-**Worked example.** The 12 December 2026 run, assessed for this release, has 384 organisations. Of these, 289 have exact levels, 76 have minimum levels and 19 have no assigned level. The 228 confirmed at level 2 or higher include 76 with a minimum of 2. The 19 unknowns remain in the denominator. This run predates directory visits, so there are no observations for the 24 sample websites. A blank history supplies no evidence about their protection.
+**Worked example.** The 12 December 2026 run, assessed for this release, has 384 organisations. Of these, 289 have exact levels, 76 have minimum levels and 19 have no assigned level. The 228 confirmed at level 2 or higher include 76 with a minimum of 2. The 19 unknowns remain in the denominator. This run predates directory visits, so there are no observations for the current sample websites. A blank history supplies no evidence about their protection.
 
 ## Scope and inclusion review
 
@@ -24,7 +24,7 @@ These counts overlap. Never add them together. An organisation at level 2 met th
 | Central government | 34 ministerial and non-ministerial departments in the reviewed GOV.UK register. Several use the same public site. |
 | NHS trusts | 199 English trusts and foundation trusts in the reviewed Organisation Data Service list. Records with a legal end date are excluded. |
 
-For the [other twelve sectors](METHOD.md#sector-coverage), the launch threshold is two reviewed examples per sector. The [catalogue](../internal/orgs/sectors.go) defines each boundary. Each example requires an identified UK legal entity or public authority, sector evidence and a first-party source. A brand can point to multiple legal entities. Use the displayed registration number to distinguish them. There is no size weighting, random sampling or claim of complete sector coverage. In particular, the samples for retail and manufacturing cannot represent all UK firms.
+For the [other twelve sectors](METHOD.md#sector-coverage), we include [all 36 English metropolitan district councils](councils.md) and two reviewed examples in each of the other eleven sectors. The [catalogue](../internal/orgs/sectors.go) defines each boundary. Each example requires an identified UK legal entity or public authority, sector evidence and a first-party source. A brand can point to multiple legal entities. Use the displayed registration number to distinguish them. There is no size weighting, random sampling or claim of complete sector coverage. In particular, the samples for retail and manufacturing cannot represent all UK firms.
 
 The [monthly directory review](directory-review.md) checks identity changes and proposes possible additions for review. A name match does not establish a takeover, a transfer of technical control or a change of sector. Review group associations, replacements and service evidence manually before changing a record. See the [correction policy](CORRECTIONS.md).
 
