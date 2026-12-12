@@ -179,22 +179,30 @@ We count each address where a public source shows the organisation or its corpor
 <ul>{{range .Sectors}}<li><strong>{{.Name}}</strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
 </details>
 <div class="filters" hidden>
-  <label>Search by name or company number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
+  <label>Search by name or registration number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
   <label>Sector<select id="sector"><option value="">All sectors</option>
     {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
   </select></label>
   <button type="button" id="reset-filter">Clear filters</button>
 </div>
 <p class="small" role="status" id="matches"></p>
+{{if .Latest}}<p id="skip-directory"><a href="#measurements">Skip to measured organisations</a></p>{{end}}
 <div id="companies">
-<h3>Company directory · Unscored</h3>
-<p class="small">This sample links corporate groups to UK companies. We have checked the company identities. These entries have no readiness score and do not count towards the charts or the daily scan.</p>
-<ul class="company-list">{{range .Companies}}
-  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Company}} {{.Number}}">
+<h3>Organisation directory · Unscored</h3>
+<p class="small">We checked the identities of these UK organisations against public records. These entries have no readiness score and do not count towards the charts or the daily scan.</p>
+<ul class="company-list">{{range .Directory}}
+  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}}">
     <span class="small">{{sector .Sector}}</span>
+    {{if .PlanningID}}
+    <strong>{{.Name}}</strong>
+    <p><a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Local authority record</a></p>
+    <a class="small" href="{{.Source}}">Council website</a>
+    {{else}}
     <strong>{{.Group}}</strong>
-    <p>{{.Company}} · <a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">{{.Number}}</a></p>
-    <a class="small" href="{{.Source}}">Group evidence</a> <span class="small">· Checked {{.Checked}}</span>
+    <p>{{.Name}} · <a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">{{.Number}}</a></p>
+    <a class="small" href="{{.Source}}">Organisation evidence</a>
+    {{end}}
+    <span class="small">· Checked {{.Checked}}</span>
   </li>{{end}}
 </ul>
 </div>
@@ -265,7 +273,10 @@ We count each address where a public source shows the organisation or its corpor
       }
     }
     root.querySelector("#companies").hidden = groups === 0;
-    if (measured) measured.hidden = orgs === 0;
+    if (measured) {
+      measured.hidden = orgs === 0;
+      root.querySelector("#skip-directory").hidden = orgs === 0 || groups === 0;
+    }
     const selected = sector.selectedOptions[0].dataset;
     const count = groups + orgs === 0 ? "No matches." :
       "Directory entries shown: " + groups + " · Tracker organisations shown: " + orgs;

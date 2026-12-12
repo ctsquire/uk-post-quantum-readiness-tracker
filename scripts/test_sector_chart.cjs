@@ -77,7 +77,26 @@ test("directory search keeps company identities separate from measurements", asy
     assert.equal(await page.locator("#measurements").isVisible(), false);
   }
   await sector.selectOption("manufacturing");
-  assert.match(await page.locator("#matches").innerText(), /Planned sector/);
+  assert.match(await page.locator("#matches").innerText(), /No matches/);
+  assert.equal(await page.locator("#companies").isVisible(), false);
+  await input.fill("");
+  const pilots = sector.locator('option[data-status="Directory only"]');
+  assert.equal(await pilots.count(), 12);
+  for (const option of await pilots.all()) {
+    await sector.selectOption(await option.getAttribute("value"));
+    assert.equal(await page.locator("#companies li:visible").count(), 2);
+    assert.equal(await page.locator("#measurements").isVisible(), false);
+  }
+  await sector.selectOption("local-government");
+  await input.fill("Leeds");
+  const council = page.locator("#companies li:visible");
+  assert.equal(await council.getByText("Local authority record").getAttribute("href"),
+    "https://www.planning.data.gov.uk/entity/195");
+  assert.equal(await council.locator('a[href*="company-information"]').count(), 0);
+  await sector.selectOption("professional-services");
+  await input.fill("oc303675");
+  assert.match(await page.locator("#companies li:visible").innerText(), /Deloitte LLP/);
+  await input.fill("Leeds");
   assert.equal(await page.locator("#companies").isVisible(), false);
   await page.getByText("Clear filters").click();
   assert.equal(await page.locator("#measurements tbody[data-name]:visible").count(), count);
