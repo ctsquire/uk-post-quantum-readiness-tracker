@@ -1,0 +1,3397 @@
+{
+  "schema_version": 1,
+  "cohorts": [
+    {
+      "sector": "insurance",
+      "nation": "United Kingdom",
+      "scope": "UK-incorporated insurers in the PRA list",
+      "as_of": "2026-12-01",
+      "source": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/insurers-list-2612.csv",
+      "complete": true,
+      "note": "Count each firm reference number once, including firms closed to new business. Pending firms await website and service review. The PRA list is guidance.",
+      "members": [
+        {
+          "id": "pra-187323",
+          "name": "abrdn Life and Pensions Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-207658",
+          "name": "Accelerant Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-996452",
+          "name": "Accredited Insurance (UK) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205411",
+          "name": "Acre Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-219824",
+          "name": "Admiral Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202039",
+          "name": "Ageas Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-816870",
+          "name": "Aioi Nissay Dowa Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-121849",
+          "name": "Allianz Insurance Plc",
+          "status": "website",
+          "tracker_id": "00084638"
+        },
+        {
+          "id": "pra-202924",
+          "name": "Ambac Assurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-781109",
+          "name": "AMERICAN INTERNATIONAL GROUP UK LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202189",
+          "name": "AmTrust Specialty Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139421",
+          "name": "Anglo-Saxons Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-967451",
+          "name": "Antares Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202106",
+          "name": "ARAG Legal Expenses Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-229887",
+          "name": "Arch Insurance (UK) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139426",
+          "name": "Armstrong Watson Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202961",
+          "name": "Ashbrooke Underwriting Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202661",
+          "name": "Ashbrooke Underwriting Services Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202021",
+          "name": "Ashdowns Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202644",
+          "name": "Aspen Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202735",
+          "name": "Assurant General Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202896",
+          "name": "Assured Guaranty UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202846",
+          "name": "Astrenska Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-821217",
+          "name": "AUL ASSURANCE LTD",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202027",
+          "name": "Autohome Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202153",
+          "name": "Aviva Insurance Limited",
+          "status": "website",
+          "tracker_id": "SC002116"
+        },
+        {
+          "id": "pra-202082",
+          "name": "Aviva International Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-185896",
+          "name": "Aviva Life & Pensions UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202029",
+          "name": "Avon Insurance Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202312",
+          "name": "AXA Insurance UK Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202947",
+          "name": "AXA PPP Healthcare Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-423308",
+          "name": "AXA XL Insurance Company UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-177791",
+          "name": "B & C E Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-117647",
+          "name": "BA (GI) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202061",
+          "name": "BAI (RUN-OFF) LTD",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202032",
+          "name": "BAPTIST INSURANCE COMPANY PLC THE",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202718",
+          "name": "Bar Mutual Indemnity Fund Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202045",
+          "name": "BAWA Healthcare and Leisure",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202630",
+          "name": "Beaufort Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202011",
+          "name": "Bee Diseases Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202967",
+          "name": "BERKSHIRE HATHAWAY INTERNATIONAL INSURANCE LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202832",
+          "name": "Bestpark International Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202038",
+          "name": "BHSF Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202037",
+          "name": "BIMEH IRAN INSURANCE COMPANY (U.K.) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202909",
+          "name": "BlackRock Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-1014484",
+          "name": "Blumont Annuity Company UK Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-144586",
+          "name": "Bridge House Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-978895",
+          "name": "Bridgehaven Specialty UK LTD",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202047",
+          "name": "BRITANNIA STEAM SHIP INSURANCE ASSOCIATION LIMITED(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202049",
+          "name": "BRITISH AVIATION INSURANCE COMPANY LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110013",
+          "name": "British Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-490565",
+          "name": "British Gas Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202058",
+          "name": "British Reserve Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-203332",
+          "name": "BUPA Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110394",
+          "name": "Canada Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-468832",
+          "name": "Catalina Worthing Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202843",
+          "name": "Centrewrite Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-1043718",
+          "name": "CERTUA LIFE LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-133435",
+          "name": "CHESNARA LIFE (UK) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-203082",
+          "name": "Chester Street Insurance Holdings Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202690",
+          "name": "China Taiping Insurance (UK) Co Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202727",
+          "name": "Churchill Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109987",
+          "name": "Cirencester Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202777",
+          "name": "CNA Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202086",
+          "name": "Community Reinsurance Corporation Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-189097",
+          "name": "Compass Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205426",
+          "name": "Continuous Dataprint Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-840616",
+          "name": "Convex Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202099",
+          "name": "CORNISH MUTUAL ASSURANCE COMPANY,LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-141916",
+          "name": "Countrywide Assured Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202277",
+          "name": "Covea Insurance plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-1000986",
+          "name": "Coverys Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202178",
+          "name": "Covéa Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202077",
+          "name": "CX REINSURANCE COMPANY LIMITED.",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205483",
+          "name": "D M Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-203265",
+          "name": "DARAG Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139535",
+          "name": "Dentists' and General Mutual Benefit Society Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110015",
+          "name": "Dentists' Provident Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202111",
+          "name": "Domestic & General Insurance Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205461",
+          "name": "Duke's Place Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202806",
+          "name": "East West Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-113848",
+          "name": "ECCLESIASTICAL INSURANCE OFFICE PUBLIC LIMITED COMPANY",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110318",
+          "name": "Ecclesiastical Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205467",
+          "name": "Eden Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-219654",
+          "name": "Endurance Worldwide Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202748",
+          "name": "EQUINE AND LIVESTOCK INSURANCE COMPANY LIMITED (THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110340",
+          "name": "EQUITABLE LIFE ASSURANCE SOCIETY,(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-494350",
+          "name": "Equitas Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202963",
+          "name": "Equitas Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202964",
+          "name": "Equitas Reinsurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205480",
+          "name": "Esano London Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-203350",
+          "name": "esure Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205309",
+          "name": "Exeter Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202050",
+          "name": "FAIRMEAD INSURANCE LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110067",
+          "name": "Family Assurance Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-186526",
+          "name": "FIL Life Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202915",
+          "name": "Financial & Legal Insurance Company Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-400238",
+          "name": "Financial Guaranty UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202103",
+          "name": "First Title Insurance Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-706046",
+          "name": "Flood Re Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-177898",
+          "name": "Forester Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-1007149",
+          "name": "FORTEGRA INSURANCE UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109993",
+          "name": "Grand United Order of Oddfellows Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202874",
+          "name": "Great American International Insurance (UK) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-955859",
+          "name": "Great Lakes Insurance UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202160",
+          "name": "Gresham Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202166",
+          "name": "Gwent Hospitals Workmen's and Contributory Fund(The)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202146",
+          "name": "Hadron UK Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202655",
+          "name": "HCC International Insurance Company Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-1027643",
+          "name": "HDI Global UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205304",
+          "name": "Health Shield Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202637",
+          "name": "Heddington Insurance (U.K.) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202972",
+          "name": "Highway Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-113849",
+          "name": "Hiscox Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202880",
+          "name": "Homecare Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202738",
+          "name": "HSB Engineering Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202182",
+          "name": "HSF Health Plan Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139626",
+          "name": "Hunt Staff Benefit Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109995",
+          "name": "Independent Order of Odd Fellows Manchester Unity Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202323",
+          "name": "INTACT INSURANCE UK LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110344",
+          "name": "IntegraLife UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-519580",
+          "name": "INTERNATIONAL GENERAL INSURANCE COMPANY (UK) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202866",
+          "name": "INTERNATIONAL TRANSPORT INTERMEDIARIES CLUB LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202897",
+          "name": "Irwell Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205496",
+          "name": "J S W Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205433",
+          "name": "Jacksons Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-232595",
+          "name": "Just Retirement Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202199",
+          "name": "KYOEI FIRE & MARINE INSURANCE CO. (U.K.) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205503",
+          "name": "Lamb & Holmes Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-450965",
+          "name": "LANCASHIRE INSURANCE COMPANY (UK) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205419",
+          "name": "Landau Morley Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202202",
+          "name": "Legal and General Assurance (Pensions Management) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-117659",
+          "name": "Legal and General Assurance Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110035",
+          "name": "Liverpool Victoria Financial Services Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202965",
+          "name": "Liverpool Victoria Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110423",
+          "name": "Liverpool Victoria Life Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202091",
+          "name": "Lloyds Bank General Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202689",
+          "name": "London General Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-611223",
+          "name": "LV Protection Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-221340",
+          "name": "MANAGED PENSION FUNDS LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202793",
+          "name": "MARCO GAMMA LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-700052",
+          "name": "Marco International Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202570",
+          "name": "Markel International Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202242",
+          "name": "Medicash Health Benefits Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-136423",
+          "name": "METHODIST INSURANCE PUBLIC LIMITED COMPANY",
+          "status": "pending"
+        },
+        {
+          "id": "pra-994043",
+          "name": "MetLife UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110026",
+          "name": "Metropolitan Police Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202177",
+          "name": "Millburn Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202751",
+          "name": "Mitsui Sumitomo Insurance Company (Europe) Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-189098",
+          "name": "Mobius Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202875",
+          "name": "Motors Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202252",
+          "name": "Municipal Mutual Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202256",
+          "name": "National Casualty Company of America Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110008",
+          "name": "National Deposit Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-117664",
+          "name": "NATIONAL FARMERS UNION MUTUAL INSURANCE SOCIETY LIMITED(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202261",
+          "name": "National House-Building Council",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205532",
+          "name": "Neill, Clerk and Plant Hill Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-435028",
+          "name": "Newline Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202824",
+          "name": "NorthStandard Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202069",
+          "name": "NPA Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202857",
+          "name": "NRG Victory Reinsurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-141025",
+          "name": "Oak Tree Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202288",
+          "name": "OIC Run-off Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-170734",
+          "name": "Omnilife Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202729",
+          "name": "PAMIA Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-436171",
+          "name": "Partnership Life Assurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205484",
+          "name": "Pastures New Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202292",
+          "name": "Paycare",
+          "status": "pending"
+        },
+        {
+          "id": "pra-709360",
+          "name": "Pelagos Insurance Capital Underwriting Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-454345",
+          "name": "Pension Insurance Corporation plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202682",
+          "name": "PERSONAL ASSURANCE PUBLIC LIMITED COMPANY",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110023",
+          "name": "Pharmaceutical and General Provident Society Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110481",
+          "name": "Phoenix Life CA Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110418",
+          "name": "Phoenix Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110866",
+          "name": "Pinnacle Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202881",
+          "name": "Pool Reinsurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110434",
+          "name": "Prudential Pensions Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202842",
+          "name": "QBE UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-207977",
+          "name": "Quilter Life & Pensions Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202188",
+          "name": "R&Q Reinsurance Company (UK) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202737",
+          "name": "RAC Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110047",
+          "name": "Railway Enginemen's Assurance Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110462",
+          "name": "ReAssure Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110495",
+          "name": "ReAssure Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202329",
+          "name": "RELIANCE NATIONAL INSURANCE COMPANY (EUROPE) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202318",
+          "name": "Rentokil Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202320",
+          "name": "River Thames Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202823",
+          "name": "RiverStone Insurance (UK) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-466067",
+          "name": "Rothesay Life Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202325",
+          "name": "Royal & Sun Alliance Reinsurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-117672",
+          "name": "ROYAL LONDON MUTUAL INSURANCE SOCIETY,LIMITED(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202795",
+          "name": "Sabre Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-774754",
+          "name": "SAFE WORLD INSURANCE GROUP (UK) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202327",
+          "name": "SALVATION ARMY GENERAL INSURANCE CORPORATION LIMITED(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-528271",
+          "name": "SAMSUNG FIRE & MARINE INSURANCE COMPANY OF EUROPE LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "pra-442769",
+          "name": "Schroder Pension Management Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202333",
+          "name": "SCOR UK COMPANY LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202337",
+          "name": "Scottish Electrical Contractors Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-165548",
+          "name": "Scottish Equitable Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110002",
+          "name": "Scottish Friendly Assurance Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-181655",
+          "name": "SCOTTISH WIDOWS LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139855",
+          "name": "Sheffield Mutual Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205476",
+          "name": "Sheldon Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202183",
+          "name": "Simplyhealth Access",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202761",
+          "name": "Society of Lloyd's",
+          "status": "pending"
+        },
+        {
+          "id": "pra-435022",
+          "name": "Soteria Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202539",
+          "name": "South Shore Mutual Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202818",
+          "name": "Sovereign Health Care",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202932",
+          "name": "St Andrew's Insurance Plc",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109981",
+          "name": "St James's Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-150026",
+          "name": "ST. JAMES'S PLACE UK PLC",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139307",
+          "name": "Staffordshire Police Widows' and Benevolent Fund Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-439567",
+          "name": "STANDARD LIFE PRT SOLUTIONS LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-676783",
+          "name": "Starr International (Europe) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205502",
+          "name": "Steadfast Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202548",
+          "name": "STEAMSHIP MUTUAL UNDERWRITING ASSOCIATION LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202882",
+          "name": "Stewart Title Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-203188",
+          "name": "STONEBRIDGE INTERNATIONAL INSURANCE LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202170",
+          "name": "Suecia Re & Marine Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110468",
+          "name": "Suffolk Life Annuities Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202817",
+          "name": "Tenecom Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-517719",
+          "name": "Tesco Underwriting Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110029",
+          "name": "The Ancient Order of Foresters Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205351",
+          "name": "The Benenden Healthcare Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-142300",
+          "name": "The Cargill Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202112",
+          "name": "THE DOMINION INSURANCE COMPANY LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202732",
+          "name": "The Excelsior Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-142540",
+          "name": "The FHP Partnership Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202720",
+          "name": "The Griffin Insurance Association Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202226",
+          "name": "The London and Overseas Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202229",
+          "name": "The London Steam-Ship Owners' Mutual Insurance Association Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202776",
+          "name": "The Marine Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202787",
+          "name": "The Ocean Marine Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109986",
+          "name": "The Original Holloway Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-139793",
+          "name": "The Prudential Assurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109994",
+          "name": "The Rechabite Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202754",
+          "name": "The Scottish Lion Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-109997",
+          "name": "The Shepherds Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202805",
+          "name": "The Standard Club UK Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202588",
+          "name": "THE UNITED KINGDOM FREIGHT DEMURRAGE AND DEFENCE ASSOCIATION LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202560",
+          "name": "THE UNITED KINGDOM MUTUAL STEAM SHIP ASSURANCE ASSOCIATION LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202598",
+          "name": "The Veterinary Defence Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110337",
+          "name": "Threadneedle Pensions Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202574",
+          "name": "Tokio Marine Kiln Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202917",
+          "name": "Tradex Insurance Company PLC",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202578",
+          "name": "Trafalgar Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110937",
+          "name": "Transatlantic Life Assurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-454739",
+          "name": "Transfercom Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110020",
+          "name": "Transport Friendly Society Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-600544",
+          "name": "TransRe London Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202549",
+          "name": "Travelers Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202770",
+          "name": "Trent Insurance Company Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202852",
+          "name": "TT Club Mutual Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202810",
+          "name": "U K Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-186527",
+          "name": "UBS Asset Management Life Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110863",
+          "name": "UIA (Insurance) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202813",
+          "name": "UNITED KINGDOM MUTUAL WAR RISKS ASSOCIATION LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110408",
+          "name": "UNUM LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-775704",
+          "name": "UTMOST LIFE AND PENSIONS LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202923",
+          "name": "UZBEKINVEST INTERNATIONAL INSURANCE COMPANY LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-400057",
+          "name": "Vitality Health Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-675028",
+          "name": "Vitality Life Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-995565",
+          "name": "Wakam UK Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-205470",
+          "name": "Waltham Forest Friendly Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202127",
+          "name": "WAUSAU INSURANCE COMPANY (U.K.) LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202605",
+          "name": "Welsh Hospitals & Health Services Association",
+          "status": "pending"
+        },
+        {
+          "id": "pra-110873",
+          "name": "Wesleyan Assurance Society",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202608",
+          "name": "Western Provident Association Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202609",
+          "name": "WESTFIELD CONTRIBUTORY HEALTH SCHEME LIMITED",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202701",
+          "name": "WREN INSURANCE ASSOCIATION LIMITED(THE)",
+          "status": "pending"
+        },
+        {
+          "id": "pra-202792",
+          "name": "Xitus Insurance Limited",
+          "status": "pending"
+        },
+        {
+          "id": "pra-147672",
+          "name": "Zurich Assurance Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "pra-400481",
+          "name": "(E.L.I.N.I.) - UK BRANCH",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-940712",
+          "name": "Accelerant Insurance Europe SA/NV UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-608422",
+          "name": "Accredited Insurance (Europe) Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-818443",
+          "name": "AIG Europe S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-214374",
+          "name": "Allianz Global Corporate & Specialty SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-219772",
+          "name": "Allied World Assurance Company (Europe) dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-778829",
+          "name": "Antares Reinsurance Company Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-210052",
+          "name": "ARAG SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-576892",
+          "name": "Arch Insurance (EU) DAC",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-540830",
+          "name": "Arch Reinsurance Europe Underwriting dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-139430",
+          "name": "Assicurazioni Generali S.p.A UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203113",
+          "name": "Assuranceforeningen GARD-Gjensidig",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-517991",
+          "name": "Assuranceforeningen Skuld (Gjensidig) UK branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-439406",
+          "name": "Atlas Insurance PCC Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-755408",
+          "name": "ATRADIUS CREDITO Y CAUCION S.A DE SEGUROS Y REASEGUROS",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-827591",
+          "name": "Aviva Insurance Ireland dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-534384",
+          "name": "AWP P&C S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203184",
+          "name": "AXA France IARD",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203321",
+          "name": "AXA France vie",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1054056",
+          "name": "AXA Health Insurance",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202994",
+          "name": "AXA Insurance Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-212724",
+          "name": "AXIS Specialty Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-784110",
+          "name": "Beazley Insurance Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-835812",
+          "name": "Berkshire Hathaway European Insurance Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-783373",
+          "name": "Chaucer Insurance Company Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-820988",
+          "name": "Chubb European Group SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-820989",
+          "name": "Chubb Life Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-207198",
+          "name": "Cigna Europe Insurance Company SA",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202845",
+          "name": "CIGNA Life Insurance Company of Europe SA-NV",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-822283",
+          "name": "CNA Insurance Company (Europe) S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-231219",
+          "name": "CODEVE Insurance Company dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202887",
+          "name": "Compagnie Francaise d'Assurance pour le Commerce Exterieur",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-949597",
+          "name": "Convex Europe S.A., UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-422276",
+          "name": "Credendo - Trade Credit Insurance",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-937938",
+          "name": "DOMESTIC & GENERAL INSURANCE EUROPE AG",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203233",
+          "name": "ECCU ASSURANCE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-571633",
+          "name": "Euler Hermes SA/NV",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-997731",
+          "name": "Euro Insurances DAC",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-794741",
+          "name": "Everest Insurance (Ireland) Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-230278",
+          "name": "Everest Reinsurance (Bermuda) Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202856",
+          "name": "Federal Insurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-782276",
+          "name": "FM Insurance Europe S.A. UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-623469",
+          "name": "Forsakringsaktiebolaget Agria (publ)",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-805770",
+          "name": "Fortegra Europe Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-677546",
+          "name": "Gard Marine & Energy Insurance (Europe) AS",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-459815",
+          "name": "General Insurance Corporation of India",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-480042",
+          "name": "General Reinsurance AG",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-441416",
+          "name": "GENERALI ESPAÑA DE SEGUROS Y REASEGUROS, S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-769884",
+          "name": "Great Lakes Insurance SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-540507",
+          "name": "Hamilton Insurance Designated Activity Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-589051",
+          "name": "Hannover Ruck SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-230072",
+          "name": "HDI Global SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-659331",
+          "name": "HDI Global Specialty SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-454140",
+          "name": "HELVETIA GLOBAL SOLUTIONS LTD",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-817115",
+          "name": "HISCOX S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203250",
+          "name": "Houston Casualty Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203297",
+          "name": "If Skadeforsakring AB (publ)",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203283",
+          "name": "Intact Insurance Ireland DAC",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1035181",
+          "name": "Inter Partner Assistance SA",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-627329",
+          "name": "IPTIQ LIFE S.A., UK BRANCH",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202192",
+          "name": "IRB Brasil Resseguros S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203085",
+          "name": "Kingfisher Insurance dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-846181",
+          "name": "Lemonade Insurance N.V.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-829959",
+          "name": "Liberty Mutual Insurance Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-110379",
+          "name": "Life Insurance Corporation of India",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-812610",
+          "name": "Lloyd's Insurance Company SA",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-770565",
+          "name": "Maiden General Försäkrings AB, UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-464517",
+          "name": "Maiden Life Försäkrings AB, UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202899",
+          "name": "Mapfre Re, Compania de Reaseguros SA",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1024070",
+          "name": "Marco Insurance PCC Limited - UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-820468",
+          "name": "Markel Insurance SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-456829",
+          "name": "MetLife Europe d.a.c.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-825195",
+          "name": "MSIG Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202779",
+          "name": "Munchener Ruckversicherungs-Gesellschaft AG in Munchen",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202257",
+          "name": "National Casualty Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202267",
+          "name": "Nationwide General Insurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202980",
+          "name": "Navigators Insurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-941507",
+          "name": "Newline Europe Versicherung AG",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-831470",
+          "name": "NorthStandard EU Designated Activity Company (UK Branch)",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-485213",
+          "name": "Norwegian Hull Club-Gjensidig Assuranseforening",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202913",
+          "name": "Odyssey Reinsurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-933671",
+          "name": "Pacific Life Re International Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-595990",
+          "name": "Partner Reinsurance Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-432361",
+          "name": "PartnerRe Ireland Insurance dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1033949",
+          "name": "Probus Insurance Company Europe DAC - UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-602381",
+          "name": "Protector Insurance UK",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-170672",
+          "name": "Prudential International Assurance Plc",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-811604",
+          "name": "QBE Europe SA/NV",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203084",
+          "name": "REDION S.A. UK BRANCH",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-648955",
+          "name": "RenaissanceRe Europe AG, UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-503288",
+          "name": "RGA International Reinsurance Company DAC",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-829509",
+          "name": "SCOR EUROPE SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-829471",
+          "name": "SCOR SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-816276",
+          "name": "SI INSURANCE (EUROPE), SA",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202912",
+          "name": "SiriusPoint International Insurance Corporation",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202551",
+          "name": "St. Paul Fire and Marine Insurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-829934",
+          "name": "Starr Europe Insurance Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-516014",
+          "name": "Starr Insurance & Reinsurance Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-588193",
+          "name": "Sveriges Angfartygs Assurans Forening",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-474829",
+          "name": "Swiss Re Europe S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-476737",
+          "name": "Swiss Re International SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-430933",
+          "name": "Telefonica Seguros y Reaseguros Compania Aseguradora S.A.U.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-829472",
+          "name": "The Britannia Steam Ship Insurance Association Europe m.a.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202179",
+          "name": "The Home Insurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202858",
+          "name": "The New India Assurance Company Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202802",
+          "name": "The Shipowners' Mutual Protection and Indemnity Association (Luxembourg)",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202613",
+          "name": "The West of England Ship Owners Mutual Insurance Association (Luxembourg)",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-821456",
+          "name": "Tokio Marine Europe S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202632",
+          "name": "Transatlantic Reinsurance Company",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-833765",
+          "name": "Travelers Insurance dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1001499",
+          "name": "Tryg Forsikring A/S",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-802734",
+          "name": "UnitedHealthcare Insurance dac",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202914",
+          "name": "UNUM Life Insurance Company of America",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1032702",
+          "name": "USAA EU DAC UK Branch",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-731011",
+          "name": "W.R. Berkley Europe AG",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-517214",
+          "name": "Wakam",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-1034122",
+          "name": "Westfield Specialty International (Europe) S.A.",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-203320",
+          "name": "White Horse Insurance UK Limited",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-202920",
+          "name": "XL Bermuda Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-826486",
+          "name": "XL Insurance Company SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-461784",
+          "name": "XL Re Europe SE",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-959113",
+          "name": "Zurich Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-999465",
+          "name": "Zurich Insurance Europe AG",
+          "status": "excluded",
+          "reason": "UK branch of an overseas insurer."
+        },
+        {
+          "id": "pra-572212",
+          "name": "AA Underwriting Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-456936",
+          "name": "Acasta European Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-228704",
+          "name": "Acromas Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-220858",
+          "name": "Admiral Insurance (Gibraltar) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-220831",
+          "name": "Advantage Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-571591",
+          "name": "Alwyn Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-203123",
+          "name": "Argus Insurance Company (Europe) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-446635",
+          "name": "Arriva Insurance Company (Gibraltar) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-844156",
+          "name": "Bray Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-542791",
+          "name": "Calpe Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-210616",
+          "name": "Carraig Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-230920",
+          "name": "Casualty & General Insurance Company (Europe) Ltd",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-230921",
+          "name": "Collingwood Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-668217",
+          "name": "Diramic insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-477837",
+          "name": "Douglas Insurance (Gibraltar) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-621125",
+          "name": "EIFlow Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-446926",
+          "name": "Elite Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-402277",
+          "name": "Enterprise Insurance Company plc",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-203058",
+          "name": "Euroguard Insurance Company PCC Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-203043",
+          "name": "Eurolife Assurance (International) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-227649",
+          "name": "Evolution Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-489450",
+          "name": "First Central Underwriting Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-221749",
+          "name": "Gencon Insurance Company International Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-611321",
+          "name": "Green Realisations 123 Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-221269",
+          "name": "Haven Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-535735",
+          "name": "Hill Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-452264",
+          "name": "HMCA Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-512411",
+          "name": "Horizon Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-431201",
+          "name": "LAMP Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-477453",
+          "name": "Lemma Europe Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-207633",
+          "name": "London & Colonial Assurance PCC Plc",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-206322",
+          "name": "Markerstudy Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-940723",
+          "name": "Marshmallow Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-517520",
+          "name": "Millennium Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-531134",
+          "name": "Mulsanne Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-596308",
+          "name": "Nelson Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-998980",
+          "name": "One Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-401015",
+          "name": "Petrus Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-494111",
+          "name": "Premier Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-207638",
+          "name": "Prometheus Insurance Company Ltd",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-1023533",
+          "name": "Protect Insurance PCC Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-509849",
+          "name": "Quick-Sure Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-231635",
+          "name": "Red Sands Insurance Company (Europe) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-422279",
+          "name": "Service Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-798194",
+          "name": "St Julians Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-481239",
+          "name": "STM Life Assurance PCC Plc",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-466677",
+          "name": "Tate & Lyle Insurance (Gibraltar) Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-929608",
+          "name": "Trinity Lane Insurance Company Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-992820",
+          "name": "UWI Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-714197",
+          "name": "Watford Insurance Company Europe Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-786246",
+          "name": "WDP Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-211787",
+          "name": "West Bay Insurance Plc",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-214533",
+          "name": "White Rock Insurance (Gibraltar) PCC Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-847104",
+          "name": "Zego Insurance Limited",
+          "status": "excluded",
+          "reason": "Gibraltar insurer with branch or service rights."
+        },
+        {
+          "id": "pra-595508",
+          "name": "Advent Insurance PCC Ltd",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-830169",
+          "name": "Aioi Nissay Dowa Insurance Company of Europe SE",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-480425",
+          "name": "Allianz Benelux SA/NV",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-415062",
+          "name": "Allianz IARD",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-202862",
+          "name": "Allianz plc",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-478071",
+          "name": "Anker Insurance Company N.V.",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-722744",
+          "name": "ARAG Allgemeine Versicherungs-Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-838397",
+          "name": "ARAG Krankenversicherungs-Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-769891",
+          "name": "BARENTS RE",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-446703",
+          "name": "Bastion Insurance Company Limited",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-529293",
+          "name": "Bayerische Landesbrandversicherung Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-527319",
+          "name": "Bayerischer Versicherungsverband Versicherungsaktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-616033",
+          "name": "Building Block Insurance PCC Ltd",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-564155",
+          "name": "Caisse Regionale d'Assurances Mutuelles Agricoles d'Oc (Groupama d'Oc)",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-506445",
+          "name": "Caisse Regionale D'Assurances Mutuelles Agricoles Paris Val de Loire",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-584424",
+          "name": "Cowen Insurance Company Limited",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203094",
+          "name": "ERGO Versicherung Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-807534",
+          "name": "ETU Forsikring A/S",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-472490",
+          "name": "Euroins AD",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-202088",
+          "name": "Generali IARD",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203178",
+          "name": "Generali Vie",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-415034",
+          "name": "Hawthorn Life Designated Activity Company",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-589088",
+          "name": "Helvetia Assurances S.A",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-456612",
+          "name": "Ina Assitalia s.p.a.",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-717245",
+          "name": "MALAKOFF HUMANIS ASSURANCES",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203041",
+          "name": "Mapfre Asistencia, Compania Internacional De Seguros y Reaseguros, S.A.",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-740405",
+          "name": "Mapfre España, Compañia de Seguros y Reaseguros S.A",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-222798",
+          "name": "Monument Life Insurance Dac",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-202286",
+          "name": "Ocaso S.A., Compania de Seguros y Reaseguros",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203270",
+          "name": "Pohjola Insurance Ltd",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-659521",
+          "name": "QIC Europe Ltd",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-450186",
+          "name": "Quantum Life Ltd",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-514407",
+          "name": "Real Garant Versicherung Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-778631",
+          "name": "StarStone Insurance SE",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-602493",
+          "name": "STONEFORT INSURANCE S.A.",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-590524",
+          "name": "Swisslife Assurance et Patrimoine",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-507885",
+          "name": "Swisslife Prevoyance et Sante",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203289",
+          "name": "The Baxendale Company dac",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-202841",
+          "name": "Topdanmark Forsikring A/S",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-220965",
+          "name": "Union Reiseversicherung AG",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203340",
+          "name": "Uniqa Osterreich Versicherungen AG",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203247",
+          "name": "UNIQA Versicherung AG",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-203271",
+          "name": "Vabis Forsakringsaktiebolag",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-723923",
+          "name": "Vakuutusosakeyhtio Bothnia International",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-202888",
+          "name": "Wurttembergische Versicherung Aktiengesellschaft",
+          "status": "excluded",
+          "reason": "EEA branch in supervised run-off."
+        },
+        {
+          "id": "pra-936856",
+          "name": "London Bridge Risk PCC Limited",
+          "status": "excluded",
+          "reason": "Risk transformation vehicle."
+        },
+        {
+          "id": "pra-825983",
+          "name": "Baltic PCC Limited",
+          "status": "excluded",
+          "reason": "Risk transformation vehicle."
+        },
+        {
+          "id": "pra-978891",
+          "name": "London Bridge 2 PCC Ltd",
+          "status": "excluded",
+          "reason": "Risk transformation vehicle."
+        }
+      ]
+    },
+    {
+      "sector": "energy-utilities",
+      "nation": "Great Britain",
+      "scope": "Electricity supply licensees listed by Ofgem, including non-domestic suppliers",
+      "as_of": "2026-09-30",
+      "source": "https://www.ofgem.gov.uk/sites/default/files/2026-06/List%20of%20all%20electricity%20licensees%20including%20suppliers.pdf",
+      "complete": false,
+      "note": "Ofgem lists 106 named suppliers and one blank licence row on page 25. The total is uncertain. Pending suppliers await website and service review. Statkraft also holds a Northern Ireland licence.",
+      "members": [
+        {
+          "id": "ch-16651453",
+          "name": "ALFRED ELECTRICITY & GAS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09263368",
+          "name": "ARBELOS ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09263398",
+          "name": "ARTO.ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06600942",
+          "name": "AXPO UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03078711",
+          "name": "BRITISH GAS TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09523064",
+          "name": "BROOK GREEN TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10167351",
+          "name": "BRYT ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09198137",
+          "name": "CONSTELLATION GENERATION LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06993470",
+          "name": "CO-OPERATIVE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-02798334",
+          "name": "CORONA ENERGY RETAIL 4 LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10769307",
+          "name": "D-ENERGI TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09933244",
+          "name": "DGP ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11042157",
+          "name": "DIGITAL POWER ENERGY SUPPLY UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-05893966",
+          "name": "DRAX ENERGY SOLUTIONS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08520118",
+          "name": "E (GAS AND ELECTRICITY) LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03407430",
+          "name": "E.ON ENERGY SOLUTIONS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03782443",
+          "name": "E.ON NEXT ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03043412",
+          "name": "ECOTRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-02228297",
+          "name": "EDF ENERGY CUSTOMERS LTD.",
+          "status": "website",
+          "tracker_id": "02228297"
+        },
+        {
+          "id": "ch-05199936",
+          "name": "ELECTRICITY PLUS SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10364177",
+          "name": "ELECTROROUTE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ofgem-eneco-30167836",
+          "name": "ENECO ENERGY TRADE BV",
+          "status": "pending",
+          "reason": "Ofgem gives a number for Eneco Energy Trade BV. Verify the registration jurisdiction before matching."
+        },
+        {
+          "id": "ch-04236804",
+          "name": "ENGIE POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09523024",
+          "name": "EVOLVE ENERGY SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09689035",
+          "name": "FOXGLOVE ENERGY SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08469701",
+          "name": "FUSE ENERGY SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03899612",
+          "name": "GOOD ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-04194006",
+          "name": "GREEN ENERGY (UK) LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09283816",
+          "name": "HARTREE PARTNERS SUPPLY (UK) LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-12665145",
+          "name": "HIGHLAND ELECTRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10364306",
+          "name": "HOME ENERGY TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09310083",
+          "name": "Jellyfish Energy Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08474535",
+          "name": "MARBLE POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10298693",
+          "name": "MAXEN POWER SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08500792",
+          "name": "MVV ENVIRONMENT SERVICES LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06993636",
+          "name": "NEAS ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09263424",
+          "name": "OCTOPUS ENERGY LTD.",
+          "status": "website",
+          "tracker_id": "09263424"
+        },
+        {
+          "id": "ch-05070887",
+          "name": "OCTOPUS ENERGY OPERATIONS 2 LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-14415312",
+          "name": "OCTOPUS ENERGY OPERATIONS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-05199937",
+          "name": "OPUS ENERGY (CORPORATE) LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-04382246",
+          "name": "OPUS ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-07126582",
+          "name": "OPUS ENERGY RENEWABLES LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-04094263",
+          "name": "OVO (S) ELECTRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06858121",
+          "name": "OVO ELECTRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06890795",
+          "name": "OVO ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10167383",
+          "name": "PLANET 9 ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-sc190287",
+          "name": "SCOTTISH POWER ENERGY RETAIL LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-07489042",
+          "name": "SHELL ENERGY UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09284085",
+          "name": "SINQ POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06468946",
+          "name": "SMARTESTENERGY BUSINESS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09263295",
+          "name": "SO ENERGY TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09812682",
+          "name": "SQE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11042192",
+          "name": "SQUARE1 ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-14676544",
+          "name": "TESLA ENERGY VENTURES LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09688876",
+          "name": "TOUCAN ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09735909",
+          "name": "TRU ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09523118",
+          "name": "UNIFY ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09995683",
+          "name": "UNITED GAS & POWER TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-04849181",
+          "name": "UTILITA ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11212563",
+          "name": "VALDA ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11042718",
+          "name": "VOLTX POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08246810",
+          "name": "YU ENERGY RETAIL LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-02366970",
+          "name": "E.ON UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08474516",
+          "name": "BARBICAN POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10971802",
+          "name": "BGI TRADING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-00908982",
+          "name": "BP GAS MARKETING LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-15636428",
+          "name": "CAPTURE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10969329",
+          "name": "CONRAD ENERGY (TRADING) LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-07488842",
+          "name": "COULOMB ENERGY SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11357910",
+          "name": "CROWN GAS AND POWER 2 LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09995796",
+          "name": "DYCE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06748590",
+          "name": "E E SOLUTIONS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09256462",
+          "name": "EDGWARE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11751953",
+          "name": "Engelhart CTP Energy UK LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06616147",
+          "name": "EPG ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11374646",
+          "name": "EQUINICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-07524841",
+          "name": "F & S ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09256369",
+          "name": "FARRINGDON ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-sc263298",
+          "name": "FLEXITRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10923911",
+          "name": "HABITAT ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08246795",
+          "name": "HOLBORN ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08246300",
+          "name": "LIMEJUMP ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-br022176",
+          "name": "Nadara Energy Trading Srl, UK Branch",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03768856",
+          "name": "NPOWER COMMERCIAL GAS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09523048",
+          "name": "POZITIVE ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10738921",
+          "name": "PX SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-11211289",
+          "name": "RADIUS ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-09875997",
+          "name": "REGENT POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-06882734",
+          "name": "RUBY ELECTRICITY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03904624",
+          "name": "Sefe Energy LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10971782",
+          "name": "SMART PAY ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03994598",
+          "name": "SMARTESTENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03757502",
+          "name": "SSE ENERGY SUPPLY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "de-hrb37885",
+          "name": "STATKRAFT MARKETS GMBH",
+          "status": "pending"
+        },
+        {
+          "id": "gb-nuclear-decommissioning-authority",
+          "name": "THE NUCLEAR DECOMMISSIONING AUTHORITY",
+          "status": "pending",
+          "reason": "Ofgem gives no company number. Use a local identifier pending review."
+        },
+        {
+          "id": "ch-02172239",
+          "name": "TOTALENERGIES GAS & POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03017466",
+          "name": "TRADELINK SOLUTIONS LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10972017",
+          "name": "UC ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-07385282",
+          "name": "UK POWER RESERVE LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "de-hrb61123",
+          "name": "UNIPER GLOBAL COMMODITIES SE",
+          "status": "pending"
+        },
+        {
+          "id": "ch-08358816",
+          "name": "UNITED GAS & POWER LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "de-hrb80335",
+          "name": "VATTENFALL ENERGY TRADING GMBH",
+          "status": "pending"
+        },
+        {
+          "id": "ch-03667643",
+          "name": "VERASTAR LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-10872509",
+          "name": "VERSA ENERGY LTDY.",
+          "status": "pending",
+          "reason": "Ofgem prints LTDY. Companies House lists Versa Energy Limited under this number."
+        },
+        {
+          "id": "ch-15703243",
+          "name": "VOLTX ENERGY LTD.",
+          "status": "pending"
+        },
+        {
+          "id": "ch-04557531",
+          "name": "WILTON ENERGY LTD.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "sector": "energy-utilities",
+      "nation": "Northern Ireland",
+      "scope": "Holders listed under Supply Licences by the Utility Regulator",
+      "as_of": "2026-12-12",
+      "source": "https://www.uregni.gov.uk/electricity-licences",
+      "complete": true,
+      "note": "Snapshot on the review date. Excludes separate demand-side and network categories. All holders await website and service review. Statkraft also holds a Great Britain licence.",
+      "members": [
+        {
+          "id": "ch-ni026040",
+          "name": "TTEP Ballylumford Power Ltd",
+          "status": "pending",
+          "reason": "Listed as AES Ballylumford Limited, later EP Ballylumford Limited."
+        },
+        {
+          "id": "ie-463078",
+          "name": "Bord Gáis Energy Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-ni073739",
+          "name": "Budget Energy Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-ni626418",
+          "name": "Project Plug Limited",
+          "status": "pending",
+          "reason": "Listed as Click Energy."
+        },
+        {
+          "id": "ie-252609",
+          "name": "ESB Independent Energy (NI) Limited",
+          "status": "pending",
+          "reason": "Listed as Electric Ireland. Separate from the Electricity Supply Board."
+        },
+        {
+          "id": "ni-electricity-supply-board",
+          "name": "Electricity Supply Board",
+          "status": "pending",
+          "reason": "No registration number in the regulator’s decision. Use a local identifier."
+        },
+        {
+          "id": "ch-ni639971",
+          "name": "ElectroRoute Energy Supply NI Limited",
+          "status": "pending",
+          "reason": "Listed as ElectroRoute Energy."
+        },
+        {
+          "id": "ch-ni035800",
+          "name": "Energia Customer Solutions NI Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ie-557068",
+          "name": "Erova Energy Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-05369108",
+          "name": "Firmus Energy (Supply) Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ie-376223",
+          "name": "Flogas Enterprise Solutions Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-ni620250",
+          "name": "Gaelectric Green Energy Limited",
+          "status": "pending"
+        },
+        {
+          "id": "ch-ni608111",
+          "name": "LCC Power Limited",
+          "status": "pending",
+          "reason": "Shares the Go Power trading name with LCC Group Limited."
+        },
+        {
+          "id": "ch-ni031142",
+          "name": "LCC Group Limited",
+          "status": "pending",
+          "reason": "Shares the Go Power trading name with LCC Power Limited."
+        },
+        {
+          "id": "ch-ni636379",
+          "name": "Perigus Energy Green NI Limited",
+          "status": "pending",
+          "reason": "Listed under its former name Orsted Onshore Green Energy NI Limited."
+        },
+        {
+          "id": "ch-ni027394",
+          "name": "Power NI Energy Limited",
+          "status": "pending",
+          "reason": "Listed as Power NI, formerly NIE Energy Limited."
+        },
+        {
+          "id": "ch-ni690170",
+          "name": "Share Energy Trading Ltd",
+          "status": "pending"
+        },
+        {
+          "id": "ch-ni041956",
+          "name": "SSE Airtricity Energy Supply (NI) Limited",
+          "status": "pending",
+          "reason": "List omits (NI). Matched using the licence modification decision."
+        },
+        {
+          "id": "de-hrb37885",
+          "name": "Statkraft Markets GmbH",
+          "status": "pending",
+          "reason": "Also listed by Ofgem. Count once across the two lists."
+        },
+        {
+          "id": "ch-ni618682",
+          "name": "3TPOWER LTD",
+          "status": "pending",
+          "reason": "Listed as 3T Power Limited."
+        }
+      ]
+    }
+  ]
+}
