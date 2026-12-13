@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "sector": "technology",
+  "as_of": "2026-12-12",
+  "scope": "Distinct Companies House numbers declaring at least one selected software, IT services or hosting code in any of four slots. Inclusion requires Active status, no dormant or non-trading code and an exact Technology directory ID.",
+  "limitations": "Self-reported activities cannot establish trading or cloud provision. Missing or legacy-only codes, non-registered operators and other activities leave the UK sector denominator unknown. Directory membership alone gives no assessment or observation.",
+  "sources": [
+    {
+      "name": "Companies House Free Company Data Product",
+      "url": "https://download.companieshouse.gov.uk/en_output.html",
+      "parts": [
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+          "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3",
+          "rows": 849997,
+          "joined_lines": 1
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+          "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72",
+          "rows": 850000,
+          "joined_lines": 0
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+          "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d",
+          "rows": 850000,
+          "joined_lines": 0
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+          "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69",
+          "rows": 850000,
+          "joined_lines": 0
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+          "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910",
+          "rows": 850000,
+          "joined_lines": 0
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+          "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27",
+          "rows": 850000,
+          "joined_lines": 0
+        },
+        {
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+          "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c",
+          "rows": 596133,
+          "joined_lines": 0
+        }
+      ]
+    },
+    {
+      "name": "Companies House condensed SIC list",
+      "url": "https://resources.companieshouse.gov.uk/sic/"
+    },
+    {
+      "name": "Tracker Technology directory numbers",
+      "url": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/internal/dashboard/directory.json",
+      "ids_sha256": "fe55d6637f887e7b63125e515aa7e6eda9ed4baf836d4c431029b359e442b948"
+    }
+  ],
+  "source_rows": 5696130,
+  "source_gaps": {
+    "no_numeric_sic": 232236,
+    "legacy_only": 15983
+  },
+  "counts": {
+    "candidates": 369613,
+    "included": 2,
+    "pending": 340674,
+    "excluded": 28682,
+    "unresolved": 255
+  },
+  "candidate_status": {
+    "Active": 340931,
+    "Active - Proposal to Strike off": 24160,
+    "In Administration": 135,
+    "In Administration/Administrative Receiver": 9,
+    "Liquidation": 4354,
+    "Live but Receiver Manager on at least one charge": 4,
+    "Voluntary Arrangement": 20
+  },
+  "candidate_sic": {
+    "58210": 5717,
+    "58290": 23271,
+    "62011": 11732,
+    "62012": 131569,
+    "62020": 176784,
+    "62030": 7119,
+    "62090": 100036,
+    "63110": 24870
+  },
+  "candidate_overlaps": {
+    "secondary_only": 40835,
+    "multiple_selected": 80477,
+    "telecoms": 3696,
+    "computer_manufacture": 397,
+    "other_codes": 117632
+  },
+  "directory": {
+    "ch-01045967": {
+      "decision": "included",
+      "status": "Active",
+      "sic": [
+        "58290",
+        "62020",
+        "",
+        ""
+      ]
+    },
+    "ch-02174990": {
+      "decision": "included",
+      "status": "Active",
+      "sic": [
+        "62090",
+        "",
+        "",
+        ""
+      ]
+    }
+  },
+  "candidates_sha256": "1225dcfa6c7a5e0aa03289fb3e063104c36c1c2fe2e52db39108804d556b80d4"
+}
