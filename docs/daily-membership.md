@@ -30,8 +30,13 @@ register is empty.
   An empty result list on an offline build means collection was disabled.
 - **Unmatched assessments** lists published assessment IDs whose key is not
   yet in a released membership list. This happens when the inventory on main
-  gains an organisation before the next release. It is reported rather than
-  blocking the daily publication. Add the key in the next list update.
+  gains an organisation before the next release. A new GOV.UK slug with a
+  matching register URL still needs a reviewed content ID before it can match.
+  Add the key in the next list update. Missing or changed released identities
+  and conflicting links stop publication.
+- **Skipped participants** lists registered IDs outside the released list for
+  that sector. The tracker makes no request for them. These IDs are separate
+  from unavailable reports.
 
 Only the top-level totals deduplicate tracker IDs. North London NHS Foundation
 Trust appears in two sectors. Its education identifier 10099196 matches the
@@ -88,7 +93,7 @@ No matching uses company names, common brands or parent ownership.
    directory. The default command makes no network requests.
 
 ```sh
-python3 -B -m unittest scripts.test_daily_membership scripts.test_participant_reports
+python3 -B -m unittest scripts.test_daily_membership scripts.test_participant_reports scripts.test_daily_publication
 go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out fresh-site
 python3 -B -m scripts.daily_membership fresh-site
 python3 -B scripts/check_registers.py fresh-site

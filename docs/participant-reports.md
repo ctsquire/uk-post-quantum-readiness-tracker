@@ -32,7 +32,11 @@ After the first release with this feature, each publication reads registrations
 from the same reviewed main commit as the organisation inventory. A withdrawal
 takes effect at the next publication. Only register IDs present in the active
 release. Promote new membership lists before registering their new participants.
-See [daily membership](daily-membership.md) for details.
+A rollback can leave a registration outside the older release's list.
+The tracker validates every registration, skips requests for those IDs and
+lists them under `skipped_participants` in that sector's [daily evidence](daily-membership.md).
+Other eligible participants can still report. The tracker checks eligibility
+again at the next publication.
 
 Each repository supplies one registration. An organisation appearing in
 more than one sector must establish eligibility for each entry. Remove the
