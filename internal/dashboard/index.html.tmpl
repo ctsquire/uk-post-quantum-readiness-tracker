@@ -341,7 +341,8 @@ We count each address where a public source shows the organisation or its corpor
     filter();
     input.focus();
   });
-  filter();
+  // History traversal can restore controls silently after pageshow, even on a cached page.
+  window.addEventListener("pageshow", () => requestAnimationFrame(filter));
 })();
 </script>
 {{if .Latest}}
