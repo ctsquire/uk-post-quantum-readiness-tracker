@@ -8,7 +8,7 @@ The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a sta
 
 For companies and limited liability partnerships, check the legal name, number and active status at Companies House. Match the entity to a first-party source and record the review date. A display name may represent a brand or group. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. Each entry also links to a website we visit daily. These visits do not change readiness levels or chart totals. A full assessment requires a separate register review, including service attribution and the evidence rules below.
 
-The sample, checked on 12 December 2026, includes all 36 English metropolitan district councils and two UK organisations in each of the other eleven sectors with website visits only. We chose examples with public evidence of identity. The sample cannot establish the proportion of organisations covered in each sector.
+The hand-reviewed sample, checked on 12 December 2026, includes all 36 English metropolitan district councils and two UK organisations in each of the other eleven sectors with website visits only. We chose examples with public evidence of identity. Other members of the reviewed daily lists are [enrolled automatically](website-enrolment.md) where a public source links their exact identifier to an official website. The sample cannot establish the proportion of organisations covered in each sector.
 
 | Sector | Examples in the sample |
 | --- | --- |

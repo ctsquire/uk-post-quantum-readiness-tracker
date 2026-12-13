@@ -224,6 +224,8 @@ class CheckRebuildTests(unittest.TestCase):
             e.append(dict(e[0], sector=sector, key=ew.lookup(sector, key)[2]))
         def wrong_sector(e):
             e[0]["sector"] = "transport" if e[0]["sector"] != "transport" else "manufacturing"
+        def evidence_scheme(e):
+            e[0]["evidence"] = "https://www.planning.data.gov.uk/entity/1"
         def duplicate(e):
             e.append(dict(e[0]))
         def refused_host(e):
@@ -234,6 +236,7 @@ class CheckRebuildTests(unittest.TestCase):
                              ("VISIT_KEYS overlap", dict(change_entries=visit_key)),
                              ("wrong sector", dict(change_entries=wrong_sector)),
                              ("duplicate entry", dict(change_entries=duplicate)),
+                             ("evidence from another scheme", dict(change_entries=evidence_scheme)),
                              ("refused platform host", dict(change_entries=refused_host))):
             with self.subTest(name), self.assertRaises(SystemExit):
                 self.tamper(**kwargs)

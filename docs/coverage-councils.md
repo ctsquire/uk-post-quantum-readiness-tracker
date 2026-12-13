@@ -10,7 +10,7 @@ The [12 December 2026 snapshot](../data/coverage/councils.json) accounts for the
 | [Northern Ireland, nidirect](https://www.nidirect.gov.uk/contacts/local-councils-in-northern-ireland) | 11 | 0 | 11 | 0 |
 | UK | 382 | 36 | 346 | 62 |
 
-All four lists have a verified count for this date. Only the [36 English metropolitan districts](councils.md) have a website entry. No principal council has a full assessment. A pending council needs a separate review of its public services before inclusion. These records supply no evidence of readiness and cannot start collection.
+All four lists have a verified count for this date. The [36 English metropolitan districts](councils.md) have a hand-reviewed website entry. Other principal councils are [enrolled automatically](website-enrolment.md) where Planning Data or Wikidata links their identifier to an official website. No principal council has a full assessment. A pending council needs a separate review of its public services before inclusion. These records supply no evidence of readiness and cannot start collection.
 
 ## Counting councils
 

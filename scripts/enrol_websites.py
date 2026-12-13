@@ -385,8 +385,10 @@ def check(lists, opted, entries=None, report=None):
                 rules[rule[2]] = rule[:2]
     sources = defaultdict(list)
     for e in entries:
+        planning = "https://www.planning.data.gov.uk/entity/"
         if (e["key"] not in rules or origin(e["source"]) != e["source"]
-                or not EVIDENCE.fullmatch(e.get("evidence", ""))):
+                or not EVIDENCE.fullmatch(e.get("evidence", ""))
+                or (rules[e["key"]][0] == "planning") != e["evidence"].startswith(planning)):
             raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
         if key_opted_out(e["key"], opted[1]) or bare(e["source"]) in opted[0]:
             raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
