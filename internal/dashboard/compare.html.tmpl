@@ -11,9 +11,11 @@
 /* DASHBOARD STYLES */
 main { overflow-wrap:anywhere; }
 :focus-visible { outline:3px solid var(--l3); outline-offset:3px; }
-button, input { font:inherit; border-radius:6px; color:inherit; background:var(--surface);
+button, input, select { font:inherit; border-radius:6px; color:inherit; background:var(--surface);
   padding:9px 12px; border:1px solid var(--ink-2); min-height:44px; }
 input { width:100%; margin-top:6px; }
+#sector { display:block; max-width:100%; margin:6px 0 12px; }
+#filing-results li { background:var(--surface); }
 button { cursor:pointer; color:var(--l3); font-weight:600; }
 button:hover { background:var(--panel); }
 #search { padding:16px; background:var(--panel); border-radius:10px; }
@@ -44,16 +46,23 @@ article dd { text-align:right; }
 <p><a href="index.html">UK post-quantum readiness tracker</a></p>
 <h1>Compare organisations</h1>
 {{if not .Latest}}
-<p class="note">No scans have run yet. Comparisons will be available after the first scan.</p>
+<p class="note">No scans have run yet. Comparisons will be available after the first scan.
+<a href="index.html#directory">Search the directory and reviewed filings</a>.</p>
 {{else}}
 <p class="sub">Choose up to three organisations to see their latest results and how they have changed over time.</p>
 <noscript><p class="note">Enable JavaScript to compare selections or <a href="index.html#directory">browse the directory</a> without it.</p></noscript>
 <div id="tool" hidden>
 <div id="search" role="search">
+  <label for="sector">Sector</label>
+  <select id="sector"><option value="">All sectors</option>
+    {{range .Sectors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+  </select>
   <label for="lookup"><strong>Find an organisation, group or subsidiary</strong></label>
-  <input id="lookup" type="search" autocomplete="off" placeholder="Name or company number" aria-controls="results" aria-describedby="matches">
+  <input id="lookup" type="search" autocomplete="off" placeholder="Name or company number" aria-controls="results filing-results" aria-describedby="matches">
   <p id="matches" class="small" role="status"></p>
   <div id="results"></div>
+  {{template "filingResults" .Filings}}
+  <button id="reset-filter" hidden>Clear filters</button>
 </div>
 <p id="status" role="status"></p>
 <p id="empty" class="note">No organisations selected. Search above and choose Add to start a comparison.</p>
@@ -80,7 +89,7 @@ article dd { text-align:right; }
 <p><strong>Website visits are unscored.</strong> Each visit checks one page, sometimes on a group or support site. Hybrid key exchange combines traditional and post-quantum protection when setting up that connection. A single visit cannot establish readiness across an organisation.</p>
 <template id="options">
 {{range .Latest.Orgs}}
-<article data-id="{{.ID}}" data-name="{{.Name}}" data-sector="{{sector .Sector}}">
+<article data-id="{{.ID}}" data-name="{{.Name}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}">
   <div>
   <span class="small">Readiness assessment · {{sector .Sector}}</span>
   <h3>{{.Name}}</h3>
@@ -98,7 +107,7 @@ article dd { text-align:right; }
 </article>
 {{end}}
 {{range .Directory}}
-<article data-id="visit:{{visitID .}}" data-name="{{.Name}}" data-group="{{.Group}}" data-sector="{{sector .Sector}}">
+<article data-id="visit:{{visitID .}}" data-name="{{.Name}}" data-group="{{.Group}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}">
   <div>
   <span class="small">Website visit only · Unscored · {{sector .Sector}}</span>
   <h3>{{.Name}}</h3>
@@ -117,6 +126,7 @@ article dd { text-align:right; }
   const labels = {{.History}};
   const byId = id => document.getElementById(id);
   const input = byId("lookup");
+  const sectorFilter = byId("sector");
   const options = new Map();
   for (const card of byId("options").content.children) options.set(card.dataset.id, card);
   const limit = 3;
@@ -128,18 +138,25 @@ article dd { text-align:right; }
     return node;
   }
 
+  {{template "filingFilter"}}
   function search() {
     const results = byId("results");
     results.replaceChildren();
     input.disabled = selected.length === limit;
-    const query = input.value.trim().toLowerCase();
+    sectorFilter.disabled = input.disabled;
+    const query = input.disabled ? "" : input.value.trim().replace(/\s+/g, " ").toLowerCase();
+    const filings = filterFilings(query, sectorFilter.value);
+    byId("search-help").hidden = true;
+    byId("reset-filter").hidden = input.disabled || (!input.value && !sectorFilter.value);
+    byId("empty").hidden = selected.length > 0 || !!query;
     if (input.disabled || !query) {
       byId("matches").textContent = input.disabled ? "Remove an organisation to choose another." :
-        "Search " + options.size + " organisations. Try a name such as BT or Leeds.";
+        "Search assessments, listed websites and reviewed company filings by name or company number.";
       return;
     }
     const found = [];
     for (const [id, card] of options) {
+      if (sectorFilter.value && card.dataset.sectorId !== sectorFilter.value) continue;
       const {name, group, sector} = card.dataset;
       if (![name, group, sector, id].some(value => value && value.toLowerCase().includes(query))) continue;
       const button = element("button", "Add");
@@ -154,8 +171,10 @@ article dd { text-align:right; }
       button.onclick = () => change([...selected, id], "Added " + name);
       found.push(button);
     }
-    byId("matches").textContent = !found.length ? "No matches. Try a different name." :
-      found.length + (found.length === 1 ? " match" : " matches");
+    byId("search-help").hidden = found.length + filings > 0;
+    byId("matches").textContent = !found.length && !filings ? noMatches :
+      (found.length ? found.length + (found.length === 1 ? " match" : " matches") + " available to compare. " : "") +
+      (filings ? "Reviewed filings: " + filings + ". Filings have no measurement to compare." : "");
     const more = element("button", "Show more matches");
     function next() {
       more.remove();
@@ -169,7 +188,6 @@ article dd { text-align:right; }
   }
 
   function render() {
-    byId("empty").hidden = selected.length > 0;
     byId("comparison").hidden = !selected.length;
     byId("selection").replaceChildren();
     byId("runs").replaceChildren();
@@ -229,6 +247,13 @@ article dd { text-align:right; }
     }
   };
   input.addEventListener("input", search);
+  sectorFilter.addEventListener("change", search);
+  byId("reset-filter").onclick = () => {
+    input.value = "";
+    sectorFilter.value = "";
+    search();
+    input.focus();
+  };
   window.addEventListener("hashchange", restore);
   byId("tool").hidden = false;
   restore();

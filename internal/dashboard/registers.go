@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"maps"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,6 +20,9 @@ import (
 
 //go:embed registers.html.tmpl
 var registerTemplate string
+
+//go:embed filings.html.tmpl
+var filingsTemplate string
 
 type registerSource struct {
 	Name string `json:"name"`
@@ -66,6 +71,40 @@ type registerReport struct {
 	assess.BuildSource
 	Schema    int              `json:"schema_version"`
 	Registers []sectorRegister `json:"registers"`
+}
+
+type filingKey struct {
+	Sector, Number string
+}
+
+type filingMatch struct {
+	filingKey
+	Name, Decision string
+}
+
+func filingID(sector, number string) string {
+	return "filing-" + sector + "-" + number
+}
+
+// Only individual filing reviews can supply a fallback. A directory entry
+// takes precedence even when the latest run has no visit for its URL.
+func (report registerReport) filingMatches(entries []directoryEntry) []filingMatch {
+	represented := make(map[filingKey]bool)
+	for _, entry := range entries {
+		represented[filingKey{entry.Sector, entry.identity()}] = true
+	}
+	var matches []filingMatch
+	for _, r := range report.Registers {
+		for _, number := range slices.Sorted(maps.Keys(r.Filings)) {
+			key := filingKey{r.Sector, number}
+			review, decision := r.Filings[number], r.Decisions[number]
+			if represented[key] || review.Name == "" || (decision != "pending" && decision != "excluded") {
+				continue
+			}
+			matches = append(matches, filingMatch{key, review.Name, decision})
+		}
+	}
+	return matches
 }
 
 func (r sectorRegister) validate(id string) error {
@@ -147,11 +186,7 @@ func loadRegisters(files fs.FS, build assess.BuildSource) (registerReport, error
 	return report, nil
 }
 
-func writeRegisters(out string, build assess.BuildSource) error {
-	report, err := loadRegisters(registers.Snapshots, build)
-	if err != nil {
-		return err
-	}
+func writeRegisters(out string, report registerReport) error {
 	if err := writeJSON(filepath.Join(out, "data", "registers.json"), report); err != nil {
 		return err
 	}
