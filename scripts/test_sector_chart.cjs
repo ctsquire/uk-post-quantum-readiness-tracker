@@ -307,7 +307,7 @@ test("Back restores directory results with the search and sector controls", asyn
       assert.ok(await input.evaluate(field => field === document.activeElement));
     }
     await page.locator("#skip-directory a").click();
-    assert.ok(await page.locator("#measurements table").isVisible());
+    assert.ok(await page.locator("#measurements > .scroll > table").isVisible());
     await page.locator("#measurements > summary").press("Enter");
     await page.close();
   }
