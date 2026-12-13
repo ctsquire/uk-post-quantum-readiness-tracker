@@ -540,7 +540,8 @@ def valid_evidence(rule, evidence):
     scheme, value = rule
     if scheme == "fca":
         return evidence == FCA_REGISTER.format(frn=value)
-    return bool(EVIDENCE.fullmatch(evidence))
+    planning = "https://www.planning.data.gov.uk/entity/"
+    return bool(EVIDENCE.fullmatch(evidence)) and (scheme == "planning") == evidence.startswith(planning)
 
 
 def check(lists, opted, entries=None, report=None):
