@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "sector": "central-government",
+  "as_of": "2026-12-13",
+  "scope": "Distinct GOV.UK ministerial department, non-ministerial department and devolved government listings, including closed and exempt records.",
+  "limitations": "A GOV.UK listing is not necessarily a distinct legal body. Closed records are excluded. Exempt listings await review. Inclusion means a live match in the sector register and says nothing about measurement or readiness.",
+  "sources": [
+    {
+      "name": "GOV.UK organisations API",
+      "url": "https://www.gov.uk/api/organisations",
+      "publisher": "UK Government (GOV.UK)",
+      "records": 1274,
+      "pages": 64,
+      "sha256": "8880db651a7c93218b5bc6301779a0cbc1c5ff8c0a8fa46522f6edd0b54435d4"
+    }
+  ],
+  "counts": {
+    "candidates": 83,
+    "included": 34,
+    "pending": 12,
+    "excluded": 37,
+    "unresolved": 0
+  },
+  "evidence_sha256": "dc1c4f196e4971e34397e6b9bf675ee78840607de4e00cf8e5e7cd08133769dd"
+}
