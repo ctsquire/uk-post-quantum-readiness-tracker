@@ -1,8 +1,8 @@
 # Higher education in the UK
 
 On 13 December 2026, **539 list memberships resolved to 528 candidate records**.
-Two eligible providers already appear in the tracker website directory, 470 are
-pending, 54 are excluded and two have unresolved identities. The UK provider
+Two eligible providers already appear in the tracker website directory, 472 are
+pending and 54 are excluded. No identity decisions remain open in this snapshot. The UK provider
 denominator remains unknown. These counts describe the selected lists and
 say nothing about a provider's security or assessment level.
 
@@ -19,7 +19,7 @@ The lists describe different periods and confer different statuses.
 | Medr, Wales, 31 July 2026 spreadsheet | 13 | All 13 Core entries. No Alternative rows in this export |
 | Scottish Funding Council, 2026–27 final allocations, Annex A | 19 | Each individual university budget, omitting the sector total |
 | Northern Ireland Department for the Economy, recognised bodies | 4 | Three public providers plus one awarding body |
-| Same department, August 2026 listed bodies | 17 | All entries including colleges and postgraduate provision. Two centre identities need review |
+| Same department, August 2026 listed bodies | 17 | All entries including colleges and postgraduate provision. Two centre operators reviewed below |
 | GOV.UK, recognised bodies in Wales | 11 | Retain the award relationship, require separate provider evidence |
 
 The Scottish cohort covers funded university institutions. Scotland's
@@ -70,9 +70,35 @@ later replacement with a verified UKPRN.
   University of Wales lack corresponding provider rows. The Presbyterian
   Theological Faculty, Ireland [awards Union Theological College programmes](https://www.union.ac.uk/about/union-and-ptfi).
   The college remains a separate listed provider.
-- **Unresolved** covers the Health & Social Care Leadership Centre and
-  Queen’s University Belfast International Study Centre. A centre name does
-  not establish its operator. Neither inherits another organisation's entry.
+- **Unresolved** applies when the evidence does not establish who provides
+  the listed teaching. Reopen the decision if the operator changes.
+
+### Two Northern Ireland centres
+
+Both entries appear in the Department for the Economy listed bodies source.
+Keep their original review IDs and count the listed provision once each.
+Neither inherits a university or health organisation's website or assessment.
+
+- The [Business Services Organisation](https://bso.hscni.net/directorates/operations/leadership-centre/)
+  identifies the Health & Social Care Leadership Centre (`ni-leadership`) as
+  a unit of its Directorate of Operational Services. This is a listed provider
+  record within BSO, without a claim of separate incorporation.
+- The [study centre's terms](https://www.qubisc.com/en/terms-of-use) identify
+  INTO Queen’s LLP as trading under the name Queen’s University Belfast
+  International Study Centre (`ni-qubisc`). [Companies House](https://find-and-update.company-information.service.gov.uk/company/NC000503)
+  confirms the partnership number NC000503. The website operator is a
+  different company. Keep the teaching provider distinct from both the website
+  operator and the university.
+
+Review these operator links alongside the NI list on refresh. They supply
+identity evidence only. SHA-256 of the HTML retrieved on 13 December 2026,
+in order for BSO, the terms and Companies House, was as follows.
+
+```text
+7f2b09a0b6e556a2bc17c10a3a0ccde321d83cf4a0db7c9c9a938e4f518c4a18
+46f8f69e101582aeaeabca7ca19e424b6e6f666181df5bf8311f732ba26944c6
+f48d28fc1a7566af8efe32ecfc17f1a4778a5ce96f4a3f3dfc240150fd6d2af4
+```
 
 ## Offline checks and monthly refresh
 

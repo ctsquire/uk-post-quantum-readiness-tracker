@@ -55,9 +55,9 @@
   "counts": {
     "candidates": 528,
     "included": 2,
-    "pending": 470,
+    "pending": 472,
     "excluded": 54,
-    "unresolved": 2
+    "unresolved": 0
   },
   "memberships": {
     "medr": 13,
@@ -70,6 +70,6 @@
     "wales-recognised": 11
   },
   "directory_sha256": "466c7552e01634cc079c9d7694331f90a0f54a68c51a71fb3fd454bc36b27e61",
-  "review_sha256": "c4bbd4d9d9f3cbad7370dbf1aab3c74f307a2e6f02a2a136f60f562e54d48a7e",
-  "evidence_sha256": "8586b0d6e4be8dab8cb488718de5bfe4e4505e926b83653f3c56eebf9b23411c"
+  "review_sha256": "69cd6f988ec7d1fe05c1648762fc6b5707edd90236bc9227606c5a8683427454",
+  "evidence_sha256": "262b3ac851cf8b14fbb1201fd384e2c730fd6a6b073d5ba42a88d4cf5ed4cafd"
 }
