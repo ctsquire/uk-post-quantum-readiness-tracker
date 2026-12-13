@@ -208,7 +208,7 @@ def build(lists, sources, reviewed, opted, checked):
             if bare(url) in hosts_out:
                 counts["opted_out"] += 1
                 continue
-            counts["enrolled"] += 1
+            counts["enrolled_memberships"] += 1
             if entry_key in enrolled:
                 continue  # Shared membership: one directory entry, counted in each sector.
             row = sorted((r for r in rows if origin(r["url"]) and bare(origin(r["url"])) == bare(url)),
@@ -218,9 +218,12 @@ def build(lists, sources, reviewed, opted, checked):
                 "source": url, "evidence": row["evidence"], "checked": checked,
             }
         summary[sector] = {"members": len(lists[sector]), "method": "+".join(sorted(methods)) or "none",
-                           **{k: counts[k] for k in ("enrolled", "reviewed_links", "ambiguous", "refused",
+                           **{k: counts[k] for k in ("enrolled_memberships", "reviewed_links", "ambiguous", "refused",
                                                      "opted_out", "no_source", "no_source_rule")}}
     entries = sorted(enrolled.values(), key=lambda e: (e["sector"], e["key"]))
+    primary = Counter(e["sector"] for e in entries)
+    for sector in summary:
+        summary[sector]["primary_entries"] = primary[sector]
     shared = Counter(e["source"] for e in entries)
     for e in entries:
         if shared[e["source"]] > 1:
@@ -322,6 +325,17 @@ def fetch():
     return sources
 
 
+def totals(entries, sectors):
+    """Three different units. Never present one as another, or any as observed visits.
+
+    entries: distinct directory entries (one per member key, listed under one sector).
+    distinct_urls: origins actually requested; group companies can share one.
+    enrolled_memberships: sector memberships linked, counting a key in each of its sectors.
+    """
+    return {"entries": len(entries), "distinct_urls": len({e["source"] for e in entries}),
+            "enrolled_memberships": sum(v["enrolled_memberships"] for v in sectors.values())}
+
+
 def dump(doc):
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
@@ -344,8 +358,14 @@ def main(argv=None):
         if set(summary["sectors"]) != set(lists) or any(
                 summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
             raise SystemExit("enrolment summary does not match the member lists")
-        print(f"ok: {len(entries)} enrolled websites across "
-              f"{sum(1 for s in summary['sectors'].values() if s['enrolled'])} sectors")
+        primary = Counter(e["sector"] for e in entries)
+        expected = totals(entries, summary["sectors"])
+        if ({k: summary.get(k) for k in expected} != expected
+                or any(v["primary_entries"] != primary[s] or v["enrolled_memberships"] < primary[s]
+                       for s, v in summary["sectors"].items())):
+            raise SystemExit("enrolment summary totals do not match enrolled.json")
+        print(f"ok: {expected['entries']} enrolled entries, {expected['distinct_urls']} distinct URLs, "
+              f"{expected['enrolled_memberships']} sector memberships (no visits are implied)")
         return
     checked = date.today().isoformat()
     entries, summary = build(lists, fetch(), reviewed_keys(), (hosts_out, keys_out), checked)
@@ -355,11 +375,13 @@ def main(argv=None):
     report = {"checked": checked, "sources": {
         "planning-data": PLANNING,
         "wikidata": {scheme: f"{WIKIDATA} ({prop} with P856)" for scheme, prop in PROPERTIES.items()},
-    }, "enrolled": len(entries), "sectors": summary}
+    }, **totals(entries, summary), "sectors": summary}
     (ENROLMENT / "summary.json").write_text(dump(report), encoding="utf8", newline="\n")
-    print(f"enrolled {len(entries)} websites")
+    t = report
+    print(f"{t['entries']} entries, {t['distinct_urls']} distinct URLs, {t['enrolled_memberships']} memberships")
     for sector, s in summary.items():
-        print(f"  {sector:30} {s['enrolled']:6} of {s['members']:7} ({s['method']})")
+        print(f"  {sector:30} {s['enrolled_memberships']:6} of {s['members']:7} memberships "
+              f"({s['primary_entries']} entries, {s['method']})")
 
 
 if __name__ == "__main__":

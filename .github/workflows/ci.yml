@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  # The enrolment refresh starts CI on the commit it proposes: pull requests
+  # opened with the workflow token do not trigger pull_request runs.
+  workflow_dispatch:
   workflow_call:
     inputs:
       revision:
