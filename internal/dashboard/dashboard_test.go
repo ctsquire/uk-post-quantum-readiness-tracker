@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -156,20 +157,22 @@ func TestBuildSearchMetadata(t *testing.T) {
 			for _, sector := range orgs.Sectors() {
 				tc.urls = append(tc.urls, base+"sector/"+sector.ID+".html")
 			}
-			var directory struct {
-				Entries []struct {
-					GroupID string `json:"group_id"`
-				} `json:"entries"`
-			}
+			var directory directoryExport
 			if err := json.Unmarshal(read("data/directory.json"), &directory); err != nil {
 				t.Fatal(err)
 			}
-			seen := map[string]bool{}
+			var groups []string
 			for _, item := range directory.Entries {
-				if item.GroupID != "" && !seen[item.GroupID] {
-					tc.urls = append(tc.urls, base+"group/"+item.GroupID+".html")
-					seen[item.GroupID] = true
+				if item.GroupID != "" {
+					groups = append(groups, item.GroupID)
 				}
+			}
+			for _, item := range directory.Groups {
+				groups = append(groups, item.GroupID)
+			}
+			slices.Sort(groups)
+			for _, id := range slices.Compact(groups) {
+				tc.urls = append(tc.urls, base+"group/"+id+".html")
 			}
 			if !reflect.DeepEqual(got, tc.urls) {
 				t.Errorf("sitemap URLs = %v, want %v", got, tc.urls)

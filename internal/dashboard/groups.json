@@ -1,0 +1,441 @@
+[
+  {
+    "group": "Mercuria",
+    "website": "https://mercuria.com/",
+    "website_source": "https://mercuria.com/legal/",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "commodity-trading",
+        "member_id": "08177676",
+        "name": "Mercuria Europe Trading Limited",
+        "relationship": "Group company",
+        "source": "https://mercuria.com/legal/entities/"
+      }
+    ]
+  },
+  {
+    "group": "Glencore",
+    "website": "https://www.glencore.com/who-we-are/transparency/group-entities",
+    "website_source": "https://www.glencore.com/who-we-are/transparency/group-entities",
+    "directory_id": "01170825",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "commodity-trading",
+        "member_id": "01788823",
+        "name": "Glencore Commodities Ltd",
+        "relationship": "Group company",
+        "source": "https://www.glencore.com/who-we-are/transparency/group-entities"
+      },
+      {
+        "sector": "commodity-trading",
+        "member_id": "04542769",
+        "name": "Glencore Energy UK Ltd.",
+        "relationship": "Group company",
+        "source": "https://www.glencore.com/who-we-are/transparency/group-entities"
+      }
+    ]
+  },
+  {
+    "group": "Shell",
+    "website": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item6.stream/1773292256746/543dfa9bd532f695e4cc282b0e19080eb2e61f00/additional-information-ar25.pdf#page=21",
+    "website_source": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item6.stream/1773292256746/543dfa9bd532f695e4cc282b0e19080eb2e61f00/additional-information-ar25.pdf#page=21",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "commodity-trading",
+        "member_id": "00525037",
+        "name": "Shell International Trading and Shipping Company Limited",
+        "relationship": "Group company",
+        "source": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item6.stream/1773292256746/543dfa9bd532f695e4cc282b0e19080eb2e61f00/additional-information-ar25.pdf#page=21"
+      },
+      {
+        "sector": "commodity-trading",
+        "member_id": "03634752",
+        "name": "Shell Trading International Limited",
+        "relationship": "Group company",
+        "source": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item6.stream/1773292256746/543dfa9bd532f695e4cc282b0e19080eb2e61f00/additional-information-ar25.pdf#page=21"
+      }
+    ]
+  },
+  {
+    "group": "Lloyds Banking Group",
+    "website": "https://www.lloydsbankinggroup.com/assets/pdfs/investors/fixed-income-investors/unsecured-funding/lloyds-bank-corporate-markets-emtn/lbcm-emtn-prospectus-27jun2025.pdf#page=129",
+    "website_source": "https://www.lloydsbankinggroup.com/assets/pdfs/investors/fixed-income-investors/unsecured-funding/lloyds-bank-corporate-markets-emtn/lbcm-emtn-prospectus-27jun2025.pdf#page=129",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "banks-and-building-societies",
+        "member_id": "119278",
+        "name": "Lloyds Bank plc",
+        "relationship": "Group company",
+        "source": "https://www.lloydsbankinggroup.com/assets/pdfs/investors/fixed-income-investors/unsecured-funding/lloyds-bank-corporate-markets-emtn/lbcm-emtn-prospectus-27jun2025.pdf#page=129"
+      },
+      {
+        "sector": "banks-and-building-societies",
+        "member_id": "169628",
+        "name": "Bank of Scotland plc",
+        "relationship": "Group company",
+        "source": "https://www.lloydsbankinggroup.com/assets/pdfs/investors/fixed-income-investors/unsecured-funding/lloyds-bank-corporate-markets-emtn/lbcm-emtn-prospectus-27jun2025.pdf#page=129"
+      },
+      {
+        "sector": "banks-and-building-societies",
+        "member_id": "763256",
+        "name": "Lloyds Bank Corporate Markets plc",
+        "relationship": "Group company",
+        "source": "https://www.lloydsbankinggroup.com/assets/pdfs/investors/fixed-income-investors/unsecured-funding/lloyds-bank-corporate-markets-emtn/lbcm-emtn-prospectus-27jun2025.pdf#page=129"
+      }
+    ]
+  },
+  {
+    "group": "Law Officers’ Departments",
+    "website": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance",
+    "website_source": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "central-government",
+        "member_id": "25aacd68-dc0c-4041-9c3a-df59a5357c23",
+        "name": "Attorney General’s Office",
+        "relationship": "Government department",
+        "source": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance"
+      },
+      {
+        "sector": "central-government",
+        "member_id": "6c97de66-80ac-4eca-9a19-92d16442e72f",
+        "name": "Crown Prosecution Service",
+        "relationship": "Government department",
+        "source": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance"
+      },
+      {
+        "sector": "central-government",
+        "member_id": "bac52ec5-df89-42b3-a034-2de01107f1d3",
+        "name": "Government Legal Department",
+        "relationship": "Government department",
+        "source": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance"
+      },
+      {
+        "sector": "central-government",
+        "member_id": "ebae4517-422f-44dd-9f87-13304c9815cb",
+        "name": "Serious Fraud Office",
+        "relationship": "Government department",
+        "source": "https://www.gov.uk/government/organisations/attorney-generals-office/about/our-governance"
+      }
+    ]
+  },
+  {
+    "group": "BPP Group",
+    "website": "https://www.bpp.com/about-bpp/group-structure",
+    "website_source": "https://www.bpp.com/about-bpp/group-structure",
+    "directory_id": "02609100",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "education",
+        "member_id": "10031982",
+        "name": "BPP University Limited",
+        "relationship": "Group company",
+        "source": "https://www.bpp.com/about-bpp/group-structure"
+      }
+    ]
+  },
+  {
+    "group": "Global University Systems",
+    "website": "https://www.globaluniversitysystems.com/",
+    "website_source": "https://www.globaluniversitysystems.com/",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "education",
+        "member_id": "10039956",
+        "name": "The University of Law Limited",
+        "relationship": "Group company",
+        "source": "https://www.law.ac.uk/about/management-and-governance/"
+      }
+    ]
+  },
+  {
+    "group": "EDF",
+    "website": "https://www.edfenergy.com/about/financial-information",
+    "website_source": "https://www.edfenergy.com/about/financial-information",
+    "directory_id": "02228297",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "energy-utilities",
+        "member_id": "02228297",
+        "name": "EDF Energy Customers Limited",
+        "relationship": "Group company",
+        "source": "https://www.edfenergy.com/sites/default/files/2026-11/CSS-2025-Submission-Final-v2.pdf#page=2"
+      }
+    ]
+  },
+  {
+    "group": "Octopus Energy",
+    "website": "https://octopus.energy/policies/privacy-policy/",
+    "website_source": "https://octopus.energy/policies/privacy-policy/",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "energy-utilities",
+        "member_id": "09263424",
+        "name": "Octopus Energy Limited",
+        "relationship": "Group company",
+        "source": "https://octopus.energy/policies/privacy-policy/"
+      },
+      {
+        "sector": "energy-utilities",
+        "member_id": "14415312",
+        "name": "Octopus Energy Operations Limited",
+        "relationship": "Group company",
+        "source": "https://octopus.energy/policies/privacy-policy/"
+      }
+    ]
+  },
+  {
+    "group": "Allianz",
+    "website": "https://www.allianz.co.uk/about-allianz/our-organisation.html",
+    "website_source": "https://www.allianz.co.uk/about-allianz/our-organisation.html",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "insurance",
+        "member_id": "pra-121849",
+        "name": "Allianz Insurance plc",
+        "relationship": "Group company",
+        "source": "https://www.allianz.co.uk/about-allianz/our-organisation.html"
+      }
+    ]
+  },
+  {
+    "group": "Aviva",
+    "website": "https://www.aviva.com/investors/corporate-governance-overview/subsidiary-accounts/",
+    "website_source": "https://www.aviva.com/investors/corporate-governance-overview/subsidiary-accounts/",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "insurance",
+        "member_id": "pra-202153",
+        "name": "Aviva Insurance Limited",
+        "relationship": "Group company",
+        "source": "https://www.aviva.com/investors/corporate-governance-overview/subsidiary-accounts/"
+      },
+      {
+        "sector": "insurance",
+        "member_id": "pra-185896",
+        "name": "Aviva Life & Pensions UK Limited",
+        "relationship": "Group company",
+        "source": "https://www.aviva.com/investors/corporate-governance-overview/subsidiary-accounts/"
+      }
+    ]
+  },
+  {
+    "group": "South & East Lincolnshire Councils Partnership",
+    "website": "https://www.e-lindsey.gov.uk/article/14947/South-East-Lincolnshire-Councils-Partnership",
+    "website_source": "https://www.e-lindsey.gov.uk/article/14947/South-East-Lincolnshire-Councils-Partnership",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "local-government",
+        "member_id": "planning:53",
+        "name": "Boston Borough Council",
+        "relationship": "Council partner",
+        "source": "https://www.e-lindsey.gov.uk/article/14947/South-East-Lincolnshire-Councils-Partnership"
+      },
+      {
+        "sector": "local-government",
+        "member_id": "planning:124",
+        "name": "East Lindsey District Council",
+        "relationship": "Council partner",
+        "source": "https://www.e-lindsey.gov.uk/article/14947/South-East-Lincolnshire-Councils-Partnership"
+      },
+      {
+        "sector": "local-government",
+        "member_id": "planning:296",
+        "name": "South Holland District Council",
+        "relationship": "Council partner",
+        "source": "https://www.e-lindsey.gov.uk/article/14947/South-East-Lincolnshire-Councils-Partnership"
+      }
+    ]
+  },
+  {
+    "group": "Jaguar Land Rover",
+    "website": "https://www.jlr.com/news/2026/03/jaguar-land-rover-automotive-plc-proposed-offering-senior-notes",
+    "website_source": "https://www.jlr.com/news/2026/03/jaguar-land-rover-automotive-plc-proposed-offering-senior-notes",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "manufacturing",
+        "member_id": "01672070",
+        "name": "Jaguar Land Rover Limited",
+        "relationship": "Group company",
+        "source": "https://find-and-update.company-information.service.gov.uk/company/01672070/persons-with-significant-control"
+      },
+      {
+        "sector": "transport",
+        "member_id": "01672070",
+        "name": "Jaguar Land Rover Limited",
+        "relationship": "Group company",
+        "source": "https://find-and-update.company-information.service.gov.uk/company/01672070/persons-with-significant-control"
+      }
+    ]
+  },
+  {
+    "group": "University Hospitals of Northamptonshire",
+    "website": "https://uhn.nhs.uk/University-Hospitals-of-Northamptonshire.aspx",
+    "website_source": "https://uhn.nhs.uk/University-Hospitals-of-Northamptonshire.aspx",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "nhs-trusts",
+        "member_id": "ods-rnq",
+        "name": "Kettering General Hospital NHS Foundation Trust",
+        "relationship": "Hospital group member",
+        "source": "https://uhn.nhs.uk/University-Hospitals-of-Northamptonshire.aspx"
+      },
+      {
+        "sector": "nhs-trusts",
+        "member_id": "ods-rns",
+        "name": "Northampton General Hospital NHS Trust",
+        "relationship": "Hospital group member",
+        "source": "https://uhn.nhs.uk/University-Hospitals-of-Northamptonshire.aspx"
+      }
+    ]
+  },
+  {
+    "group": "GSK",
+    "website": "https://www.gsk.com/media/5ladhmeu/modern-slavery-act-statement-2025.pdf#page=7",
+    "website_source": "https://www.gsk.com/media/5ladhmeu/modern-slavery-act-statement-2025.pdf#page=7",
+    "directory_id": "00711851",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "pharmaceuticals",
+        "member_id": "00711851",
+        "name": "Glaxo Operations UK Limited",
+        "relationship": "Group company",
+        "source": "https://www.gsk.com/media/5ladhmeu/modern-slavery-act-statement-2025.pdf#page=7"
+      }
+    ]
+  },
+  {
+    "group": "Deloitte",
+    "website": "https://www.deloitte.com/content/dam/assets-zone2/uk/en/docs/about/2025/deloitte-nse-code-of-conduct.pdf#page=16",
+    "website_source": "https://www.deloitte.com/content/dam/assets-zone2/uk/en/docs/about/2025/deloitte-nse-code-of-conduct.pdf#page=16",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "professional-services",
+        "member_id": "OC303675",
+        "name": "Deloitte LLP",
+        "relationship": "UK affiliate of Deloitte NSE LLP",
+        "source": "https://www.deloitte.com/content/dam/assets-zone2/uk/en/docs/about/2025/deloitte-nse-code-of-conduct.pdf#page=16"
+      }
+    ]
+  },
+  {
+    "group": "PwC",
+    "website": "https://www.pwc.co.uk/transparencyreport/assets/pdf/uk-transparency-report-2026.pdf#page=117",
+    "website_source": "https://www.pwc.co.uk/transparencyreport/assets/pdf/uk-transparency-report-2026.pdf#page=117",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "professional-services",
+        "member_id": "OC303525",
+        "name": "PricewaterhouseCoopers LLP",
+        "relationship": "Independent network member",
+        "source": "https://www.pwc.co.uk/transparencyreport/assets/pdf/uk-transparency-report-2026.pdf#page=140"
+      }
+    ]
+  },
+  {
+    "group": "Tesco",
+    "website": "https://www.tescoplc.com/media/ky0bfwpo/tesco_ar25_interactive.pdf#page=107",
+    "website_source": "https://www.tescoplc.com/media/ky0bfwpo/tesco_ar25_interactive.pdf#page=107",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "retail",
+        "member_id": "00519500",
+        "name": "Tesco Stores Limited",
+        "relationship": "Group company",
+        "source": "https://www.tescoplc.com/media/ky0bfwpo/tesco_ar25_interactive.pdf#page=107"
+      },
+      {
+        "sector": "telecommunications",
+        "member_id": "04780736",
+        "name": "Tesco Mobile Limited",
+        "relationship": "Joint venture (50% Tesco interest)",
+        "source": "https://www.tescoplc.com/media/ky0bfwpo/tesco_ar25_interactive.pdf#page=164"
+      }
+    ]
+  },
+  {
+    "group": "Sainsbury's",
+    "website": "https://corporate.sainsburys.co.uk/media/55ofdjoq/2026-sainsburys-supermarkets-ltd-annual-accounts.pdf#page=46",
+    "website_source": "https://corporate.sainsburys.co.uk/media/55ofdjoq/2026-sainsburys-supermarkets-ltd-annual-accounts.pdf#page=46",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "retail",
+        "member_id": "03261722",
+        "name": "Sainsbury’s Supermarkets Ltd",
+        "relationship": "Group company of J Sainsbury plc",
+        "source": "https://corporate.sainsburys.co.uk/media/55ofdjoq/2026-sainsburys-supermarkets-ltd-annual-accounts.pdf#page=46"
+      }
+    ]
+  },
+  {
+    "group": "Sage",
+    "website": "https://www.sage.com/en-gb/company/",
+    "website_source": "https://www.sage.com/en-gb/company/",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "technology",
+        "member_id": "01045967",
+        "name": "Sage (UK) Limited",
+        "relationship": "Group company of The Sage Group plc",
+        "source": "https://www.sage.com/en-gb/legal/terms-and-conditions/website-terms-of-use/"
+      }
+    ]
+  },
+  {
+    "group": "BT",
+    "website": "https://www.bt.com/content/dam/bt-plc/assets/documents/investors/financial-reporting-and-news/annual-reports/2026/2026-bt-group-financial-statements.pdf#page=103",
+    "website_source": "https://www.bt.com/content/dam/bt-plc/assets/documents/investors/financial-reporting-and-news/annual-reports/2026/2026-bt-group-financial-statements.pdf#page=103",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "telecommunications",
+        "member_id": "01800000",
+        "name": "British Telecommunications Limited",
+        "relationship": "Group company of BT Group plc",
+        "source": "https://www.bt.com/content/dam/bt-plc/assets/documents/investors/financial-reporting-and-news/annual-reports/2026/2026-bt-group-financial-statements.pdf#page=99"
+      },
+      {
+        "sector": "telecommunications",
+        "member_id": "02382161",
+        "name": "EE Limited",
+        "relationship": "Group company of BT Group plc",
+        "source": "https://www.bt.com/content/dam/bt-plc/assets/documents/investors/financial-reporting-and-news/annual-reports/2026/2026-bt-group-financial-statements.pdf#page=103"
+      }
+    ]
+  },
+  {
+    "group": "International Airlines Group",
+    "website": "https://www.iairgroup.com/media/pwxlav5v/individual-annual-financial-report-2025.pdf#page=14",
+    "website_source": "https://www.iairgroup.com/media/pwxlav5v/individual-annual-financial-report-2025.pdf#page=14",
+    "checked": "2026-12-13",
+    "members": [
+      {
+        "sector": "transport",
+        "member_id": "01777777",
+        "name": "British Airways plc",
+        "relationship": "Group company",
+        "source": "https://www.iairgroup.com/media/pwxlav5v/individual-annual-financial-report-2025.pdf#page=14"
+      }
+    ]
+  }
+]

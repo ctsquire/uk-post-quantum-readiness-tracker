@@ -112,10 +112,11 @@ func TestWebsiteVisitsOnDashboard(t *testing.T) {
 	}
 	const pending = "No visit recorded for this run"
 	previous := assess.RunSummary{RunID: "2026-12-11T030000Z"}
-	for _, html := range []string{build(), build(previous)} {
-		if strings.Count(html, pending) != len(sites) || strings.Contains(html, "Hybrid key exchange not observed") {
-			t.Fatal("missing visits must remain pending")
-		}
+	if html := build(); strings.Count(html, "No visits recorded yet.") != len(sites) || strings.Contains(html, pending) {
+		t.Fatal("empty dashboard suggested a scan had run")
+	}
+	if html := build(previous); strings.Count(html, pending) != len(sites) || strings.Contains(html, "Hybrid key exchange not observed") {
+		t.Fatal("missing visits must remain pending")
 	}
 
 	at := time.Date(2026, 12, 12, 4, 12, 34, 0, time.FixedZone("UTC+1", 3600))

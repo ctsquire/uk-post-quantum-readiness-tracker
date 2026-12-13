@@ -92,6 +92,8 @@ type coverageRow struct {
 type page struct {
 	Index        publicIndex
 	Directory    []directoryRecord
+	Groups       []groupEvidence
+	GroupIDs     []string
 	Filings      []filingMatch
 	Sectors      []sectorOption
 	Opt          Options
@@ -132,7 +134,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 	report.labelTradingPilot(entries)
 	p := page{Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
-	if err := writeDirectoryPages(outDir, runs, entries, &p); err != nil {
+	if err := writeDirectoryPages(outDir, runs, entries, groupsJSON, &p); err != nil {
 		return err
 	}
 	p.Index = nationalIndex(runs, p)
@@ -222,12 +224,8 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	for _, sector := range p.Sectors {
 		urls = append(urls, sitemapURL{siteURL + "sector/" + sector.ID + ".html"})
 	}
-	groups := make(map[string]bool)
-	for _, e := range p.Directory {
-		if e.GroupID != "" && !groups[e.GroupID] {
-			groups[e.GroupID] = true
-			urls = append(urls, sitemapURL{siteURL + "group/" + e.GroupID + ".html"})
-		}
+	for _, id := range p.GroupIDs {
+		urls = append(urls, sitemapURL{siteURL + "group/" + id + ".html"})
 	}
 	return writeSitemap(filepath.Join(outDir, "sitemap.xml"), urls)
 }

@@ -29,6 +29,7 @@ type directoryExport struct {
 	SchemaVersion int               `json:"schema_version"`
 	Sectors       []sectorProfile   `json:"sectors"`
 	Entries       []directoryRecord `json:"entries"`
+	Groups        []groupEvidence   `json:"group_evidence"`
 }
 
 type sectorProfile struct {
@@ -106,7 +107,7 @@ func makeDirectory(runs []assess.RunSummary, entries []directoryEntry, p *page) 
 		c := directoryRecord{directoryEntry: e, ID: e.identity(), History: make([]visitRecord, len(runs))}
 		c.Latest.Status = "missing"
 		if e.Group != "" {
-			id := strings.Trim(groupSeparators.ReplaceAllString(strings.ToLower(e.Group), "-"), "-")
+			id := groupID(e.Group)
 			if !safeID.MatchString(id) || (groups[id] != "" && groups[id] != e.Group) {
 				return d, fmt.Errorf("invalid or ambiguous group path for %q", e.Group)
 			}
@@ -150,14 +151,19 @@ type directoryPage struct {
 	Latest             *sectorRun
 	Entries            []directoryRecord
 	Orgs               []assess.Org
+	Groups             []groupEvidence
 }
 
-func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directoryEntry, p *page) error {
+func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directoryEntry, reviews []byte, p *page) error {
 	d, err := makeDirectory(runs, entries, p)
 	if err != nil {
 		return err
 	}
-	p.Directory = d.Entries
+	d.Groups, err = groupReviews(reviews, d)
+	if err != nil {
+		return err
+	}
+	p.Directory, p.Groups = d.Entries, d.Groups
 	if err := writeJSON(filepath.Join(out, "data", "directory.json"), d); err != nil {
 		return err
 	}
@@ -174,7 +180,10 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 		data.CanonicalURL = siteURL + path
 		return writeHTML(filepath.Join(out, path), t, data)
 	}
-	groups := map[string][]directoryRecord{}
+	groups := map[string]directoryPage{}
+	for _, g := range d.Groups {
+		groups[g.GroupID] = directoryPage{Name: g.Group, Groups: []groupEvidence{g}}
+	}
 	for _, s := range d.Sectors {
 		data := directoryPage{Name: s.Name, Sector: &s}
 		if n := len(runs); n > 0 {
@@ -189,16 +198,25 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 			if c.Sector == s.ID {
 				data.Entries = append(data.Entries, c)
 				if c.GroupID != "" {
-					groups[c.GroupID] = append(groups[c.GroupID], c)
+					group := groups[c.GroupID]
+					group.Name = c.Group
+					group.Entries = append(group.Entries, c)
+					groups[c.GroupID] = group
 				}
+			}
+		}
+		for _, g := range d.Groups {
+			if subset := g.inSector(s.ID); len(subset.Members) > 0 {
+				data.Groups = append(data.Groups, subset)
 			}
 		}
 		if err := write("sector/"+s.ID+".html", data); err != nil {
 			return err
 		}
 	}
-	for _, id := range slices.Sorted(maps.Keys(groups)) {
-		if err := write("group/"+id+".html", directoryPage{Name: groups[id][0].Group, Entries: groups[id]}); err != nil {
+	p.GroupIDs = slices.Sorted(maps.Keys(groups))
+	for _, id := range p.GroupIDs {
+		if err := write("group/"+id+".html", groups[id]); err != nil {
 			return err
 		}
 	}
@@ -208,12 +226,14 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 // Only claim files listed in the previous versioned directory, including
 // retired groups. Never enumerate or remove unrelated HTML files.
 func previousDirectoryOutputs(data []byte, owned map[string]bool) error {
+	type groupPath struct {
+		GroupID string `json:"group_id"`
+	}
 	var d struct {
 		SchemaVersion int                   `json:"schema_version"`
 		Sectors       []struct{ ID string } `json:"sectors"`
-		Entries       []struct {
-			GroupID string `json:"group_id"`
-		} `json:"entries"`
+		Entries       []groupPath           `json:"entries"`
+		Groups        []groupPath           `json:"group_evidence"`
 	}
 	if err := json.Unmarshal(data, &d); err != nil {
 		return fmt.Errorf("read previous directory: %w", err)
@@ -228,7 +248,7 @@ func previousDirectoryOutputs(data []byte, owned map[string]bool) error {
 		}
 		owned["sector/"+s.ID+".html"] = true
 	}
-	for _, c := range d.Entries {
+	for _, c := range append(d.Entries, d.Groups...) {
 		if c.GroupID == "" {
 			continue
 		}

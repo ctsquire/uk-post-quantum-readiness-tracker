@@ -124,6 +124,82 @@ test("website visits stay separate from assessments and older runs show no infer
   assert.equal(await page.locator("#companies").isVisible(), false);
 });
 
+test("reviewed affiliations are searchable separately on desktop and mobile", async (t) => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  for (const dir of process.argv.slice(2)) {
+    for (const width of [1280, 360]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.goto(pathToFileURL(path.resolve(dir, "index.html")).href);
+      const input = page.locator("#lookup");
+      const sector = page.locator("#sector");
+      const matches = page.locator("#matches");
+      const members = page.locator("[data-affiliation]:visible");
+      const groups = page.locator(".group-card:visible");
+      const report = JSON.parse(fs.readFileSync(path.resolve(dir, "data/directory.json"), "utf8"));
+      for (const { id } of report.sectors) {
+        await sector.selectOption(id);
+        const expected = report.group_evidence.flatMap(g => g.members).filter(m => m.sector === id);
+        assert.ok(expected.length > 0, id);
+        assert.equal(await members.count(), expected.length, id);
+        assert.equal(await members.locator("[data-member-sector]:visible").count(), expected.length, id);
+      }
+      await sector.selectOption("");
+      await input.fill("01672070");
+      assert.equal(await members.count(), 1);
+      assert.equal(await members.locator("a:visible").count(), 2);
+      assert.match(await matches.innerText(), /Group affiliations: 1 ·/);
+      await sector.selectOption("transport");
+      assert.equal(await members.locator("a:visible").count(), 1);
+      assert.match(await members.locator("a:visible").getAttribute("href"), /sector\/transport.html/);
+      await sector.selectOption("central-government");
+      await input.fill("Law Officers' Departments");
+      assert.equal(await members.count(), 4);
+      await sector.selectOption("education");
+      await input.fill("10031982");
+      assert.match(await members.innerText(), /BPP University Limited/);
+      await sector.selectOption("telecommunications");
+      await input.fill("04780736");
+      assert.match(await members.innerText(), /Joint venture/);
+      await sector.selectOption("commodity-trading");
+      for (const [query, name] of [
+        ["MERCURIA EUROPE TRADING LIMITED", "Mercuria Europe Trading Limited"],
+        ["08177676", "Mercuria Europe Trading Limited"],
+        ["01788823", "Glencore Commodities Ltd"],
+        ["Glencore Energy UK Ltd", "Glencore Energy UK Ltd."],
+        ["04542769", "Glencore Energy UK Ltd."],
+      ]) {
+        await input.fill(query);
+        assert.equal(await groups.count(), 1);
+        assert.equal(await members.count(), 1);
+        assert.ok((await members.innerText()).includes(name));
+        assert.match(await matches.innerText(), /Group affiliations: 1 · Websites listed: 0 · Tracker organisations shown: 0/);
+        assert.equal(await page.locator("#companies, #measurements").filter({ visible: true }).count(), 0);
+        assert.match(await groups.innerText(), /No group website observation/);
+        assert.ok(await groups.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+      }
+      await input.fill("gLenCoRe");
+      assert.equal(await members.count(), 2);
+      assert.equal(await groups.count(), 1);
+      assert.match(await matches.innerText(), /Group affiliations: 2 · Websites listed: 1/);
+      await input.fill("01170825");
+      assert.equal(await members.count(), 0);
+      assert.match(await matches.innerText(), /Group affiliations: 0 · Websites listed: 1/);
+      await input.fill("Mercuria");
+      await sector.selectOption("banks-and-building-societies");
+      assert.match(await matches.innerText(), /No matches/);
+      assert.equal(await groups.count(), 0);
+      await page.locator("#reset-filter").click();
+      assert.equal(await sector.inputValue(), "");
+      await input.fill("mercuria");
+      await groups.getByText("Group evidence and sources").click();
+      assert.equal(await page.locator("h1").innerText(), "Mercuria");
+      assert.match(await page.locator("main").innerText(), /No group website observation recorded/);
+      await page.close();
+    }
+  }
+});
+
 async function directoryState(page) {
   return page.locator("#directory").evaluate(async root => {
     await new Promise(requestAnimationFrame);
@@ -167,7 +243,10 @@ test("Back restores directory results with the search and sector controls", asyn
       if (query) await input.fill(query);
       if (selection) await sector.selectOption(selection);
       const filtered = await directoryState(page);
-      if (group === "shell") assert.deepEqual(filtered.rows, ["group/shell.html"]);
+      if (group === "shell") {
+        assert.deepEqual(filtered.rows.filter(row => row.startsWith("group/")), ["group/shell.html"]);
+        assert.match(filtered.status, /Group affiliations: 2 · Websites listed: 1.*Reviewed filings: 1/);
+      }
       const link = page.locator(`#companies a[href="group/${group}.html"]:visible`).first();
       await link.click();
       await page.waitForURL(`**/group/${group}.html`);

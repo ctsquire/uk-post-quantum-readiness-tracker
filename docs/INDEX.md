@@ -28,6 +28,21 @@ For the [other twelve sectors](METHOD.md#sector-coverage), we include [all 36 En
 
 The [monthly directory review](directory-review.md) checks identity changes and proposes possible additions for review. A name match does not establish a takeover, a transfer of technical control or a change of sector. Review group associations, replacements and service evidence manually before changing a record. See the [correction policy](CORRECTIONS.md).
 
+## Reviewed group affiliations
+
+Search counts affiliations separately from daily websites and assessed organisations. These are relationships, so adding the three counts would double-count some organisations. A group page tells you about one public connection at most. It cannot establish a UK member’s readiness or who controls that connection.
+
+The [13 December review](group-affiliations.md) covers 22 groups in all 15 sectors. The 37 sector memberships represent 36 distinct affiliations. Jaguar Land Rover Limited appears in two sectors. The homepage shows both links under one result. The totals describe a selection of publicly documented relationships. A missing affiliation means we have no published review for it.
+
+The [commodity trading roster](../data/daily/commodity-trading.txt) and [filing reviews](../registers/commodity-trading/reviews.json) now have affiliation evidence for all five eligible companies. Two examples illustrate how website evidence works.
+
+- [Mercuria’s entity list](https://mercuria.com/legal/entities/) identifies Mercuria Europe Trading Limited (08177676). Its [legal notice](https://mercuria.com/legal/) identifies the group website. There is no recorded website observation for this link.
+- [Glencore’s group list](https://www.glencore.com/who-we-are/transparency/group-entities) identifies Glencore Commodities Ltd (01788823) and Glencore Energy UK Ltd. (04542769). The existing pilot entry for Glencore UK Ltd. (01170825) links to that exact group page. It is outside the eligible roster. Its saved visit stays under the pilot ID.
+
+To add a reviewed relationship in any of the 15 sectors, edit [groups.json](../internal/dashboard/groups.json). Use the exact sector and member ID from [the daily lists](daily-membership.md), preserving case, prefixes and leading zeros. Check the legal name against the register. Record a plain-language relationship description, a public HTTPS source for each relationship, the exact group page, its supporting source and the date all sources were reviewed. Names or shared domains alone cannot establish affiliation. List each sector and member pair once. Group members may span sectors.
+
+Leave out `directory_id` unless an existing reviewed entry for that group already links to the exact group page. Never substitute a member’s own page. Adding an affiliation does not authorise collection. Run the dashboard tests and check the page against the linked sources before review.
+
 ## Version 1 methodology review
 
 | Check | Decision |
@@ -47,6 +62,7 @@ All paths below are relative to the [published site](https://ctsquire.github.io/
 
 - [data/index.json](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/index.json) contains schema version 1, build provenance, counts of assessment and website sectors and a chronological `runs` array. Each row has a UTC `run_id`, `date`, and integer counts.
 - [data/directory.json](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/directory.json) contains versioned sector histories and directory records. Each sector has assessment counts or visit counts. The first five assessment buckets are levels 0 through 4, the sixth is unknown. Minimum counts are a subset of each level. A missing visit has no matching observation. An unknown visit has a record but lacks a usable exchange.
+- The separate `group_evidence` array in `data/directory.json` has one record per reviewed group. Its `members` carry sector keys, a `relationship` description and sources. Keep separate sector memberships for a company in multiple registers. For a count of distinct affiliations, count the same Companies House number once within its group. Treat other keys as specific to their sector. The scope is `group_website_only`. A non-null `observation` summarises the latest run’s existing directory record by run ID, date, UTC visit time and status. Match `directory_id` and `website` to the original entry’s ID and source for history. A null observation means there is no matching current record, including empty builds. Never count these summaries as extra visits or apply them to members. Only `entries` contribute to website counts.
 - [data/latest.json](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/latest.json) and `data/runs/<run_id>.json` contain individual assessment records and any original website visits. [data/latest.csv](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/latest.csv) covers the assessment register. [data/history.json](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/history.json) preserves earlier clients' level counts.
 
 For each index row, `exact + minimum + unknown = organisations`. The separate `level_2_or_higher` field counts confirmed levels 2–4, including lower bounds. For the directory, `hybrid + other + inconclusive = visits`. The number missing is `sample - visits`. A zero visit count leaves the hybrid share undefined.
