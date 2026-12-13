@@ -1,0 +1,322 @@
+"""Enrol eligible register members' official websites for the daily HTTPS visit.
+
+Only members of the reviewed data/daily lists are considered. A website is
+enrolled only when a public source links the member's own identifier to an
+official website. Nothing is matched by name, brand or parent company.
+
+    python3 -B -m scripts.enrol_websites            # fetch sources and rewrite outputs
+    python3 -B -m scripts.enrol_websites --check    # fail if outputs are stale (offline)
+"""
+
+import argparse
+from collections import Counter, defaultdict
+import csv
+from datetime import date
+import gzip
+import hashlib
+import io
+import ipaddress
+import json
+from pathlib import Path
+import re
+import sys
+import time
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+from scripts import daily_membership
+
+ROOT = Path(__file__).resolve().parents[1]
+DAILY = ROOT / "data/daily"
+ENROLMENT = ROOT / "data/enrolment"
+ENROLLED = ROOT / "internal/dashboard/enrolled.json"
+DIRECTORY = ROOT / "internal/dashboard/directory.json"
+AGENT = ("uk-post-quantum-readiness-tracker-enrolment/1 "
+         "(+https://github.com/ctsquire/uk-post-quantum-readiness-tracker)")
+WIKIDATA = "https://query.wikidata.org/sparql"
+PLANNING = "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500"
+
+# Sectors with full assessments keep them. They are not enrolled here.
+MEASURED = {"banks-and-building-societies", "central-government", "nhs-trusts"}
+COMPANY = re.compile(r"(?:[A-Z]{2}|[0-9]{2})[0-9]{6}")
+UKPRN = re.compile(r"1[0-9]{7}")
+GSS = re.compile(r"[A-Z][0-9]{8}")
+PLANNING_KEY = re.compile(r"planning:[1-9][0-9]*")
+PROPERTIES = {"company": "P2622", "ukprn": "P4971", "gss": "P836"}
+
+# Hosts run for many customers or by publishers say nothing about the member's
+# own TLS service. Refuse the host and any subdomain.
+REFUSED = (
+    "facebook.com", "twitter.com", "x.com", "linkedin.com", "instagram.com",
+    "youtube.com", "tiktok.com", "wikipedia.org", "wikidata.org", "wikimedia.org",
+    "google.com", "goo.gl", "blogspot.com", "wordpress.com", "wixsite.com",
+    "weebly.com", "squarespace.com", "github.io", "github.com", "medium.com",
+    "company-information.service.gov.uk", "find-and-update.company-information.service.gov.uk",
+    "web.archive.org", "archive.org", "bit.ly",
+)
+
+
+def lookup(sector, key):
+    """Return (source scheme, source value, directory key) or None when no source applies."""
+    if sector in MEASURED:
+        return None
+    if sector == "local-government":
+        if PLANNING_KEY.fullmatch(key):
+            return "planning", key, key
+        if key.startswith("gss:") and GSS.fullmatch(key[4:]):
+            return "gss", key[4:], key
+        return None
+    if sector == "education":
+        return ("ukprn", key, "ukprn:" + key) if UKPRN.fullmatch(key) else None
+    if sector in daily_membership.COMPANY_SECTORS and COMPANY.fullmatch(key):
+        return "company", key, key
+    return None
+
+
+def origin(url):
+    """Normalise a published website to the HTTPS origin visited, or None if refused."""
+    try:
+        parts = urlsplit(url.strip())
+        host = (parts.hostname or "").rstrip(".").lower()
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("http", "https") or parts.username or parts.password:
+        return None
+    if port not in (None, 80, 443) or "." not in host:
+        return None
+    try:
+        ipaddress.ip_address(host)
+        return None
+    except ValueError:
+        pass
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return None
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", host):
+        return None
+    if any(host == d or host.endswith("." + d) for d in REFUSED):
+        return None
+    return f"https://{host}/"
+
+
+def bare(host_url):
+    host = urlsplit(host_url).hostname
+    return host[4:] if host.startswith("www.") else host
+
+
+def choose(urls):
+    """One origin per member. Variants differing only by www. are the same site."""
+    origins = {o for o in map(origin, urls) if o}
+    if not origins:
+        return None, "refused" if urls else "no_source"
+    if len({bare(o) for o in origins}) > 1:
+        return None, "ambiguous"
+    return sorted(origins, key=lambda o: (not urlsplit(o).hostname.startswith("www."), o))[0], "ok"
+
+
+def members(folder=DAILY):
+    """Read each reviewed list and check it against the index digest."""
+    index = json.loads((folder / "index.json").read_bytes())
+    lists = {}
+    for sector, meta in sorted(index.items()):
+        files = list(folder.glob(sector + ".txt*"))
+        if len(files) != 1:
+            raise ValueError(f"{sector}: expected one member list")
+        data = files[0].read_bytes()
+        if files[0].suffix == ".gz":
+            data = gzip.decompress(data)
+        data = data.replace(b"\r\n", b"\n")
+        if hashlib.sha256(data).hexdigest() != meta["sha256"]:
+            raise ValueError(f"{sector}: digest mismatch")
+        lists[sector] = data.decode("ascii").splitlines()
+        if len(lists[sector]) != meta["members"]:
+            raise ValueError(f"{sector}: member count mismatch")
+    return lists
+
+
+def reviewed_keys():
+    entries = json.loads(DIRECTORY.read_bytes())
+    keys = set()
+    for e in entries:
+        if e["sector"] == "local-government" and e.get("planningID"):
+            keys.add(f"planning:{e['planningID']}")
+        elif e.get("number"):
+            keys.add(e["number"])
+    return keys
+
+
+def opt_outs(path=ENROLMENT / "opt-out.txt"):
+    """Return (hosts, member keys). A line with a dot is a host, otherwise a key."""
+    hosts, keys = set(), set()
+    if path.exists():
+        for line in path.read_text(encoding="utf8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line and "." in line:
+                hosts.add(line.lower())
+            elif line:
+                keys.add(line)
+    return hosts, keys
+
+
+def build(lists, sources, reviewed, opted, checked):
+    """Pure enrolment step. sources maps (scheme, value) to [{url, name, evidence}]."""
+    hosts_out, keys_out = opted
+    enrolled, summary = {}, {}
+    for sector in sorted(lists):
+        counts = Counter()
+        method = None
+        for key in lists[sector]:
+            rule = lookup(sector, key)
+            if rule is None:
+                counts["no_source_rule"] += 1
+                continue
+            scheme, value, entry_key = rule
+            method = method or scheme
+            if entry_key in reviewed or (sector, key) in daily_membership.VISIT_KEYS:
+                counts["reviewed_links"] += 1
+                continue
+            if entry_key in keys_out or key in keys_out:
+                counts["opted_out"] += 1
+                continue
+            rows = sources.get((scheme, value), [])
+            url, state = choose([r["url"] for r in rows])
+            if state != "ok":
+                counts[state] += 1
+                continue
+            if urlsplit(url).hostname in hosts_out or bare(url) in hosts_out:
+                counts["opted_out"] += 1
+                continue
+            counts["enrolled"] += 1
+            if entry_key in enrolled:
+                continue  # Shared membership: one directory entry, counted in each sector.
+            row = sorted((r for r in rows if origin(r["url"]) and bare(origin(r["url"])) == bare(url)),
+                         key=lambda r: r["evidence"])[0]
+            enrolled[entry_key] = {
+                "sector": sector, "key": entry_key, "name": row["name"].strip() or entry_key,
+                "source": url, "evidence": row["evidence"], "checked": checked,
+            }
+        summary[sector] = {"members": len(lists[sector]), "method": method or "none",
+                           **{k: counts[k] for k in ("enrolled", "reviewed_links", "ambiguous", "refused",
+                                                     "opted_out", "no_source", "no_source_rule")}}
+    entries = sorted(enrolled.values(), key=lambda e: (e["sector"], e["key"]))
+    shared = Counter(e["source"] for e in entries)
+    for e in entries:
+        if shared[e["source"]] > 1:
+            e["shared"] = True
+    return entries, summary
+
+
+def _get(url, accept, attempts=3):
+    for attempt in range(attempts):
+        try:
+            with urlopen(Request(url, headers={"User-Agent": AGENT, "Accept": accept}), timeout=120) as r:
+                return r.read()
+        except OSError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(10 * (attempt + 1))
+    raise AssertionError
+
+
+def _sparql(query, accept="text/csv"):
+    return _get(WIKIDATA + "?" + urlencode({"query": query}), accept)
+
+
+def wikidata(scheme):
+    prop = PROPERTIES[scheme]
+    where = f"?i wdt:{prop} ?n ; wdt:P856 ?w ."
+    for _ in range(3):
+        total = int(json.loads(_sparql(f"SELECT (COUNT(*) AS ?c) WHERE {{ {where} }}",
+                                       "application/sparql-results+json"))
+                    ["results"]["bindings"][0]["c"]["value"])
+        body = _sparql(f'SELECT ?i ?n ?w ?l WHERE {{ {where} OPTIONAL {{ ?i rdfs:label ?l '
+                       f'FILTER(LANG(?l) = "en") }} }}').decode("utf8")
+        rows = list(csv.DictReader(io.StringIO(body)))
+        # A query that times out mid-stream returns a short, well-formed CSV.
+        if len(rows) >= total and all(r.get("i", "").startswith("http://www.wikidata.org/entity/Q")
+                                      for r in rows):
+            break
+        time.sleep(30)
+    else:
+        raise RuntimeError(f"Wikidata {prop}: result shorter than its count")
+    found = defaultdict(list)
+    for r in rows:
+        item = r["i"].rsplit("/", 1)[1]
+        found[(scheme, r["n"].strip())].append(
+            {"url": r["w"], "name": r["l"], "evidence": f"https://www.wikidata.org/wiki/{item}"})
+    return found
+
+
+def planning():
+    entities, url, total = [], PLANNING, None
+    while url:
+        data = json.loads(_get(url, "application/json"))
+        if data.get("count_is_capped"):
+            raise RuntimeError("Planning Data local-authority count is capped")
+        total = data["count"] if total is None else total
+        entities += data["entities"]
+        url = (data.get("links") or {}).get("next")
+        if url and not url.startswith("https://www.planning.data.gov.uk/"):
+            raise RuntimeError("unexpected Planning Data pagination link")
+    if len(entities) != total or len({e["entity"] for e in entities}) != total:
+        raise RuntimeError("Planning Data local-authority result is incomplete")
+    found = defaultdict(list)
+    for e in entities:
+        if e.get("organisation-entity") and e.get("website") and not e.get("end-date"):
+            found[("planning", f"planning:{e['organisation-entity']}")].append(
+                {"url": e["website"], "name": e["name"],
+                 "evidence": f"https://www.planning.data.gov.uk/entity/{e['entity']}"})
+    return found
+
+
+def fetch():
+    sources = {}
+    sources.update(planning())
+    for scheme in PROPERTIES:
+        sources.update(wikidata(scheme))
+    return sources
+
+
+def dump(doc):
+    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="offline: verify outputs match the member lists")
+    args = parser.parse_args(argv)
+    lists = members()
+    if args.check:
+        entries = json.loads(ENROLLED.read_bytes())
+        summary = json.loads((ENROLMENT / "summary.json").read_bytes())
+        hosts_out, keys_out = opt_outs()
+        allowed = {lookup(s, k)[2]: s for s in lists for k in lists[s] if lookup(s, k)}
+        for e in entries:
+            if allowed.get(e["key"]) is None or origin(e["source"]) != e["source"]:
+                raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
+            if e["key"] in keys_out or urlsplit(e["source"]).hostname in hosts_out or bare(e["source"]) in hosts_out:
+                raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
+        if set(summary["sectors"]) != set(lists) or any(
+                summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
+            raise SystemExit("enrolment summary does not match the member lists")
+        print(f"ok: {len(entries)} enrolled websites across "
+              f"{sum(1 for s in summary['sectors'].values() if s['enrolled'])} sectors")
+        return
+    checked = date.today().isoformat()
+    entries, summary = build(lists, fetch(), reviewed_keys(), opt_outs(), checked)
+    ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
+    ENROLMENT.mkdir(exist_ok=True)
+    report = {"checked": checked, "sources": {
+        "planning-data": PLANNING,
+        "wikidata": {scheme: f"{WIKIDATA} ({prop} with P856)" for scheme, prop in PROPERTIES.items()},
+    }, "enrolled": len(entries), "sectors": summary}
+    (ENROLMENT / "summary.json").write_text(dump(report), encoding="utf8", newline="\n")
+    print(f"enrolled {len(entries)} websites")
+    for sector, s in summary.items():
+        print(f"  {sector:30} {s['enrolled']:6} of {s['members']:7} ({s['method']})")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

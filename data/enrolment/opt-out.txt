@@ -1,0 +1,4 @@
+# Organisations or hosts that asked not to receive the daily website visit.
+# One per line: a host name (www.example.co.uk) or a member key from data/daily
+# (01234567, ukprn:10000000, planning:26, gss:S12000005). Lines after # are ignored.
+# Requests come through the private route in SECURITY.md or a pull request.
