@@ -1,0 +1,28 @@
+{
+  "as_of": "2026-12-12",
+  "counts": {
+    "candidates": 561896,
+    "excluded": 51225,
+    "included": 2,
+    "pending": 469421,
+    "unresolved": 41248
+  },
+  "limitations": "Declared activities can be stale, mixed or missing. Broad motor sales and legacy codes need review. No complete UK trader denominator, nation breakdown, trading verification or assessment inference.",
+  "schema_version": 1,
+  "scope": "Active Companies House registrations declaring current SIC divisions 47 or 45 or legacy four-digit 50/52 in any slot. Included means a current retail code (47 or 45320) and an exact retail directory number match.",
+  "sector": "retail",
+  "sources": [
+    {
+      "name": "Companies House Free Company Data Product",
+      "url": "https://download.companieshouse.gov.uk/en_output.html"
+    },
+    {
+      "name": "Companies House condensed SIC list",
+      "url": "https://resources.companieshouse.gov.uk/sic/"
+    },
+    {
+      "name": "Tracker directory, retail entries",
+      "url": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/internal/dashboard/directory.json"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "active": 5190506,
+  "active_by_code": {
+    "45111": 4475,
+    "45112": 36116,
+    "45190": 6564,
+    "45200": 58666,
+    "45310": 6381,
+    "45320": 13685,
+    "45400": 3614,
+    "47110": 35016,
+    "47190": 35291,
+    "47210": 4207,
+    "47220": 5319,
+    "47230": 1687,
+    "47240": 7149,
+    "47250": 5342,
+    "47260": 2448,
+    "47290": 11700,
+    "47300": 2360,
+    "47410": 3883,
+    "47421": 5203,
+    "47429": 2396,
+    "47430": 1250,
+    "47510": 4042,
+    "47520": 3497,
+    "47530": 5251,
+    "47540": 3383,
+    "47591": 934,
+    "47599": 10093,
+    "47610": 2393,
+    "47620": 2260,
+    "47630": 1080,
+    "47640": 9473,
+    "47650": 4860,
+    "47710": 27466,
+    "47721": 2892,
+    "47722": 1696,
+    "47730": 7853,
+    "47741": 998,
+    "47749": 2924,
+    "47750": 9944,
+    "47760": 7455,
+    "47770": 8488,
+    "47781": 2689,
+    "47782": 3945,
+    "47789": 13380,
+    "47791": 2520,
+    "47799": 3639,
+    "47810": 3314,
+    "47820": 6459,
+    "47890": 7448,
+    "47910": 202097,
+    "47990": 46149,
+    "5010": 70,
+    "5020": 15,
+    "5030": 6,
+    "5040": 1,
+    "5050": 5,
+    "5211": 1,
+    "5212": 3,
+    "5221": 1,
+    "5222": 1,
+    "5224": 1,
+    "5225": 1,
+    "5232": 1,
+    "5241": 1,
+    "5242": 2,
+    "5244": 3,
+    "5245": 2,
+    "5246": 2,
+    "5248": 4,
+    "5263": 2,
+    "5274": 2
+  },
+  "active_outside_frame": 4628610,
+  "active_without_sic": 217312,
+  "as_of": "2026-12-12",
+  "by_reason": {
+    "directory": 2,
+    "legacy": 116,
+    "motor": 41132,
+    "repair_or_wholesale": 51225,
+    "retail": 469421
+  },
+  "candidates_sha256": "1ba21af94148fa57539e4a34e9ba897c19296079922cbf8c5710eb6f615e8979",
+  "counts": {
+    "candidates": 561896,
+    "excluded": 51225,
+    "included": 2,
+    "pending": 469421,
+    "unresolved": 41248
+  },
+  "directory": {
+    "ch-00519500": {
+      "checked": "2026-12-12",
+      "decision": "included",
+      "group": "Tesco",
+      "name": "Tesco Stores Limited"
+    },
+    "ch-03261722": {
+      "checked": "2026-12-12",
+      "decision": "included",
+      "group": "Sainsbury's",
+      "name": "Sainsbury's Supermarkets Ltd"
+    }
+  },
+  "inputs": [
+    {
+      "joined_lines": 1,
+      "rows": 849997,
+      "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 850000,
+      "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 850000,
+      "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 850000,
+      "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 850000,
+      "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 850000,
+      "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip"
+    },
+    {
+      "joined_lines": 0,
+      "rows": 596133,
+      "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip"
+    }
+  ],
+  "retail_only_in_later_slots": 74173,
+  "retail_with_other_codes": 136210,
+  "rows": 5696130,
+  "screened_by_status": {
+    "ADMINISTRATION ORDER": 8,
+    "ADMINISTRATIVE RECEIVER": 6,
+    "Active": 561896,
+    "Active - Proposal to Strike off": 60029,
+    "In Administration": 330,
+    "In Administration/Administrative Receiver": 30,
+    "In Administration/Receiver Manager": 1,
+    "Liquidation": 8746,
+    "Live but Receiver Manager on at least one charge": 32,
+    "RECEIVER MANAGER / ADMINISTRATIVE RECEIVER": 1,
+    "RECEIVERSHIP": 9,
+    "Voluntary Arrangement": 44
+  }
+}
