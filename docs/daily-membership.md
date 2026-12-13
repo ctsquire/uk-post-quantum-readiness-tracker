@@ -25,6 +25,15 @@ register is empty.
   null. An absent assessment has no level field. Preserve the lower-bound flag.
 - **Visit links** are approved directory identities. A recorded visit includes
   an inconclusive attempt. A missing history record never becomes a visit.
+- **National website coverage** uses the same current directory IDs and exact
+  page links as the national index. `recorded_visits` includes
+  `inconclusive_visits` and excludes missing records. `distinct_visits` counts
+  the recorded IDs that match any approved membership once. The remaining IDs
+  appear in `unmatched_visits`. A pilot visit can be in either group.
+- **Trading** counts overlapping `source_records` separately from eligible
+  companies. Of the pending records, `awaiting_directory` counts those already
+  eligible and `pending_review` counts the rest. A missing visit for a listed
+  company does not change its directory status.
 - **Without a tracker record** counts memberships with neither an assessment
   nor a recorded visit for this run. An optional participant report is separate.
   An empty result list on an offline build means collection was disabled.

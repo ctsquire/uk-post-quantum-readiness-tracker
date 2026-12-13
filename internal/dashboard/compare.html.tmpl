@@ -103,6 +103,7 @@ article dd { text-align:right; }
   <span class="small">Website visit only · Unscored · {{sector .Sector}}</span>
   <h3>{{.Name}}</h3>
   {{if .Group}}<p class="small">{{.Group}} · Company {{.Number}}</p>{{end}}
+  {{with .Trading}}<p class="trading"><a href="registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
   <p class="result visit"><strong>{{index $.History (print "visit:" (visitID .)) 0}}</strong></p>
   <p>Reviewed page · <a href="{{.Source}}">{{.Hostname}}</a></p>
   <p class="small">Only this page is in scope. No readiness score.</p>

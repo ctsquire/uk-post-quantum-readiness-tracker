@@ -31,16 +31,19 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <p><strong>Included</strong> records meet the stated criteria and are represented in the tracker. A pilot website can fall outside a register or belong to a different group entity. <strong>Pending</strong> records await review or inclusion. <strong>Excluded</strong> records fall outside the rules. <strong>Unresolved</strong> records need more evidence. The scope below explains the unit and boundaries for each list.</p>
 <p>These counts describe membership. See <a href="coverage.html">coverage and gaps</a> for assessments and website visits. Candidate counts do not measure readiness or establish the size of a UK industry.</p>
 <p><a download href="data/registers.json">Download all sector summaries (JSON)</a> · <a href="data/build.json">Build details</a></p>
-<template id="daily-overview"></template>
+<aside id="daily"><template id="daily-overview"></template></aside>
 <nav id="sectors" aria-label="Choose a sector"><ul>{{range .Registers}}
 <li><a href="#{{.Sector}}">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></li>{{end}}</ul></nav>
 {{range .Registers}}
 <section id="{{.Sector}}" aria-labelledby="{{.Sector}}-title">
 <h2 id="{{.Sector}}-title">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</h2>
 <div class="date">Register date · <time datetime="{{.AsOf}}">{{.AsOf}}</time></div>
-<p>{{.Scope}}</p>
+{{if eq .Sector "commodity-trading"}}
+<p>We screen Companies House activity codes and Ofgem registrations. A UK company qualifies if its filings show that it deals in commodities, manages trading or gives others access to physical markets. Inclusion also requires a directory entry under the same company number.</p>
+<p><a href="coverage.html#commodity-trading">Trading pilot coverage</a> · <a href="sector/{{.Sector}}.html">Trading directory and visits</a></p>
+{{else}}<p>{{.Scope}}</p>{{end}}
 <dl>
-<div><dt>Candidates</dt><dd>{{.Counts.candidates}}</dd></div>
+<div><dt>{{if eq .Sector "commodity-trading"}}Overlapping source records{{else}}Candidates{{end}}</dt><dd>{{.Counts.candidates}}</dd></div>
 <div><dt>Included</dt><dd>{{.Counts.included}}</dd></div>
 <div><dt>Pending</dt><dd>{{.Counts.pending}}</dd></div>
 <div><dt>Excluded</dt><dd>{{.Counts.excluded}}</dd></div>
@@ -51,10 +54,9 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <details><summary>Sources and selection rules</summary>
 <ul>{{range .Sources}}<li><a href="{{.URL}}">{{.Name}}</a></li>{{end}}</ul>
 <p><a href="{{.Evidence}}">Review the method, evidence and refresh instructions</a></p></details>
-{{if eq .Sector "commodity-trading"}}<p>The original Glencore UK website entry remains visible for continuity. The trading review distinguishes that company from its trading affiliate. See the selection rules for both decisions.</p>{{end}}
 {{if .Filings}}<details><summary>Company filings reviewed ({{len .Filings}})</summary>
 <p>These are the records with individual filing evidence so far. A review does not add a website or assign a score.</p>
 {{$decisions := .Decisions}}{{range $id, $review := .Filings}}<h3>{{$review.Name}} · {{$id}}</h3><p><strong>{{index $decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>{{end}}</details>{{end}}
-<p><a href="sector/{{.Sector}}.html">View tracker entries</a> · <a href="#sectors">Choose another sector</a></p>
+<p>{{if ne .Sector "commodity-trading"}}<a href="sector/{{.Sector}}.html">View tracker entries</a> · {{end}}<a href="#sectors">Choose another sector</a></p>
 </section>{{end}}
 </main></body></html>

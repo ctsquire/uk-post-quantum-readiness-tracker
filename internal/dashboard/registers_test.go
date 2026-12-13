@@ -19,7 +19,11 @@ func TestRegisterPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	build := assess.BuildSource{BuildCommit: "abc123", Release: "snapshot"}
-	if err := writeRegisters(out, build); err != nil {
+	report, err := loadRegisters(registers.Snapshots, build)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeRegisters(out, report); err != nil {
 		t.Fatal(err)
 	}
 	page, err := os.ReadFile(filepath.Join(out, "registers.html"))

@@ -23,6 +23,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/registers"
 )
 
 //go:embed index.html.tmpl
@@ -124,6 +125,11 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
+	report, err := loadRegisters(registers.Snapshots, opt.Build)
+	if err != nil {
+		return err
+	}
+	report.labelTradingPilot(entries)
 	p := page{Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeDirectoryPages(outDir, runs, entries, &p); err != nil {
 		return err
@@ -189,7 +195,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := writeComparison(outDir, entries, runs); err != nil {
 		return err
 	}
-	if err := writeRegisters(outDir, opt.Build); err != nil {
+	if err := writeRegisters(outDir, report); err != nil {
 		return err
 	}
 	if err := writeCoverage(outDir, p); err != nil {

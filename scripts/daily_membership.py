@@ -6,12 +6,14 @@ import csv
 from datetime import date
 import gzip
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import re
 
 from scripts import check_coverage, participant_reports
 
+TRADING = "commodity-trading"
 ROOT = Path(__file__).resolve().parents[1]
 MEMBER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9:_-]{0,99}")
 SECTORS = {p.parent.name for p in (ROOT / "registers").glob("*/manifest.json")}
@@ -148,6 +150,8 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
     for ident, result in results.items():
         require(ident in selected and selected[ident][0] == result["sector"], f"unexpected assessment {ident}")
     visits = unique(directory["entries"])
+    statuses = {key: visit_status(entry, latest) for key, entry in visits.items()}
+    recorded = {key for key, status in statuses.items() if status != "missing"}
     registration = inventory / "daily/participants.json"
     participants = participant_reports.participants(registration)
     for row in participants:
@@ -178,7 +182,7 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
                     counts["unknown_levels"] += obs["level"] is None
                     row.update(level=obs["level"], at_least=obs["at_least"])
             if visit in visits:
-                status = visit_status(visits[visit], latest)
+                status = statuses[visit]
                 row.update(visit_id=visit, visit_status=status)
                 counts["visit_links"] += 1
                 if status != "missing":
@@ -194,6 +198,11 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
             **{k: counts[k] for k in ("assessed", "unknown_levels", "visit_links", "visits",
                                        "inconclusive_visits", "without_tracker_record")},
         }
+        if sector == TRADING:
+            # Only this register defines included as represented by company number.
+            review = by_sector[sector]["counts"]
+            summaries[sector]["source_records"] = review["candidates"]
+            summaries[sector]["awaiting_directory"] = review["pending"] - index[sector]["pending_review"]
     # The inventory on main can gain an organisation before a release adds its
     # key to a membership list. Report it instead of blocking publication.
     unmatched = sorted(set(results) - matched)
@@ -205,43 +214,96 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
         info["participant_reports"] = [r for r in supplied if r["sector"] == sector]
     return {**build, "schema_version": 1, "date": day, "run_id": latest["run_id"] if latest else None,
             "distinct_assessments": len(matched), "unmatched_assessments": unmatched,
-            "distinct_visits": len(visited), "sectors": summaries}
+            "recorded_visits": len(recorded), "inconclusive_visits": sum(s == "unknown" for s in statuses.values()),
+            "distinct_visits": len(visited), "unmatched_visits": sorted(recorded - visited),
+            "sectors": summaries}
+
+
+def national_visits(report):
+    if not report["date"]:
+        return ""
+    unmatched = report["unmatched_visits"]
+    text = (f'<p><strong>{report["recorded_visits"]:,} recorded website visits nationwide</strong> '
+            f'({report["inconclusive_visits"]:,} inconclusive). '
+            f'{report["distinct_visits"]:,} match at least one approved register membership. '
+            'We count each directory ID once across sectors. Inconclusive attempts count as visits. '
+            'Missing visits do not.</p>')
+    if unmatched:
+        text += (f'<p><strong>{len(unmatched):,} recorded outside the registers</strong> · '
+                 + ", ".join(map(escape, unmatched))
+                 + '. These directory IDs have no eligible match. Visits never transfer to affiliates.</p>')
+    return text
+
+
+def trading_summary(info, day):
+    pending = info["awaiting_directory"] + info["pending_review"]
+    text = (f'<p><strong>Trading register · {info["as_of"]}</strong><br>'
+            f'{info["source_records"]:,} overlapping source records. The number of UK traders is unknown.<br>'
+            f'<strong>{info["members"]:,} eligible companies</strong> · '
+            f'{info["members"] - info["awaiting_directory"]:,} included in the directory.<br>'
+            f'{pending:,} pending records · {info["awaiting_directory"]:,} awaiting a directory entry '
+            f'after qualifying · {info["pending_review"]:,} awaiting eligibility review.</p>')
+    if day:
+        text += (f'<p><strong>Eligible companies · run {day}</strong><br>'
+                 f'{info["visits"]:,} with a matching visit ({info["inconclusive_visits"]:,} inconclusive) · '
+                 f'{info["assessed"]:,} assessed. Only a visit linked by company number counts here.</p>')
+    return text
+
+
+def fill_panels(page, panels):
+    html = page.read_text(encoding="utf8")
+    for name, content in panels.items():
+        marker = f'<template id="daily-{name}"></template>'
+        require(html.count(marker) == 1, f"missing daily marker {name}")
+        html = html.replace(marker, content)
+    page.write_text(html, encoding="utf8", newline="\n")
 
 
 def render(site, report):
-    page = site / "registers.html"
-    html = page.read_text(encoding="utf8")
     day = report["date"] or "No published run"
-    intro = (f'<aside id="daily"><h2>Daily evidence · {day}</h2>'
-             f'<p>{report["distinct_assessments"]:,} distinct assessment records and '
-             f'{report["distinct_visits"]:,} recorded website visits match these lists. '
+    intro = (f'<h2>Daily evidence · {day}</h2>'
+             + national_visits(report)
+             + f'<p>{report["distinct_assessments"]:,} distinct assessment records match these lists. '
              'Sector memberships overlap. A missing record says nothing about readiness. '
              'Participant reports are shown separately and never change scores.</p>'
              + (f'<p>{len(report["unmatched_assessments"]):,} published assessment records are not yet '
                 'in a released membership list.</p>' if report["unmatched_assessments"] else '')
-             + '<p><a href="data/daily.json">Download daily matches (JSON)</a></p></aside>')
+             + '<p><a href="data/daily.json">Download daily matches (JSON)</a></p>')
+    coverage = load(site / "data/coverage.json")
+    require(coverage.get("run_id") == report["run_id"] and
+            all(coverage.get(k) == v for k, v in load(site / "data/build.json").items()),
+            "coverage run mismatch")
+    pilot, = (c for c in coverage["cohorts"] if c["sector"] == TRADING)
+    summary = trading_summary(report["sectors"][TRADING], report["date"])
+    sample = (f'<p><strong>Unscored pilot · {escape(pilot["as_of"])}</strong><br>'
+              f'{pilot["website"]:,} websites selected separately from register eligibility. ')
+    if report["date"]:
+        sample += (f'Run {day} · {pilot["recorded"]:,} pilot visits recorded '
+                   f'({pilot["recorded"] - pilot["conclusive"]:,} inconclusive).'
+                   if coverage["visits_collected"] else f'Run {day} · Visits not collected.')
+    sample += '</p>'
     panels = {"overview": intro}
     for sector, info in report["sectors"].items():
         reports = info["participant_reports"]
         skipped = len(info["skipped_participants"])
         supplied = sum(r["status"] != "unavailable" for r in reports)
-        panels[sector] = (
-            f'<div class="daily"><h3>Daily evidence · {day}</h3>'
+        evidence = (
             f'<p>Matched against {info["members"]:,} approved memberships. '
             f'{info["pending_review"]:,} pending records still require eligibility review.</p>'
             f'<p><strong>{info["assessed"]:,} assessments</strong> ({info["unknown_levels"]:,} unknown levels) · '
             f'<strong>{info["visits"]:,} recorded visits</strong> from {info["visit_links"]:,} website links '
             f'({info["inconclusive_visits"]:,} inconclusive). '
-            f'{info["without_tracker_record"]:,} memberships have no tracker record for this run.</p>'
-            f'<p>Participant reports received {supplied:,} · unavailable {len(reports)-supplied:,}</p>'
+            f'{info["without_tracker_record"]:,} memberships have no tracker record for this run.</p>')
+        panels[sector] = (
+            f'<div class="daily"><h3>Daily evidence · {day}</h3>'
+            + (summary + sample if sector == TRADING else evidence)
+            + f'<p>Participant reports received {supplied:,} · unavailable {len(reports)-supplied:,}</p>'
             + (f'<p>Registrations skipped because the ID is outside this list · {skipped:,}</p>' if skipped else '')
             + '</div>')
-    for name, content in panels.items():
-        marker = f'<template id="daily-{name}"></template>'
-        require(html.count(marker) == 1, f"missing daily marker {name}")
-        html = html.replace(marker, content)
+    fill_panels(site / "registers.html", panels)
+    fill_panels(site / "coverage.html", {"trading": summary})
+    fill_panels(site / "sector" / f"{TRADING}.html", {"trading": summary + sample})
     (site / "data/daily.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8", newline="\n")
-    page.write_text(html, encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ type directoryEntry struct {
 	Checked    string `json:"checked"`
 	Shared     bool   `json:"shared,omitempty"`
 	Hostname   string `json:"-"`
+	Trading    string `json:"-"`
 }
 
 type sectorOption struct {
