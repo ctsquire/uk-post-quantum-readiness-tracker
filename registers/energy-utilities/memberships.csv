@@ -1,0 +1,424 @@
+source,role,label,printed_id,id
+gbe,distribution,EASTERN POWER NETWORKS PLC,02366906,ch-02366906
+gbe,distribution,ELECTRICITY NORTH WEST LTD.,02366949,ch-02366949
+gbe,distribution,LONDON POWER NETWORKS PLC,03929195,ch-03929195
+gbe,distribution,NATIONAL GRID ELECTRICITY DISTRIBUTION (EAST MIDLANDS) PLC,02366923,ch-02366923
+gbe,distribution,NATIONAL GRID ELECTRICITY DISTRIBUTION (SOUTH WALES) PLC,02366985,ch-02366985
+gbe,distribution,NATIONAL GRID ELECTRICITY DISTRIBUTION (SOUTH WEST) PLC,02366894,ch-02366894
+gbe,distribution,NATIONAL GRID ELECTRICITY DISTRIBUTION (WEST MIDLANDS) PLC,03600574,ch-03600574
+gbe,distribution,NORTHERN POWERGRID (NORTHEAST) PLC,02906593,ch-02906593
+gbe,distribution,NORTHERN POWERGRID (YORKSHIRE) PLC,04112320,ch-04112320
+gbe,distribution,SCOTTISH HYDRO ELECTRIC POWER DISTRIBUTION PLC,SC213460,ch-sc213460
+gbe,distribution,SOUTH EASTERN POWER NETWORKS PLC,03043097,ch-03043097
+gbe,distribution,SOUTHERN ELECTRIC POWER DISTRIBUTION PLC,04094290,ch-04094290
+gbe,distribution,SP DISTRIBUTION PLC,SC189125,ch-sc189125
+gbe,distribution,SP MANWEB PLC,02366937,ch-02366937
+gbe,independent-distribution,ADVANCED ELECTRICITY NETWORKS LTD.,14657793,ch-14657793
+gbe,independent-distribution,AGR NETWORKS LTD.,15784562,ch-15784562
+gbe,independent-distribution,AIDIEN LTD.,14616578,ch-14616578
+gbe,independent-distribution,AURORA UTILITIES (ELECTRICITY) LTD.,14668032,ch-14668032
+gbe,independent-distribution,E.ON UK NETWORK ASSETS LTD.,03810087,ch-03810087
+gbe,independent-distribution,ECLIPSE POWER DISTRIBUTION LTD.,02731769,ch-02731769
+gbe,independent-distribution,ECLIPSE POWER NETWORKS LTD.,09633506,ch-09633506
+gbe,independent-distribution,EDGE UTILITY NETWORKS LTD.,15798726,ch-15798726
+gbe,independent-distribution,ENERGY ASSETS NETWORKS LTD.,10068882,ch-10068882
+gbe,independent-distribution,ESP ELECTRICITY LTD.,04718806,ch-04718806
+gbe,independent-distribution,FULCRUM ELECTRICITY ASSETS LTD.,08019627,ch-08019627
+gbe,independent-distribution,GREEN GENERATION ENERGY NETWORKS CYMRU LTD.,13060815,ch-13060815
+gbe,independent-distribution,GRID LINE POWER NETWORKS LTD.,16405175,ch-16405175
+gbe,independent-distribution,HARLAXTON ENERGY NETWORKS LTD.,07330883,ch-07330883
+gbe,independent-distribution,INDEPENDENT DISTRIBUTION CONNECTION SPECALISTS LTD.,13901266,ch-13901266
+gbe,independent-distribution,INDEPENDENT POWER NETWORKS LTD.,04935008,ch-04935008
+gbe,independent-distribution,INDIGO POWER LTD.,12159646,ch-12159646
+gbe,independent-distribution,LAST MILE ELECTRICITY LTD.,SC234694,ch-sc234694
+gbe,independent-distribution,LEEP ELECTRICITY NETWORKS LTD.,06684589,ch-06684589
+gbe,independent-distribution,MUA ELECTRICITY LTD.,10622250,ch-10622250
+gbe,independent-distribution,OPTIMAL POWER NETWORKS LTD.,11024024,ch-11024024
+gbe,independent-distribution,SPHERE ENERGY CONNECT LTD.,SC814857,ch-sc814857
+gbe,independent-distribution,STARK INFRA-ELECTRICITY LTD.,11437601,ch-11437601
+gbe,independent-distribution,THE ELECTRICITY NETWORK COMPANY LTD.,05581824,ch-05581824
+gbe,independent-distribution,UK POWER DISTRIBUTION LTD.,06339585,ch-06339585
+gbe,independent-distribution,UTILITY ASSETS LTD.,07255054,ch-07255054
+gbe,independent-distribution,VITAL ENERGI POWER NETWORKS LTD.,15302039,ch-15302039
+gbe,interconnector,AMINTH ENERGY LTD.,11049753,ch-11049753
+gbe,interconnector,AQUIND LTD.,06681477,ch-06681477
+gbe,interconnector,BRITNED DEVELOPMENT LTD.,04251409,ch-04251409
+gbe,interconnector,CHANNEL CABLE LTD.,07054941,ch-07054941
+gbe,interconnector,CRONOS ENERGY LTD.,10768224,ch-10768224
+gbe,interconnector,EAST WEST CABLE ONE LTD.,419119,ofgem-419119
+gbe,interconnector,EIRGRID INTERCONNECTOR DESIGNATED ACTIVITY COMPANY,473045,ofgem-473045
+gbe,interconnector,ELECLINK LTD.,07595420,ch-07595420
+gbe,interconnector,FAB LINK LTD.,54637,ofgem-54637
+gbe,interconnector,GETLINK PROJECTS 2 LTD.,15001715,ch-15001715
+gbe,interconnector,GREENLINK INTERCONNECTOR LTD.,0536954,ofgem-0536954
+gbe,interconnector,GRIDLINK INTERCONNECTOR LTD.,10181689,ch-10181689
+gbe,interconnector,MaresConnect LTD.,605488,ofgem-605488
+gbe,interconnector,MOYLE INTERCONNECTOR LTD.,NI036562,ch-ni036562
+gbe,interconnector,NATIONAL GRID IFA 2 LTD.,09129992,ch-09129992
+gbe,interconnector,NATIONAL GRID INTERCONNECTORS LTD.,03385525,ch-03385525
+gbe,interconnector,National Grid Lion Link LTD.,14722364,ch-14722364
+gbe,interconnector,National Grid Nautilus LTD.,14721275,ch-14721275
+gbe,interconnector,NATIONAL GRID NORTH SEA LINK LTD.,08082344,ch-08082344
+gbe,interconnector,NATIONAL GRID VIKING LTD.,09075537,ch-09075537
+gbe,interconnector,NEMO LINK LTD.,08169409,ch-08169409
+gbe,interconnector,NEUCONNECT BRITAIN LTD.,11138769,ch-11138769
+gbe,interconnector,NORTHCONNECT LTD.,SC633953,ch-sc633953
+gbe,interconnector,TARCHON ENERGY LTD.,11040231,ch-11040231
+gbe,interconnector,TI LIRIC LTD.,12300898,ch-12300898
+gbe,dual,ALFRED ELECTRICITY & GAS LTD.,16651453,ch-16651453
+gbe,dual,ARBELOS ENERGY LTD.,09263368,ch-09263368
+gbe,dual,ARTO.ENERGY LTD.,09263398,ch-09263398
+gbe,dual,AXPO UK LTD.,06600942,ch-06600942
+gbe,dual,BRITISH GAS TRADING LTD.,03078711,ch-03078711
+gbe,dual,BROOK GREEN TRADING LTD.,09523064,ch-09523064
+gbe,dual,BRYT ENERGY LTD.,10167351,ch-10167351
+gbe,dual,CONSTELLATION GENERATION LTD.,09198137,ch-09198137
+gbe,dual,CO-OPERATIVE ENERGY LTD.,06993470,ch-06993470
+gbe,dual,CORONA ENERGY RETAIL 4 LTD.,02798334,ch-02798334
+gbe,dual,D-ENERGI TRADING LTD.,10769307,ch-10769307
+gbe,dual,DGP ENERGY LTD.,09933244,ch-09933244
+gbe,dual,DIGITAL POWER ENERGY SUPPLY UK LTD.,11042157,ch-11042157
+gbe,dual,DRAX ENERGY SOLUTIONS LTD.,05893966,ch-05893966
+gbe,dual,E (GAS AND ELECTRICITY) LTD.,08520118,ch-08520118
+gbe,dual,E.ON ENERGY SOLUTIONS LTD.,03407430,ch-03407430
+gbe,dual,E.ON NEXT ENERGY LTD.,03782443,ch-03782443
+gbe,dual,ECOTRICITY LTD.,03043412,ch-03043412
+gbe,dual,EDF ENERGY CUSTOMERS LTD.,02228297,ch-02228297
+gbe,dual,ELECTRICITY PLUS SUPPLY LTD.,05199936,ch-05199936
+gbe,dual,ELECTROROUTE ENERGY LTD.,10364177,ch-10364177
+gbe,dual,ENECO ENERGY TRADE BV,30167836,ofgem-eneco-30167836
+gbe,dual,ENGIE POWER LTD.,04236804,ch-04236804
+gbe,dual,EVOLVE ENERGY SUPPLY LTD.,09523024,ch-09523024
+gbe,dual,FOXGLOVE ENERGY SUPPLY LTD.,09689035,ch-09689035
+gbe,dual,FUSE ENERGY SUPPLY LTD.,08469701,ch-08469701
+gbe,dual,GOOD ENERGY LTD.,03899612,ch-03899612
+gbe,dual,GREEN ENERGY (UK) LTD.,04194006,ch-04194006
+gbe,dual,HARTREE PARTNERS SUPPLY (UK) LTD.,09283816,ch-09283816
+gbe,dual,HIGHLAND ELECTRICITY LTD.,12665145,ch-12665145
+gbe,dual,HOME ENERGY TRADING LTD.,10364306,ch-10364306
+gbe,dual,Jellyfish Energy Limited,09310083,ch-09310083
+gbe,dual,MARBLE POWER LTD.,08474535,ch-08474535
+gbe,dual,MAXEN POWER SUPPLY LTD.,10298693,ch-10298693
+gbe,dual,MVV ENVIRONMENT SERVICES LTD.,08500792,ch-08500792
+gbe,dual,NEAS ENERGY LTD.,06993636,ch-06993636
+gbe,dual,OCTOPUS ENERGY LTD.,09263424,ch-09263424
+gbe,dual,OCTOPUS ENERGY OPERATIONS 2 LTD.,05070887,ch-05070887
+gbe,dual,OCTOPUS ENERGY OPERATIONS LTD.,14415312,ch-14415312
+gbe,dual,OPUS ENERGY (CORPORATE) LTD.,05199937,ch-05199937
+gbe,dual,OPUS ENERGY LTD.,04382246,ch-04382246
+gbe,dual,OPUS ENERGY RENEWABLES LTD.,07126582,ch-07126582
+gbe,dual,OVO (S) ELECTRICITY LTD.,04094263,ch-04094263
+gbe,dual,OVO ELECTRICITY LTD.,06858121,ch-06858121
+gbe,dual,OVO ENERGY LTD.,06890795,ch-06890795
+gbe,dual,PLANET 9 ENERGY LTD.,10167383,ch-10167383
+gbe,dual,SCOTTISH POWER ENERGY RETAIL LTD.,SC190287,ch-sc190287
+gbe,dual,SHELL ENERGY UK LTD.,07489042,ch-07489042
+gbe,dual,SINQ POWER LTD.,09284085,ch-09284085
+gbe,dual,SMARTESTENERGY BUSINESS LTD.,06468946,ch-06468946
+gbe,dual,SO ENERGY TRADING LTD.,09263295,ch-09263295
+gbe,dual,SQE ENERGY LTD.,09812682,ch-09812682
+gbe,dual,SQUARE1 ENERGY LTD.,11042192,ch-11042192
+gbe,dual,TESLA ENERGY VENTURES LTD.,14676544,ch-14676544
+gbe,dual,TOUCAN ENERGY LTD.,09688876,ch-09688876
+gbe,dual,TRU ENERGY LTD.,09735909,ch-09735909
+gbe,dual,UNIFY ENERGY LTD.,09523118,ch-09523118
+gbe,dual,UNITED GAS & POWER TRADING LTD.,09995683,ch-09995683
+gbe,dual,UTILITA ENERGY LTD.,04849181,ch-04849181
+gbe,dual,VALDA ENERGY LTD.,11212563,ch-11212563
+gbe,dual,VOLTX POWER LTD.,11042718,ch-11042718
+gbe,dual,YU ENERGY RETAIL LTD.,08246810,ch-08246810
+gbe,business,,,gap-ofgem-electricity-p25
+gbe,business,E.ON UK LTD.,02366970,ch-02366970
+gbe,business,BARBICAN POWER LTD.,08474516,ch-08474516
+gbe,business,BGI TRADING LTD.,10971802,ch-10971802
+gbe,business,BP GAS MARKETING LTD.,00908982,ch-00908982
+gbe,business,CAPTURE ENERGY LTD.,15636428,ch-15636428
+gbe,business,CONRAD ENERGY (TRADING) LTD.,10969329,ch-10969329
+gbe,business,COULOMB ENERGY SUPPLY LTD.,07488842,ch-07488842
+gbe,business,CROWN GAS AND POWER 2 LTD.,11357910,ch-11357910
+gbe,business,DYCE ENERGY LTD.,09995796,ch-09995796
+gbe,business,E E SOLUTIONS LTD.,06748590,ch-06748590
+gbe,business,EDGWARE ENERGY LTD.,09256462,ch-09256462
+gbe,business,Engelhart CTP Energy UK LTD.,11751953,ch-11751953
+gbe,business,EPG ENERGY LTD.,06616147,ch-06616147
+gbe,business,EQUINICITY LTD.,11374646,ch-11374646
+gbe,business,F & S ENERGY LTD.,07524841,ch-07524841
+gbe,business,FARRINGDON ENERGY LTD.,09256369,ch-09256369
+gbe,business,FLEXITRICITY LTD.,SC263298,ch-sc263298
+gbe,business,HABITAT ENERGY LTD.,10923911,ch-10923911
+gbe,business,HOLBORN ENERGY LTD.,08246795,ch-08246795
+gbe,business,LIMEJUMP ENERGY LTD.,08246300,ch-08246300
+gbe,business,"Nadara Energy Trading Srl, UK Branch",BR022176,ch-br022176
+gbe,business,NPOWER COMMERCIAL GAS LTD.,03768856,ch-03768856
+gbe,business,POZITIVE ENERGY LTD.,09523048,ch-09523048
+gbe,business,PX SUPPLY LTD.,10738921,ch-10738921
+gbe,business,RADIUS ENERGY LTD.,11211289,ch-11211289
+gbe,business,REGENT POWER LTD.,09875997,ch-09875997
+gbe,business,RUBY ELECTRICITY LTD.,06882734,ch-06882734
+gbe,business,Sefe Energy LTD.,03904624,ch-03904624
+gbe,business,SMART PAY ENERGY LTD.,10971782,ch-10971782
+gbe,business,SMARTESTENERGY LTD.,03994598,ch-03994598
+gbe,business,SSE ENERGY SUPPLY LTD.,03757502,ch-03757502
+gbe,business,STATKRAFT MARKETS GMBH,HRB37885,de-hrb37885
+gbe,business,THE NUCLEAR DECOMMISSIONING AUTHORITY,none,gb-nuclear-decommissioning-authority
+gbe,business,TOTALENERGIES GAS & POWER LTD.,02172239,ch-02172239
+gbe,business,TRADELINK SOLUTIONS LTD.,03017466,ch-03017466
+gbe,business,UC ENERGY LTD.,10972017,ch-10972017
+gbe,business,UK POWER RESERVE LTD.,07385282,ch-07385282
+gbe,business,UNIPER GLOBAL COMMODITIES SE,HRB 61123,de-hrb61123
+gbe,business,UNITED GAS & POWER LTD.,08358816,ch-08358816
+gbe,business,VATTENFALL ENERGY TRADING GMBH,HRB 80335,de-hrb80335
+gbe,business,VERASTAR LTD.,03667643,ch-03667643
+gbe,business,VERSA ENERGY LTDY.,10872509,ch-10872509
+gbe,business,VOLTX ENERGY LTD.,15703243,ch-15703243
+gbe,business,WILTON ENERGY LTD.,04557531,ch-04557531
+gbe,system,NATIONAL ENERGY SYSTEM OPERATOR LTD.,11014226,ch-11014226
+gbe,transmission,BLUE TRANSMISSION LONDON ARRAY LTD.,08275752,ch-08275752
+gbe,transmission,BLUE TRANSMISSION SHERINGHAM SHOAL LTD.,08085795,ch-08085795
+gbe,transmission,BLUE TRANSMISSION WALNEY 1 LTD.,07353265,ch-07353265
+gbe,transmission,BLUE TRANSMISSION WALNEY 2 LTD.,07753568,ch-07753568
+gbe,transmission,DIAMOND TRANSMISSION PARTNERS BBE LTD.,10122057,ch-10122057
+gbe,transmission,DIAMOND TRANSMISSION PARTNERS GALLOPER LTD.,10726070,ch-10726070
+gbe,transmission,DIAMOND TRANSMISSION PARTNERS HORNSEA ONE LTD.,12006626,ch-12006626
+gbe,transmission,Diamond Transmission Partners Hornsea Two LTD.,14059418,ch-14059418
+gbe,transmission,DIAMOND TRANSMISSION PARTNERS RB LTD.,10457056,ch-10457056
+gbe,transmission,DIAMOND TRANSMISSION PARTNERS WALNEY EXTENSION LTD.,10726538,ch-10726538
+gbe,transmission,GREATER GABBARD OFTO PLC,08180541,ch-08180541
+gbe,transmission,GWYNT Y MOR OFTO PLC,08796159,ch-08796159
+gbe,transmission,HUMBER GATEWAY OFTO LTD.,10053857,ch-10053857
+gbe,transmission,MERSEY REACTIVE POWER LTD.,12650628,ch-12650628
+gbe,transmission,NATIONAL GRID ELECTRICITY TRANSMISSION PLC,02366977,ch-02366977
+gbe,transmission,SCOTTISH HYDRO ELECTRIC TRANSMISSION PLC,SC213461,ch-sc213461
+gbe,transmission,SP TRANSMISSION PLC,SC189126,ch-sc189126
+gbe,transmission,TC BARROW OFTO LTD.,07384547,ch-07384547
+gbe,transmission,TC BEATRICE OFTO LTD.,12374249,ch-12374249
+gbe,transmission,TC DUDGEON OFTO PLC,11123266,ch-11123266
+gbe,transmission,TC GUNFLEET SANDS OFTO LTD.,07384551,ch-07384551
+gbe,transmission,TC LINCS OFTO LTD.,08079075,ch-08079075
+gbe,transmission,TC ORMONDE OFTO LTD.,07456969,ch-07456969
+gbe,transmission,TC RAMPION OFTO LTD.,12210221,ch-12210221
+gbe,transmission,TC ROBIN RIGG OFTO LTD.,07384550,ch-07384550
+gbe,transmission,TC WESTERMOST ROUGH OFTO LTD.,09644414,ch-09644414
+gbe,transmission,THANET OFTO LTD.,07343534,ch-07343534
+gbe,transmission,TRITON KNOLL OFTO LTD.,14141892,ch-14141892
+gbe,transmission,WODS TRANSMISSION PLC,09309507,ch-09309507
+gbg,interconnector,BBL COMPANY,2085020,ofgem-2085020
+gbg,interconnector,GAS NETWORKS IRELAND,555744,ofgem-555744
+gbg,interconnector,GNI (UK) LTD.,02827969,ch-02827969
+gbg,interconnector,INTERCONNECTOR LTD.,02989838,ch-02989838
+gbg,interconnector,PREMIER TRANSMISSION LTD.,NI026421,ch-ni026421
+gbg,dual,ALFRED ELECTRICITY & GAS LTD.,16651453,ch-16651453
+gbg,dual,BRITISH GAS TRADING LTD.,03078711,ch-03078711
+gbg,dual,BROOK GREEN TRADING LTD.,09523064,ch-09523064
+gbg,dual,CORONA ENERGY RETAIL 4 LTD.,02798334,ch-02798334
+gbg,dual,DGP ENERGY LTD.,09933244,ch-09933244
+gbg,dual,E (GAS AND ELECTRICITY) LTD.,08520118,ch-08520118
+gbg,dual,E.ON NEXT ENERGY LTD.,03782443,ch-03782443
+gbg,dual,ECOTRICITY LTD.,03043412,ch-03043412
+gbg,dual,EDF ENERGY CUSTOMERS LTD.,02228297,ch-02228297
+gbg,dual,ENGIE POWER LTD.,04236804,ch-04236804
+gbg,dual,EVOLVE ENERGY SUPPLY LTD.,09523024,ch-09523024
+gbg,dual,FLOW ENERGY LTD.,07489062,ch-07489062
+gbg,dual,FOXGLOVE ENERGY SUPPLY LTD.,09689035,ch-09689035
+gbg,dual,FUSE ENERGY SUPPLY LTD.,08469701,ch-08469701
+gbg,dual,GAS PLUS SUPPLY LTD.,05199935,ch-05199935
+gbg,dual,GOOD ENERGY GAS LTD.,05501445,ch-05501445
+gbg,dual,GREEN ENERGY (UK) LTD.,04194006,ch-04194006
+gbg,dual,HOME ENERGY TRADING LTD.,10364306,ch-10364306
+gbg,dual,Jellyfish Energy Limited,09310083,ch-09310083
+gbg,dual,MARBLE POWER LTD.,08474535,ch-08474535
+gbg,dual,MAXEN POWER SUPPLY LTD.,10298693,ch-10298693
+gbg,dual,OCTOPUS ENERGY LTD.,09263424,ch-09263424
+gbg,dual,OCTOPUS ENERGY OPERATIONS 2 LTD.,05070887,ch-05070887
+gbg,dual,OCTOPUS ENERGY OPERATIONS LTD.,14415312,ch-14415312
+gbg,dual,OPAL GAS LTD.,09403911,ch-09403911
+gbg,dual,OPUS ENERGY LTD.,04382246,ch-04382246
+gbg,dual,OPUS GAS SUPPLY LTD.,06874709,ch-06874709
+gbg,dual,Osso Energy Plc,09064653,ch-09064653
+gbg,dual,OVO ENERGY LTD.,06890795,ch-06890795
+gbg,dual,OVO GAS LTD.,06752915,ch-06752915
+gbg,dual,OVO SOLAR AND HEATING LTD.,02716495,ch-02716495
+gbg,dual,SCOTTISH POWER ENERGY RETAIL LTD.,SC190287,ch-sc190287
+gbg,dual,SHELL ENERGY UK LTD.,07489042,ch-07489042
+gbg,dual,SMARTESTENERGY BUSINESS LTD.,06468946,ch-06468946
+gbg,dual,SO ENERGY TRADING LTD.,09263295,ch-09263295
+gbg,dual,SQUARE1 ENERGY LTD.,11042192,ch-11042192
+gbg,dual,TOTALENERGIES GAS & POWER LTD.,02172239,ch-02172239
+gbg,dual,TRU ENERGY LTD.,09735909,ch-09735909
+gbg,dual,UK GAS SUPPLY LTD.,11229461,ch-11229461
+gbg,dual,UK HEALTHCARE CORPORATION LTD.,04398605,ch-04398605
+gbg,dual,UK NATIONAL GAS LTD.,07314065,ch-07314065
+gbg,dual,UNIFY ENERGY LTD.,09523118,ch-09523118
+gbg,dual,UTILITA ENERGY LTD.,04849181,ch-04849181
+gbg,dual,UTILITA GAS LTD.,04849175,ch-04849175
+gbg,dual,VALDA ENERGY LTD.,11212563,ch-11212563
+gbg,dual,YU ENERGY RETAIL LTD.,08246810,ch-08246810
+gbg,business,AXPO UK LTD.,06600942,ch-06600942
+gbg,business,BARROW SHIPPING LTD.,08172858,ch-08172858
+gbg,business,BGI TRADING LTD.,10971802,ch-10971802
+gbg,business,BP GAS MARKETING LTD.,00908982,ch-00908982
+gbg,business,CERES ENERGY LTD.,06490828,ch-06490828
+gbg,business,CONRAD ENERGY (TRADING) LTD.,10969329,ch-10969329
+gbg,business,CORONA ENERGY RETAIL 1 LTD.,03241002,ch-03241002
+gbg,business,CORONA ENERGY RETAIL 2 LTD.,SC138299,ch-sc138299
+gbg,business,CORONA ENERGY RETAIL 3 LTD.,02746961,ch-02746961
+gbg,business,COULOMB ENERGY SUPPLY LTD.,07488842,ch-07488842
+gbg,business,CROWN GAS AND POWER LTD.,07980591,ch-07980591
+gbg,business,CROWN OIL LTD.,01315556,ch-01315556
+gbg,business,DATA ENERGY MANAGEMENT SERVICES LTD.,2668566,ch-02668566
+gbg,business,E E SOLUTIONS LTD.,06748590,ch-06748590
+gbg,business,ECONOMY GAS LTD.,03063407,ch-03063407
+gbg,business,ENGIE GAS LTD.,03814495,ch-03814495
+gbg,business,ENI GLOBAL ENERGY MARKETS SPA,11076280962,ofgem-11076280962
+gbg,business,EQUINOR UK LTD.,01285743,ch-01285743
+gbg,business,FLEXITRICITY LTD.,SC263298,ch-sc263298
+gbg,business,FLOGAS ENTERPRISE SOLUTIONS LTD.,376223,ie-376223
+gbg,business,HARTREE PARTNERS POWER & GAS COMPANY (UK) LTD.,04308186,ch-04308186
+gbg,business,MACQUARIE BANK LTD.,46 008 583 542,ofgem-46008583542
+gbg,business,NPOWER COMMERCIAL GAS LTD.,03768856,ch-03768856
+gbg,business,POZITIVE ENERGY LTD.,09523048,ch-09523048
+gbg,business,REGENT GAS LTD.,03117150,ch-03117150
+gbg,business,RUBY GAS LTD.,04408013,ch-04408013
+gbg,business,RWE SUPPLY AND TRADING GMBH,HRB 14327,de-hrb14327
+gbg,business,Sefe Energy LTD.,03904624,ch-03904624
+gbg,business,SEMBCORP UTILITIES (UK) LTD.,04636301,ch-04636301
+gbg,business,SMART PAY ENERGY LTD.,10971782,ch-10971782
+gbg,business,SMARTESTENERGY LTD.,03994598,ch-03994598
+gbg,business,SSE ENERGY SUPPLY LTD.,03757502,ch-03757502
+gbg,business,THE NUCLEAR DECOMMISSIONING AUTHORITY,none,gb-nuclear-decommissioning-authority
+gbg,business,UNITED GAS & POWER LTD.,08358816,ch-08358816
+gbg,business,VERSA ENERGY LTDY.,10872509,ch-10872509
+gbg,private,IGAS ENERGY PRODUCTION LTD.,SC298739,ch-sc298739
+gbg,private,ISE ESTATES LTD.,04998358,ch-04998358
+gbg,private,LAMBETH BOROUGH COUNCIL,none,gb-lambeth-borough-council
+gbg,private,LONDON BOROUGH OF CAMDEN,3,gb-london-borough-of-camden
+gbg,private,UNIVERSITY OF KEELE,none,gb-university-of-keele
+gbg,transport,CADENT GAS LTD.,10080864,ch-10080864
+gbg,transport,NORTHERN GAS NETWORKS LTD.,05167070,ch-05167070
+gbg,transport,SCOTLAND GAS NETWORKS PLC,SC264065,ch-sc264065
+gbg,transport,SOUTHERN GAS NETWORKS PLC,05167021,ch-05167021
+gbg,transport,WALES & WEST UTILITIES LTD.,05046791,ch-05046791
+gbg,independent-transport,CNG SERVICES LTD.,4683805,ch-04683805
+gbg,independent-transport,ENERGY ASSETS PIPELINES LTD.,08743360,ch-08743360
+gbg,independent-transport,ES PIPELINES LTD.,03822878,ch-03822878
+gbg,independent-transport,FULCRUM PIPELINES LTD.,06006362,ch-06006362
+gbg,independent-transport,GTC PIPELINES LTD.,03104203,ch-03104203
+gbg,independent-transport,HARLAXTON GAS NETWORKS LTD.,09805332,ch-09805332
+gbg,independent-transport,HUMBLY GROVE ENERGY SERVICES LTD.,5210198,ch-05210198
+gbg,independent-transport,INDEPENDENT PIPELINES LTD.,02828692,ch-02828692
+gbg,independent-transport,INDIGO PIPELINES LTD.,02742721,ch-02742721
+gbg,independent-transport,INOVYN ENTERPRISES LTD.,04651437,ch-04651437
+gbg,independent-transport,LAST MILE GAS LTD.,SC303150,ch-sc303150
+gbg,independent-transport,LEEP GAS NETWORKS LTD.,10924298,ch-10924298
+gbg,independent-transport,MUA GAS LTD.,10622244,ch-10622244
+gbg,independent-transport,QUADRANT PIPELINES LTD.,02528816,ch-02528816
+gbg,independent-transport,SALTFLEETBY ENERGY LTD.,0953066,ch-00953066
+gbg,independent-transport,SEVERN GAS TRANSPORTATION LTD.,05121224,ch-05121224
+gbg,independent-transport,STARK INFRA-GAS LTD.,11409096,ch-11409096
+gbg,transmission,NATIONAL GAS TRANSMISSION PLC,02006000,ch-02006000
+nie,supply,AES Ballylumford Limited,,ch-ni026040
+nie,supply,Bord Gais Energy Limited,,ie-463078
+nie,supply,Budget Energy Limited,,ch-ni073739
+nie,supply,Click Energy,,ch-ni626418
+nie,supply,Electric Ireland (ESBIE NI Ltd),,ie-252609
+nie,supply,Electricity Supply Board (ESB),,ni-electricity-supply-board
+nie,supply,ElectroRoute Energy,,ch-ni639971
+nie,supply,Energia Customer Solutions NI Limited,,ch-ni035800
+nie,supply,Erova Energy Supply Licence,,ie-557068
+nie,supply,firmus energy (supply) limited,,ch-05369108
+nie,supply,Flogas Enterprise Solutions Limited,,ie-376223
+nie,supply,Gaelectric Green Energy Limited,,ch-ni620250
+nie,supply,Go Power (LCC Power Limited),,ch-ni608111
+nie,supply,LCC Group Limited,,ch-ni031142
+nie,supply,Orsted Onshore Green Energy NI Limited,,ch-ni636379
+nie,supply,Power NI (NIE Energy Ltd),,ch-ni027394
+nie,supply,Share Energy Trading Ltd,,ch-ni690170
+nie,supply,SSE Airtricity Energy Supply Limited,,ch-ni041956
+nie,supply,Statkraft Markets GmbH,,de-hrb37885
+nie,supply,3T Power Limited,,ch-ni618682
+nie,transmission,Moyle Interconnector transmission licence,,ch-ni036562
+nie,transmission,NIE Networks transmission licence,,ch-ni026041
+nie,distribution,NIE Networks distribution licence,,ch-ni026041
+nie,system,SONI transmission system operator consolidated licence,,ch-ni038715
+nie,transmission,TI LirlC Ltd transmission licence,,ch-12300898
+nig,transmission,Belfast Gas Transmission Limited (BGTL),,ch-ni026420
+nig,transmission,GNI (UK) Ltd,,ch-02827969
+nig,transmission,Premier Transmission Ltd (PTL),,ch-ni026421
+nig,transmission,West Transmission Ltd (WTL),,ch-ni073229
+nig,distribution,Phoenix Energy Group Ltd - Distribution,,ch-ni032809
+nig,distribution,Kinecx Energy Ltd (formerly firmus energy) - Distribution,,ch-05375370
+nig,distribution,SGN Evolve Network Ltd,,ch-08822715
+nig,supply,SSE Airtricity Gas Supply (NI) Ltd,,ch-ni032810
+nig,supply,firmus energy (Supply) Ltd - Ten Towns,,ch-05369108
+nig,supply,firmus energy (Supply) Ltd - Greater Belfast Area,,ch-05369108
+nig,supply,Flogas Enterprise Solutions Limited,,ie-376223
+nig,supply,Electric Ireland,,ie-252609
+nig,supply,Go Power,,ch-ni031142
+nig,supply,Flogas Natural Gas Limited,,ni-flogas-natural-gas
+nig,supply,Energia Customer Solutions NI Limited,,ch-ni035800
+nig,supply,Energia Customer Solutions Limited,,ni-energia-customer-solutions
+nig,supply,Power NI Energy Limited,,ch-ni027394
+nig,supply,SSE Airtricity Energy Supply (NI) Ltd,,ch-ni041956
+nig,supply,SSE Energy Supply Limited,,ch-03757502
+nig,supply,Shell Energy Europe Limited,,ch-04162523
+nig,supply,Bord Gais Energy Ltd,,ie-463078
+nig,supply,TTEP Ballylumford Power Limited,,ch-ni026040
+nig,supply,British Gas Trading Limited,,ch-03078711
+nig,supply,Coolkeeragh ESB Limited,,ch-ni042138
+nig,supply,ElectroRoute Energy Trading Limited,,ni-electroroute-energy-trading
+nig,supply,ESB Gas Supply Licence,,ni-electricity-supply-board
+nig,supply,TTEP Kilroot Flex Power Limited,,ch-ni667118
+nig,supply,EP Commodities,,ep-commodities-03437680
+nig,supply,Ceres Energy Limited,,ch-06490828
+niw,water-sewerage,NI Water,,ch-ni054463
+scw,water-wholesale,Scottish Water,,scottish-water
+sc,water-retail,Advanced Demand Side Management Limited,,wics-advanced-demand-side-management-limited
+sc,water-retail,Anglian Water Business t/a Wave,,wics-anglian-water-business-t-a-wave
+sc,water-retail,Blue Business Water,,wics-blue-business-water
+sc,water-retail,Business Stream,,wics-business-stream
+sc,water-retail,Castle Water,,wics-castle-water
+sc,water-retail,Clear Business Water Ltd,,wics-clear-business-water-ltd
+sc,water-retail,Commercial Water Solutions Ltd,,wics-commercial-water-solutions-ltd
+sc,water-retail,ConservAqua Ltd,,wics-conservaqua-ltd
+sc,water-retail,Earls Gate Water Ltd,,wics-earls-gate-water-ltd
+sc,water-retail,Everflow Ltd,,wics-everflow-ltd
+sc,water-retail,Intelligent Business Water,,wics-intelligent-business-water
+sc,water-retail,Mitie Waste and Environmental Services Ltd,,wics-mitie-waste-and-environmental-services-ltd
+sc2,water-retail,Pennon Water Services Limited,,wics-pennon-water-services-limited
+sc2,water-retail,Pure CGV Limited,,wics-pure-cgv-limited
+sc2,water-retail,Real Water (Edinburgh) Limited,,wics-real-water-edinburgh-limited
+sc2,water-retail,Smarta Water Limited,,wics-smarta-water-limited
+sc2,water-retail,Sutton and East Surrey Water Services Limited,,wics-sutton-and-east-surrey-water-services-limited
+sc2,water-retail,The Water Retail Company,,wics-the-water-retail-company
+sc2,water-retail,Veolia Water Projects Ltd,,ch-02490118
+sc2,water-retail,Water 2 Business Limited,,wics-water-2-business-limited
+sc2,water-retail,Water Plus Limited,,wics-water-plus-limited
+sc2,water-retail,Waterscan Limited,,wics-waterscan-limited
+englanda,drinking-water,Affinity Water,AFW,dwi-afw
+englanda,drinking-water,Albion Water Ltd,ALB,dwi-alb
+englanda,drinking-water,Anglian Water Services Ltd,ANH,dwi-anh
+englanda,drinking-water,Advanced Water Infrastructure Networks,AWI,dwi-awi
+englanda,drinking-water,Bristol Water Plc,BRL,ch-02366665
+englanda,drinking-water,Cambridge Water Company Plc,CAM,ch-02662742
+englanda,drinking-water,ESP Water Limited,ESP,dwi-esp
+englanda,drinking-water,Icosa Water Ltd,ICW,dwi-icw
+englanda,drinking-water,Independent Water Networks,IWN,dwi-iwn
+englanda,drinking-water,Leep Networks Water,LNW,dwi-lnw
+englanda,drinking-water,Matrix Water,MTX,dwi-mtx
+englanda,drinking-water,MUA Water Ltd,MUA,dwi-mua
+englanda,drinking-water,"Northumbrian, Essex and Suffolk Water",NES,dwi-nes
+englanda,drinking-water,Portsmouth Water Plc,PRT,dwi-prt
+englanda,drinking-water,SES Water,SES,dwi-ses
+englanda,drinking-water,South East Water Plc,SEW,dwi-sew
+englanda,drinking-water,Southern Water Services Ltd,SRN,dwi-srn
+englanda,drinking-water,South Staffordshire Water Plc,SST,ch-02662742
+englanda,drinking-water,Severn Trent Water Ltd,SVT,dwi-svt
+englanda,drinking-water,South West and Bournemouth Water,SWB,ch-02366665
+englanda,drinking-water,Thames Water Utilities Ltd,TMS,dwi-tms
+englanda,drinking-water,United Utilities Water Plc,UUT,dwi-uut
+englanda,drinking-water,Veolia Water Projects,VWP,ch-02490118
+englanda,drinking-water,Wessex Water Services Ltd,WSX,dwi-wsx
+englanda,drinking-water,Yorkshire Water Services Ltd,YKS,dwi-yks
+walesa,drinking-water,Albion Eco Ltd,ALE,dwi-ale
+walesa,drinking-water,Hafren Dyfrdwy,HDC,dwi-hdc
+walesa,drinking-water,Dŵr Cymru Welsh Water,DWR,dwi-dwr

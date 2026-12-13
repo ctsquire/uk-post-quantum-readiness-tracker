@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "sector": "energy-utilities",
+  "as_of": "2026-12-13",
+  "memberships_sha256": "03add0880997a0858214dedb2eb884eba502293e95997350fd624493dd0b21aa",
+  "scope": "Distinct reviewed holders and unresolved records in selected GB and NI electricity and gas supply and network lists and four national water sources. Included means already represented in the sector directory.",
+  "limitations": "UK denominator unknown. Ofgem lists are informal and include a blank electricity row. Sources differ in date, water activity and identity detail. Licences do not establish trading or readiness. Wholesale energy registrations are outside scope.",
+  "sources": [
+    {
+      "key": "gbe",
+      "name": "Ofgem · GB electricity licensees",
+      "url": "https://www.ofgem.gov.uk/sites/default/files/2026-06/List%20of%20all%20electricity%20licensees%20including%20suppliers.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "9401f0a40cce3ffd2666f407bf9ae3739c0c574a96b62a9d0df0f0dd14693e81",
+      "effective": "2026-09-30"
+    },
+    {
+      "key": "gbg",
+      "name": "Ofgem · GB gas licensees",
+      "url": "https://www.ofgem.gov.uk/sites/default/files/2026-07/gas-licensees.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "80963be439b9c945c1216faabf5dff52a6d29d32a2778972dfdf41177a1898b2",
+      "effective": "2026-09-30"
+    },
+    {
+      "key": "nie",
+      "name": "Utility Regulator · NI electricity licences",
+      "url": "https://www.uregni.gov.uk/electricity-licences",
+      "retrieved": "2026-12-13",
+      "sha256": "5c3dad5420df240db7c4a2954204adb6457a1d9b5e2739b387e903085f0778bd"
+    },
+    {
+      "key": "nig",
+      "name": "Utility Regulator · NI gas licences",
+      "url": "https://www.uregni.gov.uk/gas-licences",
+      "retrieved": "2026-12-13",
+      "sha256": "d20bc5feea5f2d0edc94143f54ebc6e0f76bba334d5582422eaccb7abf0e3289"
+    },
+    {
+      "key": "niw",
+      "name": "Utility Regulator · NI water licence",
+      "url": "https://www.uregni.gov.uk/water-licence",
+      "retrieved": "2026-12-13",
+      "sha256": "94696ed261432cd5dfbe91033a8e6d6e0c4df73746c0ec15f97975aab4195576"
+    },
+    {
+      "key": "englanda",
+      "name": "DWI · England 2025 Annex A",
+      "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/annex-a-number-of-tests-carried-out-by-companies/",
+      "retrieved": "2026-12-13",
+      "sha256": "52df4388b053b893150f0418bdd1eb5c9e7e8e4f73805a5b247a05ff37817629",
+      "period": "2025"
+    },
+    {
+      "key": "walesa",
+      "name": "DWI · Wales 2025 Annex A",
+      "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-wales/annex-a-number-of-tests-carried-out-by-companies/",
+      "retrieved": "2026-12-13",
+      "sha256": "6d4b9d99bded8ed5284fb6731d2d7c0125afe3581bd5abc0029fa85d7f5b9e26",
+      "period": "2025"
+    },
+    {
+      "key": "england",
+      "name": "DWI · England 2025 code key",
+      "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/",
+      "retrieved": "2026-12-13",
+      "sha256": "1f7c7657f2eee392bf75afda502bf2f9ee2e51691b57d182389fe348f73bbb8e",
+      "period": "2025"
+    },
+    {
+      "key": "wales",
+      "name": "DWI · Wales 2025 code key",
+      "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-wales/",
+      "retrieved": "2026-12-13",
+      "sha256": "c9b6089cf10fbbddbf294356b3fa0ec3a070e0ef9f5e7c234eb92b8af95e7fbd",
+      "period": "2025"
+    },
+    {
+      "key": "sc",
+      "name": "WICS · Scotland active retailers, page 1",
+      "url": "https://www.wics.scot/retailers/register-licences",
+      "retrieved": "2026-12-13",
+      "sha256": "90395976bb2dd86c8b4a2a8dca96c3c2e3d6fdd80bd8d211ad0485d5f0e49f28"
+    },
+    {
+      "key": "sc2",
+      "name": "WICS · Scotland active retailers, page 2",
+      "url": "https://www.wics.scot/retailers/register-licences?page=1",
+      "retrieved": "2026-12-13",
+      "sha256": "eb52599a3ce203e5de4271e59d012f9c174cf4eca517f3e1fa87847a6fe4a3f4"
+    },
+    {
+      "key": "scw",
+      "name": "WICS · Scotland market roles",
+      "url": "https://wics.scot/retailers/operating-market",
+      "retrieved": "2026-12-13",
+      "sha256": "660308dfb547ce107af8d420d3633f674c1f1dd88f3f7262799310f106b5801a"
+    },
+    {
+      "key": "go-power.pdf",
+      "name": "Utility Regulator · NI gas licence go-power",
+      "url": "https://www.uregni.gov.uk/files/uregni/documents/2026-02/2026.02.04%20%20Go%20Power%20-%20Gas%20Supply%20Licence.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "910f4da16980ccdc2c492fb38fbbe666861e85f7faab8b8429006c7d0a335250"
+    },
+    {
+      "key": "electric-ireland.pdf",
+      "name": "Utility Regulator · NI gas licence electric-ireland",
+      "url": "https://www.uregni.gov.uk/files/uregni/documents/2026-02/2026.02.04%20%20Electric%20Ireland%20-%20Gas%20Supply%20Licence%20.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "22368503bcbe79e6fd04b97f54e1d939ebc1ebcad04cf3c0e94b45071852b6c4"
+    },
+    {
+      "key": "esb.pdf",
+      "name": "Utility Regulator · NI gas licence esb",
+      "url": "https://www.uregni.gov.uk/files/uregni/documents/2026-02/2026.02.04%20-%20ESB%20Gas%20Supply%20Licence%20.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "fba1dcb770c42d644fba110203d7406dee8d65d246c34f692fb239c3ea4acd1d"
+    },
+    {
+      "key": "ep-commodities.pdf",
+      "name": "Utility Regulator · NI gas licence ep-commodities",
+      "url": "https://www.uregni.gov.uk/files/uregni/documents/2026-02/04.02.2026%20Gas%20Supply%20Licence%20_%20EP%20Commodities%20.pdf",
+      "retrieved": "2026-12-13",
+      "sha256": "da3cadb425d56a6271e36ff08f9f112011a59e2583257f782fb755b0a31e39e2"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part1_7.zip",
+      "name": "Companies House · company data part 1 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part2_7.zip",
+      "name": "Companies House · company data part 2 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part3_7.zip",
+      "name": "Companies House · company data part 3 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part4_7.zip",
+      "name": "Companies House · company data part 4 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part5_7.zip",
+      "name": "Companies House · company data part 5 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part6_7.zip",
+      "name": "Companies House · company data part 6 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27"
+    },
+    {
+      "key": "BasicCompanyData-2026-12-12-part7_7.zip",
+      "name": "Companies House · company data part 7 (identity checks only)",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+      "effective": "2026-12-12",
+      "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c"
+    }
+  ],
+  "counts": {
+    "candidates": 349,
+    "included": 2,
+    "pending": 345,
+    "excluded": 0,
+    "unresolved": 2
+  }
+}
