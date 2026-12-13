@@ -88,7 +88,7 @@ func writeComparison(outDir string, c comparison) error {
 	t, err := template.New("compare").Funcs(funcs).Funcs(template.FuncMap{
 		"comparisonLevel": comparisonLevel,
 		"visitID":         directoryEntry.identity,
-	}).Parse(withDashboardStyles(compareTmpl) + attributionTmpl + filingsTemplate)
+	}).Parse(compareTmpl + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err
 	}

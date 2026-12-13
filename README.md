@@ -105,6 +105,14 @@ go run ./cmd/pqtracker discover -host www.example.co.uk   # suggest login/API ho
 
 `make check` runs formatting, vet, lint and the tests, the same as CI.
 
+### Preview the dashboard offline
+
+Run `go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out preview` to build the sample dashboard from stored results. Open `preview/index.html` in a browser. Keep the full directory together when copying it. Navigation, search, charts and comparison work offline. Links to external sources need an internet connection.
+
+Use **Ctrl K** or **⌘ K** on the overview to look up an organisation. Focus the trend chart and use the arrow keys to move between scans. The breakdown groups minimum levels by the lowest confirmed level and includes unassigned organisations in the denominator. Website visits in additional sectors remain unscored.
+
+The build bundles the [Inter typeface](https://github.com/google/fonts/tree/main/ofl/inter) with its [SIL Open Font License](internal/dashboard/ui/inter-license.txt).
+
 ## Project layout
 
 ```

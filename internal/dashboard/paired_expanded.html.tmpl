@@ -1,8 +1,8 @@
 {{define "expanded"}}
 {{with .Expanded}}
-<section id="expanded">
+<section class="q-card" id="expanded">
 <h2>Expanded coverage</h2>
-<p>Each extra pair needs separate approval to include the organisation’s email service and conclusive website and email observations for that organisation in the same run. A shared service cannot supply a missing observation for another user.</p>
+<p>Expanded coverage includes separately approved email services. Each additional pair needs conclusive website and email observations for that organisation in the same run. A shared service cannot supply a missing observation for another user.</p>
 <div class="grid">
 <div class="panel">
 <h3>Baseline and additional pairs</h3>
@@ -40,7 +40,7 @@ Stretch target of {{$.Report.StretchTarget}} · {{if .StretchGap}}<strong>{{.Str
 <thead><tr><th scope="col">Run (UTC)</th><th scope="col">Approved organisations</th><th scope="col">With observations</th><th scope="col">Additional pairs</th><th scope="col">Of these, on shared services</th><th scope="col">Expanded pairs</th><th scope="col">Gap to {{$.Report.Target}}</th><th scope="col">Gap to {{$.Report.StretchTarget}}</th></tr></thead>
 <tbody>
 {{range $.Report.Expanded}}
-<tr><th scope="row">{{.RunID}}</th><td>{{.Authorised}}</td><td>{{.Observed}}</td><td>{{.Added}}</td><td>{{.SharedPairs}}</td><td>{{template "pairedShare" .Comparison}}</td><td>{{.Gap}}</td><td>{{.StretchGap}}</td></tr>
+<tr><th class="paired-run" scope="row">{{.RunID}}</th><td>{{.Authorised}}</td><td>{{.Observed}}</td><td>{{.Added}}</td><td>{{.SharedPairs}}</td><td>{{template "pairedShare" .Comparison}}</td><td>{{.Gap}}</td><td>{{.StretchGap}}</td></tr>
 {{end}}
 </tbody>
 </table>

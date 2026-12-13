@@ -1,5 +1,5 @@
 {{define "providers"}}
-<section id="providers">
+<section id="providers" class="q-card">
 <h2>Provider concentration</h2>
 <p>How much support comes through a few providers? We count each recorded host name once per service across the assessed register, even when several organisations share it.</p>
 <p>Provider shares use <strong>all hosts with confirmed support</strong>. We infer service names from network clues and keep distinct services from the same company separate. A content delivery network (CDN) can protect the public connection while the connection beyond it remains unobserved.</p>
@@ -49,7 +49,7 @@
 <p class="small">The Herfindahl–Hirschman Index (HHI) sums squared percentage shares among supporting hosts with a recognised provider. A single provider scores 10,000. Missing attributions can distort the index. These figures cannot estimate UK market shares. Ties are ordered by name. The top three include up to three providers with confirmed support.</p>
 </section>
 
-<section id="algorithms">
+<section id="algorithms" class="q-card">
 <h2>Hybrid key exchange</h2>
 <p>A hybrid group combines a traditional method with a post-quantum one. A <strong>targeted test</strong> offers just one group. A host can accept several. The <strong>ordinary connection</strong> shows the one group our client negotiated when the record identifies it. Other clients may agree on a different group.</p>
 {{range .Latest.Services}}

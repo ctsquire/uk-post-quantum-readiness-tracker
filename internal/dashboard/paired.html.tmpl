@@ -10,56 +10,199 @@
 <link rel="alternate" type="application/json" href="data/paired-coverage.json">
 <style>
 /* DASHBOARD STYLES */
-:focus-visible { outline:3px solid var(--l3); outline-offset:3px }
-main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
-h1 { margin:12px 0 4px }
-nav { display:flex; flex-wrap:wrap; gap:0 20px; border-block:1px solid var(--rule); padding:4px 0 }
-nav a { padding:8px 0 }
-section { scroll-margin-top:16px; margin-top:28px }
-section + section { border-top:1px solid var(--rule); padding-top:26px }
-h2 { margin:0 0 10px; font-size:1.4rem }
-h3 { margin:18px 0 8px; font-size:1.06rem }
-p { margin:8px 0 14px }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:16px }
+main { --pad:22px; --space:18px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+main p { margin:8px 0 12px; max-width:86ch }
+main h2, #overview h2 { margin:0 0 10px; font-size:18px }
+main h3 { margin:18px 0 8px; font-size:16px }
+.q-head > div { flex:1 1 0; min-width:0 }
+.pair-nav { display:flex; flex-wrap:wrap; gap:0 20px; margin:16px 0; font-size:13px; font-weight:570 }
+.pair-nav a { padding:10px 0; text-decoration:none }
+.pair-nav a:hover { text-decoration:underline }
+section.q-card, .pair-panels > div, .pair-metrics > div { padding:var(--pad); min-width:0 }
+section.q-card, .pair-panels { margin-block:var(--space) }
+section.q-card > :last-child, .pair-panels p:last-child, .panel > :last-child { margin-bottom:0 }
+section.q-card > p, details p, .pair-panels p { font-size:14px; color:var(--ink-2) }
+section.q-card > p strong, .pair-panels p strong { color:var(--ink) }
+.pair-metrics, .pair-panels, .grid { display:grid; gap:var(--space); grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pair-metrics > div { position:relative; padding-block:21px 18px }
+.pair-metrics .q-chip { position:absolute; top:19px; right:20px }
+#overview .pair-metrics h2 { color:var(--ink-2); margin:0 39px 8px 0; font-size:14px; font-weight:560; letter-spacing:-.01em }
+.pair-metrics strong, .rate { font-size:36px; font-weight:700; letter-spacing:-.05em; line-height:1.2 }
+.pair-metrics p { font-size:13px; margin:7px 0 0; color:var(--ink-2) }
+.pair-metrics b { color:var(--teal); background:var(--mint); border-radius:6px; padding:2px 6px; margin-right:5px; font-weight:620 }
+.pair-panels { grid-template-columns:minmax(0,1.65fr) minmax(305px,1fr) }
+.pair-topline { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0 10px }
+.pair-topline a, .pair-topline span { font-size:13px; font-weight:530 }
+.pair-topline a { display:inline-flex; gap:5px; align-items:center; text-decoration:none }
+.pair-topline a:hover { text-decoration:underline }
+.pair-topline svg { width:16px; height:16px }
+.pair-progress .rate { color:var(--accent); margin-right:5px; font-size:32px }
+.pair-progress p { margin:14px 0 }
+.track { display:block; border-radius:9px; background:var(--rule); margin:7px 0 0; height:7px }
+.track > span { display:block; background:var(--blue); height:100%; border-radius:inherit }
+.track.web > span { background:var(--teal) }
+.track.mail > span { background:var(--purple) }
+.goal { position:relative; height:18px; margin:19px 0 8px }
+.goal i { position:absolute; top:-6px; bottom:-6px; width:3px; transform:translateX(-50%); background:var(--ink); box-shadow:0 0 0 2px var(--surface); border-radius:4px }
+.pair-axis { position:relative; display:flex; justify-content:space-between; font-size:12px; color:var(--ink-2) }
+.pair-axis .target { position:absolute; transform:translateX(-50%); white-space:nowrap }
+.pair-aside { display:flex; gap:10px; align-items:flex-start; background:var(--panel); border-radius:10px; padding:13px 15px; margin-top:20px; font-size:13px }
+.pair-aside .q-icon { color:var(--accent); margin-top:1px; width:17px; height:17px }
+.pair-ring { display:grid; place-content:center; width:150px; height:150px; margin:14px auto 15px; text-align:center; position:relative }
+.pair-ring svg { position:absolute; width:100%; height:100%; transform:rotate(-90deg) }
+.pair-ring strong { font-size:29px; line-height:1.15; letter-spacing:-.05em }
+.pair-ring span { font-size:12px; margin-top:4px; color:var(--ink-2) }
+.pair-key { display:grid; grid-template-columns:9px 1fr auto minmax(53px,auto); align-items:center; gap:9px; font-size:13px; line-height:2 }
+.pair-key i { background:var(--c); width:9px; height:9px; border-radius:50% }
+.pair-key span:last-child { font-size:12px; text-align:right; color:var(--ink-2) }
+.grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin:18px 0; align-items:start }
 .grid > * { min-width:0 }
-.panel { background:var(--panel); border-radius:12px; padding:18px }
-.panel > :first-child { margin-top:0 }
-.panel > :last-child { margin-bottom:0 }
-.track { display:block; border-radius:3px; background:var(--rule); margin:6px 0; height:10px }
-.track > span { display:block; background:var(--l2); height:100%; border-radius:inherit }
-.track.mail > span { background:var(--ink-2) }
-.goal { position:relative; height:16px; margin:16px 0 }
-.goal i { position:absolute; top:-5px; bottom:-5px; width:3px; transform:translateX(-50%); background:var(--ink); box-shadow:0 0 0 2px var(--panel) }
-.rate { font-size:clamp(2rem,5vw,3.4rem); font-weight:650; line-height:1.15; color:var(--l3); margin-right:6px }
-.services { padding:8px 0 }
-.services h3:first-child { margin-top:0 }
-.services p { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px }
-.services strong { color:var(--l3) }
-.trend td { min-width:9rem }
-summary { padding:12px 0; font-weight:600; color:var(--l3) }
-.scroll { margin:10px 0; padding-bottom:4px }
+.panel { background:var(--panel); border-radius:12px; padding:18px; font-size:14px }
+.grid h3:first-child { margin-top:0 }
+.panel .rate { display:block; margin:9px 0 4px; color:var(--accent); font-size:30px }
+.services { font-size:14px }
+.services p:not(.small) { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid var(--rule); padding:7px 0; margin:0 }
+.services strong { color:var(--teal) }
+details { border-top:1px solid var(--rule) }
+summary { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 0; font-size:14px; font-weight:580; color:var(--accent); list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:""; flex:none; width:7px; height:7px; margin-right:5px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg) }
+details[open] > summary::after { transform:rotate(225deg) }
+details[open] { padding-bottom:12px }
+section > details:last-child { margin-bottom:-10px }
+.scroll { margin:12px 0; max-width:100%; overflow-x:auto; padding-bottom:4px }
 .scroll :focus-visible { outline-offset:-2px }
-table { overflow-wrap:normal }
-caption { font-weight:600; text-align:left; margin:4px 0 8px }
-th, td { text-align:right; padding:9px 8px }
+table { overflow-wrap:normal; font-size:14px; line-height:1.45; border-collapse:separate; border-spacing:0 }
+caption { text-align:left; color:var(--ink-2); font-size:13px; margin-bottom:10px }
+th, td { text-align:right; vertical-align:middle; padding:13px 12px }
 tr > :first-child { text-align:left }
-thead th { vertical-align:bottom }
-th[scope=row] { color:var(--ink); background:transparent }
+thead th { vertical-align:middle; background:var(--panel); font-size:12px; font-weight:550; padding-block:10px; line-height:1.35 }
+thead th:first-child { border-radius:9px 0 0 0 }
+thead th:last-child { border-radius:0 9px 0 0 }
+th[scope=row] { color:var(--ink); font-weight:580 }
+tr:last-child :is(td,th[scope=row]) { border-bottom:0 }
+tbody tr:hover > * { background:var(--panel) }
+.trend td { width:24%; min-width:9rem }
+.trend time { white-space:normal }
+.trend time span { display:inline-block }
+.trend tbody tr:last-child > * { background:var(--blue-soft); font-weight:600 }
+.track { min-width:6rem }
 .reviews :is(th,td) { text-align:left }
-.reviews td:last-child { min-width:15rem; overflow-wrap:anywhere }
-.reviews time { white-space:nowrap }
-@media (max-width:34rem) {
-  main { padding:16px 14px 40px }
-  nav { gap:0 14px }
+.reviews td:last-child { min-width:17rem; overflow-wrap:anywhere }
+.reviews time, .paired-run { white-space:nowrap }
+.reviews th[scope=row] { min-width:11rem }
+.reviews th .small { font-weight:450 }
+#evidence details .scroll { max-height:65vh }
+#downloads .pair-files { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px }
+.pair-files a { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:580; text-decoration:none; padding:10px 14px; border:1px solid var(--rule); border-radius:10px }
+.pair-files a:hover { background:var(--blue-soft) }
+.pair-files .q-icon { width:17px; height:17px }
+@media(max-width:1200px) {
+  main { --pad:18px; --space:13px }
+  .pair-metrics .q-chip { width:34px; height:34px; right:14px; top:14px }
+  .pair-panels { grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr) }
+  th,td { padding-inline:9px }
+}
+@media(max-width:760px) {
+  main { --pad:16px; --space:12px }
+  main .q-head { align-items:start }
+  main .q-head h1 { font-size:24px }
+  main .q-head .q-action { font-size:0; gap:0; min-height:38px; padding:9px }
+  .pair-metrics, .pair-panels, .grid { grid-template-columns:minmax(0,1fr) }
+  .pair-metrics > div { padding:15px 14px 15px 66px }
+  .pair-metrics .q-chip { left:15px; top:17px; width:38px; height:38px }
+  #overview .pair-metrics h2 { font-size:13px; margin:0 0 1px }
+  .pair-metrics strong { font-size:29px }
+  .pair-metrics p { margin:3px 0 0; font-size:12px }
+  .pair-nav { margin:8px 0; gap:0 14px }
+  .pair-nav a { padding:8px 0 }
+  .pair-aside { padding:12px }
+  .pair-key { gap:7px; line-height:1.55; padding:4px 0 }
+  .panel { padding:14px }
+  .scroll table { font-size:13px }
+  th,td { padding:10px 8px }
+  .scroll caption { position:sticky; left:0; max-width:calc(100vw - 68px) }
+  .scroll table.trend { table-layout:fixed; font-size:12px }
+  .scroll table.trend :is(td,th) { min-width:0; padding:9px 3px }
+  .scroll table.trend tr > :first-child { width:28%; min-width:0 }
+  .trend .track { min-width:0 }
+  .trend .share-rate { display:block; color:var(--ink-2); font-size:11px; font-weight:480 }
+  .pair-topline { margin-bottom:10px }
+  .pair-progress .pair-topline h2 { font-size:16px }
+  .scroll:not(.pair-source) tr > :first-child { position:sticky; left:0; max-width:31vw; min-width:28vw; overflow-wrap:anywhere; white-space:normal; box-shadow:1px 0 var(--rule) }
+  .scroll:not(.pair-source) tbody th { background:var(--surface) }
+  .scroll:not(.pair-source) thead th:first-child { z-index:1 }
+  .scroll:not(.pair-source) .trend tbody tr:last-child th { background:var(--blue-soft) }
+}
+@media print {
+ .scroll, #evidence details .scroll { overflow:visible; max-height:none }
+ table { font-size:10px }
+ th,td { padding:4px }
 }
 </style>
 </head>
 <body>
 <main id="top">
-<a href="index.html">← UK readiness index</a> · <a href="research.html">Research findings</a>
-<h1>Paired research coverage</h1>
-<p class="sub">How many organisations have a clear answer for both their main website and incoming email in the same run? A confirmed yes or no counts towards coverage. The <a href="research.html#comparison">research results</a> show how many support post-quantum key exchange.</p>
-<nav aria-label="Coverage sections">
+<div class="q-head">
+<div><h1>Web and email coverage</h1>
+<p>{{with .Latest}}Latest baseline · {{.Comparison.Total}} registered organisations{{else}}Research on main websites and incoming email{{end}}</p></div>
+<a class="q-action" href="#downloads" aria-label="Export data"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Export data</a>
+</div>
+
+{{with .Latest}}
+<section id="overview" aria-label="Latest run · Baseline coverage">
+{{with .Comparison}}
+{{$target := $.Report.Target}}
+<div class="pair-metrics">
+<div class="q-card">
+<span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-compare"/></svg></span>
+<h2>Conclusive pairs</h2>
+<strong>{{.Paired}}</strong>
+<p><b>{{pct .Paired .Total}}</b> {{.Paired}} of {{.Total}} organisations</p>
+</div>
+<div class="q-card">
+<span class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-globe"/></svg></span>
+<h2>Main website</h2>
+<strong>{{known .Website}}</strong>
+<p><b>{{pct (known .Website) .Total}}</b> conclusive results</p>
+</div>
+<div class="q-card">
+<span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-mail"/></svg></span>
+<h2>Incoming email</h2>
+<strong>{{known .Mail}}</strong>
+<p><b>{{pct (known .Mail) .Total}}</b> conclusive results</p>
+</div>
+</div>
+<div class="pair-panels">
+<div class="q-card pair-progress">
+<div class="pair-topline"><h2>Target of {{$target}} pairs</h2><a href="#history">Run history <svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a></div>
+<p>{{if ge .Paired $target}}<strong class="rate">Target reached</strong>{{else}}<strong class="rate">{{gap $target .Paired}}</strong> more pairs needed{{end}}</p>
+<div class="track goal" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span>{{if and $target (le $target .Total)}}<i style="left:{{width $target .Total}}%"></i>{{end}}</div>
+<div class="pair-axis"><span>0</span>{{if ge .Total $target}}<span class="target" style="left:clamp(75px,{{width $target .Total}}%,100% - 75px)">Target {{pct $target .Total}}</span>{{end}}<span>{{.Total}}</span></div>
+<p>A pair counts when both the main website and incoming email have a clear answer in the same run. Yes and no both count. <a href="research.html#comparison">See the results</a>.</p>
+<div class="pair-aside"><svg class="q-icon" aria-hidden="true"><use href="#q-info"/></svg>
+<span>Only <strong>{{total .Mail}}</strong> organisations have email in baseline scope.{{if gt $target (total .Mail)}} Even with conclusive results for all of them, coverage would fall <strong>{{gap $target (total .Mail)}} pairs short</strong> of the target.{{end}}{{if $.Expanded}} <a href="#expanded">Check expanded coverage</a>.{{end}}</span>
+</div>
+</div>
+<div class="q-card">
+<h2>Baseline breakdown</h2>
+<div class="pair-ring" aria-hidden="true">
+<svg viewBox="0 0 100 100" fill="none" stroke-width="12">
+<circle cx="50" cy="50" r="43" stroke="var(--quiet)"/>
+<circle cx="50" cy="50" r="43" pathLength="100" stroke="var(--amber)" stroke-dasharray="{{width (add .Paired .Inconclusive) .Total}} 100"/>
+<circle cx="50" cy="50" r="43" pathLength="100" stroke="var(--blue)" stroke-dasharray="{{width .Paired .Total}} 100"/>
+</svg>
+<strong>{{.Total}}</strong><span>Organisations</span>
+</div>
+<div class="pair-key"><i style="--c:var(--blue)"></i><span>Conclusive pairs</span><strong>{{.Paired}}</strong><span>{{pct .Paired .Total}}</span></div>
+<div class="pair-key"><i style="--c:var(--amber)"></i><span>Inconclusive</span><strong>{{.Inconclusive}}</strong><span>{{pct .Inconclusive .Total}}</span></div>
+<div class="pair-key"><i style="--c:var(--quiet)"></i><a href="#evidence">No email in scope</a><strong>{{.NoMail}}</strong><span>{{pct .NoMail .Total}}</span></div>
+</div>
+</div>
+{{end}}
+</section>
+{{end}}
+<nav class="pair-nav" aria-label="Coverage sections">
 {{if .Latest}}
 <a href="#overview">Baseline</a>
 {{if .Expanded}}<a href="#expanded">Expanded coverage</a>{{end}}
@@ -70,36 +213,10 @@ th[scope=row] { color:var(--ink); background:transparent }
 {{if .Latest}}<a href="#infrastructure">Shared infrastructure</a>{{end}}
 <a href="#downloads">Downloads</a>
 </nav>
-
 {{with .Latest}}
-<section id="overview">
-<h2>Latest run · Baseline coverage</h2>
-<p class="small"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a> · Assessed register only · Website-only directory excluded</p>
-<p>The baseline uses the email services in the assessment register.{{if $.Expanded}} <a href="#expanded">Expanded coverage</a> also considers separately approved services.{{end}}</p>
-{{with .Comparison}}
-{{$target := $.Report.Target}}
-<div class="grid">
-<div class="panel">
-<h3>Conclusive pairs</h3>
-<p><strong class="rate">{{pct .Paired .Total}}</strong> <b>{{.Paired}} of {{.Total}}</b> registered organisations</p>
-<span class="track goal" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span>{{if and $target (le $target .Total)}}<i style="left:{{width $target .Total}}%"></i>{{end}}</span>
-{{if $target}}
-<p>Target <strong>{{$target}} pairs</strong>{{if ge .Total $target}} ({{pct $target .Total}} of the register){{end}} · {{if ge .Paired $target}}Target reached{{else}}<strong>{{gap $target .Paired}}</strong> more needed{{end}}</p>
-{{end}}
-</div>
-<div class="services">
-<h3>Main website</h3>
-<p><span>{{known .Website}} of {{.Total}} conclusive</span> <strong>{{pct (known .Website) .Total}}</strong></p>
-<span class="track" aria-hidden="true"><span style="width:{{width (known .Website) .Total}}%"></span></span>
-<h3>Incoming email</h3>
-<p><span>{{known .Mail}} of {{.Total}} conclusive</span> <strong>{{pct (known .Mail) .Total}}</strong></p>
-<span class="track" aria-hidden="true"><span style="width:{{width (known .Mail) .Total}}%"></span></span>
-</div>
-</div>
-<h3>Why comparisons are missing</h3>
-<p><strong>{{.NoMail}}</strong> had <a href="#evidence">no email service in scope</a>. Of the {{total .Mail}} with email in scope, <strong>{{.Inconclusive}}</strong> had inconclusive comparisons.</p>
-{{if gt $target (total .Mail)}}<p class="note">The baseline can cover at most {{total .Mail}} pairs, <strong>{{gap $target (total .Mail)}} short</strong> of the target.</p>{{end}}
-{{end}}
+<section class="q-card">
+<div class="pair-topline"><h2>Baseline exclusions</h2><a class="paired-run" href="data/runs/{{.RunID}}.json">{{.RunID}}</a></div>
+<p>The baseline compares services in the assessment register. It excludes the website-only directory. {{.Comparison.NoMail}} organisations had no email service in scope, and {{.Comparison.Inconclusive}} comparisons were inconclusive.</p>
 {{if .Comparison.Inconclusive}}
 {{with .Gaps}}
 <details>
@@ -118,14 +235,14 @@ th[scope=row] { color:var(--ink); background:transparent }
 <p class="note"><strong>No scans have run yet.</strong> Coverage will appear after the first saved run.</p>
 {{end}}
 
-<section id="evidence">
+<section class="q-card" id="evidence">
 <h2>Email evidence</h2>
 {{with .Report.Register}}
 <p>Each of the <strong>{{.Total}} registered organisations</strong> appears in one category. A published contact can document use of a service. It cannot establish exclusive use, control of encryption or protection on a connection.</p>
 <div class="grid">
 <table style="overflow-wrap:anywhere">
 <caption>Current register · Baseline scope</caption>
-<thead><tr><th scope="col">Email status</th><th scope="col">Organisations</th></tr></thead>
+<thead><tr><th scope="col">Email status</th><th scope="col">Count</th></tr></thead>
 <tbody>
 <tr><th scope="row">In baseline scope</th><td>{{.InScope}}</td></tr>
 <tr><th scope="row">Documented use outside baseline</th><td>{{.Documented}}</td></tr>
@@ -159,7 +276,7 @@ th[scope=row] { color:var(--ink); background:transparent }
 {{with .Report.Evidence}}
 <details>
 <summary>View {{len .}} contact reviews and sources</summary>
-<div class="scroll" tabindex="0" role="region" aria-label="Email contact evidence">
+<div class="scroll pair-source" tabindex="0" role="region" aria-label="Email contact evidence">
 <table class="reviews">
 <caption>Organisation names link to published contacts. A firm reference number (FRN) identifies the regulated business.</caption>
 <thead><tr><th scope="col">Organisation</th><th scope="col">Reviewed</th><th scope="col">Attribution</th><th scope="col">Evidence</th></tr></thead>
@@ -175,7 +292,7 @@ th[scope=row] { color:var(--ink); background:transparent }
 </section>
 
 {{with .Latest}}
-<section id="infrastructure">
+<section class="q-card" id="infrastructure">
 <h2>Shared infrastructure</h2>
 <p>We count each observed host name once per service, even when several organisations use it. Different names can point to the same infrastructure, so these counts cannot establish the number of independent deployments.</p>
 <h3 id="baseline-hosts">Baseline</h3>
@@ -204,13 +321,13 @@ th[scope=row] { color:var(--ink); background:transparent }
 </tbody>
 </table>
 {{end}}
-<section id="downloads">
+<section class="q-card" id="downloads">
 <h2>Downloads and methods</h2>
-<p><a href="data/paired-coverage.json" download>Coverage and evidence (JSON)</a> · <a href="data/paired-coverage.csv" download>Coverage history (CSV)</a></p>
+<div class="pair-files"><a href="data/paired-coverage.json" download><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Coverage and evidence (JSON)</a><a href="data/paired-coverage.csv" download><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Coverage history (CSV)</a></div>
 <p>We apply the current register and research rules to each saved run separately. The results describe this sample and cannot estimate UK-wide adoption.</p>
 <p><a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/paired-coverage.md">Coverage methods and data guide</a> · <a href="coverage.html">Wider register coverage</a></p>
 </section>
-<p><a href="#top">Back to top</a> · <a href="index.html">UK readiness index</a></p>
+<p><a href="#top">Back to top</a> · <a href="index.html">UK readiness index</a> · <a href="research.html">Research findings</a></p>
 </main>
 </body>
 </html>

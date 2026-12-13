@@ -10,93 +10,192 @@
 <link rel="alternate" type="application/json" href="data/research.json">
 <style>
 /* DASHBOARD STYLES */
-:focus-visible { outline:3px solid var(--l3); outline-offset:3px }
-main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
-h1 { margin:12px 0 4px }
-nav { display:flex; flex-wrap:wrap; gap:0 20px; border-block:1px solid var(--rule); padding:4px 0 }
-nav a { padding:8px 0 }
-section { scroll-margin-top:16px; margin-top:32px }
-section + section { border-top:1px solid var(--rule); padding-top:28px }
-h2 { margin:0 0 10px; font-size:1.4rem }
-h3 { margin:20px 0 8px; font-size:1.06rem }
-p { margin:8px 0 14px }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:16px }
+main { --gap:18px; --pad:clamp(16px,2vw,24px); overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+main p,main li { max-width:none }
+main p { margin:8px 0 14px }
+main h2 { margin:0 0 10px }
+main h3 { margin:22px 0 8px; font-size:1.06rem }
+main h4 { margin:0 0 6px }
+main .q-card { padding:var(--pad); min-width:0 }
+main .q-card > :last-child,.panel > :last-child { margin-bottom:0 }
+main section.q-card, .charts, .jump, .snapshot { margin-top:var(--gap) }
+.jump { display:flex; flex-wrap:wrap; gap:0 20px; border-block:1px solid var(--rule); font-size:14px }
+.jump a { padding:11px 0; text-decoration:none; font-weight:550 }
+.jump a:hover { text-decoration:underline }
+.grid, .metrics, .charts { display:grid; gap:var(--gap) }
+.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)) }
 .grid > * { min-width:0 }
 .panel { background:var(--panel); border-radius:12px; padding:18px }
 .panel > :first-child { margin-top:0 }
-.panel > :last-child { margin-bottom:0 }
-.track { display:block; border-radius:3px; background:var(--rule); overflow:hidden; margin:5px 0; height:10px }
-.track > span { display:block; background:var(--l2); height:100%; border-radius:inherit }
-.track.mail > span { background:var(--ink-2) }
-.trend td { min-width:9rem }
-summary { padding:12px 0; font-weight:600; color:var(--l3) }
-.scroll { margin:10px 0; padding-bottom:4px }
+.metrics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.metrics .q-card { padding:19px 22px; color:var(--ink-2); font-size:14px; font-weight:500; letter-spacing:-.015em }
+.metrics .q-chip { float:right; margin-left:8px }
+.metrics strong { display:block; color:var(--ink); font-size:36px; font-weight:700; line-height:1.2; letter-spacing:-.04em; margin:6px 0 }
+.metrics .small { font-weight:400 }
+.metrics b { display:inline-block; padding:0 5px; border-radius:5px; background:var(--mint); color:var(--teal); font-weight:620; margin-right:4px }
+.charts { grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr) }
+.charts h2 { font-size:18px }
+.charts table { font-size:13px; table-layout:fixed; overflow-wrap:anywhere }
+.charts th,.charts td { padding:7px 0; vertical-align:middle; border:0 }
+.charts thead th { font-size:12px; font-weight:500; background:none; border-bottom:1px solid var(--rule) }
+.charts tbody th { font-weight:500 }
+.track { display:block; height:7px; border-radius:8px; background:var(--rule); overflow:hidden; margin:6px 0 }
+.track > span { display:block; height:100%; border-radius:inherit; background:var(--blue) }
+.track.mail > span { background:var(--teal) }
+.trend th:first-child { width:33% }
+.trend td { padding-left:14px }
+.trend time { display:block }
+.trend time a { text-decoration:none }
+.trend time a:hover { text-decoration:underline }
+.trend small { font-size:12px; font-weight:400; color:var(--ink-2) }
+.trend tr + tr { border-top:1px dashed var(--rule) }
+.trend td[colspan] { color:var(--ink-2) }
+.trend .track { margin-bottom:1px }
+.ring { position:relative; display:grid; place-content:center; text-align:center; width:164px; height:164px; margin:16px auto }
+.ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke-width:12 }
+.ring strong { font-size:29px; letter-spacing:-.04em; line-height:1.3 }
+.dot::before { content:""; display:inline-block; width:9px; height:9px; background:var(--dot,var(--blue)); border-radius:50%; margin-right:6px }
+.pairs td,.pairs th { padding:3px 0 }
+.pairs td { font-weight:550 }
+.pairs th:first-child { width:55% }
+.pair-rules { display:inline-block; margin-top:14px; font-size:13px; font-weight:550 }
+main details { border-top:1px solid var(--rule); margin-top:14px }
+main summary { padding:13px 0; font-weight:600; font-size:14px; color:var(--accent) }
+main summary:hover { text-decoration:underline }
+main details:last-child:not([open]) summary { padding-bottom:0 }
+.scroll { margin:10px 0; padding-bottom:4px; max-width:100%; overflow-x:auto }
 .scroll :focus-visible { outline-offset:-2px }
-table { overflow-wrap:normal }
-caption { font-weight:600; text-align:left; margin:4px 0 8px }
-th, td { text-align:right; padding:9px 8px }
+main table { overflow-wrap:normal }
+caption { color:var(--ink-2); font-size:13px; font-weight:500; text-align:left; margin:4px 0 10px }
+th,td { text-align:right; padding:12px 10px; vertical-align:middle }
 tr > :first-child { text-align:left }
-thead th { vertical-align:bottom }
+thead th { background:var(--panel); vertical-align:bottom; font-size:13px; font-weight:550 }
 th[scope=row] { color:var(--ink); background:transparent }
-.pairs { margin:18px 0; align-items:center; gap:clamp(16px,4vw,52px) }
-.pairs .panel strong { display:block; font-size:clamp(1.9rem,4vw,2.6rem); color:var(--l3); line-height:1.2; margin-bottom:6px }
-.pairs table { overflow-wrap:anywhere; table-layout:fixed }
-.pairs th, .pairs td { vertical-align:middle; padding:8px 4px }
-.pairs th:first-child { width:34% }
-.pairs td:last-child { width:30% }
-.pairs .track { height:14px }
-@media (max-width:34rem) {
-  main { padding:16px 14px 40px }
-  nav { gap:0 14px }
-  .pairs td:last-child { width:40% }
+main tbody tr:last-child > * { border-bottom:none }
+.scroll tbody tr:hover { background:var(--blue-soft) }
+main .panel thead th { background:var(--surface) }
+main .panel { font-size:14px }
+main .panel h3,main .panel h4 { font-size:16px }
+#downloads a[download] { font-weight:600 }
+#downloads .panel p { color:var(--ink-2) }
+@media (max-width:760px) {
+  main { --gap:12px; --pad:16px }
+  main .q-head { position:relative; display:block }
+  main .q-head h1 { padding-right:44px }
+  main .q-action { position:absolute; right:0; top:0; padding:0; min-height:38px; width:38px; justify-content:center }
+  main .q-action span { display:none }
+  .metrics,.charts { grid-template-columns:minmax(0,1fr) }
+  .metrics .q-card { padding:15px 16px 15px 66px; position:relative; font-size:13px }
+  .metrics .q-chip { position:absolute; left:16px; top:16px; margin-left:0; width:38px; height:38px }
+  .metrics strong { font-size:28px; margin:2px 0 }
+  .metrics .small { font-size:12px }
+  .jump { gap:0 15px; font-size:13px }
+  .charts .trend { font-size:12px }
+  .trend td { padding-left:7px }
+  .trend small { font-size:11px }
+  .trend time span { display:block }
+  .panel { padding:14px }
+}
+@media (max-width:365px) {
+  .trend .dot::before { display:none }
+  .trend td:not([colspan]) span.value { display:block }
+}
+@media print {
+  .jump { display:none }
+  .metrics,.charts { break-inside:avoid }
+  .scroll { overflow:visible }
 }
 </style>
 </head>
 <body>
 <main id="top">
-<a href="index.html">← UK readiness index</a>
-<h1>Post-quantum adoption research</h1>
-<p class="sub">Independent measurements of public connections in the assessed register. These observations cannot establish who controls the encryption or estimate UK-wide adoption.</p>
-<nav aria-label="Research sections">
-{{if .Latest}}
-<a href="#comparison">Web and email</a>
+<div class="q-head">
+<div>
+<h1>Adoption research</h1>
+<p>Post-quantum key exchange on public websites and incoming email</p>
+</div>
+<a class="q-action" href="#downloads" aria-label="Export data"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg><span>Export data</span></a>
+</div>
+
+{{with .Latest}}
+<section id="comparison" aria-label="Websites and incoming email">
+{{with .Comparison}}
+<div class="metrics">
+<div class="q-card">
+<span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-org"/></svg></span>
+Conclusive pairs
+<strong>{{.Paired}}</strong>
+<span class="small">{{if and .Paired .Total}}<b>{{pct .Paired .Total}}</b> of {{.Total}} registered{{else}}Across {{.Total}} registered{{end}}</span>
+</div>
+<div class="q-card">
+<span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-globe"/></svg></span>
+Website support
+{{if .Paired}}{{$web := add .Both .WebsiteOnly}}
+<strong>{{$web}}</strong><span class="small"><b>{{pct $web .Paired}}</b> of {{.Paired}} pairs</span>
+{{else}}<strong>—</strong><span class="small">No conclusive pairs</span>{{end}}
+</div>
+<div class="q-card">
+<span class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-mail"/></svg></span>
+Email support
+{{if .Paired}}{{$mail := add .Both .MailOnly}}
+<strong>{{$mail}}</strong><span class="small"><b>{{pct $mail .Paired}}</b> of {{.Paired}} pairs</span>
+{{else}}<strong>—</strong><span class="small">No conclusive pairs</span>{{end}}
+</div>
+</div>
+
+<div class="charts">
+{{template "trend" $}}
+<div class="q-card">
+<h2>Support in the latest run</h2>
+{{if .Paired}}
+<div class="ring" aria-hidden="true">
+<svg viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" pathLength="100" stroke="var(--purple)" stroke-dasharray="{{width .Both .Paired}} 100"/>
+<circle cx="50" cy="50" r="44" pathLength="100" stroke="var(--blue)" stroke-dasharray="{{width .WebsiteOnly .Paired}} 100" stroke-dashoffset="-{{width .Both .Paired}}"/>
+<circle cx="50" cy="50" r="44" pathLength="100" stroke="var(--teal)" stroke-dasharray="{{width .MailOnly .Paired}} 100" stroke-dashoffset="-{{width (add .Both .WebsiteOnly) .Paired}}"/>
+<circle cx="50" cy="50" r="44" pathLength="100" stroke="var(--quiet)" stroke-dasharray="{{width .Neither .Paired}} 100" stroke-dashoffset="-{{width (add (add .Both .WebsiteOnly) .MailOnly) .Paired}}"/>
+</svg>
+<strong>{{.Paired}}</strong><span class="small">{{if eq .Paired 1}}Pair{{else}}Pairs{{end}}</span>
+</div>
+<table class="pairs" aria-label="Support among {{.Paired}} organisations with conclusive results for both services">
+<tbody>
+<tr><th scope="row" class="dot" style="--dot:var(--purple)">Both</th><td>{{.Both}} · {{pct .Both .Paired}}</td></tr>
+<tr><th scope="row" class="dot">Website only</th><td>{{.WebsiteOnly}} · {{pct .WebsiteOnly .Paired}}</td></tr>
+<tr><th scope="row" class="dot" style="--dot:var(--teal)">Email only</th><td>{{.MailOnly}} · {{pct .MailOnly .Paired}}</td></tr>
+<tr><th scope="row" class="dot" style="--dot:var(--quiet)">Neither</th><td>{{.Neither}} · {{pct .Neither .Paired}}</td></tr>
+</tbody>
+</table>
+<a href="#pair-rules" class="pair-rules">How we count pairs</a>
+{{else}}
+<p class="note"><strong>No conclusive comparisons.</strong> Each comparison needs a known result for both the main website and incoming email.</p>
+{{end}}
+</div>
+</div>
+{{end}}
+
+<nav class="jump" aria-label="Research sections">
+<a href="#comparison">Comparison</a>
 <a href="paired-coverage.html">Paired coverage</a>
-<a href="#history">Changes over time</a>
+<a href="#history">All runs</a>
 <a href="#sectors">Sectors</a>
 <a href="#providers">Providers</a>
 <a href="#algorithms">Algorithms</a>
-{{end}}
 <a href="#methods">Methods</a>
 <a href="#downloads">Downloads</a>
 </nav>
 
-{{with .Latest}}
-<section id="comparison">
+<div id="pair-rules" class="q-card snapshot">
 <h2>Websites and incoming email</h2>
 <p class="small">Latest run · <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>{{if not .FinishedAt.IsZero}} · Completed <time datetime="{{.FinishedAt.UTC.Format "2006-01-02T15:04:05Z"}}">{{.FinishedAt.UTC.Format "2 January 2006 at 15:04 UTC"}}</time>{{else}} · {{.Date}} · Completion time unavailable{{end}}</p>
 {{with .Comparison}}
-<p>We could compare both services for <strong>{{.Paired}} of {{.Total}} {{if eq .Total 1}}organisation{{else}}organisations{{end}}</strong>.
-The register listed no in-scope email service for {{.NoMail}}. Results for {{.Inconclusive}} were inconclusive.</p>
+<p>A pair needs conclusive results for both services in the same run. We could compare <strong>{{.Paired}} of {{.Total}} {{if eq .Total 1}}organisation{{else}}organisations{{end}}</strong>.
+The register listed no in-scope email service for {{.NoMail}}. Another {{.Inconclusive}} had inconclusive results.</p>
 {{if .Paired}}
-<div class="grid pairs">
-<div class="panel">
 <p><strong>{{.Both}} of {{.Paired}}</strong> showed post-quantum key exchange support on their main website and at least one incoming mail server.</p>
 {{if .Both}}<p>For <b>{{.BothAllMail}} of {{if gt .Both 1}}those {{end}}{{.Both}}</b>, every checked mail server showed support.</p>{{end}}
 {{with $.Latest.BothWebsiteHosts}}<p class="small">The {{$.Latest.Comparison.Both}} with support on both services used {{.}} distinct main website {{if eq . 1}}host{{else}}hosts{{end}}. A shared service can affect several results.</p>{{end}}
-</div>
-<table aria-label="Support among organisations with conclusive results for both services">
-<thead><tr><th scope="col">Support</th><th scope="col" colspan="2">Share of {{.Paired}} {{if eq .Paired 1}}comparison{{else}}comparisons{{end}}</th></tr></thead>
-<tbody>
-<tr><th scope="row">Both</th><td><span class="track" aria-hidden="true"><span style="width:{{width .Both .Paired}}%"></span></span></td><td>{{.Both}} · {{pct .Both .Paired}}</td></tr>
-<tr><th scope="row">Website only</th><td><span class="track" aria-hidden="true"><span style="width:{{width .WebsiteOnly .Paired}}%"></span></span></td><td>{{.WebsiteOnly}} · {{pct .WebsiteOnly .Paired}}</td></tr>
-<tr><th scope="row">Email only</th><td><span class="track" aria-hidden="true"><span style="width:{{width .MailOnly .Paired}}%"></span></span></td><td>{{.MailOnly}} · {{pct .MailOnly .Paired}}</td></tr>
-<tr><th scope="row">Neither</th><td><span class="track" aria-hidden="true"><span style="width:{{width .Neither .Paired}}%"></span></span></td><td>{{.Neither}} · {{pct .Neither .Paired}}</td></tr>
-</tbody>
-</table>
-</div>
-{{else}}
-<p class="note"><strong>No conclusive comparisons.</strong> Each comparison needs a known result for both the main website and incoming email.</p>
 {{end}}
+<p class="small">These public connections cannot tell us who controls the encryption or how common adoption is across the UK.</p>
 <details>
 <summary>View each service separately, including unknowns</summary>
 <p>Each row counts organisations independently. A single positive mail result shows support. A negative requires conclusive negatives across all listed mail services. Missing or failed checks can leave the answer unknown.</p>
@@ -111,20 +210,25 @@ The register listed no in-scope email service for {{.NoMail}}. Results for {{.In
 </div>
 </details>
 {{end}}
+</div>
 </section>
+{{end}}
+
+{{if .Latest}}
 {{template "history" $}}
 {{template "providers" $}}
 {{else}}
+<nav class="jump" aria-label="Research sections"><a href="#methods">Methods</a><a href="#downloads">Downloads</a></nav>
 <p class="note"><strong>No scans have run yet.</strong> Results will appear here after the first scan.</p>
 {{end}}
 {{template "methods" .}}
-<section id="downloads">
+<section id="downloads" class="q-card">
 <h2>Download research data</h2>
 <p>Method version {{.Report.MethodVersion}} · {{len .Report.Runs}} saved {{if eq (len .Report.Runs) 1}}run{{else}}runs{{end}}. Both files use the current register and assessment rules throughout.</p>
-<ul>
-<li><a href="data/research.csv" download>Website and email comparisons (CSV)</a> · One row per run with outcomes, exclusions and source revisions where available.</li>
-<li><a href="data/research.json" download>Full research report (JSON)</a> · Includes sectors, providers, algorithms and matched changes.</li>
-</ul>
+<div class="grid">
+<div class="panel"><a href="data/research.csv" download>Website and email comparisons (CSV)</a><p>One row per run with outcomes, exclusions and source revisions where available.</p></div>
+<div class="panel"><a href="data/research.json" download>Full research report (JSON)</a><p>Includes sectors, providers, algorithms and matched changes.</p></div>
+</div>
 </section>
 <p><a href="#top">Back to top</a> · <a href="index.html">UK readiness index</a></p>
 </main>

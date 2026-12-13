@@ -15,6 +15,14 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
+// Version 1 of the UI marker claims exactly these root files, even when
+// there are no runs. Use a new marker before claiming additional paths.
+var uiAssetNames = []string{
+	"dashboard.css", "overview.css", "search.css", "quantum.css",
+	"dashboard.js", "overview.js", "search.js",
+	"inter-latin.woff2", "inter-license.txt",
+}
+
 // Build publishes the dashboard into outDir, which may also contain caller-owned files.
 func Build(outDir string, runs []assess.RunSummary, opt Options) (err error) {
 	seen := make(map[string]bool, len(runs))
@@ -171,6 +179,11 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	// Older dashboards predate the generator marker and sitemap.
 	if bytes.Contains(index, []byte(`<meta name="generator" content="pqtracker">`)) {
 		owned["sitemap.xml"] = true
+		if bytes.Contains(index, []byte(`<meta name="pqtracker-ui" content="1">`)) {
+			for _, name := range uiAssetNames {
+				owned[name] = true
+			}
+		}
 		if bytes.Contains(index, []byte(`<link rel="alternate" type="application/json" href="data/index.json">`)) {
 			owned["data/index.json"] = true
 		}

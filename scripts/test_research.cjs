@@ -79,15 +79,29 @@ test("research navigation, keyboard history, exports and empty state in both the
     for (const colorScheme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme });
       await page.goto(pathToFileURL(path.join(site, "index.html")).href);
-      await page.locator('a[href="research.html"]').first().press("Enter");
+      const menu = page.locator("#q-burger");
+      if (await menu.isVisible()) {
+        await menu.press("Enter");
+        assert.equal(await menu.getAttribute("aria-expanded"), "true");
+      }
+      await page.locator('#q-side a[href="research.html"]').press("Enter");
       await page.waitForURL("**/research.html");
+      assert.equal(await page.locator("#q-side [aria-current=page]").getAttribute("href"), "research.html");
       backgrounds.add(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor));
       assert.equal(await page.locator("main h1").count(), 1);
       for (const id of ["comparison", "history", "providers", "algorithms", "sectors", "methods", "downloads"]) {
         assert.ok(await page.locator("#" + id).isVisible(), id);
       }
-      if (!runs.at(-1).comparison.paired) {
+      const { paired, both, website_only: web, mail_only: mail, neither } = runs.at(-1).comparison;
+      assert.deepEqual(await page.locator("#comparison .metrics strong").allTextContents(),
+        [String(paired), paired ? String(both + web) : "—", paired ? String(both + mail) : "—"]);
+      const arcs = await page.locator("#comparison .ring circle").evaluateAll(elements =>
+        elements.map(el => parseFloat(el.getAttribute("stroke-dasharray"))));
+      if (!paired) {
+        assert.deepEqual(arcs, []);
         assert.match(await page.locator("#comparison").innerText(), /No conclusive comparisons/);
+      } else {
+        assert.deepEqual(arcs, [both, web, mail, neither].map(n => 100 * n / paired));
       }
       for (const ext of ["csv", "json"]) {
         const file = "data/research." + ext;
@@ -102,7 +116,7 @@ test("research navigation, keyboard history, exports and empty state in both the
       await fits();
       await page.addStyleTag({ content: "body { font-family: monospace; font-size: 20px }" });
       await fits();
-      await page.locator('a[href="paired-coverage.html"]').first().press("Enter");
+      await page.locator('main a[href="paired-coverage.html"]').press("Enter");
       await page.waitForURL("**/paired-coverage.html");
       const report = coverage(site);
       const latest = runs.at(-1).comparison;

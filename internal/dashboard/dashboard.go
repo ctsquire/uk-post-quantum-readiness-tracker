@@ -133,6 +133,9 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
+	if err := writeUI(outDir); err != nil {
+		return err
+	}
 	study := research.Build(runs, opt.Build, opt.Records)
 	coverage := research.BuildCoverage(runs, opt.Build, opt.Register, opt.MailEvidence, opt.MailAuthorisations, opt.Records)
 	// Keep raw observations and source inventories out of page templates.
@@ -249,7 +252,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 	const quantumPath = "quantum.html"
 	quantumURL := siteURL + quantumPath
-	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
+	if err := writeDashboardPage(filepath.Join(outDir, quantumPath), quantumPage, "quantum", nil); err != nil {
 		return err
 	}
 	if p.Latest != nil {
@@ -279,7 +282,7 @@ func writeHTML(path string, t *template.Template, data any) error {
 	if err := t.Execute(&buf, data); err != nil {
 		return err
 	}
-	return os.WriteFile(path, buf.Bytes(), 0o644) //nolint:gosec // public site
+	return writeDashboardPage(path, buf.Bytes(), t.Name(), data)
 }
 
 func (b *sectorBar) addSegment(level int, atLeast bool, heading, label string, count int) {
@@ -357,7 +360,9 @@ func writeJSON(path string, v any) error {
 }
 
 var funcs = template.FuncMap{
-	"filingID": filingID,
+	"formatCount": formatCount,
+	"percentage":  percentage,
+	"filingID":    filingID,
 	"sector": func(id string) string {
 		if n, ok := SectorNames[id]; ok {
 			return n

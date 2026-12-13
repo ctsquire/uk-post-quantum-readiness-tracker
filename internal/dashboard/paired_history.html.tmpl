@@ -1,8 +1,8 @@
 {{define "pairedHistory"}}
 {{with .Latest}}
-<section id="sectors">
+<section class="q-card" id="sectors">
 <h2>Baseline coverage by sector</h2>
-<p>Website and email counts include both positive and negative results. Each percentage uses everyone registered in that sector, including organisations without email in scope.</p>
+<p>A sector’s percentage includes everyone on its register, even those without email in scope. Website and email counts include positive and negative results.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Baseline coverage by sector">
 {{template "pairedSectors" .}}
 </div>
@@ -30,21 +30,24 @@
 
 {{define "baselineHistory"}}
 {{if .Report.Runs}}
-<section id="history">
-<h2>Baseline coverage over time</h2>
-<p>Each run stands alone. A failed check can reduce coverage even when a service stays the same. We apply the current register and rules to all saved runs.</p>
+<section class="q-card" id="history">
+<h2>Recent baseline results</h2>
+<p>Each run uses the current register and rules. A failed check can reduce coverage even when a service stays the same.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Recent coverage by run">
 <table class="trend">
-<caption>Conclusive results as a share of the full register, oldest first</caption>
+<caption>Conclusive results across the full register. The last row shows the latest run.</caption>
 <thead><tr><th scope="col">Recent runs (UTC)</th><th scope="col">Pairs</th><th scope="col">Website</th><th scope="col">Email</th></tr></thead>
 <tbody>
 {{range recentCoverage .Report.Runs}}
-<tr><th scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
+<tr><th scope="row"><a href="data/runs/{{.RunID}}.json" aria-label="Run {{.RunID}}">{{if eq (len .RunID) 18}}
+{{$clock := printf "%s:%s:%s" (slice .RunID 11 13) (slice .RunID 13 15) (slice .RunID 15 17)}}
+<time datetime="{{slice .RunID 0 10}}T{{$clock}}Z"><span>{{slice .RunID 8 10}}/{{slice .RunID 5 7}}/{{slice .RunID 2 4}}</span> <span>{{$clock}}</span></time>
+{{else}}{{.RunID}}{{end}}</a></th>
 {{with .Comparison}}
 <td>{{template "pairedShare" .}}</td>
 {{$web := known .Website}}{{$mail := known .Mail}}
-<td>{{$web}} ({{pct $web .Total}})<span class="track mail" aria-hidden="true"><span style="width:{{width $web .Total}}%"></span></span></td>
-<td>{{$mail}} ({{pct $mail .Total}})<span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Total}}%"></span></span></td>
+<td>{{$web}} <span class="share-rate">({{pct $web .Total}})</span><span class="track web" aria-hidden="true"><span style="width:{{width $web .Total}}%"></span></span></td>
+<td>{{$mail}} <span class="share-rate">({{pct $mail .Total}})</span><span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Total}}%"></span></span></td>
 {{end}}
 </tr>
 {{end}}
@@ -59,7 +62,7 @@
 <thead><tr><th scope="col">Run (UTC)</th><th scope="col">Registered</th><th scope="col">Conclusive pairs</th><th scope="col">No email in scope</th><th scope="col">Only website unknown</th><th scope="col">Only email unknown</th><th scope="col">Both unknown</th></tr></thead>
 <tbody>
 {{range .Report.Runs}}
-<tr><th scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
+<tr><th class="paired-run" scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
 <td>{{.Comparison.Total}}</td><td>{{template "pairedShare" .Comparison}}</td><td>{{.Comparison.NoMail}}</td>
 <td>{{.Gaps.WebsiteOnly}}</td><td>{{.Gaps.MailOnly}}</td><td>{{.Gaps.Both}}</td></tr>
 {{end}}
@@ -71,7 +74,7 @@
 {{end}}
 {{end}}
 
-{{define "pairedShare"}}{{.Paired}} ({{pct .Paired .Total}})<span class="track" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span></span>{{end}}
+{{define "pairedShare"}}{{.Paired}} <span class="share-rate">({{pct .Paired .Total}})</span><span class="track" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span></span>{{end}}
 
 {{define "diagnostics"}}
 <details id="diagnostics">
@@ -83,7 +86,7 @@
 <thead><tr><th scope="col">Run (UTC)</th><th scope="col">Missing record</th><th scope="col">Name lookup</th><th scope="col">Mail conversation</th><th scope="col">Ambiguous alert</th><th scope="col">Timeout</th><th scope="col">Mixed</th><th scope="col">Mail blocked at collector</th><th scope="col">Other or unknown</th><th scope="col">Total</th></tr></thead>
 <tbody>
 {{range .Report.Runs}}
-<tr><th scope="row">{{.RunID}}</th>{{with .Causes}}<td>{{.Missing}}</td><td>{{.DNS}}</td><td>{{.SMTP}}</td><td>{{.Ambiguous}}</td><td>{{.Timeout}}</td><td>{{.Mixed}}</td><td>{{.Collector}}</td><td>{{.Other}}</td>{{end}}<td>{{.Comparison.Inconclusive}}</td></tr>
+<tr><th class="paired-run" scope="row">{{.RunID}}</th>{{with .Causes}}<td>{{.Missing}}</td><td>{{.DNS}}</td><td>{{.SMTP}}</td><td>{{.Ambiguous}}</td><td>{{.Timeout}}</td><td>{{.Mixed}}</td><td>{{.Collector}}</td><td>{{.Other}}</td>{{end}}<td>{{.Comparison.Inconclusive}}</td></tr>
 {{end}}
 </tbody>
 </table>

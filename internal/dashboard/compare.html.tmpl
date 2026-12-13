@@ -8,92 +8,182 @@
 <meta name="description" content="Compare readiness levels and unscored website visits for UK organisations over time.">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
-/* DASHBOARD STYLES */
-main { overflow-wrap:anywhere; }
-:focus-visible { outline:3px solid var(--l3); outline-offset:3px; }
-button, input, select { font:inherit; border-radius:6px; color:inherit; background:var(--surface);
-  padding:9px 12px; border:1px solid var(--ink-2); min-height:44px; }
-input { width:100%; margin-top:6px; }
-#sector { display:block; max-width:100%; margin:6px 0 12px; }
-#filing-results li { background:var(--surface); }
-button { cursor:pointer; color:var(--l3); font-weight:600; }
-button:hover { background:var(--panel); }
-#search { padding:16px; background:var(--panel); border-radius:10px; }
-#search p, article p { margin:6px 0; }
-#results button { width:100%; display:flex; gap:12px; align-items:center; text-align:left;
-  margin-top:6px; border-color:var(--rule); }
-#results span { flex:1; color:var(--ink); }
-#results small { display:block; color:var(--ink-2); font-weight:400; }
-#selection, .observations { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
-article { border:1px solid var(--rule); padding:16px; border-radius:10px; display:flex; flex-direction:column; }
-article h3 { margin:4px 0; line-height:1.35; }
-article .result { font-size:1.15rem; padding:10px; border-left:4px solid var(--l3); background:var(--panel); }
-article .visit { border-color:var(--ink-2); }
-article button { margin-top:auto; align-self:start; }
-article > div { padding-bottom:12px; }
-dl, dd { margin:0; }
-article dl > div { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--rule); padding:6px 0; }
-article dd { text-align:right; }
-#sharing { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
-#sharing a { padding:10px 0; }
-#runs { padding:0; list-style:none; }
-#runs li { max-width:none; padding:12px 0; border-top:1px solid var(--rule); }
-.observations { margin-top:8px; }
-[hidden] { display:none !important; }
+main { overflow-wrap:anywhere; --pad:clamp(16px,2vw,24px); }
+main [hidden] { display:none !important; }
+main :is(h2,h3,p,dl,dd,ol,ul) { margin:0; }
+main h3 { font-size:17px; line-height:1.35; }
+main .note { padding:14px var(--pad); background:var(--surface); border-left:4px solid var(--amber); }
+.compare-head, #sharing { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+.compare-head { justify-content:space-between; }
+.compare-head h2 { display:flex; gap:10px; align-items:center; font-size:18px; }
+#search, .guide, #selection article { padding:var(--pad); }
+#count { padding:4px 10px; border-radius:20px; font-size:13px; font-weight:600;
+  color:var(--accent); background:var(--blue-soft); }
+.fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:16px; margin:18px 0 10px; }
+.fields label { font-size:13px; font-weight:600; }
+.fields input, .fields select { display:block; min-width:0; width:100%; height:46px; margin-top:6px;
+  border:1px solid var(--rule); background:var(--panel); border-radius:10px; padding:0 12px; font-size:15px; font-weight:400; }
+.fields input::placeholder { color:var(--ink-2); opacity:1; }
+.find { position:relative; }
+.find svg { position:absolute; left:14px; bottom:13px; color:var(--ink-2); pointer-events:none; }
+.find input { padding-left:44px; }
+#search button, article button { background:var(--surface); border:1px solid var(--rule); color:var(--accent);
+  font-size:14px; font-weight:600; border-radius:9px; padding:9px 14px; min-height:44px; }
+#search button:hover:enabled, article button:hover { background:var(--blue-soft); }
+#search :disabled { opacity:.7; cursor:default; }
+#search #reset-filter { margin-top:10px; }
+#results button { width:100%; display:flex; gap:12px; align-items:center; justify-content:center; text-align:left; margin-top:8px; }
+#results span { order:-1; flex:1; color:var(--ink); }
+#results small { display:block; color:var(--ink-2); font-size:13px; font-weight:400; }
+#filing-results, #search-help { margin-top:16px; }
+#filing-results ul { padding:0; list-style:none; }
+#filing-results li { margin-top:10px; padding:16px; background:var(--panel); border-radius:10px; }
+#filing-results strong { display:block; margin:4px 0; }
+#empty { margin-top:18px; padding-top:16px; border-top:1px solid var(--rule); display:flex;
+  gap:12px; align-items:center; color:var(--ink-2); font-size:14px; }
+#empty strong { color:var(--ink); }
+#status:not(:empty) { margin-top:12px; color:var(--ink-2); font-size:14px; }
+#comparison > .compare-head { margin:26px 0 12px; }
+#sharing { font-size:14px; }
+#copied:empty { display:none; }
+#selection, .observations { display:grid; grid-template-columns:repeat(var(--columns,1),minmax(0,1fr)); gap:16px; }
+#selection { margin-top:16px; }
+#selection article { position:relative; display:grid; grid-template-rows:subgrid; grid-row:span 4; gap:14px; font-size:14px; }
+article header { padding-right:40px; }
+article h3 { margin:6px 0; font-size:19px; }
+article .result { padding:12px 14px; border-radius:10px; color:var(--accent); background:var(--blue-soft); }
+article .result strong { font-size:18px; letter-spacing:-.02em; }
+article .visit { color:var(--purple); background:var(--lilac); }
+article .visit strong { font-size:15px; }
+article dl { margin-top:8px; }
+article dl > div { display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--rule); padding:9px 0; }
+article dd { text-align:right; font-weight:600; }
+article dd .small { display:block; font-weight:400; }
+article button { position:absolute; top:12px; right:12px; min-width:44px; padding:0; border:0; color:var(--ink-2); }
+article .trading { margin-top:12px; }
+.timeline, .guide { margin-top:22px; }
+.timeline header { padding:var(--pad); }
+.timeline p { margin-top:5px; }
+#runs { padding:0; list-style:none; font-size:14px; }
+#runs li { padding:16px var(--pad); display:grid; grid-template-columns:145px minmax(0,1fr); gap:14px; border-top:1px solid var(--rule); }
+#runs li:first-child { background:var(--panel); }
+#runs a { font-variant-numeric:tabular-nums; align-self:start; }
+#runs time { display:block; }
+.observations dt { font-weight:600; }
+.observations dd { color:var(--ink-2); }
+.guide { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; }
+.guide h2 { grid-column:1 / -1; font-size:18px; }
+.guide h3 { display:flex; align-items:center; gap:10px; font-size:16px; }
+.guide p { color:var(--ink-2); font-size:14px; margin-top:10px; }
+@media(max-width:840px), (min-width:981px) and (max-width:1080px) {
+  #selection, .observations, .guide, #runs li { grid-template-columns:minmax(0,1fr); }
+  #runs time { display:inline; }
+  #selection article { grid-row:auto; grid-template-rows:auto; }
+  #selection article button { min-width:40px; right:6px; top:6px; }
+}
+@media(max-width:640px) {
+  .fields { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .fields input, .fields select { font-size:16px; }
+  #search h2 { font-size:16px; }
+  #count { font-size:12px; }
+}
 </style>
 </head>
 <body><main>
-<p><a href="index.html">UK post-quantum readiness tracker</a></p>
-<h1>Compare organisations</h1>
+<header class="q-head">
+  <div>
+    <h1>Compare organisations</h1>
+    {{if .Latest}}<p>Choose up to three organisations to see their latest results and how they have changed over time.</p>{{end}}
+  </div>
+</header>
 {{if not .Latest}}
 <p class="note">No scans have run yet. Comparisons will be available after the first scan.
 <a href="index.html#directory">Search the directory and reviewed filings</a>.</p>
 {{else}}
-<p class="sub">Choose up to three organisations to see their latest results and how they have changed over time.</p>
 <noscript><p class="note">Enable JavaScript to compare selections or <a href="index.html#directory">browse the directory</a> without it.</p></noscript>
 <div id="tool" hidden>
-<div id="search" role="search">
-  <label for="sector">Sector</label>
-  <select id="sector"><option value="">All sectors</option>
-    {{range .Sectors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
-  </select>
-  <label for="lookup"><strong>Find an organisation, group or subsidiary</strong></label>
-  <input id="lookup" type="search" autocomplete="off" placeholder="Name or company number" aria-controls="results filing-results" aria-describedby="matches">
+<div id="search" role="search" class="q-card" aria-labelledby="add-title">
+  <div class="compare-head">
+    <h2 id="add-title">Add organisations</h2>
+    <span id="count"></span>
+  </div>
+  <div class="fields">
+    <label for="sector">Sector
+      <select id="sector"><option value="">All sectors</option>
+        {{range .Sectors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+      </select>
+    </label>
+    <label for="lookup" class="find">Find an organisation, group or subsidiary
+      <svg class="q-icon" aria-hidden="true"><use href="#q-search"/></svg>
+      <input id="lookup" type="search" autocomplete="off" placeholder="Name or domain" aria-controls="results filing-results" aria-describedby="matches">
+    </label>
+  </div>
   <p id="matches" class="small" role="status"></p>
   <div id="results"></div>
   {{template "filingResults" .Filings}}
   <button id="reset-filter" hidden>Clear filters</button>
+  <p id="empty">
+    <span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-compare"/></svg></span>
+    <span><strong>No organisations selected.</strong> Search above and choose Add to start a comparison.</span>
+  </p>
 </div>
 <p id="status" role="status"></p>
-<p id="empty" class="note">No organisations selected. Search above and choose Add to start a comparison.</p>
 <div id="comparison" hidden>
-  <h2>Latest results</h2>
+  <div class="compare-head">
+    <h2>Latest results</h2>
+    <div id="sharing">
+      <a id="share">Link to this selection</a>
+      <button id="copy" class="q-action">
+        <svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+        Copy link
+      </button>
+      <span role="status" id="copied"></span>
+    </div>
+  </div>
   {{with .Latest}}
-  <p class="small">Scan on {{.Date}}{{with .Vantage}} from {{.}}{{end}} · <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>
-  {{if not .FinishedAt.IsZero}}<br>Completed <time id="scan-finished" datetime="{{.FinishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.UTC.Format "2 January 2006 at 15:04:05 UTC"}}</time>
+  <p class="small">
+  {{if not .FinishedAt.IsZero}}Scan completed <time id="scan-finished" datetime="{{.FinishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.UTC.Format "2 January 2006 at 15:04:05 UTC"}}</time>
+  {{else}}Scan on {{.Date}} · The scan completion time is unavailable.{{end}}
+  {{with .Vantage}} · {{.}}{{end}} · <a href="data/runs/{{.RunID}}.json">Scan data (JSON)</a>
   </p>
+  {{if not .FinishedAt.IsZero}}
   <p id="scan-freshness" class="note" role="status" hidden></p>
   <script src="freshness.js" defer></script>
-  {{else}}<br>The scan completion time is unavailable.</p>{{end}}
+  {{end}}
   {{end}}
   <div id="selection"></div>
-  <div id="sharing"><a id="share">Link to this selection</a><button id="copy">Copy link</button><span role="status" id="copied"></span></div>
-  <h2>History by scan</h2>
-  <p class="sub">Newest first. Earlier scans use the current assessment rules. Each date links to the published data for that scan.</p>
-  <ol id="runs"></ol>
+  <section class="q-card timeline">
+    <header>
+      <h2>History by scan</h2>
+      <p class="small">Newest first. Earlier scans use the current assessment rules. Each date links to the published data for that scan.</p>
+    </header>
+    <ol id="runs"></ol>
+  </section>
 </div>
 </div>
-<h2>What you can compare</h2>
-<p><strong>Readiness levels</strong> cover the listed public web and incoming email connections. A shared service may handle the connection. We cannot see beyond it or assess internal systems.</p>
-<p>“At least” means the organisation reached that level and may have reached a higher one. “Unknown” means the checks were inconclusive. “None listed” means we have no address in scope for that check.</p>
-<p><strong>Website visits are unscored.</strong> Each visit checks one page, sometimes on a group or support site. Hybrid key exchange combines traditional and post-quantum protection when setting up that connection. A single visit cannot establish readiness across an organisation.</p>
+<section class="q-card guide">
+  <h2>What you can compare</h2>
+  <div>
+    <h3><span class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-shield"/></svg></span>Readiness levels</h3>
+    <p>We check listed public websites, logins, APIs and incoming email. A shared provider may protect a connection. These checks cannot tell us about internal systems.</p>
+    <p>“At least” gives the minimum confirmed level. “Unknown” means the check was inconclusive. “None listed” means we have no address in scope for that check.</p>
+  </div>
+  <div>
+    <h3><span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-globe"/></svg></span>Unscored website visits</h3>
+    <p>Each visit checks one page, sometimes on a group or support site. A single visit cannot establish readiness across an organisation.</p>
+    <p>Hybrid key exchange combines traditional and post-quantum protection when setting up that connection.</p>
+  </div>
+</section>
 <template id="options">
 {{range .Latest.Orgs}}
-<article data-id="{{.ID}}" data-name="{{.Name}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}">
-  <div>
-  <span class="small">Readiness assessment · {{sector .Sector}}</span>
-  <h3>{{.Name}}</h3>
+<article class="q-card" data-id="{{.ID}}" data-name="{{.Name}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}"{{with .MainWebsite}} data-host="{{.Host}}"{{end}}>
+  <header>
+    <span class="small">Readiness assessment · {{sector .Sector}}</span>
+    <h3>{{.Name}}</h3>
+    {{with .MainWebsite}}<p class="small">{{.Host}}</p>{{end}}
+  </header>
   <p class="result"><strong>{{comparisonLevel .}}</strong>{{if and .Level (not .AtLeast)}}<br>{{levelName .}}{{end}}</p>
+  <div>
   <p><strong>Post-quantum protection</strong></p>
   <dl>
     <div><dt>Main website</dt><dd>{{if .Coverage.HasWebsite}}{{tri .Coverage.WebsitePQ}}{{with .MainWebsite}}{{template "websiteQualifier" .}}{{end}}{{else}}None listed{{end}}</dd></div>
@@ -101,23 +191,25 @@ article dd { text-align:right; }
     <div><dt>All software interfaces (APIs)</dt><dd>{{if .Coverage.HasAPI}}{{tri .Coverage.APIPQ}}{{else if .HasReference "api"}}Reference only{{else}}None listed{{end}}</dd></div>
     <div><dt>All incoming email</dt><dd>{{if .Coverage.HasMail}}{{tri .Coverage.MailPQ}}{{else if .HasReference "mail"}}Reference only{{else}}None listed{{end}}</dd></div>
   </dl>
-  <p><a href="org/{{.ID}}.html">Addresses and evidence for {{.Name}}</a></p>
   </div>
-  <button aria-label="Remove {{.Name}}">Remove</button>
+  <p><a href="org/{{.ID}}.html" aria-label="Addresses and evidence for {{.Name}}">Addresses and evidence →</a></p>
+  {{template "removeButton" .Name}}
 </article>
 {{end}}
 {{range .Directory}}
-<article data-id="visit:{{visitID .}}" data-name="{{.Name}}" data-group="{{.Group}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}">
-  <div>
-  <span class="small">Website visit only · Unscored · {{sector .Sector}}</span>
-  <h3>{{.Name}}</h3>
-  {{if .Group}}<p class="small">{{.Group}} · Company {{.Number}}</p>{{end}}
-  {{with .Trading}}<p class="trading"><a href="registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
+<article class="q-card" data-id="visit:{{visitID .}}" data-name="{{.Name}}" data-group="{{.Group}}" data-sector="{{sector .Sector}}" data-sector-id="{{.Sector}}" data-host="{{.Hostname}}">
+  <header>
+    <span class="small">Website visit only · Unscored · {{sector .Sector}}</span>
+    <h3>{{.Name}}</h3>
+    {{if .Group}}<p class="small">{{.Group}} · Company {{.Number}}</p>{{end}}
+  </header>
   <p class="result visit"><strong>{{index $.History (print "visit:" (visitID .)) 0}}</strong></p>
-  <p>Reviewed page · <a href="{{.Source}}">{{.Hostname}}</a></p>
-  <p class="small">Only this page is in scope. No readiness score.</p>
+  <div>
+    <p class="small">Only this page is in scope. No readiness score.</p>
+    {{with .Trading}}<p class="trading"><a href="registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
   </div>
-  <button aria-label="Remove {{.Name}}">Remove</button>
+  <p>Reviewed page · <a href="{{.Source}}">{{.Hostname}}</a></p>
+  {{template "removeButton" .Name}}
 </article>
 {{end}}
 </template>
@@ -155,17 +247,17 @@ article dd { text-align:right; }
     byId("empty").hidden = selected.length > 0 || !!query;
     if (input.disabled || !query) {
       byId("matches").textContent = input.disabled ? "Remove an organisation to choose another." :
-        "Search assessments, listed websites and reviewed company filings by name or company number.";
+        "Search by name, domain or company number. Reviewed filings without a measurement appear separately.";
       return;
     }
     const found = [];
     for (const [id, card] of options) {
       if (sectorFilter.value && card.dataset.sectorId !== sectorFilter.value) continue;
-      const {name, group, sector} = card.dataset;
-      if (![name, group, sector, id].some(value => value && value.toLowerCase().includes(query))) continue;
+      const {name, group, sector, host} = card.dataset;
+      if (![name, group, sector, id, host].some(value => value && value.toLowerCase().includes(query))) continue;
       const button = element("button", "Add");
       const title = element("span", name);
-      title.append(element("small", (group ? group + " · " : "") + sector +
+      title.append(element("small", (host ? host + " · " : "") + (group ? group + " · " : "") + sector +
         (id.startsWith("visit:") ? " · Unscored website visit" : " · Readiness assessment")));
       button.append(title);
       if (selected.includes(id)) {
@@ -192,6 +284,8 @@ article dd { text-align:right; }
   }
 
   function render() {
+    byId("count").textContent = selected.length + " of " + limit + " selected";
+    byId("comparison").style.setProperty("--columns", selected.length || 1);
     byId("comparison").hidden = !selected.length;
     byId("selection").replaceChildren();
     byId("runs").replaceChildren();
@@ -210,7 +304,11 @@ article dd { text-align:right; }
     if (!selected.length) return;
     scans.forEach((scan, i) => {
       const row = document.createElement("li");
-      const date = element("a", scan.slice(0,10) + " · " + scan.slice(11,13) + ":" + scan.slice(13,15) + ":" + scan.slice(15,17) + " UTC");
+      const date = element("a", scan.slice(0,10) + " ");
+      const clock = scan.slice(11,13) + ":" + scan.slice(13,15) + ":" + scan.slice(15,17);
+      const time = element("time", clock + " UTC");
+      time.dateTime = scan.slice(0,10) + "T" + clock + "Z";
+      date.append(time);
       date.href = "data/runs/" + scan + ".json";
       const values = document.createElement("dl");
       values.className = "observations";
@@ -265,3 +363,8 @@ article dd { text-align:right; }
 </script>
 {{end}}
 </main></body></html>
+{{define "removeButton"}}
+  <button aria-label="Remove {{.}}" title="Remove {{.}}">
+    <svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+{{end}}

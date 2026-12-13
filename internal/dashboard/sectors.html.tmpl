@@ -8,95 +8,204 @@
 <meta name="description" content="{{if and .Sector .Sector.Assessed}}Readiness levels and scan history for {{.Name}}.{{else}}Group affiliations and website evidence for {{.Name}}.{{end}}">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
-/* DASHBOARD STYLES */
-main { overflow-wrap:anywhere; }
-nav { margin-bottom:24px; }
-.scroll { overflow-x:auto; }
-.history th { min-width:6rem; }
-.history th[scope=row] { min-width:12rem; }
-.history .bar { height:1.1rem; min-width:9rem; }
-.entry { border-top:1px solid var(--rule); margin-top:24px; }
-.entry h2 { margin-top:20px; }
-.entry p { margin:.5rem 0; }
-.entry summary { padding:12px 0; }
-.tile .n { font-size:1.6rem; }
+main{overflow-wrap:anywhere;--space:22px;--gap:18px;font-variant-numeric:tabular-nums}
+main h2,main h3,main p{margin:0}
+main h2,main h3{font-size:17px}
+main a{text-decoration:none}
+main a:hover{text-decoration:underline}
+main p{font-size:14px}
+main .q-head>div{flex:1 1 420px}
+.s-links,.s-row,.s-intro,.s-person,.s-result{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.s-row,.s-intro,.s-result{justify-content:space-between}
+.s-row a,.s-links{font-size:13px;font-weight:550}
+.s-row .q-icon,.s-links .q-icon{width:16px;height:16px}
+.s-stack{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.s-pad,.entry{padding:var(--space)}
+.s-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.s-stat{display:flex;justify-content:space-between;gap:8px;padding:var(--space)}
+.s-stat h2{font-size:14px;color:var(--ink-2);font-weight:550}
+.s-stat b{display:block;font-size:36px;line-height:1.2;letter-spacing:-.05em;margin:7px 0}
+.s-stat em{font:inherit;font-weight:620;color:var(--teal);background:var(--mint);border-radius:6px;padding:2px 6px;margin-right:5px}
+.s-analysis{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr);gap:var(--gap)}
+.s-analysis>div{min-width:0}
+.s-chart{height:173px;display:flex;align-items:stretch;justify-content:space-evenly;gap:4%;border-bottom:1px solid var(--rule);margin:22px 0 6px;
+ background:repeating-linear-gradient(180deg,var(--rule) 0 1px,transparent 1px 25%)}
+.s-chart .bar{flex-direction:column-reverse;max-width:54px;flex:1;gap:1px;border-radius:5px 5px 0 0;overflow:hidden}
+.bar{display:flex;gap:2px;min-width:0}
+.seg,.s-dot{background:var(--c)}
+.minimum{background-image:repeating-linear-gradient(45deg,transparent 0 4px,#071b4180 4px 6px)}
+.s-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.s-breakdown{display:grid;grid-template-columns:1fr auto 58px;gap:10px 8px;align-items:center;font-size:13px;margin:17px 0}
+.s-breakdown span:last-child,.s-breakdown .small{text-align:right}
+.s-breakdown b{text-align:right}
+.s-row+.small,.s-pad>p+p,.s-pad>details,.entry>p,.entry>details{margin-top:9px}
+.s-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:13px 0 6px}
+.s-chart+.s-row{gap:0}
+.entry:has(:target){border-color:var(--accent)}
+.entry :target{scroll-margin-top:24px}
+.s-stat .small .q-icon{width:16px;height:16px}
+.s-stat a.small{color:var(--accent)}
+.s-links a,.s-row>a{padding-block:4px}
+.s-scan{font-size:13px;color:var(--ink-2);display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}
+.s-scan a{font-weight:500}
+.s-intro{padding:17px var(--space)}
+.s-intro p{margin-top:5px}
+main details>summary{font-size:14px;font-weight:570;color:var(--accent);padding:10px 0}
+.s-table summary{padding:15px var(--space)}
+.scroll{overflow-x:auto;margin-bottom:6px}
+.scroll:focus-visible{outline-offset:-3px}
+main table{width:100%;border-collapse:collapse;font-size:14px}
+main th,main td{padding:13px var(--space);font-weight:450;text-align:left;border-block-start:1px solid var(--rule);vertical-align:middle}
+main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-weight:550;padding-block:10px}
+.s-orgs tbody a{font-weight:600;color:var(--ink)}
+.s-orgs tbody tr:hover{background:var(--panel)}
+.s-orgs tbody a:hover{color:var(--accent)}
+.s-orgs th[scope=row]{width:45%}
+.s-orgs td:last-child{color:var(--ink-2);font-size:13px}
+.s-level{font-size:13px;font-weight:620;white-space:nowrap}
+.s-level .s-dot{vertical-align:1px}
+.history th{min-width:6rem}
+.history th[scope=row]{min-width:12rem}
+.history .bar{height:14px;min-width:9rem;border-radius:5px;overflow:hidden}
+.history th,.history td{padding:10px 14px;font-size:13px}
+.s-visits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 10px;gap:12px}
+.s-visits div{color:var(--ink-2);font-size:13px;font-weight:530;display:flex;flex-direction:column;justify-content:space-between}
+.s-visits b{display:block;color:var(--ink);font-size:30px;letter-spacing:-.04em}
+.s-affiliations,.s-list{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));align-items:start}
+.s-affiliations ul{list-style:none;margin:16px 0;padding:0}
+.s-affiliations li{border-top:1px solid var(--rule);padding-top:13px;margin-top:13px;font-size:14px}
+.s-affiliations li p{margin:5px 0}
+.s-person{gap:3px 12px}
+.s-person a{font-size:13px}
+.s-result{background:var(--panel);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px}
+.s-result strong{font-weight:600}
+.s-result[data-status=hybrid]{background:var(--mint);color:var(--teal)}
+.entry{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.entry p{font-size:13px;color:var(--ink-2)}
+.entry summary{font-size:13px}
+.s-filter input{width:100%;border:1px solid var(--rule);background:var(--panel);padding:10px 12px;border-radius:9px;font-size:14px}
+.s-filter input::placeholder{color:var(--ink-2);opacity:1}
+.s-filter{flex:0 1 255px}
+.s-filter output{display:block;font-size:12px;color:var(--ink-2)}
+.s-filter output:not(:empty){padding-top:4px}
+@media(max-width:1120px){main{--space:17px;--gap:13px}.s-stat .q-chip{width:32px;height:32px}}
+@media(max-width:760px){
+ main{--space:16px;--gap:12px}
+ main .q-head{align-items:flex-start;position:relative}
+ main .q-head h1{padding-right:48px;min-height:37px}
+ main .q-head .q-action{position:absolute;top:0;right:0;width:37px;min-height:37px;padding:0;justify-content:center}
+ main .q-action span{display:none}
+ .s-stats,.s-analysis{grid-template-columns:minmax(0,1fr)}
+ .s-stat{gap:14px;flex-direction:row-reverse;justify-content:flex-end}
+ .s-stat b{font-size:29px;margin:2px 0}
+ .s-stat .q-chip{width:37px;height:37px}
+ .s-visits{grid-template-columns:1fr 1fr}
+ .s-stat h2,.s-stat .small{font-size:13px}
+ .s-row,.s-links{gap:5px 10px}
+ .s-chart{height:130px}
+ .s-orgs :is(th,td){padding:10px 12px;font-size:13px}
+ .s-orgs th[scope=row]{width:auto}
+ .s-orgs tr>*:nth-child(3){display:none}
+ .s-filter{flex:1 1 100%}
+ .s-orgs .s-level{font-size:12px}
+ .s-orgs tr>*:nth-child(2){white-space:nowrap;text-align:right}
+}
 </style>
 </head>
 <body><main>
-<nav aria-label="Tracker"><a href="../index.html">UK tracker</a> · <a href="../index.html#sectors">All sectors</a> · <a href="../compare.html">Compare organisations</a></nav>
+<div class="q-head">
+<div>
 <h1>{{.Name}}</h1>
-{{with .Sector}}<p class="sub">{{.Scope}}</p>
-<p><a href="../registers.html#{{.ID}}">View the source population and selection rules</a></p>{{else}}<p class="sub">Group or brand · UK entities</p>{{end}}
-
-{{if .Groups}}
-<h2>Reviewed group affiliations</h2>
-<p class="note">The sources confirm the relationships shown. Partnerships and professional networks can include independent organisations. A website result covers only the linked group page. It cannot establish UK entity readiness. These affiliations add no visits, scores or coverage.</p>
-{{range $group := .Groups}}
-<section id="group-{{.GroupID}}">
-<h3>{{if $.Sector}}<a href="../group/{{.GroupID}}.html">{{.Group}}</a>{{else}}{{.Group}}{{end}}</h3>
-<p class="small">Sources reviewed <time datetime="{{.Checked}}">{{.Checked}}</time></p>
-<ul>{{range .Entities}}
-<li><strong>{{.Name}}</strong> · {{if .IsCompany}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.MemberID}}">Companies House {{.MemberID}}</a>{{else}}Register ID {{.MemberID}}{{end}}
- · {{.Relationship}}
-{{if not $.Sector}}{{range .Sectors}} · <a href="../sector/{{.}}.html#group-{{$group.GroupID}}">{{sector .}}</a>{{end}}{{end}}
- · <a href="{{.Source}}">Affiliation source</a></li>
-{{end}}</ul>
-<p><a href="{{.Website}}">Group page</a>{{if ne .Website .WebsiteSource}} · <a href="{{.WebsiteSource}}">Website source</a>{{end}}</p>
-<p><strong>{{.WebsiteStatus}}</strong>
-{{with .Observation}} · <a href="../data/runs/{{.RunID}}.json">Run {{.RunID}}</a>{{end}}</p>
-{{if .DirectoryID}}<p class="small">This page is listed under {{.DirectoryName}} ({{.DirectoryID}}). Its <a href="../group/{{.GroupID}}.html#entries">visit history</a> is separate from the affiliations above.</p>{{end}}
-</section>
-{{end}}
-{{end}}
-
+{{with .Sector}}<p>{{.Scope}}</p>{{else}}<p>Group or brand · UK entities</p>{{end}}
+</div>
+<a class="q-action" aria-label="Export data (JSON)" href="../data/directory.json" download><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg><span>Export data</span></a>
+</div>
+<div class="s-stack">
 {{if and .Sector .Sector.Assessed}}
 {{with .Latest}}
-<h2>Latest assessment · {{template "scan" .}}</h2>
-<p>{{.Bar.Total}} organisations in this sector. An “at least” result means the organisation reached the level shown and could have reached a higher one. “No level” means the checks could not establish a level.</p>
-<div class="tiles">{{range .Bar.Segments}}{{if .Count}}
-<div class="tile"><div class="n">{{.Count}} <span class="small">{{pct .Percent}}%</span></div><div class="k">{{.Label}}</div></div>
+<div class="s-stats">
+<div class="q-card s-stat">
+<div><h2>Organisations assessed</h2><b>{{.Bar.Total}}</b><a class="small" href="#organisations">Organisation histories <svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a></div>
+<span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-org"/></svg></span>
+</div>
+<div class="q-card s-stat">
+<div><h2>Level 2 or higher</h2><b>{{.LevelTwo}}</b><p class="small"><em>{{.Share .LevelTwo}}</em> of organisations</p></div>
+<span class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-shield"/></svg></span>
+</div>
+<div class="q-card s-stat">
+<div><h2>No level assigned</h2><b>{{.Unassigned}}</b><p class="small">Insufficient evidence</p></div>
+<span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-info"/></svg></span>
+</div>
+</div>
+<div class="s-analysis">
+<div class="q-card s-pad">
+<div class="s-row"><h2>Readiness over time</h2><a href="#scans">View scan table</a></div>
+{{$recent := $.Sector.Recent}}
+<p class="small">Share of organisations in each category{{if gt (len $.Sector.History) 12}} · Last 12 scans{{end}}</p>
+<div class="s-chart" aria-hidden="true">{{range $recent}}{{template "distribution" .}}{{end}}</div>
+<div class="s-row small">{{with index $recent 0}}<span>{{.ShortDate}}</span>{{end}}{{if gt (len $recent) 1}}<span>{{.ShortDate}}</span>{{end}}</div>
+<div class="s-key small">{{range .Bar.Segments}}{{if not .AtLeast}}<span><i class="s-dot" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})"></i>{{if eq .Level 5}}No level{{else}}Level {{.Level}}{{end}}</span>{{end}}{{end}}</div>
+<p class="small">Stripes show the minimum level an organisation reached.</p>
+</div>
+<div class="q-card s-pad">
+<div class="s-row"><h2>Latest assessment</h2><a href="../index.html#levels">Level guide</a></div>
+<p class="s-scan">{{template "latestScan" .}}</p>
+<div class="s-breakdown">{{range .Bar.Segments}}{{if .Count}}
+<span><i class="s-dot{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})"></i>{{.Heading}}</span>
+<b>{{.Count}}</b><span class="small">{{$.Latest.Share .Count}}</span>
 {{end}}{{end}}</div>
-<p class="note">These results cover public connections. A shared website may be protected by its provider. <a href="../index.html#levels">How the levels work</a></p>
-<p><a href="#organisations">Jump to organisation histories</a></p>
-<details class="listing">
-<summary><h2>Readiness over time</h2></summary>
-<div class="legend">{{range .Bar.Segments}}{{if not .AtLeast}}<span style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})">{{if eq .Level 5}}No level{{else}}Level {{.Level}}{{end}}</span>{{end}}{{end}}</div>
-<p class="small">Counts use the same assessment rules across all runs. Stripes on blue show lower bounds. Grey shows where we could not establish a level.</p>
+<p class="small">An “at least” result confirms the level shown. Higher levels remain uncertain. A provider may protect the public connection.</p>
+</div>
+</div>
+<details id="scans" class="q-card s-table">
+<summary>Readiness by scan</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Readiness by scan">
 <table class="history">
 <thead><tr><th scope="col">Scan</th><th scope="col">Distribution</th>{{range .Bar.Segments}}<th scope="col">{{.Heading}}</th>{{end}}<th scope="col">Total</th></tr></thead>
 <tbody>{{range $.Sector.History}}
 <tr><th scope="row">{{template "scan" .}}</th>
-<td><div class="bar" aria-hidden="true">{{range .Bar.Segments}}{{if .Count}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}});flex:{{.Count}} 1 0"></div>{{end}}{{end}}</div></td>
+<td>{{template "distribution" .}}</td>
 {{range .Bar.Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Bar.Total}}</td></tr>
 {{end}}</tbody></table></div>
 </details>
-<h2 id="organisations">Organisation histories</h2>
-<p>Choose an organisation for its full history and the addresses behind its latest result.</p>
-<table><thead><tr><th scope="col">Organisation</th><th scope="col">Latest level</th></tr></thead>
-<tbody>{{range $.Orgs}}<tr><th scope="row"><a href="../org/{{.ID}}.html">{{.Name}}</a></th><td>{{level .}} · {{levelName .}}</td></tr>
-{{else}}<tr><td colspan="2">No organisations in this run.</td></tr>{{end}}</tbody></table>
-{{else}}<p class="note">No scans have run yet.</p>{{end}}
 
+{{else}}<p class="q-card s-pad">No scans have run yet.</p>{{end}}
 {{else if or .Sector .Entries}}
-<p class="note"><strong>Website visits only · Unscored</strong><br>
-This small sample covers just the linked pages. A group or service provider may handle the connection. A visit cannot establish readiness for an organisation, group or sector.</p>
+<div class="q-card s-pad">
+<div class="s-row">
+<h2>Website visits only · Unscored</h2>
+{{with .Latest}}<p class="s-scan">{{template "latestScan" .}}</p>{{end}}
+</div>
+{{with .Latest}}
+<div class="s-visits">
+<div><span><i class="s-dot" style="--c:var(--blue)"></i>Hybrid observed</span><b>{{.Visits.Hybrid}}</b></div>
+<div><span><i class="s-dot" style="--c:var(--teal)"></i>Hybrid not observed</span><b>{{.Visits.NonHybrid}}</b></div>
+<div><span><i class="s-dot" style="--c:var(--amber)"></i>Unknown</span><b>{{.Visits.Unknown}}</b></div>
+<div><span><i class="s-dot" style="--c:var(--quiet)"></i>No visit recorded</span><b>{{.Visits.Missing}}</b></div>
+</div>
+{{end}}
+<p class="small">These visits cover only the linked pages. A provider may handle the connection. Each visit tells us about that connection alone.</p>
+<details><summary>What the results mean</summary>
 <p>Hybrid key exchange combines traditional and post-quantum protection when a connection starts. A failed connection or an unavailable key exchange leaves the result unknown. A missing visit means the run has no record matching both the current identity and the exact link.</p>
+</details>
 {{with .Sector}}
 {{if eq .ID "commodity-trading"}}<p><a href="../coverage.html#commodity-trading">Trading pilot coverage</a></p>
 <template id="daily-trading"></template>{{end}}
-{{with $.Latest}}
-<h2>Latest {{if eq $.Sector.ID "commodity-trading"}}directory {{end}}visits · {{template "scan" .}}</h2>
-<div class="tiles">
-<div class="tile"><div class="n">{{.Visits.Hybrid}}</div><div class="k">Hybrid observed</div></div>
-<div class="tile"><div class="n">{{.Visits.NonHybrid}}</div><div class="k">Hybrid not observed</div></div>
-<div class="tile"><div class="n">{{.Visits.Unknown}}</div><div class="k">Unknown</div></div>
-<div class="tile"><div class="n">{{.Visits.Missing}}</div><div class="k">No visit recorded</div></div>
+{{end}}
 </div>
-<p><a href="#entries">Jump to the UK directory entries</a></p>
-<details class="listing">
-<summary><h2>Website visits over time</h2></summary>
-<p class="small">Each row covers the same {{len $.Entries}} directory entries. Earlier runs may predate these visits.</p>
+{{end}}
+<nav class="s-links" aria-label="Sector links">
+<a href="../index.html#sectors">All sectors</a>
+{{with .Sector}}<a href="../registers.html#{{.ID}}">Source population and selection rules</a>{{end}}
+{{if .Entries}}<a href="#entries">Directory entries</a>{{end}}
+{{if .Groups}}<a href="#affiliations">Group affiliations</a>{{end}}
+<a href="../compare.html">Compare organisations</a>
+</nav>
+{{if and .Sector (not .Sector.Assessed)}}
+{{with .Latest}}
+<details class="q-card s-table">
+<summary>Website visits over time</summary>
+
 <div class="scroll" tabindex="0" role="region" aria-label="Website visits by scan">
 <table class="history">
 <thead><tr><th scope="col">Scan</th><th scope="col">Hybrid observed</th><th scope="col">Hybrid not observed</th><th scope="col">Unknown</th><th scope="col">No visit recorded</th></tr></thead>
@@ -105,19 +214,61 @@ This small sample covers just the linked pages. A group or service provider may 
 <td class="num">{{.Visits.Hybrid}}</td><td class="num">{{.Visits.NonHybrid}}</td><td class="num">{{.Visits.Unknown}}</td><td class="num">{{.Visits.Missing}}</td></tr>
 {{end}}</tbody></table></div>
 </details>
-{{else}}<p class="note">No scans have run yet.</p>{{end}}
+{{else}}<p class="q-card s-pad">No scans have run yet.</p>{{end}}
 {{end}}
-<h2 id="entries">UK directory entries</h2>
+
+{{if and .Sector .Sector.Assessed .Latest}}
+<div class="q-card s-orgs" id="organisations">
+<div class="s-intro">
+<div><h2>Organisation histories</h2><p class="small">Select an organisation to see its public connections and past results.</p></div>
+{{if gt (len .Orgs) 8}}{{template "filter"}}{{end}}
+</div>
+<table><thead><tr><th scope="col">Organisation</th><th scope="col">Latest level</th><th scope="col">Assessment</th></tr></thead>
+<tbody>{{range .Orgs}}
+<tr><th scope="row"><a href="../org/{{.ID}}.html">{{.Name}}</a></th>
+<td><span class="s-level"><i class="s-dot{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})"></i>{{level .}}</span></td>
+<td>{{levelName .}}</td></tr>
+{{else}}<tr><td colspan="3">No organisations in this run.</td></tr>{{end}}</tbody>
+</table>
+</div>
+{{end}}
+
+{{if .Groups}}
+<div id="affiliations"><h2>Reviewed group affiliations</h2>
+<p class="small">The sources confirm the relationships shown. Partnerships and professional networks can include independent organisations. A website result covers only the linked group page. It cannot establish UK entity readiness. These affiliations add no visits, scores or coverage.</p>
+</div><div class="s-affiliations">
+{{range $group := .Groups}}
+<section class="q-card s-pad" id="group-{{.GroupID}}"><div class="s-row">
+<h3>{{if $.Sector}}<a href="../group/{{.GroupID}}.html">{{.Group}}</a>{{else}}UK entities{{end}}</h3>
+<p class="small">Sources reviewed <time datetime="{{.Checked}}">{{.Checked}}</time></p></div>
+<ul>{{range .Entities}}
+<li><div class="s-person"><strong>{{.Name}}</strong>{{if .IsCompany}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.MemberID}}">Companies House {{.MemberID}}</a>{{else}}Register ID {{.MemberID}}{{end}}
+</div><p>{{.Relationship}}</p><div class="s-links">
+{{if not $.Sector}}{{range .Sectors}} <a href="../sector/{{.}}.html#group-{{$group.GroupID}}">{{sector .}}</a>{{end}}{{end}}
+ <a href="{{.Source}}">Affiliation source</a></div></li>
+{{end}}</ul>
+<p class="s-links"><a href="{{.Website}}">Group page</a>{{if ne .Website .WebsiteSource}} <a href="{{.WebsiteSource}}">Website source</a>{{end}}</p>
+<p class="s-result"{{with .Observation}} data-status="{{.Status}}"{{end}}><strong>{{.WebsiteStatus}}</strong>
+{{with .Observation}}<a href="../data/runs/{{.RunID}}.json">Run {{.RunID}}</a>{{end}}</p>
+{{if .DirectoryID}}<p class="small">This page is listed under {{.DirectoryName}} ({{.DirectoryID}}). Its <a href="../group/{{.GroupID}}.html#entries">visit history</a> is separate from the affiliations above.</p>{{end}}
+</section>
+{{end}}</div>
+{{end}}
+
+
+{{if or .Entries (and .Sector (not .Sector.Assessed))}}
+<div class="s-row" id="entries"><h2>UK directory entries</h2>{{if gt (len .Entries) 8}}{{template "filter"}}{{end}}</div><div class="s-list">
 {{range .Entries}}
 <section class="entry">
-<h2>{{.Name}}</h2>
+<div id="entry-{{.ID}}"><h2>{{.Name}}</h2></div>
 <p>{{if $.Sector}}{{if .GroupID}}<a href="../group/{{.GroupID}}.html">{{.Group}} group page</a> · {{end}}{{else}}<a href="../sector/{{.Sector}}.html">{{sector .Sector}}</a> · {{end}}
 {{if .Evidence}}{{if .RegisterLink}}<a href="{{.RegisterLink}}">{{.RegisterLabel}}</a>{{else}}{{.RegisterLabel}}{{end}}{{else if .PlanningID}}<a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Planning Data entity {{.PlanningID}}</a>{{else}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">Companies House {{.Number}}</a>{{end}}</p>
 <p><a href="{{.Source}}">{{.Hostname}}</a>{{if .Evidence}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically{{end}} · Identity checked <time datetime="{{.Checked}}">{{.Checked}}</time></p>
 {{with .Trading}}<p class="trading"><a href="../registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
 {{if .History}}
-<p><strong>Latest run · {{template "scan" .Latest}}</strong><br>{{.Latest.Outcome}}{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}} · {{template "visitTime" .Latest}}{{end}}</p>
-<details><summary>Visit history for {{.Name}}</summary>
+<div class="s-result" data-status="{{.Latest.Status}}"><strong>{{.Latest.Outcome}}</strong>{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}}<span>{{template "visitTime" .Latest}}</span>{{end}}</div>
+<p class="s-scan">Latest run · {{template "latestScan" .Latest}}</p>
+<details><summary aria-label="Visit history for {{.Name}}">Visit history</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Visit history for {{.Name}}">
 <table class="history">
 <thead><tr><th scope="col">Scan</th><th scope="col">Visit time</th><th scope="col">Result</th><th scope="col">Key exchange</th></tr></thead>
@@ -125,10 +276,58 @@ This small sample covers just the linked pages. A group or service provider may 
 </table></div></details>
 {{else}}<p>No visits recorded yet.</p>{{end}}
 </section>
-{{else}}<p>No entries yet.</p>{{end}}
+{{else}}<p>No entries yet.</p>{{end}}</div>
 {{end}}
-<h2>Data</h2>
-<p><a href="../data/directory.json">Download group evidence, sector counts and website visit histories (JSON)</a> · <a href="../data/build.json">Build details</a></p>
+
+<footer class="s-links">
+<a href="../data/directory.json">Sector and group evidence (JSON)</a><a href="../data/build.json">Build details</a>
+</footer>
+</div>
+<script>
+(() => {
+  const scans = document.querySelector('#scans');
+  if (scans) {
+    const expand = () => { if (location.hash === '#scans') scans.open = true; };
+    addEventListener('hashchange', expand);
+    expand();
+  }
+  const filter = document.querySelector('.s-filter');
+  if (!filter) return;
+  const input = filter.querySelector('input');
+  const output = filter.querySelector('output');
+  const rows = Array.from(document.querySelectorAll('.s-orgs tbody tr, .entry')).map(row => ({
+    row, name: row.querySelector('th, h2').textContent.toLowerCase()
+  }));
+  function apply() {
+    const query = input.value.trim().toLowerCase();
+    let count = 0;
+    for (const {row, name} of rows) {
+      row.hidden = !name.includes(query);
+      if (!row.hidden) count++;
+    }
+    output.textContent = query ? count + ' of ' + rows.length + ' shown' : '';
+  }
+  filter.hidden = false;
+  function reveal() {
+    const anchor = document.getElementById(location.hash.slice(1).replace(/%3a/ig, ':'));
+    if (anchor && anchor.closest('.entry[hidden]')) {
+      input.value = '';
+      apply();
+      anchor.scrollIntoView();
+    }
+  }
+  input.addEventListener('input', apply);
+  addEventListener('pageshow', () => { apply(); reveal(); });
+  addEventListener('hashchange', reveal);
+  apply();
+})();
+</script>
 </main></body></html>
+{{define "filter"}}<div class="s-filter" hidden>
+<input type="search" aria-label="Filter by name" id="filter-name" placeholder="Filter by name">
+<output for="filter-name"></output>
+</div>{{end}}
+{{define "distribution"}}<div class="bar" aria-hidden="true">{{range .Bar.Segments}}{{if .Count}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}});flex:{{.Count}} 1 0"></div>{{end}}{{end}}</div>{{end}}
 {{define "scan"}}{{.Date}} <a class="small" href="../data/runs/{{.RunID}}.json">{{.RunID}}</a>{{end}}
+{{define "latestScan"}}<a href="../data/runs/{{.RunID}}.json">{{.ScanLabel}}</a>{{end}}
 {{define "visitTime"}}{{if and .Visit (not .Visit.At.IsZero)}}<time datetime="{{.Visit.At.UTC.Format "2006-01-02T15:04:05Z"}}">{{.Visit.At.UTC.Format "2 Jan 2006 at 15:04:05 UTC"}}</time>{{else}}—{{end}}{{end}}

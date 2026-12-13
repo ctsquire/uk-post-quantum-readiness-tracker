@@ -1,0 +1,50 @@
+/* Keep the shared sidebar inset and clear the original article padding. */
+body{max-width:none;margin:0;padding-block:0;padding-right:0}
+body>main{--inset:23px;max-width:1160px;overflow-wrap:anywhere}
+main>p{margin:0;line-height:1.7;text-wrap:pretty}
+main>p:first-child{margin:-6px 0 10px}
+main>p:first-child a{display:inline-flex;align-items:center;gap:9px;min-height:34px;font-size:13px;font-weight:560;text-decoration:none}
+main>p:first-child a:hover{text-decoration:underline}
+main>p:first-child a::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg);margin-left:2px}
+main>h1{text-wrap:balance}
+main>h1+p{margin:10px 0 23px;color:var(--ink-2)}
+
+main>table{border-collapse:separate;border-spacing:0;table-layout:fixed;overflow:hidden;
+  border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);
+  font-size:14px;font-variant-numeric:tabular-nums;break-inside:avoid}
+main :is(th,td){padding:16px var(--inset);border:0;text-align:left;font-weight:500}
+main thead th{padding-block:12px;font-size:13px;font-weight:560;color:var(--ink-2);background:var(--panel);text-wrap:balance}
+main tbody :is(th,td){border-top:1px solid var(--rule)}
+main tbody th{font-weight:620}
+main tbody th::before{content:"";display:inline-block;width:9px;height:9px;margin:0 11px 1px 0;
+  background:var(--blue);border-radius:50%;box-shadow:0 0 0 4px var(--blue-soft)}
+main tbody tr:hover{background:var(--panel)}
+main>table+p{margin:16px 0 24px;padding-left:16px;border-left:3px solid var(--blue);
+  color:var(--ink-2);font-size:14px}
+
+/* The generated source notes are adjacent paragraphs in the article. */
+main>h2,main>h2~p{background:var(--surface);border:1px solid var(--rule);border-block-width:0;
+  padding:14px var(--inset) 0;margin:0}
+main>h2{border-block-width:1px;border-radius:var(--radius) var(--radius) 0 0;
+  padding-block:18px;font-size:18px;break-after:avoid}
+main>h2~p:last-child{padding-bottom:var(--inset);border-bottom-width:1px;border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow)}
+@media(max-width:760px){
+  body>main{--inset:16px;font-size:14px}
+  main>h1{font-size:24px}
+  main>h1+p{margin-bottom:17px}
+  main>table+p{margin:14px 0 18px;font-size:13px;padding-left:12px}
+  main>h2{font-size:17px;padding-block:15px}
+  main :is(th,td){font-size:13px;padding:13px 10px;line-height:1.45}
+  main thead th{font-size:12px}
+  main tbody th::before{display:none}
+}
+@media(max-width:500px){
+  main :is(th,td){padding:12px 5px;font-size:12px;letter-spacing:-.018em}
+  main tr>:first-child{width:30%;padding-left:12px}
+  main tr>:last-child{width:34%;padding-right:9px}
+}
+@media print{
+  body>main{padding:0}
+  main>p:first-child,main tbody th::before{display:none}
+  main :is(h2,p,table,th){color:black;background:white;box-shadow:none}
+}
