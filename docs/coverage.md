@@ -9,7 +9,7 @@ Each entry in data/coverage.json represents one source population. The field com
 - Included equals assessed plus website. Eligible equals included plus pending when the denominator is verified. Exclusions have a separate count.
 - Assessment coverage is assessed divided by included when included is positive. Exact, minimum and unknown describe assessment results for the latest run only.
 - Recorded counts visits with a matching identity and exact URL. Conclusive counts visits with an observed exchange. An absent visit does not imply a failed connection. See [daily evidence](daily-proof.md).
-- An entity can be licensed in more than one jurisdiction. In particular, a supplier appears on both electricity lists. Do not add register counts across populations. The release verifies that each tracker ID has exactly one assigned entry.
+- An entity can be licensed in more than one jurisdiction. In particular, a supplier appears on both electricity lists. Do not add register counts across populations. The release verifies that each tracker ID in its snapshot has exactly one assigned entry.
 - [Matched history](matched.md) uses each original register and a fixed group across dates. Services and scoring rules can still change.
 
 ## Administrative evidence
@@ -25,4 +25,4 @@ Use a checkout containing the original register commits. Build the dashboard nor
     python3 -B scripts/check_coverage.py site
     python3 -B -m scripts.matched data/raw site
 
-Serve the generated site over HTTP to view matched trends. The dated lists work offline. The release must reconcile all assigned identities against the selected register. Coordinate future assessment additions with their coverage snapshot. Updating only the administrative files never changes the set of sites visited.
+Serve the generated site over HTTP to view matched trends. The dated lists work offline. When replaying with a newer inventory, pass its data directory to the coverage check with `--inventory ../inventory/data`. Every released assessment must keep its ID, sector and register identifier. The check lists additions separately and verifies the latest results against the selected inventory. Additions do not change frozen denominators. See [daily matches](daily-membership.md) for records awaiting a list update. Updating only the administrative files never changes the set of sites visited.

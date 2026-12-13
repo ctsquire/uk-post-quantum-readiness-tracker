@@ -18,6 +18,9 @@ dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1
 dl div { padding:12px; background:var(--panel); border-radius:8px }
 dd { margin:0; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums }
 dt, .date { color:var(--ink-2) }
+.daily, #daily { padding:14px; border-left:3px solid var(--ink-2); background:var(--panel); margin-block:16px }
+.daily h3, #daily h2 { margin:0 }
+.daily p:last-child, #daily p:last-child { margin-bottom:0 }
 summary { padding:10px 0; cursor:pointer; font-weight:600 }
 </style>
 </head>
@@ -28,6 +31,7 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <p><strong>Included</strong> records meet the stated criteria and are represented in the tracker. A pilot website can fall outside a register or belong to a different group entity. <strong>Pending</strong> records await review or inclusion. <strong>Excluded</strong> records fall outside the rules. <strong>Unresolved</strong> records need more evidence. The scope below explains the unit and boundaries for each list.</p>
 <p>These counts describe membership. See <a href="coverage.html">coverage and gaps</a> for assessments and website visits. Candidate counts do not measure readiness or establish the size of a UK industry.</p>
 <p><a download href="data/registers.json">Download all sector summaries (JSON)</a> · <a href="data/build.json">Build details</a></p>
+<template id="daily-overview"></template>
 <nav id="sectors" aria-label="Choose a sector"><ul>{{range .Registers}}
 <li><a href="#{{.Sector}}">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></li>{{end}}</ul></nav>
 {{range .Registers}}
@@ -43,6 +47,7 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <div><dt>Unresolved</dt><dd>{{.Counts.unresolved}}</dd></div>
 </dl>
 <p>{{.Limitations}}</p>
+<template id="daily-{{.Sector}}"></template>
 <details><summary>Sources and selection rules</summary>
 <ul>{{range .Sources}}<li><a href="{{.URL}}">{{.Name}}</a></li>{{end}}</ul>
 <p><a href="{{.Evidence}}">Review the method, evidence and refresh instructions</a></p></details>

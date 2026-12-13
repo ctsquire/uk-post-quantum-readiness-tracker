@@ -1,0 +1,92 @@
+{
+  "banks-and-building-societies": {
+    "as_of": "2026-12-01",
+    "members": 151,
+    "pending_review": 0,
+    "sha256": "3fd5402bde9f8dca12a74a013920f85b52a35ff37f03a4fb84b9e4451d77314b"
+  },
+  "central-government": {
+    "as_of": "2026-12-13",
+    "members": 46,
+    "pending_review": 0,
+    "sha256": "9bc24ab3ed311f15facc3fb1371da41065127313ca444a22322a73ee93803899"
+  },
+  "commodity-trading": {
+    "as_of": "2026-12-13",
+    "members": 5,
+    "pending_review": 0,
+    "sha256": "6b11d83c741ae33f01f2b793cdc04961694dd0afb885594b777fb1d6b2740529"
+  },
+  "education": {
+    "as_of": "2026-12-13",
+    "members": 474,
+    "pending_review": 0,
+    "sha256": "1b03423d789a040df3198eb42b0c46374eaa9fafaa9eb3944a828d703b6ab3b3"
+  },
+  "energy-utilities": {
+    "as_of": "2026-12-13",
+    "members": 347,
+    "pending_review": 0,
+    "sha256": "e25e46bafaea4a47874d4617d910569fdf0998761fafbfdce4ff49116a5e214c"
+  },
+  "insurance": {
+    "as_of": "2026-12-01",
+    "members": 272,
+    "pending_review": 0,
+    "sha256": "81ad53b613640c9496317e78389bd0730516220b4ba7274a60af354f775f5316"
+  },
+  "local-government": {
+    "as_of": "2026-12-13",
+    "members": 382,
+    "pending_review": 0,
+    "sha256": "55f34f8ee147d4332b5a134b8778902823828f200a00dd2947f0554f49fbe058"
+  },
+  "manufacturing": {
+    "as_of": "2026-12-12",
+    "members": 211434,
+    "pending_review": 0,
+    "sha256": "1582b68ac3925a23b488a044a8856bcd12d0caf6a29bc7c1ecb8bc08a37f1121"
+  },
+  "nhs-trusts": {
+    "as_of": "2026-12-13",
+    "members": 239,
+    "pending_review": 0,
+    "sha256": "4e3de1277dd4e3319478a94279e99b1f2cd554b4dac4d9785692ce5cead00f60"
+  },
+  "pharmaceuticals": {
+    "as_of": "2026-12-13",
+    "members": 2,
+    "pending_review": 2083,
+    "sha256": "b58063a2dd119a278dcb4ff80864e7aeaf8ad7bcdf61358c25c8d36555ab99f6"
+  },
+  "professional-services": {
+    "as_of": "2026-12-13",
+    "members": 2,
+    "pending_review": 362621,
+    "sha256": "59ccd4ab1d666f51ac22e0d3fd2081e549171db3fc3bc41ac5688508ff41b9c4"
+  },
+  "retail": {
+    "as_of": "2026-12-12",
+    "members": 2,
+    "pending_review": 469421,
+    "sha256": "5e8cc6ecd7618a36e0af64c5eeaee214efa0a6e07dbb0a3350da820e1bcb5e99"
+  },
+  "technology": {
+    "as_of": "2026-12-12",
+    "members": 2,
+    "pending_review": 340674,
+    "sha256": "e17d964aa97568383539f5a4c49b4f1951dd306b275f7ce8793f4912f7b9d581"
+  },
+  "telecommunications": {
+    "as_of": "2026-12-13",
+    "members": 8,
+    "pending_review": 10,
+    "sha256": "af871a77772ce8953fc985c0e6b3906fb2f0293075b48fc5cdc4296e156c7008"
+  },
+  "transport": {
+    "as_of": "2026-12-13",
+    "members": 45978,
+    "pending_review": 7362,
+    "sha256": "94942480635a2af0fffc08a9979d33f5f576a99fecf226f44ebbd8869757581d"
+  }
+}

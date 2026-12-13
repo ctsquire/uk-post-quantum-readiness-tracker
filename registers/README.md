@@ -18,6 +18,8 @@
 - [Professional services](professional-services/README.md)
 - [Local government](local-government/README.md)
 
+The [daily membership rules](../docs/daily-membership.md) explain how to link reviewed records to the latest results and verify overlaps. Participant observations remain separate.
+
 ## Checking a change
 
 Follow the relevant sector instructions to regenerate evidence. Review identifier matches, exclusions and any changes in scope. Run the sector's offline tests and rebuild the site. Run `python3 -B scripts/check_registers.py site` against the output directory to check published counts against the manifests. The [monthly report](../docs/register-changes.md) compares reviewed snapshots and flags stale sources. Changes to [assessment coverage](../docs/coverage.md) require separate review.
