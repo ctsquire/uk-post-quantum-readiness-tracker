@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "sector": "insurance",
+  "as_of": "2026-12-01",
+  "scope": "All distinct firm reference numbers (FRNs) across the five PRA insurer CSV sections. UK-incorporated insurers qualify, including closed books. Included means represented in the website directory.",
+  "limitations": "Complete for this dated list only. The PRA list is guidance. It cannot establish current authorisation, new sales, brands, websites or readiness. Company numbers come from reviewed directory links.",
+  "sources": [
+    {
+      "name": "Bank of England, Prudential Regulation Authority (PRA) insurer list",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/insurers-list-2612.csv",
+      "as_of": "2026-12-01",
+      "sha256": "95f78142c154164254f14bb376f899c1cf3e48161eb138e9782e8cd376afb7dc"
+    },
+    {
+      "name": "Bank of England, PRA insurer list for comparison",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/insurers-list-2611.csv",
+      "as_of": "2026-11-01",
+      "sha256": "d677cf922cf6a0a0194807716500befb8c8261089a5a4050daf9da08c2475b91"
+    }
+  ],
+  "counts": {
+    "candidates": 497,
+    "included": 2,
+    "pending": 270,
+    "excluded": 225,
+    "unresolved": 0
+  },
+  "sections": {
+    "uk": 272,
+    "overseas_branch": 123,
+    "gibraltar": 54,
+    "eea_run_off": 45,
+    "ispv": 3
+  }
+}
