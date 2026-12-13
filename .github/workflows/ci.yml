@@ -56,6 +56,14 @@ jobs:
         run: |
           node scripts/nhs-discovery.cjs check
           node --test .github/scripts/nhs-discovery.test.cjs
+      - name: Verify sector register decisions and monthly comparison offline
+        run: |
+          python3 -B -m unittest scripts.test_register_changes
+          for dir in registers/*/; do
+            test -f "${dir}manifest.json"
+            compgen -G "${dir}test_*.py" >/dev/null
+            python3 -B -m unittest discover -s "$dir" -p 'test_*.py'
+          done
       - name: Build the dashboard from stored results
         run: |
           go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out site
@@ -63,6 +71,7 @@ jobs:
           python3 scripts/test_unobserved_org.py site
           python3 -B -m unittest scripts.test_councils scripts.test_health scripts.test_regulated scripts.test_airlines scripts.test_matched
           python3 -B scripts/check_coverage.py site
+          python3 -B scripts/check_registers.py site
           python3 -B -m unittest scripts.test_publication
           python3 -B -m unittest scripts.test_check_replay
           jq -e '.web_hosts.total == 1' site/data/runs/2026-12-01T030000Z.json
@@ -75,6 +84,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_compare.cjs site empty-site
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_coverage.cjs site
+          NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_registers.cjs site
       - name: Check rendered level-2 chart contrast in both themes
         run: |
           go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"

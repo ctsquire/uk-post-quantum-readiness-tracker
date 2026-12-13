@@ -53,6 +53,16 @@
     "00525037": "included",
     "01170825": "excluded"
   },
+  "review_states": {
+    "00525037": "included",
+    "01170825": "excluded",
+    "01788823": "pending",
+    "01850105": "excluded",
+    "03634752": "pending",
+    "03769991": "excluded",
+    "04542769": "pending",
+    "08177676": "pending"
+  },
   "reviews_outside_screen": [],
   "sources_digest": "b87788f9df3d0c688173019536c7e68637a1cbba0b319215fa5f13675154541d",
   "reviews_digest": "8a287ae8eb7b6552f4ba1b07199444e1e5bbeee2e9bc5fdead33d63077290d6b",

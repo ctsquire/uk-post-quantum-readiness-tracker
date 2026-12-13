@@ -14,7 +14,9 @@ Each entry in data/coverage.json represents one source population. The field com
 
 ## Administrative evidence
 
-Read the [bank decisions](bank-source-gaps.md), [public health and government lists](coverage-health.md), [principal councils](coverage-councils.md), [council review](council-assessment-review.md), [insurers and suppliers](coverage-regulated.md) and [operating licences](coverage-airlines.md). Water, non-air transport and the wider energy industry are unrepresented. The other eight sectors retain two deliberately selected companies each. Their fixed company numbers, original source revision and outstanding gaps are in [samples.json](../data/coverage/samples.json). These are examples with no claim of representativeness. Monthly comparisons cover [approved administrative sources](coverage-review.md). Reassess the samples separately when the pilot list changes.
+Read the [bank decisions](bank-source-gaps.md), [public health and government lists](coverage-health.md), [principal councils](coverage-councils.md), [council review](council-assessment-review.md), [insurers and suppliers](coverage-regulated.md) and [operating licences](coverage-airlines.md). These counts refer to the assessment directory. Its transport and energy cohorts omit water, non-air transport and the wider energy industry. The other eight sectors retain two deliberately selected companies each. Their fixed company numbers, original source revision and outstanding gaps are in [samples.json](../data/coverage/samples.json). These are examples with no claim of representativeness. Monthly comparisons cover [approved administrative sources](coverage-review.md). Reassess the samples separately when the pilot list changes.
+
+The [sector registers](../registers/README.md) cover broader candidate populations across all 15 sectors, including water and additional transport modes. Each review records its own unit, scope and unresolved cases. The [monthly comparison](register-changes.md) checks changes in reviewed counts and flags older sources. A register decision does not enrol a website or change an assessment.
 
 ## Reproduce the report
 

@@ -102,6 +102,9 @@ jobs:
             python3 -B scripts/check_coverage.py ../site
             python3 -B -m scripts.matched ../raw/data/raw ../site
           fi
+          if [[ -f scripts/check_registers.py ]]; then
+            python3 -B scripts/check_registers.py ../site
+          fi
       - name: Package the verified site once for archive and deployment
         if: steps.production.outputs.revision != ''
         run: |

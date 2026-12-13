@@ -25,7 +25,8 @@ nav { margin-bottom:24px; }
 <body><main>
 <nav aria-label="Tracker"><a href="../index.html">UK tracker</a> · <a href="../index.html#sectors">All sectors</a> · <a href="../compare.html">Compare organisations</a></nav>
 <h1>{{.Name}}</h1>
-{{with .Sector}}<p class="sub">{{.Scope}}</p>{{else}}<p class="sub">Group or brand · UK entities in the directory</p>{{end}}
+{{with .Sector}}<p class="sub">{{.Scope}}</p>
+<p><a href="../registers.html#{{.ID}}">View the source population and selection rules</a></p>{{else}}<p class="sub">Group or brand · UK entities in the directory</p>{{end}}
 
 {{if and .Sector .Sector.Assessed}}
 {{with .Latest}}

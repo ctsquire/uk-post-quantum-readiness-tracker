@@ -158,6 +158,11 @@ class RegisterTest(unittest.TestCase):
         manifest = review.load(build.HERE / "manifest.json")
         self.assertEqual(manifest["sources_digest"], review.fingerprint(report))
         self.assertEqual(manifest["reviews_digest"], review.fingerprint(review.load(build.HERE / "reviews.json")))
+        reviews = review.load(build.HERE / "reviews.json")
+        for key, record in reviews.items():
+            expected, _ = review.company_decision((record["name"], "", record["sic"]), record,
+                                                   key in manifest["directory"])
+            self.assertEqual(manifest["review_states"][key], expected)
         counts = manifest["counts"]
         self.assertEqual(counts["candidates"], sum(counts[s] for s in review.STATES))
         self.assertEqual(counts["candidates"], sum(manifest["reasons"].values()))

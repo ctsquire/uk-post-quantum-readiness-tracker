@@ -103,6 +103,7 @@ def summary(ledger, sources, as_of, reviews, represented):
         "multiple_selected_codes": sum(" | " in r.get("matching", "") for r in ledger.values()),
         "registrations_with_name_leads": sum(bool(r.get("leads")) for r in ledger.values()),
         "directory": {k: ledger.get("ch-" + k, {}).get("state", "outside-screen") for k in sorted(represented)},
+        "review_states": {k: ledger.get("ch-" + k, {}).get("state", "outside-screen") for k in sorted(reviews)},
         "reviews_outside_screen": sorted(k for k in reviews if "ch-" + k not in ledger),
         "sources_digest": fingerprint(sources),
         "reviews_digest": fingerprint(reviews),
