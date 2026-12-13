@@ -58,7 +58,8 @@ The opt-out applies from the next refresh, merge and release. Until then, and
 after a rollback to an older release, that release's list is still visited. Both the refresh
 and offline check recognise a UK Provider Reference Number with or without
 the `ukprn:` prefix. A bare eight-digit number also blocks an identical company
-number. Host rules cover both the bare host and its `www.` variant. Use one
+number. For an insurer use the full key, for example `pra-123`.
+Host rules cover both the bare host and its `www.` variant. Use one
 host or key per line. A missing file or invalid rule stops the check.
 An opt-out here does not remove a previously released link. See
 [Corrections and opt-outs](CORRECTIONS.md) for existing directory entries.
@@ -76,7 +77,9 @@ The FCA register API is free but needs a registered email address and API key.
 The workflow reads them from the repository's Actions secrets `FCA_API_EMAIL`
 and `FCA_API_KEY`, and passes them only to the refresh step, which sends them
 only as the `X-AUTH-EMAIL` and `X-AUTH-KEY` request headers. They are never
-printed, logged, committed or put in a URL. Normal CI never contacts the FCA.
+printed, logged, committed or put in a URL. The client sends credentials
+only to the configured HTTPS endpoint and refuses redirects. A redirect
+skips the source for that run. Normal CI never contacts the FCA.
 
 Without the secrets, or when the register rejects them or keeps failing, the
 FCA source is skipped: existing insurance entries are kept unchanged, the run
@@ -86,9 +89,12 @@ still succeeds, and the summary records the reason, such as
 
 Requests are paced at no more than 40 every 10 seconds, under the published
 limit of 50. A rate-limit reply (HTTP 429) waits out the one-minute block and
-retries; server errors and dropped connections are retried with backoff. Any
-other non-200 or malformed reply means no website for that firm, not a failed
-run.
+retries. Server errors and dropped connections are retried with backoff.
+An isolated malformed reply supplies no website for that firm. Five failed
+lookups without a valid response, including HTTP 200 maintenance pages or
+invalid data, cause the refresh to retain previously verified entries with
+their original dates. Withdrawals still apply. A valid empty list resets
+the failure count.
 
 ```sh
 python3 -B -m scripts.enrol_websites            # network: rebuild the list
@@ -109,11 +115,10 @@ units apart:
 
 Per sector it also counts links already in the hand-reviewed directory and
 members held back as ambiguous, refused, opted out, without a published
-website or without a source for their identifier type. When a source is skipped, `status` records the reason and
-`not_checked` counts members without a retained entry or another outcome.
-None of these counts
-is an observed visit. Each run's visits are in its raw metadata and in
-`daily.json`.
+website or without a source for their identifier type. When a source is
+skipped, `status` records the reason and `not_checked` counts members without
+a retained entry or another outcome. Each run records actual visits in its
+raw metadata and in `daily.json`.
 
 Before append, the daily scan checks that the run visited exactly the
 reviewed directory plus the enrolled list shipped with the promoted

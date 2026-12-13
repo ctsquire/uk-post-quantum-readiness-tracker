@@ -1,5 +1,6 @@
 """Offline enrolment tests. No requests leave the machine."""
 import contextlib
+from email.message import Message
 import io
 import json
 from pathlib import Path
@@ -7,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
+from urllib.request import AbstractHTTPHandler
+from urllib.response import addinfourl
 
 from scripts import enrol_websites as ew
 
@@ -313,6 +316,60 @@ class FcaTests(unittest.TestCase):
         self.assertEqual((found, reason), ({}, "FCA register unavailable"))
         self.assertEqual(len(fake.calls), ew.FCA_STREAK * 4)
 
+    def test_redirect_does_not_forward_credentials_or_drop_source(self):
+        headers = Message()
+        headers["Location"] = "https://elsewhere.invalid/"
+        response = addinfourl(io.BytesIO(), headers, ew.FCA, 302)
+        response.msg = "Found"
+        # Exercise urllib's actual redirect processing without opening a socket.
+        with patch.object(AbstractHTTPHandler, "do_open", side_effect=[response]) as transport:
+            found, reason = ew.fca_sources(["1"], CREDENTIALS)
+        self.assertEqual((found, reason), ({}, "FCA register redirected the request"))
+        transport.assert_called_once()
+        request = transport.call_args.args[1]
+        for header, value in (("X-auth-email", EMAIL), ("X-auth-key", KEY)):
+            self.assertEqual(request.get_header(header), value)
+            self.assertNotIn(header, request.headers)
+
+    def test_reject_foreign_origins_and_header_controls(self):
+        with patch.object(AbstractHTTPHandler, "do_open") as transport:
+            for url in ("http://register.fca.org.uk/", "https://register.fca.org.uk.evil.invalid/"):
+                with self.assertRaises(ew.FcaUnavailable):
+                    ew._fca_request(url, {"X-AUTH-KEY": KEY})
+            transport.assert_not_called()
+        for value in (KEY + "\n", "\t" + KEY, KEY + "\r"):
+            credentials, reason = ew.fca_credentials(dict(CREDENTIALS, FCA_API_KEY=value))
+            self.assertIsNone(credentials)
+            self.assertNotIn(KEY, reason)
+
+    def test_malformed_successes_keep_last_verified_entries_and_apply_withdrawals(self):
+        frns = [str(n) for n in range(1, 7)]
+        previous = [dict(sector="insurance", key="pra-" + n, name="Example " + n,
+                         source=f"https://insurer{n}.example/", evidence="https://evidence.example/",
+                         checked="2026-12-06") for n in frns]
+        lists = {"insurance": [e["key"] for e in previous]}
+        for body in (b"<html>Maintenance</html>", b'{"Data": null}', b'{"Data": [1]}'):
+            with self.subTest(body=body):
+                replies = {f"/Firm/{n}/Address": [(200, body)] for n in frns}
+                found, reason, fake, _ = self.run_fca(replies, frns)
+                self.assertEqual((found, reason), ({}, "FCA register unavailable"))
+                self.assertEqual(len(fake.calls), ew.FCA_STREAK)
+                for opted, expected in [((set(), set()), previous),
+                                        (({"insurer1.example"}, {"pra-2"}), previous[2:])]:
+                    entries, stats = ew.build(lists, found, set(), opted, "2026-12-13", {"fca": reason}, previous)
+                    self.assertEqual(entries, expected)
+                    self.assertEqual(stats["insurance"]["opted_out"], len(previous) - len(expected))
+
+    def test_valid_empty_data_resets_failure_count(self):
+        client = ew.FcaRegister((EMAIL, KEY))
+        invalid = [(200, b"bad")] * (ew.FCA_STREAK - 1)
+        with patch.object(ew, "_fca_request", side_effect=invalid + [(200, fca_doc())] + invalid):
+            for _ in invalid:
+                self.assertIsNone(client.data("/"))
+            self.assertEqual(client.data("/"), [])
+            for _ in invalid:
+                self.assertIsNone(client.data("/"))
+
     def test_credentials_never_appear_in_output_or_exceptions(self):
         def broken(request, timeout):
             if "/Firm/1/" in request.full_url:
@@ -322,7 +379,7 @@ class FcaTests(unittest.TestCase):
             raise HTTPError(request.full_url, 401, "Unauthorized", {}, None)
 
         out = io.StringIO()
-        with patch.object(ew, "urlopen", broken), contextlib.redirect_stdout(out), \
+        with patch.object(ew._FCA_OPENER, "open", broken), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             found, reason = ew.fca_sources(["1", "2", "3"], CREDENTIALS)
             self.assertEqual(reason, "FCA register rejected the credentials")
@@ -357,6 +414,15 @@ class FcaBuildTests(unittest.TestCase):
         self.assertEqual((s["method"], s["enrolled_memberships"], s["reviewed_links"], s["ambiguous"], s["refused"],
                           s["opted_out"], s["no_source"]), ("fca", 1, 1, 1, 1, 1, 1))
         self.assertNotIn("status", s)
+
+    def test_insurer_withdrawal_from_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "opt-out.txt"
+            path.write_text("PRA-123\n", encoding="utf8")
+            self.assertEqual(ew.opt_outs(path), (set(), {"pra-123"}))
+            path.write_text("pra-01\n", encoding="utf8")
+            with self.assertRaises(ValueError):
+                ew.opt_outs(path)
 
     def test_key_opt_out(self):
         sources = {("fca", "1"): self.rows("1", "https://www.one.example")}
@@ -408,11 +474,21 @@ class CommittedOutputTests(unittest.TestCase):
         ew.main(["--check"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SummaryTotalsTests(unittest.TestCase):
+    def test_check_rejects_missing_or_stale_insurance_reporting(self):
+        summary = json.loads((ew.ENROLMENT / "summary.json").read_bytes())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ew, "ENROLMENT", Path(tmp)):
+            path = Path(tmp) / "summary.json"
+            summary["sources"].pop("fca-register", None)
+            path.write_text(json.dumps(summary), encoding="utf8")
+            with self.assertRaisesRegex(SystemExit, "missing FCA source"):
+                ew.main(["--check"])
+            summary["sources"]["fca-register"] = "skipped: no FCA credentials"
+            summary["sectors"]["insurance"]["not_checked"] = -1
+            path.write_text(json.dumps(summary), encoding="utf8")
+            with self.assertRaisesRegex(SystemExit, "skipped insurance summary"):
+                ew.main(["--check"])
+
     def test_check_rejects_totals_that_disagree_with_entries(self):
         summary = json.loads((ew.ENROLMENT / "summary.json").read_bytes())
         for field, value in (("entries", summary["entries"] + 1), ("distinct_urls", summary["entries"]),
@@ -423,3 +499,7 @@ class SummaryTotalsTests(unittest.TestCase):
                 (folder / "opt-out.txt").write_text("", encoding="utf8")
                 with patch.object(ew, "ENROLMENT", folder), self.assertRaisesRegex(SystemExit, "totals"):
                     ew.main(["--check"])
+
+
+if __name__ == "__main__":
+    unittest.main()

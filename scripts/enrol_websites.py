@@ -27,7 +27,7 @@ import sys
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from scripts import daily_membership
 
@@ -184,7 +184,7 @@ def opt_outs(path=ENROLMENT / "opt-out.txt"):
         elif item.startswith("gss:") and GSS.fullmatch(item[4:].upper()):
             keys.add("gss:" + item[4:].upper())
             continue
-        elif PLANNING_KEY.fullmatch(item):
+        elif PLANNING_KEY.fullmatch(item) or PRA_KEY.fullmatch(item):
             keys.add(item)
             continue
         raise ValueError(f"invalid website opt-out on line {number}")
@@ -360,7 +360,7 @@ class FcaUnavailable(Exception):
 def fca_credentials(env=None):
     """Return ((email, key), None) or (None, reason). Values are never echoed."""
     env = os.environ if env is None else env
-    email, key = env.get("FCA_API_EMAIL", "").strip(), env.get("FCA_API_KEY", "").strip()
+    email, key = env.get("FCA_API_EMAIL", "").strip(" "), env.get("FCA_API_KEY", "").strip(" ")
     if not email or not key:
         return None, "no FCA credentials"
     if not all(re.fullmatch(r"[\x21-\x7e]+", v) for v in (email, key)):
@@ -368,11 +368,24 @@ def fca_credentials(env=None):
     return (email, key), None
 
 
+class _NoFcaRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_FCA_OPENER = build_opener(_NoFcaRedirects())
+
+
 def _fca_request(url, headers):
     """One GET. Returns (HTTP status, body), or (None, b"") when no response arrived.
     Exceptions are reduced to a status so no message can carry a header value."""
+    if not url.startswith(FCA + "/"):
+        raise FcaUnavailable("Unexpected FCA endpoint")
     try:
-        with urlopen(Request(url, headers=headers), timeout=60) as r:
+        request = Request(url)
+        for name, value in headers.items():
+            request.add_unredirected_header(name, value)
+        with _FCA_OPENER.open(request, timeout=60) as r:
             return r.status, r.read()
     except HTTPError as e:
         e.close()
@@ -409,17 +422,20 @@ class FcaRegister:
                 if attempt < attempts - 1:
                     time.sleep(FCA_BLOCKED if status == 429 else 5 * 2 ** attempt)
                 continue
-            self._streak = 0
+            if 300 <= status < 400:
+                raise FcaUnavailable("FCA register redirected the request")
             if status != 200:
                 return None
             try:
                 doc = json.loads(body)
-            except ValueError:
-                return None
+            except (ValueError, RecursionError):
+                break
             rows = doc.get("Data") if isinstance(doc, dict) else None
             if isinstance(rows, list) and all(isinstance(r, dict) for r in rows):
+                self._streak = 0
                 return rows
-            return None
+            break
+        # A maintenance page can return HTTP 200. Only usable data proves recovery.
         self._streak += 1
         if self._streak >= FCA_STREAK:
             raise FcaUnavailable("FCA register unavailable")
@@ -514,6 +530,19 @@ def main(argv=None):
         if set(summary["sectors"]) != set(lists) or any(
                 summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
             raise SystemExit("enrolment summary does not match the member lists")
+        if "insurance" in lists:
+            insurance = summary["sectors"]["insurance"]
+            source = summary["sources"].get("fca-register")
+            if not source or insurance.get("method") != "fca":
+                raise SystemExit("missing FCA source in insurance summary")
+            if source.startswith("skipped: "):
+                _, expected = build({"insurance": lists["insurance"]}, {}, reviewed_keys(),
+                                    (hosts_out, keys_out), summary["checked"],
+                                    {"fca": source.removeprefix("skipped: ")}, entries)
+                if insurance != expected["insurance"]:
+                    raise SystemExit("skipped insurance summary does not match the retained entries")
+            elif "status" in insurance or "not_checked" in insurance:
+                raise SystemExit("insurance summary disagrees with FCA source status")
         primary = Counter(e["sector"] for e in entries)
         expected = totals(entries, summary["sectors"])
         if ({k: summary.get(k) for k in expected} != expected

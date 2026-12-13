@@ -6,7 +6,8 @@
    "company": "https://query.wikidata.org/sparql (P2622 with P856)",
    "ukprn": "https://query.wikidata.org/sparql (P4971 with P856)",
    "gss": "https://query.wikidata.org/sparql (P836 with P856)"
-  }
+  },
+  "fca-register": "skipped: no FCA credentials"
  },
  "entries": 991,
  "distinct_urls": 989,
@@ -74,14 +75,16 @@
   },
   "insurance": {
    "members": 272,
-   "method": "none",
-   "reviewed_links": 0,
+   "method": "fca",
+   "enrolled_memberships": 0,
+   "reviewed_links": 2,
    "ambiguous": 0,
    "refused": 0,
    "opted_out": 0,
    "no_source": 0,
-   "no_source_rule": 272,
-   "enrolled_memberships": 0,
+   "no_source_rule": 0,
+   "status": "skipped: no FCA credentials",
+   "not_checked": 270,
    "primary_entries": 0
   },
   "local-government": {
