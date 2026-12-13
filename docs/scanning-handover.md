@@ -61,7 +61,9 @@ Approved scope is recorded in [issue #207](https://github.com/ctsquire/uk-post-q
 | `.github/workflows/enrolment.yml`: weekly refresh opening a PR | Done |
 | Docs: `docs/website-enrolment.md`, method update | Done |
 | Live pilot, 13 December 2026 11:24 UTC: 8 sites (2 councils, 2 colleges, 4 companies) all connected with verified HTTPS and negotiated `X25519MLKEM768`, using the scanner's own visit code from a home connection | Done |
-| CI green, PR marked ready, independent review | Next |
+| Coverage check, homepage markup and browser tests updated for enrolled entries; CI dashboard step and the four Chrome tests pass locally | Done |
+| PR #208 marked ready; GitHub CI confirmation and independent review | In progress |
+| FCA register enrolment for insurers (key held as Actions secrets `FCA_API_KEY`, `FCA_API_EMAIL`) | Separate issue and PR, stacked on #208 |
 | After merge: maintainer promotes a release so the daily scan visits the enrolled sites | Maintainer |
 
 ## Commands
