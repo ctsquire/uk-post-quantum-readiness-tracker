@@ -1,0 +1,188 @@
+frn,kind,pra_name,lei,decision,tracker_id
+100014,society,Leek United Building Society,549300Z8SUT4F8XGZ462,included,leek-building-society
+100015,society,Saffron Building Society,213800XVRPG36R8SG538,included,saffron-building-society
+1004742,bank,Afin Bank Limited,213800NRZ2K3AGEXHT08,included,afin-bank
+104875,society,Suffolk Building Society,213800W381O32X1T4884,included,suffolk-building-society
+104877,society,West Bromwich Building Society,45WSBJJYVGC91LG3H515,included,west-bromwich-building-society
+106054,bank,Santander UK Plc,PTCQB104N23FMNK2RZ28,included,santander-uk
+106074,society,Cumberland Building Society,549300EAUYM8Q506XY54,included,cumberland-building-society
+106078,society,Nationwide Building Society,549300XFX12G42QIKN82,included,nationwide-building-society
+106085,society,Yorkshire Building Society,WXD0EHQRPI7HKN3I5T57,included,yorkshire-building-society
+106184,society,Melton Mowbray Building Society,5493008CLR0AUM07SD15,included,melton-building-society
+114216,bank,HSBC Bank Plc,MP6I5ZYZBEU3UXPYFY54,included,hsbc-bank
+114276,bank,Standard Chartered Bank,RILFO74KP1CM8P6PCT96,included,standard-chartered-bank
+114724,bank,THE ROYAL BANK OF SCOTLAND PUBLIC LIMITED COMPANY,549300WHU4EIHRP28H10,included,royal-bank-of-scotland
+116316,bank,Rathbones Investment Management Limited,2138008ANZZHTOFO9Y42,excluded,
+119250,bank,Union Bancaire Privée (UK) Limited,549300KR3CB1AXT4LT74,excluded,
+119256,bank,Mizuho International plc,213800HZ54TG54H2KV03,excluded,
+119278,bank,Lloyds Bank PLC,H7FNTJ4851HG0EXQ1Z70,included,lloyds-bank
+121873,bank,Clydesdale Bank Limited,NHXOBHMY8K53VRC7MZ54,excluded,
+121878,bank,NATIONAL WESTMINSTER BANK PUBLIC LIMITED COMPANY,213800IBT39XQ9C4CP71,included,natwest
+121882,bank,NatWest Markets Plc,RR3QWICWWIPCS8A4S074,excluded,
+121885,bank,THE CO-OPERATIVE BANK P.L.C.,213800TLZ6PCLYPSR448,included,co-operative-bank
+122088,bank,AIB GROUP (UK) P.L.C.,54930061N57ORAEPGX16,included,aib-group-uk
+122093,bank,C. HOARE & CO.,549300DPP8ACTS8VM749,excluded,
+122261,bank,Northern Bank Limited,549300KUB2XKWLPMXV81,included,northern-bank-danske
+122287,bank,Coutts & Company,549300OLXJ4Y010LOT34,excluded,
+122702,bank,Barclays Bank Plc,G5GSEF7VJP5I7OUK5573,included,barclays-bank
+124269,bank,Credit Suisse (UK) Limited,549300GUAMON5OX2OO54,excluded,
+124543,bank,RBC Europe Limited,TXDSU46SXBWIGJ8G8E98,excluded,
+124548,bank,BROWN SHIPLEY & CO. LIMITED,5493003MITCIX89B0R76,included,brown-shipley
+124579,bank,J.P. Morgan Europe Limited,549300EJYMJS22ND8Y17,included,jp-morgan-europe-chase
+124659,bank,Goldman Sachs International Bank,N9FYJ29MC81JI74MJE92,included,goldman-sachs-international-bank
+124750,bank,Close Brothers Limited,LC2LS8O497851NSB4L61,included,close-brothers
+124772,bank,Gulf International Bank (UK) Limited,7N7YKE66OZ27KON72O26,excluded,
+124823,bank,ICBC Standard Bank Plc,F01VVKN4DRF2NWKGQ283,excluded,
+131818,bank,KUWAIT FINANCE HOUSE PLC,213800F3IFWY8CWYWO07,included,kuwait-finance-house
+135327,bank,Alpha Bank London Limited,213800S8K5XZJ2K6OB13,included,alpha-bank-london
+140848,bank,DB UK Bank Limited,529900HNH6UOOF40A490,excluded,
+143336,bank,"ARBUTHNOT LATHAM & CO., LIMITED",21380038NTY1PVJ3IY34,included,arbuthnot-latham
+144003,bank,VTB Capital plc,74OG4PIVJ3TT4O5NSN12,excluded,
+144036,bank,EFG Private Bank Limited,213800ZAC8VAGV4L2K61,excluded,
+144206,bank,SCHRODER & CO. LIMITED,XZYM01I1402576QWNU05,excluded,
+146003,bank,Santander Financial Services plc,R83QYRLEMH4ZSHI0L097,included,santander-financial-services
+149025,bank,ABC International Bank Plc,PQEBSF10YW5QXWIKTJ21,included,abc-international-bank
+150892,society,Coventry Building Society,2138004G59FXEAZ6IO10,included,coventry-building-society
+153706,society,Skipton Building Society,66AGRETLUXS4YO5MUH35,included,skipton-building-society
+155240,bank,J.P. Morgan Securities plc,K6Q0W1PS1L1O4IQL9C32,excluded,
+155998,society,Principality Building Society,2138003CSNVJEPFZ3U52,included,principality-building-society
+156058,society,Newcastle Building Society,549300T1JIP3LZ5TZ694,included,newcastle-building-society
+156580,society,Teachers' Building Society,213800PZ9DVANTRNXG39,included,teachers-building-society
+157223,society,Cambridge Building Society,213800IEULHHEV1KGL34,included,cambridge-building-society
+157258,society,Loughborough Building Society,213800QD7GVC7HEIF556,included,loughborough-building-society
+157260,society,Harpenden Building Society,213800XLIXD1GEJ8XX61,included,harpenden-building-society
+159601,society,Tipton and Coseley Building Society,213800RA7UFZME6PI197,included,tipton-coseley-building-society
+159624,society,Furness Building Society,213800LGTSCCHWNQQQ47,included,furness-building-society
+161294,society,Dudley Building Society,2138002Y1HNQLA8IG706,included,dudley-building-society
+161841,society,Progressive Building Society,54930035LV8RHKWLK185,included,progressive-building-society
+162090,society,Ecology Building Society,213800XIMY3681Q11181,included,ecology-building-society
+164473,society,Penrith Building Society,213800HEV44DM22X6R41,included,penrith-building-society
+164992,society,Leeds Building Society,O8VR8MK4M5SM9ZVEFS35,included,leeds-building-society
+165556,bank,TD Bank Europe Limited,213800TSUEO1BP2F4Z08,excluded,
+169628,bank,Bank of Scotland plc,OQ3T05P7YR8P5YJEVI93,included,bank-of-scotland
+171532,bank,National Bank of Kuwait (International) Plc,213800OTQ2BHFRVL6A46,included,national-bank-of-kuwait-international
+172330,bank,Investec Bank PLC,84S0VF8TSMH0T6D4K848,included,investec-bank
+178737,bank,Cater Allen Limited,NJ2Z3LWOIYWE0BE0UJ21,included,cater-allen
+183100,bank,The Bank of New York Mellon (International) Limited,549300KP56LL8NKKFL47,excluded,
+183722,bank,Jordan International Bank Plc,213800WMLZ87OAYT3X87,included,jordan-international-bank
+188585,bank,HBL BANK UK LIMITED,549300K7NH3086Y0SV98,included,hbl-bank-uk
+191240,bank,TSB Bank plc,549300XP222MV7P3CC54,included,tsb-bank
+195430,bank,Morgan Stanley Bank International Limited,Z06S12H6N9QRJ8HHN626,included,morgan-stanley-bank-international
+195475,society,Vernon Building Society,213800RHR8ADTMECK284,included,vernon-building-society
+200785,society,Nottingham Building Society,549300L5FZ06J1914B44,included,nottingham-building-society
+204419,bank,Nomura Bank International Plc.,WGII3666BEDR02O24131,excluded,
+204424,bank,Bank Mandiri (Europe) Limited,2138001M5OB5OE11NS50,excluded,
+204439,bank,Julian Hodge Bank Limited,213800GEIK9AZNTJVZ29,included,julian-hodge-bank
+204451,bank,CAF BANK LIMITED,213800EUD395AUZB1G21,excluded,
+204456,bank,Crown Agents Bank Limited,21380011ZYMBN21SZ194,excluded,
+204463,bank,United Trust Bank Limited,213800LZU65P34WD8A92,included,united-trust-bank
+204469,bank,FCE Bank Plc,TU5V87TL5Q0UV1EW4H93,included,fce-bank
+204471,bank,GHANA INTERNATIONAL BANK PUBLIC LIMITED COMPANY,213800MSK6IY7NX8XM32,included,ghana-international-bank
+204478,bank,BIRMINGHAM BANK LIMITED,21380055DUNS6NF26T32,included,birmingham-bank
+204479,bank,Tandem Bank Limited,2138006XK2FFFY53L343,included,tandem-bank
+204481,bank,Havin Bank Ltd,213800YMG7E1F48JC136,excluded,
+204488,bank,Bank Saderat Plc,2138008KTNTDICZU8L25,excluded,
+204490,bank,KEXIM BANK (UK) LIMITED,213800246DSYDX1BMF80,excluded,
+204503,bank,Aldermore Bank Plc,2138009CAEGO41Q6HB61,included,aldermore-bank
+204508,bank,Methodist Chapel Aid Limited,213800GD7EDYBP4LH202,included,methodist-chapel-aid
+204520,bank,National Bank of Egypt (UK) Limited,2TV5CTDU7ZDMT8HL5F58,included,national-bank-of-egypt-uk
+204532,bank,Philippine National Bank (Europe) Plc,8945002FWV05NGBXJJ26,included,philippine-national-bank-europe
+204537,bank,RELIANCE BANK LIMITED,213800EO3S4IKXAPB795,included,reliance-bank
+204550,bank,SECURE TRUST BANK PUBLIC LIMITED COMPANY,213800CXIBLC2TMIGI76,included,secure-trust-bank
+204564,bank,BRITISH ARAB COMMERCIAL BANK PUBLIC LIMITED COMPANY,213800EF3SHQLBJPGB20,included,british-arab-commercial-bank
+204566,bank,TURKISH BANK (UK) LIMITED,213800UHJUCFNA7KY464,included,turkish-bank-uk
+204570,bank,Unity Trust Bank Plc,213800PX57VULWV8AK43,excluded,
+204571,bank,Weatherbys Bank Limited,549300OF84KDPIFN4M17,included,weatherbys-bank
+204574,bank,Shawbrook Bank Limited,213800XSHRKUIZK86B68,included,shawbrook-bank
+204601,bank,Hampshire Trust Bank Plc,21380013V6JI2T3MOG16,included,hampshire-trust-bank
+205895,society,Darlington Building Society,213800YDBPLD3YO69A78,included,darlington-building-society
+206022,society,Buckinghamshire Building Society,213800EZ5QWZOX2PSW43,included,buckinghamshire-building-society
+206023,society,The Chorley and District Building Society,2138006PH5CH5B63UA96,included,chorley-building-society
+206024,society,Hanley Economic Building Society,213800YY211UYDQ9MX35,included,hanley-economic-building-society
+206026,society,Bath Investment & Building Society,213800J84XVGP446FR39,included,bath-building-society
+206034,society,Scottish Building Society,213800NY6ROCJ5CURZ13,included,scottish-building-society
+206041,society,Market Harborough Building Society,2138008GPO4TWA5DY372,included,market-harborough-building-society
+206043,society,Hinckley and Rugby Building Society,213800IM7OJT6Z9NRD26,included,hinckley-rugby-building-society
+206049,society,The Mansfield Building Society,213800VWE196Q3LP2575,included,mansfield-building-society
+206050,society,Marsden Building Society,213800WLKC2OY6UF6X42,included,marsden-building-society
+206052,society,Monmouthshire Building Society,213800GI9A52IETUJJ18,included,monmouthshire-building-society
+206063,society,The Stafford Railway Building Society,213800OOUC2ZOTD3OM60,included,stafford-railway-building-society
+206064,society,Beverley Building Society,2138006H4YYN1CQFGX41,included,beverley-building-society
+206066,society,Swansea Building Society,984500F01Z7BAEEA8F48,included,swansea-building-society
+206077,society,Newbury Building Society,213800SSRKB265DZVK91,included,newbury-building-society
+206078,society,Earl Shilton Building Society,2138006OGPE8PCA2AB75,included,earl-shilton-building-society
+206080,society,National Counties Building Society,NL2I5A3IM3D6VE6JQP41,included,family-building-society
+207380,bank,Melli Bank plc,213800BC4TEGCCQH9V07,excluded,
+207381,bank,United National Bank Limited,213800W6KCECL8MCGZ36,included,united-national-bank
+207701,bank,The Charity Bank Limited,213800RNCUQ66C57MV78,included,charity-bank
+208019,bank,Bank Sepah International Plc,213800NCOJLY8JW3YI89,excluded,
+208020,bank,Persia International Bank Plc,213800HTIY6D1KMBG757,excluded,
+216772,bank,FirstBank UK Limited,213800DD8GVBIP1HM239,included,firstbank-uk
+219523,bank,Bank of Beirut (UK) Ltd,213800AQHMYPEH8NNA33,included,bank-of-beirut-uk
+221156,bank,Vanquis Bank Limited,2138005IBE41C824QF22,included,vanquis-bank
+222030,bank,ICBC (London) plc,2138003HW6485HGVSH88,excluded,
+223268,bank,ICICI Bank UK Plc,2138002XB6T14IGKGU43,included,icici-bank-uk
+223304,bank,SMBC Bank International plc,NT7C58H5HPZYKZDPOO64,excluded,
+229148,bank,ALRAYAN BANK LIMITED,213800AINT5U4D66UA65,included,al-rayan-bank
+400712,bank,FidBank UK Limited,549300URGO4D3SHWLM15,included,fidbank-uk
+400972,bank,KINGDOM BANK LIMITED,2138004N9K31CATCK953,included,kingdom-bank
+446951,bank,ARAB BANK EUROPE PLC,213800RRX1TYUVV2R518,included,arab-bank-europe
+451720,bank,Zenith Bank (UK) Limited,213800HXR6XZKC2G7U74,included,zenith-bank-uk
+454750,bank,Bank of Africa United Kingdom Plc,5493000N7DDJ93G26E43,excluded,
+455378,bank,Bank of the Philippine Islands (Europe) PLC,5493007JJOEN82MFUM53,included,bpi-europe
+459701,bank,Punjab National Bank (International) Limited,2138006AACENARGZJ838,included,punjab-national-bank-international
+464292,bank,Bank of London and The Middle East plc,213800NRFLLAE9AF6P35,included,bank-of-london-middle-east
+466577,bank,QIB (UK) Plc,213800S4QPWSX1GXY767,included,qib-uk
+466611,bank,Guaranty Trust Bank (UK) Limited,213800FD3LOR6LPZPH83,included,guaranty-trust-bank-uk
+467410,bank,BANK OF CHINA (UK) LIMITED,213800SVCJUHY6VX7884,included,bank-of-china-uk
+475346,bank,Gatehouse Bank Plc,213800UIMM88P3K5ZV42,included,gatehouse-bank
+478415,bank,The Access Bank UK Limited,5493002IGEWNBCWX0S85,included,access-bank-uk
+488982,bank,Metro Bank PLC,213800X5WU57YL9GPK89,included,metro-bank
+494549,bank,Charter Court Financial Services Limited,213800ZCPY5ZNSY5I637,included,charter-court-financial-services
+502704,bank,FCMB Bank (UK) Limited,213800NLJCYY4AZZLS92,included,fcmb-bank-uk
+512956,bank,Bank of Ireland (UK) Plc,213800OOT97XZGKQPY40,included,bank-of-ireland-uk
+514744,bank,BANK OF CEYLON (UK) LIMITED,213800DG2M8QX22U6P30,included,bank-of-ceylon-uk
+530504,bank,OneSavings Bank Plc,213800WTQKOQI8ELD692,included,onesavings-bank
+541910,bank,Castle Trust Capital PLC,213800RA4QIHSIMFZL73,included,castle-trust-capital
+543146,bank,HSBC INNOVATION BANK LIMITED,213800LH7QCHIR3JI632,excluded,
+575105,bank,Cynergy Bank Plc,2138008LEZ3ZLF8HJ541,included,cynergy-bank
+575225,bank,Itau BBA International PLC,5493009ADHYKU8V9P697,excluded,
+579415,bank,Cambridge & Counties Bank Limited,213800HZTUSEIN3M1Z46,included,cambridge-and-counties-bank
+601551,bank,UNION BANK OF INDIA (UK) LIMITED,213800AYQA28LZ7J6M48,included,union-bank-of-india-uk
+604551,bank,Paragon Bank Plc,213800ZD686TR7FEP983,included,paragon-bank
+606934,bank,HAMPDEN & CO PLC,213800KJGAYVISGD2863,included,hampden-and-co
+627671,bank,Habib Bank Zurich Plc,213800DVCFBA2TVL1T25,included,habib-bank-zurich
+629564,bank,OakNorth Bank plc,213800A7BOPQRC475O81,included,oaknorth-bank
+661960,bank,Atom Bank PLC,213800YWQOYL4VQODV50,included,atom-bank
+671140,bank,Zempler Bank Limited,21380039DXZZIN38WR68,included,zempler-bank
+695048,bank,United Bank for Africa (UK) Limited,213800Y39WDKGBTX4B95,excluded,
+716167,bank,IFAST GLOBAL BANK LIMITED,2138003488D1LGCBRV23,included,ifast-global-bank
+730166,bank,Starling Bank Limited,213800AE5VSF3V1PAV23,included,starling-bank
+730427,bank,MONZO BANK LIMITED,213800PLUYXGZ8LU7T61,included,monzo-bank
+738741,bank,Vida Bank Limited,635400LSFAEFKDSBOC05,included,vida-bank
+740551,bank,Chetwood Financial Limited,254900DIJWMU1HVLWA90,included,chetwood-financial
+754568,bank,ClearBank Limited,213800PERENGATFCHD95,included,clearbank
+755924,bank,REDWOOD BANK LIMITED,213800MZ8SY49DGWN237,included,redwood-bank
+757156,bank,State Bank Of India (UK) Limited,213800LOV39TJH6YQY23,included,state-bank-of-india-uk
+759676,bank,Barclays Bank UK PLC,213800UUGANOMFJ9X769,included,barclays-bank-uk
+763256,bank,Lloyds Bank Corporate Markets Plc,213800MBWEIJDM5CU638,included,lloyds-bank-corporate-markets
+765112,bank,HSBC UK Bank Plc,21380081EP12LC86CB82,included,hsbc-uk-bank
+768016,bank,Bank Of Baroda (UK) Limited,2549006RZET62B51UR82,excluded,
+800542,bank,Zopa Bank Limited,213800QW7QJVVCL9RZ56,included,zopa-bank
+806852,bank,Handelsbanken plc,254900HILJ9CO56XA292,included,handelsbanken
+815220,bank,RCI Bank UK Limited,213800XJY1CUVMC29H81,included,rci-bank-uk
+817008,bank,Triodos Bank UK Limited,213800CT9EVOBAGLKM04,included,triodos-bank-uk
+821851,bank,ALLICA BANK LIMITED,8945008WK6DNAUZQ7L32,included,allica-bank
+832786,bank,THIS BANK LIMITED,2138008GGHD1Q6OZZ280,included,this-bank
+834822,bank,Oxbury Bank PLC,21380065OVUSBK99TQ03,included,oxbury-bank
+848291,bank,DF Capital Bank Limited,213800UHF7TEFY61T896,included,df-capital-bank
+849404,bank,RECOGNISE BANK LIMITED,213800ZFTXJC7RV9UQ92,included,recognise-bank
+849724,bank,MONUMENT BANK LIMITED,213800OLF8OE1I3HVY91,included,monument-bank
+850286,bank,GB Bank Limited,2138002JLTR8GY8TKN40,included,gb-bank
+930379,bank,The Bank of London Group Limited,984500564M886CFD4643,included,the-bank-of-london-group
+953772,bank,Kroo Bank Ltd,213800D41PZHBTEHQN06,included,kroo-bank
+954876,bank,StreamBank PLC,213800KDQFY4NBXFKP66,included,streambank
+956138,bank,PERENNA BANK PLC,2138005PR3L49ZS15G64,included,perenna-bank
+970920,bank,Griffin Bank Ltd,213800PNWYME8874XZ32,included,griffin-bank
+981170,bank,Revolut Bank UK Ltd,2138003LXONKR247S255,included,revolut-bank-uk
+993767,bank,LHV BANK LIMITED,9845001RFA8CMB01A341,included,lhv-bank
