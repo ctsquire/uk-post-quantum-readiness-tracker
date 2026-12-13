@@ -227,26 +227,43 @@ def _sparql(query, accept="text/csv"):
 def wikidata(scheme):
     prop = PROPERTIES[scheme]
     where = f"?i wdt:{prop} ?n ; wdt:P856 ?w ."
-    for _ in range(3):
+    for _ in range(4):
         total = int(json.loads(_sparql(f"SELECT (COUNT(*) AS ?c) WHERE {{ {where} }}",
                                        "application/sparql-results+json"))
                     ["results"]["bindings"][0]["c"]["value"])
-        body = _sparql(f'SELECT ?i ?n ?w ?l WHERE {{ {where} OPTIONAL {{ ?i rdfs:label ?l '
-                       f'FILTER(LANG(?l) = "en") }} }}').decode("utf8")
+        body = _sparql(f"SELECT ?i ?n ?w WHERE {{ {where} }}").decode("utf8")
         rows = list(csv.DictReader(io.StringIO(body)))
         # A query that times out mid-stream returns a short, well-formed CSV.
-        if len(rows) >= total and all(r.get("i", "").startswith("http://www.wikidata.org/entity/Q")
+        if len(rows) == total and all(r.get("i", "").startswith("http://www.wikidata.org/entity/Q")
                                       for r in rows):
             break
         time.sleep(30)
     else:
-        raise RuntimeError(f"Wikidata {prop}: result shorter than its count")
+        raise RuntimeError(f"Wikidata {prop}: result does not match its count")
     found = defaultdict(list)
     for r in rows:
         item = r["i"].rsplit("/", 1)[1]
         found[(scheme, r["n"].strip())].append(
-            {"url": r["w"], "name": r["l"], "evidence": f"https://www.wikidata.org/wiki/{item}"})
+            {"url": r["w"], "name": "", "evidence": f"https://www.wikidata.org/wiki/{item}"})
     return found
+
+
+def wikidata_names(entries):
+    """Fill English labels for enrolled Wikidata items, 50 per request."""
+    prefix = "https://www.wikidata.org/wiki/"
+    items = sorted({e["evidence"][len(prefix):] for e in entries if e["evidence"].startswith(prefix)})
+    labels = {}
+    for i in range(0, len(items), 50):
+        query = urlencode({"action": "wbgetentities", "ids": "|".join(items[i:i + 50]),
+                           "props": "labels", "languages": "en", "format": "json"})
+        data = json.loads(_get("https://www.wikidata.org/w/api.php?" + query, "application/json"))
+        for item, entity in data["entities"].items():
+            label = entity.get("labels", {}).get("en", {}).get("value", "").strip()
+            if label:
+                labels[item] = label
+    for e in entries:
+        if e["evidence"].startswith(prefix):
+            e["name"] = labels.get(e["evidence"][len(prefix):], e["key"])
 
 
 def planning():
@@ -306,6 +323,7 @@ def main(argv=None):
         return
     checked = date.today().isoformat()
     entries, summary = build(lists, fetch(), reviewed_keys(), opt_outs(), checked)
+    wikidata_names(entries)
     ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
     ENROLMENT.mkdir(exist_ok=True)
     report = {"checked": checked, "sources": {

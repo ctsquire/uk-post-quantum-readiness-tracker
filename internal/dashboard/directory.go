@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -20,14 +21,24 @@ import (
 //go:embed directory.json
 var directoryJSON []byte
 
+// Enrolled entries come from scripts/enrol_websites.py. Each links a member
+// key from data/daily to the official website a public source publishes for
+// it. The visited URL is the source; the evidence page records the link.
+//
+//go:embed enrolled.json
+var enrolledJSON []byte
+
 type directoryEntry struct {
 	Sector     string `json:"sector"`
 	Group      string `json:"group,omitempty"`
 	Name       string `json:"name"`
 	PlanningID int    `json:"planningID,omitempty"`
 	Number     string `json:"number,omitempty"`
+	Key        string `json:"key,omitempty"`
 	Source     string `json:"source"`
+	Evidence   string `json:"evidence,omitempty"`
 	Checked    string `json:"checked"`
+	Shared     bool   `json:"shared,omitempty"`
 	Hostname   string `json:"-"`
 }
 
@@ -36,11 +47,15 @@ type sectorOption struct {
 	Status string
 }
 
-var companyNumber = regexp.MustCompile(`^([A-Z]{2}|[0-9]{2})[0-9]{6}$`)
+var (
+	companyNumber = regexp.MustCompile(`^([A-Z]{2}|[0-9]{2})[0-9]{6}$`)
+	councilKey    = regexp.MustCompile(`^(planning:[1-9][0-9]*|gss:[A-Z][0-9]{8})$`)
+	providerKey   = regexp.MustCompile(`^ukprn:1[0-9]{7}$`)
+)
 
 // DailyWebsites returns the reviewed links and identities, without any results.
 func DailyWebsites() ([]result.WebsiteVisit, error) {
-	entries, _, err := directory(directoryJSON)
+	entries, _, err := allEntries()
 	if err != nil {
 		return nil, err
 	}
@@ -70,6 +85,12 @@ func (c visitRecord) Outcome() string {
 // English councils have a Planning Data entity ID. Companies and LLPs
 // have a Companies House number and an associated group or brand.
 func (c directoryEntry) identity() string {
+	if c.Key != "" || c.Evidence != "" {
+		return c.enrolledIdentity()
+	}
+	if c.Shared {
+		return ""
+	}
 	if c.Sector == "local-government" {
 		if c.PlanningID > 0 && c.Number == "" && c.Group == "" {
 			return fmt.Sprintf("planning:%d", c.PlanningID)
@@ -80,16 +101,66 @@ func (c directoryEntry) identity() string {
 	return ""
 }
 
-func directory(data []byte) ([]directoryEntry, []sectorOption, error) {
+// Enrolled entries carry the member key itself, namespaced so identifiers
+// from different schemes never collide, and a public HTTPS evidence page.
+func (c directoryEntry) enrolledIdentity() string {
+	if c.Group != "" || c.Number != "" || c.PlanningID != 0 || result.WebsiteHostname(c.Evidence) == "" {
+		return ""
+	}
+	if u, err := url.Parse(c.Source); err != nil || u.Path != "/" || u.RawQuery != "" || u.Port() != "" {
+		return ""
+	}
+	switch {
+	case c.Sector == "local-government" && councilKey.MatchString(c.Key),
+		c.Sector == "education" && providerKey.MatchString(c.Key),
+		c.Sector != "local-government" && c.Sector != "education" && companyNumber.MatchString(c.Key):
+		return c.Key
+	}
+	return ""
+}
+
+func decodeEntries(data []byte, name string, allowEmpty bool) ([]directoryEntry, error) {
 	var entries []directoryEntry
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&entries); err != nil {
-		return nil, nil, fmt.Errorf("organisation directory: %w", err)
+		return nil, fmt.Errorf("%s: %w", name, err)
 	}
-	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) || len(entries) == 0 {
-		return nil, nil, fmt.Errorf("expected a single non-empty directory array")
+	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) || (len(entries) == 0 && !allowEmpty) {
+		return nil, fmt.Errorf("%s: expected a single non-empty array", name)
 	}
+	return entries, nil
+}
+
+// allEntries returns the hand-reviewed directory followed by enrolled websites.
+func allEntries() ([]directoryEntry, []sectorOption, error) {
+	return directoryWith(directoryJSON, enrolledJSON)
+}
+
+func directory(data []byte) ([]directoryEntry, []sectorOption, error) {
+	return directoryWith(data, []byte("[]"))
+}
+
+func directoryWith(data, enrolled []byte) ([]directoryEntry, []sectorOption, error) {
+	entries, err := decodeEntries(data, "organisation directory", false)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range entries {
+		if c.Key != "" || c.Evidence != "" {
+			return nil, nil, fmt.Errorf("reviewed directory entry %q has enrolment fields", c.Name)
+		}
+	}
+	extra, err := decodeEntries(enrolled, "enrolled websites", true)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range extra {
+		if c.Key == "" || c.Evidence == "" {
+			return nil, nil, fmt.Errorf("enrolled website %q lacks a key or evidence", c.Name)
+		}
+	}
+	entries = append(entries, extra...)
 
 	status := map[string]string{}
 	for _, s := range orgs.Sectors() {

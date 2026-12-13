@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -68,5 +69,29 @@ func TestWebsiteVisitCancellation(t *testing.T) {
 	visitWebsites(ctx, websiteClient(), "test", visits)
 	if !visits[0].At.IsZero() {
 		t.Fatal("cancelled visit was attempted")
+	}
+}
+
+func TestSharedWebsiteVisitedOnce(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+	}))
+	defer server.Close()
+	client := websiteClient()
+	client.Transport = server.Client().Transport
+	visits := make([]result.WebsiteVisit, 0, 40)
+	for i := range 40 {
+		visits = append(visits, result.WebsiteVisit{ID: fmt.Sprint(i), URL: server.URL + "/"})
+	}
+	visits = append(visits, result.WebsiteVisit{ID: "other", URL: server.URL + "/other"})
+	visitWebsites(t.Context(), client, "test", visits)
+	if calls.Load() != 2 {
+		t.Fatalf("expected one request per unique URL, got %d", calls.Load())
+	}
+	for _, v := range visits {
+		if !v.Connected || v.KeyExchange == "" || v.At.IsZero() {
+			t.Fatalf("shared result not recorded for %s: %+v", v.ID, v)
+		}
 	}
 }
