@@ -137,6 +137,9 @@ th[scope=row] { color:var(--ink); background:transparent }
 {{with $.Specific}}
 <p><strong>Organisation-specific contacts</strong><br>{{.}} {{if eq . 1}}organisation{{else}}organisations{{end}} with a documented email contact.</p>
 {{end}}
+{{with $.Published}}
+<p><strong>Published contact only</strong><br>{{.}} {{if eq . 1}}organisation has{{else}}organisations have{{end}} a confirmed email contact without clear evidence of a dedicated domain or a named service.</p>
+{{end}}
 {{range .Services}}
 <p><strong>{{.Service}}</strong> · {{category .Category}}<br>{{.Organisations}} {{if eq .Organisations 1}}organisation{{else}}organisations{{end}} with documented use.</p>
 {{end}}
@@ -147,17 +150,18 @@ th[scope=row] { color:var(--ink); background:transparent }
 </div>
 </div>
 {{end}}
+<p>Group contacts describe who handles a particular enquiry. The operator of the email infrastructure can still be unknown.</p>
 <p>Reference-only addresses stay excluded from measurement. Unverified contacts need stronger evidence. A missing entry says nothing about whether an organisation uses email.</p>
 {{with .Report.Evidence}}
 <details>
 <summary>View {{len .}} contact reviews and sources</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Email contact evidence">
 <table class="reviews">
-<caption>Supplementary reviews by organisation. Each link opens the cited source.</caption>
-<thead><tr><th scope="col">Organisation</th><th scope="col">Reviewed</th><th scope="col">Service</th><th scope="col">Evidence</th></tr></thead>
+<caption>Organisation names link to published contacts. A firm reference number (FRN) identifies the regulated business.</caption>
+<thead><tr><th scope="col">Organisation</th><th scope="col">Reviewed</th><th scope="col">Attribution</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
 {{range .}}
-<tr><th scope="row"><a href="{{.Source}}">{{or (index $.Names .OrgID) .OrgID}}</a></th><td><time datetime="{{.Reviewed}}">{{.Reviewed}}</time></td><td>{{category .Category}}{{if .Service}} · {{.Service}}{{end}}</td><td>{{if eq .Confidence "indirect"}}Indirect evidence · {{end}}{{.Relationship}}</td></tr>
+{{$id := .OrgID}}<tr><th scope="row"><a href="{{.Source}}">{{or (index $.Names .OrgID) .OrgID}}</a>{{with .RegisterID}}<br><span class="small">{{.}}</span>{{end}}</th><td><time datetime="{{.Reviewed}}">{{.Reviewed}}</time></td><td>{{category .Category}}{{if .Service}} · {{.Service}}{{end}}</td><td>{{if eq .Confidence "indirect"}}Indirect evidence · {{end}}{{.Relationship}}{{with .IdentitySource}} <a href="{{.}}">Identity evidence for {{or (index $.Names $id) $id}}</a>{{end}}</td></tr>
 {{end}}
 </tbody>
 </table>

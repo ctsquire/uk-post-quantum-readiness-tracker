@@ -119,3 +119,32 @@ func TestMailEvidenceRejectsInvalidReview(t *testing.T) {
 		}
 	}
 }
+
+func TestBankMailReviewFollowsRegisteredEntity(t *testing.T) {
+	const valid = `[{"org_id":"bank","register_id":"FRN 123456","category":"published_contact",
+		"source":"https://example.test/contact","identity_source":"https://example.test/legal",
+		"reviewed":"2025-10-15","confidence":"documented",
+		"relationship":"The savings brand directs complaints to the bank by email."}]`
+	list := []Organisation{{ID: "bank", Sector: SectorBanks, Register: Register{Identifier: "FRN 123456"}}}
+	dir := evidenceDir(t, valid)
+	got, err := LoadMailEvidence(dir, list)
+	if err != nil || len(got) != 1 || got[0].IdentitySource != "https://example.test/legal" || got[0].RegisterID != list[0].Register.Identifier {
+		t.Fatalf("bank attribution not preserved: %+v, %v", got, err)
+	}
+	for name, data := range map[string]string{
+		"missing firm number":     strings.Replace(valid, `"register_id":"FRN 123456",`, "", 1),
+		"duplicate source":        strings.Replace(valid, "/legal", "/contact", 1),
+		"invalid identity source": strings.Replace(valid, "https://example.test/legal", "http://example.test/legal", 1),
+		"unsupported service":     strings.Replace(valid, `"source":`, `"service":"Unproven","source":`, 1),
+		"indirect":                strings.Replace(valid, "documented", "indirect", 1),
+	} {
+		if _, err := LoadMailEvidence(evidenceDir(t, data), list); err == nil {
+			t.Errorf("accepted %s", name)
+		}
+	}
+	// A transfer can leave the brand and contact page in place.
+	list[0].Register.Identifier = "FRN 654321"
+	if _, err := LoadMailEvidence(dir, list); err == nil {
+		t.Error("review transferred to another firm without an identity check")
+	}
+}

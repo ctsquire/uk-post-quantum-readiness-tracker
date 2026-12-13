@@ -15,12 +15,12 @@ var pairedTemplate string
 var pairedHistory string
 
 type pairedPage struct {
-	Report       research.CoverageReport
-	Latest       *research.CoverageRun
-	Opt          Options
-	CanonicalURL string
-	Names        map[string]string
-	Specific     int
+	Report              research.CoverageReport
+	Latest              *research.CoverageRun
+	Opt                 Options
+	CanonicalURL        string
+	Names               map[string]string
+	Specific, Published int
 }
 
 func writePairedCoverage(outDir string, report research.CoverageReport, opt Options) error {
@@ -32,8 +32,11 @@ func writePairedCoverage(outDir string, report research.CoverageReport, opt Opti
 	opt.Register = nil
 	p := pairedPage{Report: report, Opt: opt, CanonicalURL: siteURL + name, Names: names}
 	for _, review := range report.Evidence {
-		if review.Category == "organisation_specific" && review.Confidence == "documented" {
+		switch review.Category {
+		case "organisation_specific":
 			p.Specific++
+		case "published_contact":
+			p.Published++
 		}
 	}
 	if n := len(report.Runs); n > 0 {
@@ -59,9 +62,11 @@ func mailCategory(category string) string {
 	case "commercial":
 		return "Commercially hosted"
 	case "group":
-		return "Group-operated"
+		return "Group contact"
 	case "organisation_specific":
 		return "Organisation-specific"
+	case "published_contact":
+		return "Published contact only"
 	default:
 		return "Unverified"
 	}

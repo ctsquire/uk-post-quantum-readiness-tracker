@@ -214,8 +214,9 @@ def check_paired(site, build, research, register, members):
     source = register / "evidence/mail.json"
     reviews = json.loads(source.read_bytes()) if source.is_file() else []
     for review in reviews:
-        if review.get("service") == "":
-            del review["service"]  # Optional empty values are omitted on export.
+        for key in ("service", "identity_source", "register_id"):
+            if review.get(key) == "":
+                del review[key]  # Optional empty values are omitted on export.
     summary = doc["register"]
     dates = [r["reviewed"] for r in reviews]
     services = Counter((r["category"], r["service"].lower()) for r in reviews

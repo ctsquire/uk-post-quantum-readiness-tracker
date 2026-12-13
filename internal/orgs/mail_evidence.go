@@ -17,13 +17,15 @@ import (
 // MailEvidence describes a public contact relationship. It supplies no
 // measurement address and makes no assertion about control of encryption.
 type MailEvidence struct {
-	OrgID        string `json:"org_id"`
-	Category     string `json:"category"`
-	Source       string `json:"source"`
-	Reviewed     string `json:"reviewed"`
-	Confidence   string `json:"confidence"`
-	Service      string `json:"service,omitempty"`
-	Relationship string `json:"relationship"`
+	OrgID          string `json:"org_id"`
+	RegisterID     string `json:"register_id,omitempty"`
+	IdentitySource string `json:"identity_source,omitempty"`
+	Category       string `json:"category"`
+	Source         string `json:"source"`
+	Reviewed       string `json:"reviewed"`
+	Confidence     string `json:"confidence"`
+	Service        string `json:"service,omitempty"`
+	Relationship   string `json:"relationship"`
 }
 
 // LoadMailEvidence reads supplementary reviews from the same register checkout
@@ -68,6 +70,7 @@ func LoadMailEvidence(dir string, list []Organisation) ([]MailEvidence, error) {
 func decodeMailReview(row json.RawMessage) (MailEvidence, error) {
 	var r MailEvidence
 	fields := map[string]*string{
+		"register_id": &r.RegisterID, "identity_source": &r.IdentitySource,
 		"org_id": &r.OrgID, "category": &r.Category, "source": &r.Source,
 		"reviewed": &r.Reviewed, "confidence": &r.Confidence,
 		"service": &r.Service, "relationship": &r.Relationship,
@@ -96,6 +99,10 @@ func decodeMailReview(row json.RawMessage) (MailEvidence, error) {
 	return r, nil
 }
 
+func publicCitation(s string) bool {
+	return result.WebsiteHostname(s) != "" && !strings.ContainsFunc(s, unicode.IsSpace) && !strings.Contains(s, "@")
+}
+
 func (r MailEvidence) validate(index map[string]Organisation, today time.Time) error {
 	o, ok := index[r.OrgID]
 	if !ok || !idRe.MatchString(r.OrgID) {
@@ -105,7 +112,15 @@ func (r MailEvidence) validate(index map[string]Organisation, today time.Time) e
 	if len(o.MailDomains) != 0 {
 		return fmt.Errorf("organisation already has listed or reference-only mail")
 	}
-	if result.WebsiteHostname(r.Source) == "" || strings.ContainsFunc(r.Source, unicode.IsSpace) {
+	// A bank may change its trading name or transfer accounts. Keep the
+	// review attached to the legal entity recorded when it was checked.
+	if (o.Sector == SectorBanks && r.RegisterID == "") || (r.RegisterID != "" && r.RegisterID != o.Register.Identifier) {
+		return fmt.Errorf("register_id must match the reviewed organisation's register identifier")
+	}
+	if r.IdentitySource != "" && (r.IdentitySource == r.Source || !publicCitation(r.IdentitySource)) {
+		return fmt.Errorf("identity_source must be a separate public HTTPS link")
+	}
+	if !publicCitation(r.Source) {
 		return fmt.Errorf("source must be a public HTTPS link")
 	}
 	if date, err := time.Parse(time.DateOnly, r.Reviewed); err != nil || date.Year() < 1 || date.After(today) {
@@ -120,7 +135,10 @@ func (r MailEvidence) validate(index map[string]Organisation, today time.Time) e
 		if r.Service == "" {
 			return fmt.Errorf("%s requires a service name", r.Category)
 		}
-	case "organisation_specific":
+	case "organisation_specific", "published_contact":
+		if r.Service != "" {
+			return fmt.Errorf("%s cannot attribute a named service", r.Category)
+		}
 	case "unverified":
 		confidence = "indirect"
 	default:

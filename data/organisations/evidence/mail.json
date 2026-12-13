@@ -1,5 +1,43 @@
 [
   {
+    "org_id": "abc-international-bank",
+    "register_id": "FRN 149025",
+    "category": "published_contact",
+    "source": "https://www.bank-abc.com/en/AboutABC/Statements-Terms/Documents/TC/ABC-IB/General_Terms_and_Conditions_March2026.pdf#page=4",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "ABC International Bank Plc gives customers an email contact to request its privacy notice or contract terms."
+  },
+  {
+    "org_id": "access-bank-uk",
+    "register_id": "FRN 478415",
+    "category": "organisation_specific",
+    "source": "https://www.sensiblesavings.co.uk/media/2025/12/Privacy-statement-10.2025-Sensible-Savings-V10-FINAL.pdf#page=10",
+    "identity_source": "https://www.theaccessbankukltd.co.uk/important-information/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Access Bank UK Limited gives an email contact for subject access requests in its Sensible Savings privacy statement."
+  },
+  {
+    "org_id": "afin-bank",
+    "register_id": "FRN 1004742",
+    "category": "organisation_specific",
+    "source": "https://afinbank.com/complaints/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Afin Bank Limited gives customers an email contact for submitting a complaint."
+  },
+  {
+    "org_id": "aib-group-uk",
+    "register_id": "FRN 122088",
+    "category": "published_contact",
+    "source": "https://www.aibni.co.uk/help-and-guidance/frequently-asked-questions/dispute-card-transaction/how-do-i-dispute-a-transaction",
+    "identity_source": "https://www.aibni.co.uk/business/business-docs/our-products/business-accounts-tandcs.pdf#page=3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "AIB Group (UK) p.l.c. publishes an email contact for scanned card dispute forms through its AIB (NI) personal banking service."
+  },
+  {
     "org_id": "airedale-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.airedale-trust.nhs.uk/service/therapies/mobility-service/",
@@ -7,6 +45,62 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust’s mobility service lists an NHSmail contact for wheelchair enquiries."
+  },
+  {
+    "org_id": "al-rayan-bank",
+    "register_id": "FRN 229148",
+    "category": "organisation_specific",
+    "source": "https://www.alrayanbank.co.uk/privacy-notice",
+    "identity_source": "https://www.alrayanbank.co.uk/investor-relations-corporate-governance",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Al Rayan Bank Limited directs customers to its data protection officer by email for questions about privacy and requests to exercise their rights."
+  },
+  {
+    "org_id": "aldermore-bank",
+    "register_id": "FRN 204503",
+    "category": "organisation_specific",
+    "source": "https://www.aldermore.co.uk/help-and-support/complaint-process/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Aldermore Bank plc publishes an email contact for business savings customers to make complaints."
+  },
+  {
+    "org_id": "allica-bank",
+    "register_id": "FRN 821851",
+    "category": "organisation_specific",
+    "source": "https://www.allica.bank/contact",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Allica Bank Limited publishes an email contact for customers with questions about products they already hold."
+  },
+  {
+    "org_id": "alpha-bank-london",
+    "register_id": "FRN 135327",
+    "category": "organisation_specific",
+    "source": "https://www.alphabanklondon.co.uk/help-centre/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Alpha Bank London Limited invites customers to submit complaints by email."
+  },
+  {
+    "org_id": "arab-bank-europe",
+    "register_id": "FRN 446951",
+    "category": "published_contact",
+    "source": "https://arabbankeurope.com/complaints/",
+    "identity_source": "https://arabbankeurope.com/privacy-notice/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Arab Bank Europe plc gives customers an email option for sending complaints under its own handling procedure."
+  },
+  {
+    "org_id": "arbuthnot-latham",
+    "register_id": "FRN 143336",
+    "category": "published_contact",
+    "source": "https://www.arbuthnotlatham.co.uk/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Arbuthnot Latham & Co., Limited publishes an email contact for complaints about banking services, advice or products."
   },
   {
     "org_id": "ashford-and-st-peters-hospitals-nhs-foundation-trust",
@@ -18,6 +112,15 @@
     "relationship": "The trust lists NHSmail contacts for patient advice and freedom of information requests."
   },
   {
+    "org_id": "atom-bank",
+    "register_id": "FRN 661960",
+    "category": "organisation_specific",
+    "source": "https://www.atombank.co.uk/contact/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Atom Bank PLC invites customers to email its customer support team and gives a separate email contact for its data protection officer."
+  },
+  {
     "org_id": "avon-and-wiltshire-mental-health-partnership-nhs-trust",
     "category": "shared_national",
     "source": "https://www.awp.nhs.uk/contact-us/patient-advice-and-liaison-service-pals/compliments-and-complaints",
@@ -25,6 +128,81 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust lists an NHSmail contact for complaints alongside separate advocacy contacts."
+  },
+  {
+    "org_id": "bank-of-beirut-uk",
+    "register_id": "FRN 219523",
+    "category": "published_contact",
+    "source": "https://www.bankofbeirut.co.uk/Content/uploads/accounts/Complaints-uk.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of Beirut (UK) Ltd invites customers to email its customer services team to make a complaint."
+  },
+  {
+    "org_id": "bank-of-ceylon-uk",
+    "register_id": "FRN 514744",
+    "category": "organisation_specific",
+    "source": "https://bankofceylon.co.uk/complaints/",
+    "identity_source": "https://www.bankofceylon.co.uk/downloads/WHAT_TO_DO_IF_YOU_HAVE_A_COMPLAINT.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of Ceylon (UK) Limited gives customers an email address for complaints about its service."
+  },
+  {
+    "org_id": "bank-of-china-uk",
+    "register_id": "FRN 467410",
+    "category": "published_contact",
+    "source": "https://pic.bankofchina.com/bocappd/uk/202512/P020251224400720221934.pdf#page=20",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of China (UK) Limited directs customers with non-personal accounts to a specific email contact for complaints."
+  },
+  {
+    "org_id": "bank-of-ireland-uk",
+    "register_id": "FRN 512956",
+    "category": "published_contact",
+    "source": "https://www.bankofirelanduk.com/help-and-support/how-to-complain/",
+    "identity_source": "https://www.bankofirelanduk.com/site-links/legal/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of Ireland (UK) plc invites customers to email complaints under its Bank of Ireland UK trading name."
+  },
+  {
+    "org_id": "bank-of-london-middle-east",
+    "register_id": "FRN 464292",
+    "category": "organisation_specific",
+    "source": "https://www.blme.com/products-and-services/savings/faq",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of London and The Middle East plc directs customers to email the bank to cancel a Premier Deposit Account during the cooling-off period."
+  },
+  {
+    "org_id": "bank-of-scotland",
+    "register_id": "FRN 169628",
+    "category": "organisation_specific",
+    "source": "https://business.bankofscotland.co.uk/fraud/scam-messages.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of Scotland plc publishes an email contact for customers to forward suspicious messages claiming to come from the bank."
+  },
+  {
+    "org_id": "barclays-bank",
+    "register_id": "FRN 122702",
+    "category": "published_contact",
+    "source": "https://ciiom.barclays.com/contact-us/complaints/",
+    "identity_source": "https://ciiom.barclays.com/important-information/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Barclays Bank PLC lists an email contact for complaints about accounts in Jersey and the Isle of Man."
+  },
+  {
+    "org_id": "barclays-bank-uk",
+    "register_id": "FRN 759676",
+    "category": "published_contact",
+    "source": "https://register.fca.org.uk/s/firm?id=001b000003WgItdAAF",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Financial Conduct Authority lists an email contact for complaints to Barclays Bank UK PLC."
   },
   {
     "org_id": "barking-havering-and-redbridge-university-hospitals-nhs-trust",
@@ -54,12 +232,31 @@
     "relationship": "Barts Health lists an NHSmail contact for patient advice at Newham Hospital."
   },
   {
+    "org_id": "bath-building-society",
+    "register_id": "FRN 206026",
+    "category": "organisation_specific",
+    "source": "https://www.bathbuildingsociety.co.uk/privacy-policy/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bath Investment & Building Society publishes an email contact for questions about data protection and individual rights."
+  },
+  {
     "org_id": "beverley-building-society",
     "category": "organisation_specific",
     "source": "https://beverleybs.co.uk/contact-us-intermediaries/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Beverley Building Society publishes an email contact for intermediary enquiries."
+    "relationship": "Beverley Building Society publishes an email contact for intermediary enquiries.",
+    "register_id": "FRN 206064"
+  },
+  {
+    "org_id": "birmingham-bank",
+    "register_id": "FRN 204478",
+    "category": "organisation_specific",
+    "source": "https://www.birminghambank.com/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Birmingham Bank Limited publishes email contacts for savings enquiries and complaints."
   },
   {
     "org_id": "birmingham-community-healthcare-nhs-foundation-trust",
@@ -89,6 +286,45 @@
     "relationship": "The trust publishes NHSmail contacts for recruitment and media enquiries."
   },
   {
+    "org_id": "bpi-europe",
+    "register_id": "FRN 455378",
+    "category": "organisation_specific",
+    "source": "https://www.bpi.com.ph/europe/contact-us",
+    "identity_source": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Bank of the Philippine Islands (Europe) PLC invites customers to email feedback on its products and services during business hours."
+  },
+  {
+    "org_id": "british-arab-commercial-bank",
+    "register_id": "FRN 204564",
+    "category": "organisation_specific",
+    "source": "https://files.bacb.co.uk/production/files/FSCS-Information-Sheet-Exclusion-List-2025-12-01.pdf?dm=1764586269#page=2",
+    "identity_source": "https://www.bacb.co.uk/terms",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "British Arab Commercial Bank plc gives an email contact specifically for accounts opened directly with the bank."
+  },
+  {
+    "org_id": "brown-shipley",
+    "register_id": "FRN 124548",
+    "category": "organisation_specific",
+    "source": "https://brownshipley.com/en-gb/important-information/complaints-procedure",
+    "identity_source": "https://brownshipley.com/media/ywnm33qi/brown-shipley-general-terms-and-conditions-2026.pdf#page=6",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Brown Shipley & Co. Limited invites customers to email its Business Assurance team about complaints."
+  },
+  {
+    "org_id": "buckinghamshire-building-society",
+    "register_id": "FRN 206022",
+    "category": "organisation_specific",
+    "source": "https://www.bucksbs.co.uk/contact/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Buckinghamshire Building Society publishes an email contact for complaints to the society."
+  },
+  {
     "org_id": "buckinghamshire-healthcare-nhs-trust",
     "category": "shared_national",
     "source": "https://www.buckshealthcare.nhs.uk/get-in-touch/",
@@ -98,6 +334,24 @@
     "relationship": "The trust lists an NHSmail contact for communications."
   },
   {
+    "org_id": "cambridge-and-counties-bank",
+    "register_id": "FRN 579415",
+    "category": "organisation_specific",
+    "source": "https://ccbank.co.uk/wp-content/uploads/2025/05/CCB-PF-Tariff-of-Charges.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Cambridge & Counties Bank Limited publishes an email contact for queries about its property finance charges."
+  },
+  {
+    "org_id": "cambridge-building-society",
+    "register_id": "FRN 157223",
+    "category": "organisation_specific",
+    "source": "https://www.cambridgebs.co.uk/complaints-feedback",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Cambridge Building Society invites customers to email complaints to its staff."
+  },
+  {
     "org_id": "cambridge-university-hospitals-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.cambridge-ivf.nhs.uk/contact-us/how-to-find-us/",
@@ -105,6 +359,25 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Cambridge IVF, the trust’s fertility unit, gives an NHSmail address for general enquiries."
+  },
+  {
+    "org_id": "castle-trust-capital",
+    "register_id": "FRN 541910",
+    "category": "organisation_specific",
+    "source": "https://www.castletrust.co.uk/wp-content/uploads/complaints-procedure.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Castle Trust Capital plc lists email contacts for savings and lending complaints under its Castle Trust Bank trading name."
+  },
+  {
+    "org_id": "cater-allen",
+    "register_id": "FRN 178737",
+    "category": "organisation_specific",
+    "source": "https://www.caterallen.co.uk/media/h1yd33mk/personal-terms-and-conditions.pdf#page=22",
+    "identity_source": "https://www.caterallen.co.uk/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Cater Allen Limited gives personal banking customers an email contact for general enquiries in its account terms."
   },
   {
     "org_id": "central-and-north-west-london-nhs-foundation-trust",
@@ -123,6 +396,25 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust directs media enquiries to an NHSmail address."
+  },
+  {
+    "org_id": "charity-bank",
+    "register_id": "FRN 207701",
+    "category": "organisation_specific",
+    "source": "https://www.charitybank.org/wp-content/uploads/2026/03/ORGWDRWL_310326.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Charity Bank Limited gives customers an email contact for its savings team on the withdrawal form for organisations."
+  },
+  {
+    "org_id": "charter-court-financial-services",
+    "register_id": "FRN 494549",
+    "category": "published_contact",
+    "source": "https://www.chartersavingsbank.co.uk/ContactUs",
+    "identity_source": "https://www.chartersavingsbank.co.uk/legal",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Charter Savings Bank, the retail savings brand of Charter Court Financial Services Limited, publishes an email contact for prospective customers."
   },
   {
     "org_id": "chelsea-and-westminster-hospital-nhs-foundation-trust",
@@ -152,6 +444,53 @@
     "relationship": "The trust’s patient advice service publishes an NHSmail address."
   },
   {
+    "org_id": "chetwood-financial",
+    "register_id": "FRN 740551",
+    "category": "published_contact",
+    "source": "https://chetwoodbank.co.uk/complaints-policy",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Chetwood Financial Limited trades as Chetwood Bank. Its complaints policy gives people who are not customers an email route to raise a complaint."
+  },
+  {
+    "org_id": "chorley-building-society",
+    "register_id": "FRN 206023",
+    "category": "organisation_specific",
+    "source": "https://www.chorleybs.co.uk/complaints-procedure",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Chorley and District Building Society lists an email contact for complaints under its Chorley Building Society trading name."
+  },
+  {
+    "org_id": "clearbank",
+    "register_id": "FRN 754568",
+    "category": "published_contact",
+    "source": "https://clear.bank/legal/terms-and-conditions",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "ClearBank Limited publishes a general email contact in its website terms."
+  },
+  {
+    "org_id": "close-brothers",
+    "register_id": "FRN 124750",
+    "category": "published_contact",
+    "source": "https://www.closesavings.co.uk/business/privacy",
+    "identity_source": "https://www.closesavings.co.uk/personal/legal-and-conditions-of-use",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Close Brothers Savings, a trading style of Close Brothers Limited, gives an email contact for questions about its privacy policy or personal data."
+  },
+  {
+    "org_id": "co-operative-bank",
+    "register_id": "FRN 121885",
+    "category": "organisation_specific",
+    "source": "https://www.co-operativebank.co.uk/help-and-support/feedback/",
+    "identity_source": "https://www.co-operativebank.co.uk/about-us/press-release/2026/court-approves-transfer-of-the-co-operative-bank-business-to-coventry-building-society/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Co-operative Bank p.l.c. publishes an email contact for customers to submit completed complaints forms."
+  },
+  {
     "org_id": "cornwall-partnership-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.cornwallft.nhs.uk/contact-us",
@@ -170,6 +509,15 @@
     "relationship": "The trust’s audiology service links to an NHSmail address."
   },
   {
+    "org_id": "coventry-building-society",
+    "register_id": "FRN 150892",
+    "category": "published_contact",
+    "source": "https://www.coventrybuildingsociety.co.uk/member/help/member-support/contact-us.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Coventry Building Society welcomes general questions by email and advises members to avoid sending personal information."
+  },
+  {
     "org_id": "croydon-health-services-nhs-trust",
     "category": "shared_national",
     "source": "https://www.croydonhealthservices.nhs.uk/contact-us",
@@ -177,6 +525,33 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust lists an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "cumberland-building-society",
+    "register_id": "FRN 106074",
+    "category": "organisation_specific",
+    "source": "https://www.cumberland.co.uk/about/contact",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Cumberland Building Society publishes an email contact for media enquiries on its contact page."
+  },
+  {
+    "org_id": "cynergy-bank",
+    "register_id": "FRN 575105",
+    "category": "published_contact",
+    "source": "https://assets.ctfassets.net/xzmqg68ot16t/28Yb7OBtrgs9udXHggp1uN/b68a0107ff6631bd7905e5eb613c4b74/Client_Account_T_Cs_v07.01.26.pdf#page=49",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Cynergy Bank Plc gives client account holders an email contact for making a complaint to the bank."
+  },
+  {
+    "org_id": "darlington-building-society",
+    "register_id": "FRN 205895",
+    "category": "organisation_specific",
+    "source": "https://www.darlington.co.uk/wp-content/uploads/2025/03/113929-DBS-Bereavement-Guide-A5-Oct2024-PRINT.pdf#page=8",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Darlington Building Society lists a head office email contact in its bereavement guide."
   },
   {
     "org_id": "dartford-and-gravesham-nhs-trust",
@@ -215,6 +590,16 @@
     "relationship": "The trust gives an NHSmail contact for its patient experience team."
   },
   {
+    "org_id": "df-capital-bank",
+    "register_id": "FRN 848291",
+    "category": "published_contact",
+    "source": "https://www.dfcapital.bank/contact-us/",
+    "identity_source": "https://www.dfcapital.bank/help/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "DF Capital Bank Limited publishes an email contact for questions about savings products and services."
+  },
+  {
     "org_id": "doncaster-and-bassetlaw-teaching-hospitals-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.dbth.nhs.uk/contact/",
@@ -231,6 +616,25 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Dorset HealthCare gives an NHSmail address for patient experience enquiries."
+  },
+  {
+    "org_id": "dudley-building-society",
+    "register_id": "FRN 161294",
+    "category": "published_contact",
+    "source": "https://d1la6kc2zx90wr.cloudfront.net/dudleybuildingsociety/media/dudley-building-society/documents/policies/complaints-procedure-v3-0.pdf#page=1",
+    "identity_source": "https://www.dudleybuildingsociety.co.uk/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Dudley Building Society gives members an email contact for making a complaint."
+  },
+  {
+    "org_id": "earl-shilton-building-society",
+    "register_id": "FRN 206078",
+    "category": "organisation_specific",
+    "source": "https://cdn.esbs.co.uk/wp-content/uploads/2024/05/23093014/ESBS-Proving-Your-Identity.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Earl Shilton Building Society gives an email contact for requesting documents to register a power of attorney on a savings account."
   },
   {
     "org_id": "east-and-north-hertfordshire-teaching-nhs-trust",
@@ -278,6 +682,15 @@
     "relationship": "East Sussex lists an NHSmail address for records requests."
   },
   {
+    "org_id": "ecology-building-society",
+    "register_id": "FRN 162090",
+    "category": "organisation_specific",
+    "source": "https://www.ecology.co.uk/wp-content/uploads/2026/03/230326-General-Terms-and-Conditions.pdf#page=23",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Ecology Building Society’s savings terms give members an email contact for account enquiries."
+  },
+  {
     "org_id": "essex-partnership-university-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.eput.nhs.uk/contact/patient-advice-and-liaison-service/",
@@ -285,6 +698,55 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Essex Partnership identifies its own patient advice contact on NHSmail."
+  },
+  {
+    "org_id": "family-building-society",
+    "register_id": "FRN 206080",
+    "category": "published_contact",
+    "source": "https://www.familybuildingsociety.co.uk/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "National Counties Building Society publishes separate email contacts for existing savings and mortgage customers under its Family Building Society trading name."
+  },
+  {
+    "org_id": "fce-bank",
+    "register_id": "FRN 204469",
+    "category": "published_contact",
+    "source": "https://www.fordmoney.co.uk/privacy-policy/",
+    "identity_source": "https://www.fordmoney.co.uk/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "FCE Bank plc trades as Ford Money. Its privacy policy gives customers an email contact for data protection concerns about Ford Money products and services."
+  },
+  {
+    "org_id": "fcmb-bank-uk",
+    "register_id": "FRN 502704",
+    "category": "organisation_specific",
+    "source": "https://fcmbuk.com/contact/",
+    "identity_source": "https://fcmbuk.com/wp-content/uploads/2026/10/Customer-Charter-and-Standards-10072026.pdf#page=3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "FCMB Bank (UK) Limited invites customers to email the UK bank with complaints about its products and services."
+  },
+  {
+    "org_id": "fidbank-uk",
+    "register_id": "FRN 400712",
+    "category": "organisation_specific",
+    "source": "https://www.fidbank.co.uk/contact-us",
+    "identity_source": "https://fidbank.co.uk/documents/key-information/personal-terms-and-conditions.pdf#page=26",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "FidBank UK Limited lists separate email contacts for customer services and trade enquiries."
+  },
+  {
+    "org_id": "firstbank-uk",
+    "register_id": "FRN 216772",
+    "category": "published_contact",
+    "source": "https://cdn.services.firstsave.co.uk/applicationsweb/assets/documents/PrivacyPolicy.pdf#page=5",
+    "identity_source": "https://www.firstsave.co.uk/faqs/index.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The FirstSave privacy notice directs customers to the data protection officer at FirstBank UK Limited by email to exercise their rights."
   },
   {
     "org_id": "frimley-health-nhs-foundation-trust",
@@ -296,6 +758,24 @@
     "relationship": "The trust lists NHSmail contacts for patient advice at Frimley Park and Wexham Park."
   },
   {
+    "org_id": "furness-building-society",
+    "register_id": "FRN 159624",
+    "category": "organisation_specific",
+    "source": "https://www.furnessbs.co.uk/contact-us/making-a-complaint-1-1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Furness Building Society offers email as a way to submit a complaint directly to the society."
+  },
+  {
+    "org_id": "gatehouse-bank",
+    "register_id": "FRN 475346",
+    "category": "organisation_specific",
+    "source": "https://gatehousebank.com/complaints-policy",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Gatehouse Bank plc lists email contacts for complaints from savings customers and other customers."
+  },
+  {
     "org_id": "gateshead-health-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.gatesheadhealth.nhs.uk/wp-content/uploads/2025/11/ER40v2-How-We-Use-and-Look-After-Your-Personal-Information.pdf#page=5",
@@ -303,6 +783,25 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust’s leaflet gives NHSmail contacts for patient advice and information governance."
+  },
+  {
+    "org_id": "gb-bank",
+    "register_id": "FRN 850286",
+    "category": "organisation_specific",
+    "source": "https://www.gbbank.co.uk/customer/help-support-customer/complaints-process-customer/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "GB Bank Limited directs customers to email the bank about complaints unrelated to savings or lending."
+  },
+  {
+    "org_id": "ghana-international-bank",
+    "register_id": "FRN 204471",
+    "category": "organisation_specific",
+    "source": "https://www.ghanabank.co.uk/app/uploads/2026/05/Additional-Personal-Account-Terms-Savings-Account-April-2026-Edition.pdf#page=1",
+    "identity_source": "https://www.ghanabank.co.uk/app/uploads/2024/11/GHIB-2023-Pillar-3-Disclosures.pdf#page=44",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Ghana International Bank plc includes an email contact in its terms for personal savings accounts."
   },
   {
     "org_id": "gloucestershire-hospitals-nhs-foundation-trust",
@@ -314,6 +813,16 @@
     "relationship": "The trust publishes an NHSmail address for its complaints team."
   },
   {
+    "org_id": "goldman-sachs-international-bank",
+    "register_id": "FRN 124659",
+    "category": "published_contact",
+    "source": "https://www.marcus.co.uk/uk/en/public-site/contact-us",
+    "identity_source": "https://www.marcus.co.uk/uk/en/public-site/legal-information",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Goldman Sachs International Bank invites customers of its Marcus savings brand to email questions outside customer care hours."
+  },
+  {
     "org_id": "great-western-hospitals-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.gwh.nhs.uk/get-involved/members-and-governors/",
@@ -323,12 +832,79 @@
     "relationship": "The trust lists an NHSmail address for members and governors."
   },
   {
+    "org_id": "griffin-bank",
+    "register_id": "FRN 970920",
+    "category": "organisation_specific",
+    "source": "https://griffin.com/complaints",
+    "identity_source": "https://griffin.com/company-facts",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Griffin Bank Ltd invites customers to email complaints about its products or services directly to the bank."
+  },
+  {
+    "org_id": "guaranty-trust-bank-uk",
+    "register_id": "FRN 466611",
+    "category": "organisation_specific",
+    "source": "https://gtbank-uk.files.svdcdn.com/production/general/General-Business-Banking-Terms-and-Conditions_2025-12-11-105028_niwg.pdf?dm=1765450229#page=32",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Guaranty Trust Bank (UK) Limited gives business banking customers an email route to submit complaints to the bank."
+  },
+  {
+    "org_id": "habib-bank-zurich",
+    "register_id": "FRN 627671",
+    "category": "published_contact",
+    "source": "https://habibbank.com/gb/wp-content/uploads/sites/7/2025/03/Complaints-Brochure.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Habib Bank Zurich plc invites customers to send complaints by email in its UK complaints brochure."
+  },
+  {
+    "org_id": "hampden-and-co",
+    "register_id": "FRN 606934",
+    "category": "organisation_specific",
+    "source": "https://www.hampdenbank.com/complaints",
+    "identity_source": "https://www.hampdenbank.com/content/hampden/content/Hampden-Bank-CASS-Switch-Agreement.pdf#page=5",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Hampden & Co plc, trading as Hampden Bank, lists email as a way to complain directly to its Edinburgh and London offices."
+  },
+  {
+    "org_id": "hampshire-trust-bank",
+    "register_id": "FRN 204601",
+    "category": "organisation_specific",
+    "source": "https://www.htb.co.uk/htbcontent/uploads/2026/12/Summary-Box_Retail_Fixed-Term_01122026.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Hampshire Trust Bank Plc gives personal fixed-term savers an email contact for enquiries about their accounts."
+  },
+  {
+    "org_id": "handelsbanken",
+    "register_id": "FRN 806852",
+    "category": "published_contact",
+    "source": "https://www.handelsbanken.co.uk/en/support/fraud-and-security/report-fraud",
+    "identity_source": "https://www.handelsbanken.co.uk/tron/gbpu/info/contents/v1/document/52-178677#page=11",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Handelsbanken plc provides an email contact for customers to forward suspected fraudulent messages."
+  },
+  {
+    "org_id": "hanley-economic-building-society",
+    "register_id": "FRN 206024",
+    "category": "organisation_specific",
+    "source": "https://www.thehanley.co.uk/policies/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Hanley Economic Building Society lists an email address for customers to submit complaints."
+  },
+  {
     "org_id": "harpenden-building-society",
     "category": "organisation_specific",
     "source": "https://www.harpendenbs.co.uk/harpenden/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Harpenden Building Society lists an email contact for its Harpenden branch."
+    "relationship": "Harpenden Building Society lists an email contact for its Harpenden branch.",
+    "register_id": "FRN 157260"
   },
   {
     "org_id": "harrogate-and-district-nhs-foundation-trust",
@@ -338,6 +914,16 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust publishes an NHSmail contact for media enquiries."
+  },
+  {
+    "org_id": "hbl-bank-uk",
+    "register_id": "FRN 188585",
+    "category": "organisation_specific",
+    "source": "https://hblbankuk.com/wp-content/uploads/2025/04/Consumer-complaints-procedure.pdf#page=1",
+    "identity_source": "https://hblbankuk.com/wp-content/uploads/2025/03/General-Terms-and-Conditions-for-Business-Accounts.pdf#page=3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "HBL Bank UK Limited accepts customer complaints by email through its UK complaints procedure."
   },
   {
     "org_id": "herefordshire-and-worcestershire-health-and-care-nhs-trust",
@@ -367,6 +953,16 @@
     "relationship": "The trust directs requests for copies of reports to an NHSmail address."
   },
   {
+    "org_id": "hinckley-rugby-building-society",
+    "register_id": "FRN 206043",
+    "category": "published_contact",
+    "source": "https://www.hrbs.co.uk/complaints/",
+    "identity_source": "https://www.hrbs.co.uk/wp-content/uploads/2025/10/Savings-accounts-terms-and-conditions-2-74-10-25.pdf#page=4",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Hinckley and Rugby Building Society invites customers to email its complaints team."
+  },
+  {
     "org_id": "homerton-healthcare-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.homerton.nhs.uk/pals",
@@ -374,6 +970,25 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Homerton’s patient advice service lists an NHSmail contact."
+  },
+  {
+    "org_id": "hsbc-bank",
+    "register_id": "FRN 114216",
+    "category": "published_contact",
+    "source": "https://www.business.ciiom.hsbc.com/-/media/library/markets-selective/ciiom/pdfs/unregulated-fx-services-agreement-client.pdf#page=6",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "HSBC Bank plc gives an email contact for communications about its foreign exchange services agreement."
+  },
+  {
+    "org_id": "hsbc-uk-bank",
+    "register_id": "FRN 765112",
+    "category": "published_contact",
+    "source": "https://www.hsbc.co.uk/help/security-centre/report-a-problem/",
+    "identity_source": "https://www.hsbc.co.uk/site-terms/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "HSBC UK Bank plc asks customers to forward suspicious emails for investigation to its published reporting contact."
   },
   {
     "org_id": "hull-university-teaching-hospitals-nhs-trust",
@@ -394,6 +1009,35 @@
     "relationship": "The trust identifies its complaints team’s NHSmail address separately from the advocacy service."
   },
   {
+    "org_id": "icici-bank-uk",
+    "register_id": "FRN 223268",
+    "category": "published_contact",
+    "source": "https://www.icicibank.co.uk/personal/contact-us",
+    "identity_source": "https://www.icicibank.co.uk/content/dam/icicibank/icici-assets/uk/Corporate_Current_Account_Opening_form.pdf#page=9",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "ICICI Bank UK PLC lists separate email contacts for general enquiries and its HiSAVE accounts."
+  },
+  {
+    "org_id": "ifast-global-bank",
+    "register_id": "FRN 716167",
+    "category": "organisation_specific",
+    "source": "https://www.ifastgb.com/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "iFAST Global Bank Limited publishes an email contact for personal banking enquiries."
+  },
+  {
+    "org_id": "investec-bank",
+    "register_id": "FRN 172330",
+    "category": "published_contact",
+    "source": "https://www.investec.com/en_gb/legal/complaints.html",
+    "identity_source": "https://www.investec.com/en_gb/help/fscs.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Investec Bank plc gives private banking customers an email route for complaints in the UK."
+  },
+  {
     "org_id": "isle-of-wight-nhs-trust",
     "category": "shared_national",
     "source": "https://www.iow.nhs.uk/contact-us/patient-advice-and-liaison-service",
@@ -401,6 +1045,36 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "jordan-international-bank",
+    "register_id": "FRN 183722",
+    "category": "organisation_specific",
+    "source": "https://www.jordanbank.co.uk/contact/",
+    "identity_source": "https://www.jordanbank.co.uk/media/1180/fixed-rate-bond-terms-and-conditions-110221-final.pdf#page=8",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Jordan International Bank Plc lists an email contact for its private banking team."
+  },
+  {
+    "org_id": "jp-morgan-europe-chase",
+    "register_id": "FRN 124579",
+    "category": "published_contact",
+    "source": "https://www.chase.co.uk/gb/en/legal/privacy-notice/",
+    "identity_source": "https://www.chase.co.uk/gb/en/legal/website-terms-and-conditions/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "J.P. Morgan Europe Limited trades as Chase in the UK. The Chase privacy policy directs questions about personal data to its privacy team by email."
+  },
+  {
+    "org_id": "julian-hodge-bank",
+    "register_id": "FRN 204439",
+    "category": "published_contact",
+    "source": "https://hodgebank.co.uk/wp-content/uploads/2026/02/Savings-terms-and-conditions-February-2026.pdf#page=9",
+    "identity_source": "https://hodgebank.co.uk/making-a-complaint/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Julian Hodge Bank Limited gives savers an email contact for complaints under its Hodge Bank trading name."
   },
   {
     "org_id": "kent-and-medway-mental-health-nhs-trust",
@@ -430,6 +1104,15 @@
     "relationship": "Kettering gives an NHSmail address for its own patient advice service."
   },
   {
+    "org_id": "kingdom-bank",
+    "register_id": "FRN 400972",
+    "category": "organisation_specific",
+    "source": "https://www.kingdom.bank/online-banking-terms/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Kingdom Bank Limited lists separate email contacts for general enquiries and questions about individual accounts in its online banking terms."
+  },
+  {
     "org_id": "kings-college-hospital-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.kch.nhs.uk/about/corporate-information/freedom-of-information/",
@@ -448,6 +1131,25 @@
     "relationship": "The trust lists an NHSmail address for freedom of information enquiries."
   },
   {
+    "org_id": "kroo-bank",
+    "register_id": "FRN 953772",
+    "category": "organisation_specific",
+    "source": "https://kroo.com/complaint-information",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Kroo Bank Ltd publishes an email contact for customers to raise complaints directly with the bank."
+  },
+  {
+    "org_id": "kuwait-finance-house",
+    "register_id": "FRN 131818",
+    "category": "published_contact",
+    "source": "https://www.uk.kfh.com/privacy-notice/",
+    "identity_source": "https://www.uk.kfh.com/wp-content/uploads/2026/02/Product-Guide-Ijarah-And-Murabaha.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Kuwait Finance House plc gives an email contact for its data protection officer in its UK privacy notice."
+  },
+  {
     "org_id": "leeds-and-york-partnership-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.leedsandyorkpft.nhs.uk/contact-us/",
@@ -455,6 +1157,15 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Leeds and York Partnership gives an NHSmail contact for communications."
+  },
+  {
+    "org_id": "leeds-building-society",
+    "register_id": "FRN 164992",
+    "category": "organisation_specific",
+    "source": "https://www.leedsbuildingsociety.co.uk/complaints/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Leeds Building Society lists an email contact for customers to send details of a complaint."
   },
   {
     "org_id": "leeds-community-healthcare-nhs-trust",
@@ -475,6 +1186,15 @@
     "relationship": "The trust’s cardiology service lists NHSmail contacts for the service and patient advice."
   },
   {
+    "org_id": "leek-building-society",
+    "register_id": "FRN 100014",
+    "category": "organisation_specific",
+    "source": "https://www.leekbs.co.uk/privacy/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Leek United Building Society publishes an email contact for its data protection officer under the Leek Building Society trading name."
+  },
+  {
     "org_id": "lewisham-and-greenwich-nhs-trust",
     "category": "shared_national",
     "source": "https://www.lewishamandgreenwich.nhs.uk/privacy-notice",
@@ -484,6 +1204,15 @@
     "relationship": "The trust’s privacy notice lists an NHSmail contact for information governance."
   },
   {
+    "org_id": "lhv-bank",
+    "register_id": "FRN 993767",
+    "category": "published_contact",
+    "source": "https://www.lhv.com/information/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "LHV Bank Limited invites customers to submit complaints by email to its complaints team."
+  },
+  {
     "org_id": "lincolnshire-community-health-services-nhs-trust",
     "category": "shared_national",
     "source": "https://www.lincolnshirecommunityhealthservices.nhs.uk/contact-us",
@@ -491,6 +1220,24 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Lincolnshire Community Health Services lists an NHSmail address for communications."
+  },
+  {
+    "org_id": "lloyds-bank",
+    "register_id": "FRN 119278",
+    "category": "published_contact",
+    "source": "https://www.lloydsbank.com/business/help-and-support/account-management/letter-of-authority.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Lloyds Bank plc lists an email route for letters of authority sent to its audit team."
+  },
+  {
+    "org_id": "lloyds-bank-corporate-markets",
+    "register_id": "FRN 763256",
+    "category": "published_contact",
+    "source": "https://www.lloydsbank.com/islands/commercial/business-extra-account.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Lloyds Bank Corporate Markets plc provides the Island Business Extra Account and invites eligible new business customers to enquire by email."
   },
   {
     "org_id": "london-ambulance-service-nhs-trust",
@@ -511,6 +1258,15 @@
     "relationship": "The trust lists an NHSmail address for patient advice."
   },
   {
+    "org_id": "loughborough-building-society",
+    "register_id": "FRN 157258",
+    "category": "organisation_specific",
+    "source": "https://www.theloughborough.co.uk/support-centre/general-support/how-to-make-a-complaint#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Loughborough Building Society publishes a Customer Services email for complaints."
+  },
+  {
     "org_id": "maidstone-and-tunbridge-wells-nhs-trust",
     "category": "shared_national",
     "source": "https://www.mtw.nhs.uk/media-enquiries-and-press",
@@ -520,6 +1276,34 @@
     "relationship": "The trust’s press office gives an NHSmail address for media enquiries."
   },
   {
+    "org_id": "mansfield-building-society",
+    "register_id": "FRN 206049",
+    "category": "organisation_specific",
+    "source": "https://www.mansfieldbs.co.uk/bereavement-support/",
+    "identity_source": "https://www.mansfieldbs.co.uk/privacy-notice/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Mansfield Building Society publishes separate email contacts for mortgage and savings enquiries after a bereavement."
+  },
+  {
+    "org_id": "market-harborough-building-society",
+    "register_id": "FRN 206041",
+    "category": "organisation_specific",
+    "source": "https://mhbs.co.uk/document/savings-terms-and-conditions-eff-4th-april-2026/#page=4",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Market Harborough Building Society publishes an email contact for savings enquiries in its general savings terms."
+  },
+  {
+    "org_id": "marsden-building-society",
+    "register_id": "FRN 206050",
+    "category": "organisation_specific",
+    "source": "https://www.themarsden.co.uk/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Marsden Building Society publishes separate email contacts for its savings and mortgage teams."
+  },
+  {
     "org_id": "medway-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.medway.nhs.uk/contact-us/comments-about-your-care/",
@@ -527,6 +1311,35 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Medway lists an NHSmail contact for patient advice."
+  },
+  {
+    "org_id": "melton-building-society",
+    "register_id": "FRN 106184",
+    "category": "published_contact",
+    "source": "https://www.themelton.co.uk/help-and-support/making-a-complaint/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Melton Mowbray Building Society publishes an email contact for making a complaint."
+  },
+  {
+    "org_id": "methodist-chapel-aid",
+    "register_id": "FRN 204508",
+    "category": "organisation_specific",
+    "source": "https://www.mcafundingforchurches.co.uk/about-us/complaints/",
+    "identity_source": "https://www.mcafundingforchurches.co.uk/terms/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Methodist Chapel Aid Limited invites customers to submit complaints by email."
+  },
+  {
+    "org_id": "metro-bank",
+    "register_id": "FRN 488982",
+    "category": "organisation_specific",
+    "source": "https://www.metrobankonline.co.uk/help-and-support/information-about-my-account/how-can-i-request-my-data/",
+    "identity_source": "https://www.metrobankonline.co.uk/globalassets/documents/customer_documents/personal/personal-credit-card---ts-and-cs.pdf#page=13",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Metro Bank PLC invites customers to email its Data Protection Officer about their personal information or to exercise their data rights."
   },
   {
     "org_id": "mid-and-south-essex-nhs-foundation-trust",
@@ -552,7 +1365,64 @@
     "source": "https://www.monbs.com/media/2ocbowjf/monbs-app-terms-and-conditions.pdf#page=5",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Monmouthshire Building Society provides an email contact in its app terms and conditions."
+    "relationship": "Monmouthshire Building Society provides an email contact in its app terms and conditions.",
+    "register_id": "FRN 206052"
+  },
+  {
+    "org_id": "monument-bank",
+    "register_id": "FRN 849724",
+    "category": "published_contact",
+    "source": "https://www.monument.co/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Monument Bank Limited invites customers to email the bank with questions alongside its app and telephone options."
+  },
+  {
+    "org_id": "morgan-stanley-bank-international",
+    "register_id": "FRN 195430",
+    "category": "published_contact",
+    "source": "https://ico.org.uk/ESDWebPages/Entry/Z4931952",
+    "identity_source": "https://find-and-update.company-information.service.gov.uk/company/03722571",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Information Commissioner’s register lists an email contact for the data protection officer of Morgan Stanley Bank International Limited."
+  },
+  {
+    "org_id": "national-bank-of-egypt-uk",
+    "register_id": "FRN 204520",
+    "category": "organisation_specific",
+    "source": "https://www.nbeuk.com/wp-content/uploads/2024/03/FSCS-Information-Sheet-from-01.12.25.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "National Bank of Egypt (UK) Limited lists an email contact for account enquiries in its deposit protection information sheet."
+  },
+  {
+    "org_id": "national-bank-of-kuwait-international",
+    "register_id": "FRN 171532",
+    "category": "published_contact",
+    "source": "https://www.nbk.com/dam/jcr%3Ad7c0af00-4ec3-4555-922d-66abde9d1af4/nbki-deposit-and-current-accounts-terms-and-conditions-2026.pdf#page=38",
+    "identity_source": "https://www.nbk.com/london/terms-and-conditions.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "National Bank of Kuwait (International) PLC gives prospective customers an email contact for deposit and current account enquiries."
+  },
+  {
+    "org_id": "nationwide-building-society",
+    "register_id": "FRN 106078",
+    "category": "organisation_specific",
+    "source": "https://www.nationwide.co.uk/business/digital-bank-welcome",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Nationwide Building Society invites business customers to send feedback on its Digital Bank by email."
+  },
+  {
+    "org_id": "natwest",
+    "register_id": "FRN 121878",
+    "category": "published_contact",
+    "source": "https://payit-payout.natwest.com/pdf/SendingPaymentsTerms%26Conditions.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "National Westminster Bank plc publishes an email contact for people receiving payments through Payit."
   },
   {
     "org_id": "newbury-building-society",
@@ -560,7 +1430,17 @@
     "source": "https://www.newbury.co.uk/contact/how-to-contact-us/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Newbury Building Society publishes a dedicated email contact for media enquiries."
+    "relationship": "Newbury Building Society publishes a dedicated email contact for media enquiries.",
+    "register_id": "FRN 206077"
+  },
+  {
+    "org_id": "newcastle-building-society",
+    "register_id": "FRN 156058",
+    "category": "organisation_specific",
+    "source": "https://newcastle.co.uk/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Newcastle Building Society lists an email contact for customers to send complaints to its Customer Relations team."
   },
   {
     "org_id": "north-cheshire-and-mersey-nhs-foundation-trust",
@@ -608,6 +1488,15 @@
     "relationship": "Northampton General lists an NHSmail contact for its own patient advice service."
   },
   {
+    "org_id": "northern-bank-danske",
+    "register_id": "FRN 122261",
+    "category": "published_contact",
+    "source": "https://danskebank.co.uk/business/products-and-services/specialist-business/invoice-finance/full-factoring",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Northern Bank Limited trades as Danske Bank in Northern Ireland. It gives existing invoice finance customers an email contact for technical questions."
+  },
+  {
     "org_id": "northern-lincolnshire-and-goole-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.nlg.nhs.uk/wp-content/uploads/2021/10/INT-INS-302-Blood-Sciences-User-Guide-V6-2026.pdf#page=4",
@@ -615,6 +1504,36 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust’s 2026 pathology guide gives an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "nottingham-building-society",
+    "register_id": "FRN 200785",
+    "category": "organisation_specific",
+    "source": "https://www.thenottingham.com/about-us/privacy-policy",
+    "identity_source": "https://www.thenottingham.com/media/simf0yxl/fraud-prevention-agency-notice.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Nottingham Building Society publishes an email contact for questions to its data protection officer about the society's privacy notice."
+  },
+  {
+    "org_id": "oaknorth-bank",
+    "register_id": "FRN 629564",
+    "category": "published_contact",
+    "source": "https://oaknorth.co.uk/legal/privacy-notice/deposit-products/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "OakNorth Bank plc lists email contacts for its Business Desk and Data Protection Officer in its savings privacy notice."
+  },
+  {
+    "org_id": "onesavings-bank",
+    "register_id": "FRN 530504",
+    "category": "group",
+    "source": "https://www.kentreliance.co.uk/media/34fkm5cs/1912_savings_and-_investments_privacy_policy_1018.pdf#page=1",
+    "identity_source": "https://www.kentreliance.co.uk/media/5hzgesxr/savings-account-conditions-18-feb-2026.pdf#page=3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "service": "OSB Group",
+    "relationship": "The savings privacy notice names OneSavings Bank plc as a data controller and directs privacy enquiries to the OSB Group data protection officer by email."
   },
   {
     "org_id": "online-nhs-trust",
@@ -626,6 +1545,15 @@
     "relationship": "Online NHS Trust lists an NHSmail address for enquiries."
   },
   {
+    "org_id": "oxbury-bank",
+    "register_id": "FRN 834822",
+    "category": "organisation_specific",
+    "source": "https://www.oxbury.com/about-us/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Oxbury Bank PLC lists an email contact for savings customers who need account assistance or wish to complain."
+  },
+  {
     "org_id": "oxleas-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://oxleas.nhs.uk/contact-us",
@@ -633,6 +1561,15 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "Oxleas lists NHSmail contacts for information requests, complaints and communications."
+  },
+  {
+    "org_id": "paragon-bank",
+    "register_id": "FRN 604551",
+    "category": "organisation_specific",
+    "source": "https://www.paragonbank.co.uk/resources/paragonbank/documents/savings/power-of-attorney-guide#page=12",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Paragon Bank PLC gives savers an email contact in its guide to power of attorney."
   },
   {
     "org_id": "pennine-care-nhs-foundation-trust",
@@ -649,7 +1586,27 @@
     "source": "https://penrithbs.co.uk/contact-us/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Penrith Building Society publishes a general email contact on its contact page."
+    "relationship": "Penrith Building Society publishes a general email contact on its contact page.",
+    "register_id": "FRN 164473"
+  },
+  {
+    "org_id": "perenna-bank",
+    "register_id": "FRN 956138",
+    "category": "organisation_specific",
+    "source": "https://static.perenna.com/perenna_complaints_procedure.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Perenna Bank PLC gives customers an email contact for submitting complaints directly to the bank."
+  },
+  {
+    "org_id": "philippine-national-bank-europe",
+    "register_id": "FRN 204532",
+    "category": "published_contact",
+    "source": "https://www.pnb.com.ph/europe/images/stories/docs/terms_and_conditions.pdf#page=1",
+    "identity_source": "https://register.fca.org.uk/s/firm?id=001b000000MfJGVAA3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Philippine National Bank (Europe) Plc lists an email contact for complaints to its London office in its remittance terms."
   },
   {
     "org_id": "portsmouth-hospitals-university-nhs-trust",
@@ -661,6 +1618,42 @@
     "relationship": "The trust’s contact page lists an NHSmail address for its communications team."
   },
   {
+    "org_id": "principality-building-society",
+    "register_id": "FRN 155998",
+    "category": "organisation_specific",
+    "source": "https://www.principality.co.uk/home/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Principality Building Society publishes an email address for customers to make complaints."
+  },
+  {
+    "org_id": "progressive-building-society",
+    "register_id": "FRN 161841",
+    "category": "organisation_specific",
+    "source": "https://progressiveforintermediaries.com/contact-us-page",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Progressive Building Society publishes an email contact for enquiries from mortgage intermediaries."
+  },
+  {
+    "org_id": "punjab-national-bank-international",
+    "register_id": "FRN 459701",
+    "category": "organisation_specific",
+    "source": "https://www.pnbint.com/PNBIL/pdf/How_to_Complain.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Punjab National Bank (International) Limited lists a dedicated complaints email in its UK customer guidance."
+  },
+  {
+    "org_id": "qib-uk",
+    "register_id": "FRN 466577",
+    "category": "organisation_specific",
+    "source": "https://www.qib-uk.com/en/privacypolicy",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "QIB (UK) Plc gives an email contact for questions to its data protection manager about personal information."
+  },
+  {
     "org_id": "queen-victoria-hospital-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.qvh.nhs.uk/contact-us/",
@@ -670,6 +1663,53 @@
     "relationship": "The trust’s directory lists NHSmail contacts for information requests, patient advice and referrals."
   },
   {
+    "org_id": "rci-bank-uk",
+    "register_id": "FRN 815220",
+    "category": "organisation_specific",
+    "source": "https://www.rcibank.co.uk/sites/default/files/2026-04/RCI%20Bank%20Notice%20Savings%20Account%20T%26Cs%20-%20V9%2030032026_0.pdf#page=17",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "RCI Bank UK Limited lists email as a way to raise questions and complaints about its notice savings accounts."
+  },
+  {
+    "org_id": "recognise-bank",
+    "register_id": "FRN 849404",
+    "category": "organisation_specific",
+    "source": "https://recognisebank.co.uk/faqs/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Recognise Bank Limited directs customers to an email contact for general complaints."
+  },
+  {
+    "org_id": "redwood-bank",
+    "register_id": "FRN 755924",
+    "category": "organisation_specific",
+    "source": "https://redwoodbank.co.uk/contact-us",
+    "identity_source": "https://redwoodbank.co.uk/legal",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Redwood Bank Limited lists a head office email contact for general enquiries and business savings."
+  },
+  {
+    "org_id": "reliance-bank",
+    "register_id": "FRN 204537",
+    "category": "organisation_specific",
+    "source": "https://www.reliancebankltd.com/contact-us",
+    "identity_source": "https://www.reliancebankltd.com/legal-statement",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Reliance Bank Limited publishes an email contact for personal and business banking enquiries, including questions about payments."
+  },
+  {
+    "org_id": "revolut-bank-uk",
+    "register_id": "FRN 981170",
+    "category": "published_contact",
+    "source": "https://www.revolut.com/legal/savings-account/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Revolut Bank UK Ltd gives savings account customers an email contact for complaints about its service."
+  },
+  {
     "org_id": "rotherham-doncaster-and-south-humber-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.rdash.nhs.uk/about-us/governance/information-governance/",
@@ -677,6 +1717,16 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust lists NHSmail contacts for information governance and freedom of information requests."
+  },
+  {
+    "org_id": "royal-bank-of-scotland",
+    "register_id": "FRN 114724",
+    "category": "published_contact",
+    "source": "https://www.rbs.co.uk/life-moments/caring-for-vulnerable-relatives/register-a-third-party-mandate.html",
+    "identity_source": "https://www.rbs.co.uk/global/website-terms-conditionsandfscs1.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Royal Bank of Scotland plc gives customers an email contact for submitting documents to register a third party mandate."
   },
   {
     "org_id": "royal-devon-university-healthcare-nhs-foundation-trust",
@@ -715,6 +1765,15 @@
     "relationship": "Royal Surrey lists an NHSmail contact for patient advice."
   },
   {
+    "org_id": "saffron-building-society",
+    "register_id": "FRN 100015",
+    "category": "organisation_specific",
+    "source": "https://www.saffronbs.co.uk/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Saffron Building Society gives an email contact for general enquiries and cautions that replies cannot include personal account information."
+  },
+  {
     "org_id": "salisbury-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.salisbury.nhs.uk/wards-departments/departments/laser-clinic/contact-us/",
@@ -733,12 +1792,50 @@
     "relationship": "The trust directs freedom of information requests to an NHSmail address."
   },
   {
+    "org_id": "santander-financial-services",
+    "register_id": "FRN 146003",
+    "category": "published_contact",
+    "source": "https://www.santanderinternational.co.uk/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Santander Financial Services plc publishes an email contact for general enquiries under its Santander International trading name."
+  },
+  {
+    "org_id": "santander-uk",
+    "register_id": "FRN 106054",
+    "category": "published_contact",
+    "source": "https://www.santander.co.uk/personal/support/ways-to-bank/online-banking-service-terms-conditions",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Santander UK plc directs online banking customers to forward suspicious emails to its reporting address."
+  },
+  {
     "org_id": "scottish-building-society",
     "category": "organisation_specific",
     "source": "https://www.scottishbs.co.uk/help-and-support/customer-service/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Scottish Building Society publishes an email contact for complaints to the society, separate from the Financial Ombudsman Service."
+    "relationship": "Scottish Building Society publishes an email contact for complaints to the society, separate from the Financial Ombudsman Service.",
+    "register_id": "FRN 206034"
+  },
+  {
+    "org_id": "secure-trust-bank",
+    "register_id": "FRN 204550",
+    "category": "organisation_specific",
+    "source": "https://www.securetrustbank.com/privacy-statement",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Secure Trust Bank publishes an email contact for its data protection officer in its privacy statement."
+  },
+  {
+    "org_id": "shawbrook-bank",
+    "register_id": "FRN 204574",
+    "category": "published_contact",
+    "source": "https://www.shawbrook.co.uk/information/complaints/",
+    "identity_source": "https://www.shawbrook.co.uk/information/terms-of-use/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Shawbrook Bank Limited invites customers to raise complaints by email."
   },
   {
     "org_id": "sheffield-childrens-nhs-foundation-trust",
@@ -777,6 +1874,15 @@
     "relationship": "The trust lists NHSmail contacts for customer services and communications."
   },
   {
+    "org_id": "skipton-building-society",
+    "register_id": "FRN 153706",
+    "category": "organisation_specific",
+    "source": "https://www.skipton.co.uk/privacy-policy",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Skipton Building Society invites customers to email about obtaining its privacy notice in large print, Braille or audio."
+  },
+  {
     "org_id": "south-tees-hospitals-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.southtees.nhs.uk/wp-content/uploads/2025/08/Talking-Point-Summer-2025-web.pdf#page=10",
@@ -793,6 +1899,63 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust’s feedback page gives an NHSmail contact for advice and complaints."
+  },
+  {
+    "org_id": "stafford-railway-building-society",
+    "register_id": "FRN 206063",
+    "category": "organisation_specific",
+    "source": "https://srbs.co.uk/accessibility/",
+    "identity_source": "https://srbs.co.uk/wp-content/uploads/2026/02/Confirming-Your-Identity-V4.0-Feb-26.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Stafford Railway Building Society invites customers to request documents in alternative formats by email under its trading name The Stafford Building Society."
+  },
+  {
+    "org_id": "standard-chartered-bank",
+    "register_id": "FRN 114276",
+    "category": "published_contact",
+    "source": "https://www.sc.com/en/uploads/sites/66/content/docs/pvb-uk-complaints-policy.pdf#page=2",
+    "identity_source": "https://www.sc.com/common/html/eur_disclaimer.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Standard Chartered Bank lists an email contact for complaints about its UK private banking services."
+  },
+  {
+    "org_id": "starling-bank",
+    "register_id": "FRN 730166",
+    "category": "organisation_specific",
+    "source": "https://www.starlingbank.com/how-to-complain/",
+    "identity_source": "https://www.starlingbank.com/legal/terms-of-use/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Starling Bank Limited offers email as an alternative to its app for making a complaint."
+  },
+  {
+    "org_id": "state-bank-of-india-uk",
+    "register_id": "FRN 757156",
+    "category": "published_contact",
+    "source": "https://sbiuk.statebank/documents/274771/0/Digital%2BSBIUK_BO4_Oct25_Customer%2BComplaints%2BA5%2BLeaflet%2BDigital.pdf/aa7d3260-1a87-4c45-04dd-1ae20ac66076?t=1761212022229#page=3",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "State Bank of India (UK) Limited publishes an email route to its complaints department for UK customers."
+  },
+  {
+    "org_id": "streambank",
+    "register_id": "FRN 954876",
+    "category": "organisation_specific",
+    "source": "https://streambank.co.uk/storage/pdf/savings/90-day-notice/terms_and_conditions_for_personal_savings_accounts.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "StreamBank PLC gives a customer care email contact for questions about its personal savings terms."
+  },
+  {
+    "org_id": "suffolk-building-society",
+    "register_id": "FRN 104875",
+    "category": "organisation_specific",
+    "source": "https://www.suffolkbuildingsociety.co.uk/wp-content/uploads/2021/10/MOR6-11_24-About-our-Service-KeyFacts-Execution-Only.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Suffolk Building Society publishes an email route for complaints about its mortgage service."
   },
   {
     "org_id": "surrey-and-sussex-healthcare-nhs-trust",
@@ -818,7 +1981,26 @@
     "source": "https://www.swansea-bs.co.uk/swansea-building-society-contact-and-directions-head-office",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Swansea Building Society publishes an email contact for its mortgage department."
+    "relationship": "Swansea Building Society publishes an email contact for its mortgage department.",
+    "register_id": "FRN 206066"
+  },
+  {
+    "org_id": "tandem-bank",
+    "register_id": "FRN 204479",
+    "category": "organisation_specific",
+    "source": "https://www.tandem.co.uk/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Tandem Bank Limited publishes an email contact for savings complaints."
+  },
+  {
+    "org_id": "teachers-building-society",
+    "register_id": "FRN 156580",
+    "category": "organisation_specific",
+    "source": "https://www.teachersbuildingsociety.co.uk/privacy-policy",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Teachers' Building Society publishes separate email contacts for its data protection officer and for general enquiries."
   },
   {
     "org_id": "tees-esk-and-wear-valleys-nhs-foundation-trust",
@@ -828,6 +2010,15 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust’s leaflet gives NHSmail addresses for patient advice and complaints."
+  },
+  {
+    "org_id": "the-bank-of-london-group",
+    "register_id": "FRN 930379",
+    "category": "organisation_specific",
+    "source": "https://www.bankoflondon.com/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "The Bank of London Group Limited explains how clients can submit complaints to the bank by email."
   },
   {
     "org_id": "the-christie-nhs-foundation-trust",
@@ -929,6 +2120,24 @@
     "relationship": "The Walton Centre publishes an NHSmail address for its patient experience team."
   },
   {
+    "org_id": "this-bank",
+    "register_id": "FRN 832786",
+    "category": "organisation_specific",
+    "source": "https://thisbank.co.uk/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "THIS Bank Limited publishes an email contact for customers to raise complaints directly with the bank."
+  },
+  {
+    "org_id": "tipton-coseley-building-society",
+    "register_id": "FRN 159601",
+    "category": "organisation_specific",
+    "source": "https://www.thetipton.co.uk/intermediaries/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Tipton and Coseley Building Society gives mortgage intermediaries an email contact for its Business Development Team to discuss prospective applications."
+  },
+  {
     "org_id": "torbay-and-south-devon-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.torbayandsouthdevon.nhs.uk/about-us/data-protection/freedom-of-information/",
@@ -938,6 +2147,45 @@
     "relationship": "The trust publishes an NHSmail contact for freedom of information requests."
   },
   {
+    "org_id": "triodos-bank-uk",
+    "register_id": "FRN 817008",
+    "category": "organisation_specific",
+    "source": "https://www.triodos.co.uk/downloads/terms-and-conditions-for-the-triodos-current-account-effective-from-28-april?id=0c6ce7758c1b#page=10",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Triodos Bank UK Limited lists an email route for complaints about its service in its current account terms."
+  },
+  {
+    "org_id": "tsb-bank",
+    "register_id": "FRN 191240",
+    "category": "organisation_specific",
+    "source": "https://www.tsb.co.uk/help-and-support/privacy.html",
+    "identity_source": "https://www.tsb.co.uk/legal/information-about-us.html",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "TSB Bank plc accepts requests for access to personal data by email through its Data Rights Team."
+  },
+  {
+    "org_id": "turkish-bank-uk",
+    "register_id": "FRN 204566",
+    "category": "organisation_specific",
+    "source": "https://www.turkishbank.co.uk/contact-us/branches/complaints-procedure/",
+    "identity_source": "https://www.turkishbank.co.uk/legal-notes/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Turkish Bank (UK) Limited gives customers an email contact to raise complaints directly with the bank."
+  },
+  {
+    "org_id": "union-bank-of-india-uk",
+    "register_id": "FRN 601551",
+    "category": "published_contact",
+    "source": "https://www.unionbankofindiauk.co.uk/support-center",
+    "identity_source": "https://www.unionbankofindiauk.co.uk/Portals/0/pdf/Union_Bank_of_India_UK_Ltd_Personal_Terms_and_Conditions_Sep_2019.pdf#page=4",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Union Bank of India (UK) Limited publishes an email contact for complaints to the UK bank."
+  },
+  {
     "org_id": "united-lincolnshire-teaching-hospitals-nhs-trust",
     "category": "shared_national",
     "source": "https://website.ulh.nhs.uk/ictelearning/",
@@ -945,6 +2193,26 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The trust gives an NHSmail contact for digital services support on its training page."
+  },
+  {
+    "org_id": "united-national-bank",
+    "register_id": "FRN 207381",
+    "category": "organisation_specific",
+    "source": "https://www.ubluk.com/footer-pages/complaints/",
+    "identity_source": "https://www.ubluk.com/footer-pages/legal-information/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "United National Bank Limited publishes an email route for complaints under its UBL UK trading name."
+  },
+  {
+    "org_id": "united-trust-bank",
+    "register_id": "FRN 204463",
+    "category": "organisation_specific",
+    "source": "https://www.utbank.co.uk/wp-content/uploads/2026/01/Terms-and-Conditions-OCT25.pdf#page=13",
+    "identity_source": "https://www.utbank.co.uk/about-utb/regulatory-information/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "United Trust Bank Limited gives deposit account holders an email contact in its terms and conditions."
   },
   {
     "org_id": "university-hospitals-of-derby-and-burton-nhs-foundation-trust",
@@ -974,12 +2242,50 @@
     "relationship": "The trust’s directory lists an NHSmail contact for communications."
   },
   {
+    "org_id": "vanquis-bank",
+    "register_id": "FRN 221156",
+    "category": "published_contact",
+    "source": "https://www.vanquis.com/wp-content/uploads/2026/10/Vanquis-Privacy-Notice-PD11256-v6.7.pdf#page=23",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Vanquis Bank Limited gives credit card and loan customers an email route for exercising their data rights. Its privacy notice lists separate arrangements for savings customers."
+  },
+  {
     "org_id": "vernon-building-society",
     "category": "organisation_specific",
     "source": "https://www.thevernon.co.uk/contact-us/",
     "reviewed": "2026-12-13",
     "confidence": "documented",
-    "relationship": "Vernon Building Society lists email as a way to contact the society."
+    "relationship": "Vernon Building Society lists email as a way to contact the society.",
+    "register_id": "FRN 195475"
+  },
+  {
+    "org_id": "vida-bank",
+    "register_id": "FRN 738741",
+    "category": "published_contact",
+    "source": "https://services.vidasavings.co.uk/authentication/contact-us",
+    "identity_source": "https://www.vidabank.co.uk/terms-conditions",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Vida Bank Limited offers an email contact for savings support under its Vida Savings trading name."
+  },
+  {
+    "org_id": "weatherbys-bank",
+    "register_id": "FRN 204571",
+    "category": "organisation_specific",
+    "source": "https://www.weatherbys.bank/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Weatherbys Bank Limited lists an email contact for enquiries to its Wellingborough headquarters."
+  },
+  {
+    "org_id": "west-bromwich-building-society",
+    "register_id": "FRN 104877",
+    "category": "published_contact",
+    "source": "https://www.westbrom.co.uk/customer-support/complaints",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "West Bromwich Building Society lists an email contact for its complaints team under the West Brom trading name."
   },
   {
     "org_id": "west-hertfordshire-teaching-hospitals-nhs-trust",
@@ -1034,5 +2340,42 @@
     "confidence": "documented",
     "service": "NHSmail",
     "relationship": "The ambulance service lists NHSmail contacts for freedom of information and patient relations."
+  },
+  {
+    "org_id": "yorkshire-building-society",
+    "register_id": "FRN 106085",
+    "category": "organisation_specific",
+    "source": "https://www.ybs.co.uk/documents/pdf/mortgages/initial-disclosure-document.pdf#page=2",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Yorkshire Building Society gives mortgage customers an email contact for raising concerns with its customer relations team."
+  },
+  {
+    "org_id": "zempler-bank",
+    "register_id": "FRN 671140",
+    "category": "published_contact",
+    "source": "https://www.zemplerbank.com/contact/complaints/",
+    "identity_source": "https://www.zemplerbank.com/legal/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Zempler Bank Limited offers an email route to its complaints team for formal complaints."
+  },
+  {
+    "org_id": "zenith-bank-uk",
+    "register_id": "FRN 451720",
+    "category": "organisation_specific",
+    "source": "https://savings.zenith-bank.co.uk/fixed-term-deposit-terms-and-conditions",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Zenith Bank (UK) Limited gives fixed-term deposit customers an email contact for raising complaints."
+  },
+  {
+    "org_id": "zopa-bank",
+    "register_id": "FRN 800542",
+    "category": "published_contact",
+    "source": "https://www.zopa.com/app-terms",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Zopa Bank Limited gives app users an email contact for submitting complaints to the bank."
   }
 ]

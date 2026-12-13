@@ -84,7 +84,16 @@ test("research navigation, keyboard history, exports and empty state in both the
       }
       for (const summary of await page.locator("details > summary").all()) await summary.press("Enter");
       assert.equal(await page.locator("#history details tbody tr").count(), runs.length);
-      assert.equal(await page.locator(".reviews tbody tr").count(), report.evidence.length);
+      const reviews = page.locator(".reviews tbody tr");
+      assert.equal(await reviews.count(), report.evidence.length);
+      const entries = await reviews.evaluateAll(rows => rows.map(row => ({
+        source: row.querySelector("th a").getAttribute("href"),
+        identifier: row.querySelector("th .small")?.textContent || "",
+        identity: row.querySelector("td a")?.getAttribute("href") || "",
+      })));
+      assert.deepEqual(entries, report.evidence.map(row => ({
+        source: row.source, identifier: row.register_id || "", identity: row.identity_source || "",
+      })));
       await fits();
       await page.addStyleTag({ content: "body { font-family: monospace; font-size: 20px }" });
       await fits();

@@ -1,6 +1,6 @@
 # Website and incoming email coverage
 
-[Coverage dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/paired-coverage.html) · [JSON](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/paired-coverage.json) · [CSV](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/paired-coverage.csv)
+[Coverage dashboard](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/paired-coverage.html) Â· [JSON](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/paired-coverage.json) Â· [CSV](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/paired-coverage.csv)
 
 **How much of the register can we compare?** Divide `paired` by the total number of organisations in the [assessment register](INDEX.md#scope-and-inclusion-review), including those with no mail in scope. For a sector use its own register total. The separate website directory stays outside both counts. A rate with a zero denominator is undefined.
 
@@ -26,9 +26,15 @@ JSON `register` describes the current register separately from the run series. E
 
 1. Check the organisation's identity, [exclusions and opt-outs](CORRECTIONS.md) and [bank review guidance](bank-review.md). Never infer email use from a website name.
 2. For organisations without listed or reference-only mail, keep one primary review per `org_id` in the [evidence file](../data/organisations/evidence/mail.json), sorted by ID. Cite an official HTTPS `source`, give the actual `reviewed` date (YYYY-MM-DD) and explain the `relationship` without publishing mailbox addresses.
-3. Set `confidence` to `documented` for a supported `category` of `organisation_specific`, `shared_national`, `commercial` or `group`. Name the `service` consistently for the last three. The report groups documented services by category and name. Use `unverified` with `indirect` confidence for unresolved attribution. Omit unsupported entries.
-4. Check the oldest reviews first and revisit corrections, transfers or changed sources. The review date range covers supplementary evidence only. Remove obsolete entries, including when mail becomes listed. Run `make check` and request [independent review](../CONTRIBUTING.md). Evidence changes never authorise collection.
+3. For banks and building societies include the exact firm reference number in `register_id`. Use `identity_source` for an additional official link confirming the legal entity or trading name. The [bank review](bank-review.md#review-on-13-december-2026) explains the evidence and source limitations.
+4. Set `confidence` to `documented` for a supported `category` of `organisation_specific`, `published_contact`, `shared_national`, `commercial` or `group`. A published contact alone leaves the domain's attribution open. Give a consistent `service` name only for the last three categories. A group may handle one kind of enquiry without operating the mail infrastructure. The report groups documented services by category and name. Use `unverified` with `indirect` confidence for unresolved attribution. Omit unsupported entries.
+5. Check the oldest reviews first and revisit corrections, transfers or changed sources. The review date range covers supplementary evidence only. Remove obsolete entries, including when mail becomes listed. Run `make check` and request [independent review](../CONTRIBUTING.md). Evidence changes never authorise collection.
 
 ## Reproduce a publication
 
 Follow the [saved-run build instructions](research-data.md#reproduce-a-run) using the release and revisions in `build`. Keep `schema_version`, `method_version` and the run ID with the results. Every build replays the current register against each saved run independently. Historical counts can change between builds. Older registers without the evidence file supply no supplementary reviews. Empty histories produce an empty `runs` array and a CSV header.
+
+When reproducing an early development build, keep its evidence file with the
+matching code revision. For example, the eight banking reviews at `09d478a`
+predate the required firm reference numbers. To migrate those reviews,
+confirm each firm against the register and add its `register_id` first.
