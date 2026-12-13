@@ -46,6 +46,19 @@ func TestDirectoryPages(t *testing.T) {
 	}
 	check("sector/local-government.html", "https://www.planning.data.gov.uk/entity/195")
 	check("group/glencore.html", "No visits recorded yet.")
+	// Every identity link names a record: none may point at an empty company number.
+	for _, path := range append([]string{"index.html"}, func() (paths []string) {
+		for _, s := range sectors {
+			paths = append(paths, "sector/"+s.ID+".html")
+		}
+		return
+	}()...) {
+		if page := read(path); strings.Contains(page, `/company/"`) || strings.Contains(page, "Companies House </a>") {
+			t.Fatalf("%s links an empty Companies House identity", path)
+		}
+	}
+	check("sector/education.html", "UKPRN 1")
+	check("sector/local-government.html", "GSS code ")
 	if strings.Count(read("data/directory.json"), `"history": []`) != len(entries)+len(sectors) {
 		t.Fatal("expected empty arrays for all histories")
 	}

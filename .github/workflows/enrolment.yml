@@ -42,6 +42,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      # Unchanged links keep their dates, so a quiet week leaves no diff.
       - name: Refresh enrolment from public sources
         run: python3 -B -m scripts.enrol_websites
       - name: Check the refreshed list offline
@@ -92,7 +93,8 @@ jobs:
       - name: Leave an open proposal untouched
         id: open
         run: |
-          open=$(gh pr list --state open --search "head:automation/website-enrolment-" --json number --jq 'length')
+          open=$(gh pr list --state open --base main --limit 200 --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("automation/website-enrolment-"))] | length')
           echo "count=$open" >> "$GITHUB_OUTPUT"
           if [[ $open != 0 ]]; then
             echo "An enrolment proposal is already open. Merge or close it before the next refresh."

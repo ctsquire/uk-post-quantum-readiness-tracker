@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from scripts import daily_membership
 from scripts import enrol_websites as ew
 
 
@@ -131,7 +132,8 @@ class BuildTests(unittest.TestCase):
                         result, summary = ew.build(lists, sources, set(), blocked, "2026-12-13")
                         self.assertEqual(result, [])
                         self.assertEqual(summary["education"]["opted_out"], 1)
-                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url, sector="education")]),
+                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url, sector="education", name="College",
+                                                           evidence="https://www.wikidata.org/wiki/Q1")]),
                                            encoding="utf8")
                         with patch.object(ew, "ENROLMENT", folder), patch.object(ew, "ENROLLED", entries), \
                                 patch.object(ew, "members", return_value=lists), \
@@ -192,3 +194,61 @@ class SummaryTotalsTests(unittest.TestCase):
                 (folder / "opt-out.txt").write_text("", encoding="utf8")
                 with patch.object(ew, "ENROLMENT", folder), self.assertRaisesRegex(SystemExit, "totals"):
                     ew.main(["--check"])
+
+
+class CheckRebuildTests(unittest.TestCase):
+    """Hand edits the reviewer showed slipping past the old --check."""
+
+    def tamper(self, change_entries=None, change_summary=None):
+        entries = json.loads(ew.ENROLLED.read_bytes())
+        report = json.loads((ew.ENROLMENT / "summary.json").read_bytes())
+        if change_entries:
+            change_entries(entries)
+        if change_summary:
+            change_summary(report)
+        ew.check(ew.members(), ew.opt_outs(), entries, report)
+
+    def test_committed_outputs_pass(self):
+        self.tamper()
+
+    def test_rejects_hand_edits(self):
+        def inflate(r):
+            r["sectors"]["education"]["enrolled_memberships"] += 100
+            r["enrolled_memberships"] += 100
+        def held_back(r):
+            r["sectors"]["education"]["ambiguous"] += 5
+        def evidence(e):
+            e[0]["evidence"] = "https://example.org/anything"
+        def visit_key(e):
+            (sector, key), _ = next(iter(sorted(daily_membership.VISIT_KEYS.items())))
+            e.append(dict(e[0], sector=sector, key=ew.lookup(sector, key)[2]))
+        def wrong_sector(e):
+            e[0]["sector"] = "transport" if e[0]["sector"] != "transport" else "manufacturing"
+        def duplicate(e):
+            e.append(dict(e[0]))
+        def refused_host(e):
+            e[0]["source"] = f"https://example.{ew.REFUSED[0]}/"
+        for name, kwargs in (("inflated memberships", dict(change_summary=inflate)),
+                             ("held-back counts", dict(change_summary=held_back)),
+                             ("foreign evidence", dict(change_entries=evidence)),
+                             ("VISIT_KEYS overlap", dict(change_entries=visit_key)),
+                             ("wrong sector", dict(change_entries=wrong_sector)),
+                             ("duplicate entry", dict(change_entries=duplicate)),
+                             ("refused platform host", dict(change_entries=refused_host))):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                self.tamper(**kwargs)
+
+
+class KeepDatesTests(unittest.TestCase):
+    def test_unchanged_links_and_figures_keep_their_dates(self):
+        old = [dict(sector="education", key="ukprn:10000001", source="https://a.example/",
+                    evidence="https://www.wikidata.org/wiki/Q1", checked="2026-12-13", name="A")]
+        old_report = {"checked": "2026-12-13", "entries": 1, "sectors": {}}
+        new = [dict(old[0], checked="2026-12-20", name="A renamed"),
+               dict(old[0], key="ukprn:10000002", checked="2026-12-20")]
+        entries, report = ew.keep_dates(new, dict(old_report, checked="2026-12-20"), old, old_report)
+        self.assertEqual([e["checked"] for e in entries], ["2026-12-13", "2026-12-20"])
+        self.assertEqual(report["checked"], "2026-12-13")
+        moved = [dict(old[0], source="https://b.example/", checked="2026-12-20")]
+        entries, report = ew.keep_dates(moved, dict(old_report, entries=2, checked="2026-12-20"), old, old_report)
+        self.assertEqual((entries[0]["checked"], report["checked"]), ("2026-12-20", "2026-12-20"))

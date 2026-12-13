@@ -53,6 +53,30 @@ var (
 	providerKey   = regexp.MustCompile(`^ukprn:1[0-9]{7}$`)
 )
 
+// Register names an enrolled entry's key in its own scheme, with the public
+// record for that identifier where one exists. Reviewed entries use their
+// Number or PlanningID instead.
+func (c directoryEntry) Register() (label, link string) {
+	switch {
+	case companyNumber.MatchString(c.Key):
+		return "Companies House " + c.Key, "https://find-and-update.company-information.service.gov.uk/company/" + c.Key
+	case strings.HasPrefix(c.Key, "planning:"):
+		id := strings.TrimPrefix(c.Key, "planning:")
+		return "Planning Data entity " + id, "https://www.planning.data.gov.uk/entity/" + id
+	case strings.HasPrefix(c.Key, "gss:"):
+		return "GSS code " + strings.TrimPrefix(c.Key, "gss:"), ""
+	case strings.HasPrefix(c.Key, "ukprn:"):
+		return "UKPRN " + strings.TrimPrefix(c.Key, "ukprn:"), ""
+	}
+	return c.Key, ""
+}
+
+// RegisterLabel and RegisterLink expose Register to templates.
+func (c directoryEntry) RegisterLabel() string { label, _ := c.Register(); return label }
+
+// RegisterLink is empty when the identifier has no public record page.
+func (c directoryEntry) RegisterLink() string { _, link := c.Register(); return link }
+
 // DailyWebsites returns the reviewed links and identities, without any results.
 func DailyWebsites() ([]result.WebsiteVisit, error) {
 	entries, _, err := allEntries()

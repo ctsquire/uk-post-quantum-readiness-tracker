@@ -171,6 +171,16 @@ func TestEnrolledEntries(t *testing.T) {
 	if _, _, err := directoryWith([]byte(reviewed), []byte("[]")); err != nil {
 		t.Fatalf("an empty enrolment must be allowed: %v", err)
 	}
+	for _, tc := range []struct{ key, label, link string }{
+		{"SC123456", "Companies House SC123456", "https://find-and-update.company-information.service.gov.uk/company/SC123456"},
+		{"planning:42", "Planning Data entity 42", "https://www.planning.data.gov.uk/entity/42"},
+		{"gss:S12000005", "GSS code S12000005", ""},
+		{"ukprn:10000001", "UKPRN 10000001", ""},
+	} {
+		if label, link := (directoryEntry{Key: tc.key}).Register(); label != tc.label || link != tc.link {
+			t.Errorf("Register(%s) = %q, %q", tc.key, label, link)
+		}
+	}
 	for _, bad := range []string{
 		strings.ReplaceAll(valid, `"key":"SC123456",`, ""),
 		strings.ReplaceAll(valid, `"evidence":"https://www.wikidata.org/wiki/Q1",`, ""),

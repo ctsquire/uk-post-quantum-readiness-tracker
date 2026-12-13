@@ -85,7 +85,7 @@ This small sample covers just the linked pages. A group or service provider may 
 <section class="entry">
 <h2>{{.Name}}</h2>
 <p>{{if $.Sector}}{{if .GroupID}}<a href="../group/{{.GroupID}}.html">{{.Group}} group page</a> · {{end}}{{else}}<a href="../sector/{{.Sector}}.html">{{sector .Sector}}</a> · {{end}}
-{{if .PlanningID}}<a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Planning Data entity {{.PlanningID}}</a>{{else}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">Companies House {{.Number}}</a>{{end}}</p>
+{{if .Evidence}}{{if .RegisterLink}}<a href="{{.RegisterLink}}">{{.RegisterLabel}}</a>{{else}}{{.RegisterLabel}}{{end}}{{else if .PlanningID}}<a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Planning Data entity {{.PlanningID}}</a>{{else}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">Companies House {{.Number}}</a>{{end}}</p>
 <p><a href="{{.Source}}">{{.Hostname}}</a>{{if .Evidence}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically{{end}} · Identity checked <time datetime="{{.Checked}}">{{.Checked}}</time></p>
 {{if .History}}
 <p><strong>Latest run · {{template "scan" .Latest}}</strong><br>{{.Latest.Outcome}}{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}} · {{template "visitTime" .Latest}}{{end}}</p>

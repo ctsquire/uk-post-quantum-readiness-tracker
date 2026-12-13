@@ -236,7 +236,7 @@ We count each address where a public source shows the organisation or its corpor
     <a class="small" href="sector/{{.Sector}}.html">{{sector .Sector}}</a>
     {{if .Evidence}}
     <strong>{{.Name}}</strong>
-    <p>{{.Key}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically</p>
+    <p>{{if .Evidence}}{{if .RegisterLink}}<a href="{{.RegisterLink}}">{{.RegisterLabel}}</a>{{else}}{{.RegisterLabel}}{{end}}{{end}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically</p>
     {{else if .PlanningID}}
     <strong>{{.Name}}</strong>
     <p><a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Local authority record</a></p>
