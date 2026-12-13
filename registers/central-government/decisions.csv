@@ -1,0 +1,84 @@
+content_id,slug,title,format,govuk_status,decision,tracker_id
+25aacd68-dc0c-4041-9c3a-df59a5357c23,attorney-generals-office,Attorney General's Office,Ministerial department,live,included,attorney-generals-office
+96ae61d6-c2a1-48cb-8e67-da9d105ae381,cabinet-office,Cabinet Office,Ministerial department,live,included,cabinet-office
+489e651f-34c8-4b34-bdd7-e13c2324cde3,charity-commission,The Charity Commission,Non-ministerial department,live,included,charity-commission
+957eb4ec-089b-4f71-ba2a-dc69ac8919ea,competition-and-markets-authority,Competition and Markets Authority,Non-ministerial department,live,included,competition-and-markets-authority
+6c97de66-80ac-4eca-9a19-92d16442e72f,crown-prosecution-service,Crown Prosecution Service,Non-ministerial department,exempt,pending,
+aa750cdf-7925-429d-a2b3-0d9fa47d2c48,department-for-business-and-trade,Department for Business and Trade,Ministerial department,closed,excluded,
+2bde479a-97f2-42b5-986a-287a623c2a1c,department-for-business-energy-and-industrial-strategy,"Department for Business, Energy & Industrial Strategy",Ministerial department,closed,excluded,
+a3773e86-b0b1-4c96-b1f4-5fff487cca39,department-for-business-enterprise-and-regulatory-reform,"Department for Business, Enterprise and Regulatory Reform",Ministerial department,closed,excluded,
+d62ba2be-4ae5-4a9c-ac19-7c1dd197deea,department-for-business-innovation-science-and-trade,"Department for Business, Innovation, Science and Trade",Ministerial department,live,included,department-for-business-innovation-science-and-trade
+569a9ee5-c195-4b7f-b9dc-edc17a09113f,department-for-business-innovation-skills,"Department for Business, Innovation & Skills",Ministerial department,closed,excluded,
+aaebe7e8-f73a-4f53-a20d-1a1caca4e289,department-for-children-schools-and-families,"Department for Children, Schools and Families",Ministerial department,closed,excluded,
+e7c374b2-35c8-4b7d-a6d5-7f2e9f8f3556,department-for-constitutional-affairs,Department for Constitutional Affairs,Ministerial department,closed,excluded,
+ae9ef2e1-9de0-4ff8-b560-e6ac28a6205c,department-for-culture-media-and-sport,"Department for Culture, Media and Sport",Ministerial department,closed,excluded,
+04efa5ed-5a59-40e2-be02-fbf105c94794,department-for-digital-culture-media-and-sport,"Department for Digital, Culture, Media and Sport",Ministerial department,live,included,department-for-digital-culture-media-and-sport
+fd62c5a4-714d-47fe-a612-595d1739251c,department-for-digital-culture-media-sport,"Department for Digital, Culture, Media & Sport (2017 to 2023)",Ministerial department,closed,excluded,
+ebd15ade-73b2-4eaf-b1c3-43034a42eb37,department-for-education,Department for Education,Ministerial department,live,included,department-for-education
+77c1621f-a392-4393-9d8c-9969cd98c1e7,department-for-education-and-skills,Department for Education and Skills,Ministerial department,closed,excluded,
+f4de645e-17ed-4a91-930f-4b2c1f1d4ef6,department-for-employment-and-learning,Department for Employment and Learning,Ministerial department,closed,excluded,
+6315817c-ef11-4905-bb4d-b6dca8e9052c,department-for-energy-security-and-net-zero,Department for Energy Security and Net Zero,Ministerial department,live,included,department-for-energy-security-and-net-zero
+de4e9dc6-cca4-43af-a594-682023b84d6c,department-for-environment-food-rural-affairs,"Department for Environment, Food & Rural Affairs",Ministerial department,live,included,department-for-environment-food-rural-affairs
+f323e83c-868b-4bcb-b6e2-a8f9bb40397e,department-for-exiting-the-european-union,Department for Exiting the European Union,Ministerial department,closed,excluded,
+04b788e1-8d6a-412e-a15a-1c1390328e47,department-for-innovation-universities-and-skills,"Department for Innovation, Universities and Skills",Ministerial department,closed,excluded,
+db994552-7644-404d-a770-a2fe659c661f,department-for-international-development,Department for International Development,Ministerial department,closed,excluded,
+c352c234-8083-47ec-8a4b-0edd45c31263,department-for-science-innovation-and-technology,"Department for Science, Innovation and Technology",Ministerial department,closed,excluded,
+1ac90743-ac7e-4fdf-ba46-8f5871dc487e,department-for-social-development,Department for Social Development,Ministerial department,closed,excluded,
+4c717efc-f47b-478e-a76d-ce1ae0af1946,department-for-transport,Department for Transport,Ministerial department,live,included,department-for-transport
+b548a09f-8b35-4104-89f4-f1a40bf3136d,department-for-work-pensions,Department for Work and Pensions,Ministerial department,live,included,department-for-work-pensions
+11e064e0-5079-4216-b693-c10b8167c620,department-of-agriculture-and-rural-development,Department of Agriculture and Rural Development,Ministerial department,closed,excluded,
+4c5f5a7b-c27d-4e73-9451-c955dd86face,department-of-constitutional-affairs,Department of Constitutional Affairs,Ministerial department,closed,excluded,
+9f9294bb-b09b-43fa-8e36-9c54bf88e01a,department-of-culture-arts-and-leisure,"Department of Culture, Arts and Leisure",Ministerial department,closed,excluded,
+d65d4203-01f5-4920-a3b1-f614bfd8e83e,department-of-energy-climate-change,Department of Energy & Climate Change,Ministerial department,closed,excluded,
+aae41bb9-9af6-40cc-8cfe-eab6f62ad2c3,department-of-enterprise-trade-and-investment,"Department of Enterprise, Trade and Investment (Northern Ireland)",Ministerial department,closed,excluded,
+85349141-6d3e-4296-b17c-d9cc73356855,department-of-finance-and-personnel-for-northern-ireland,Department of Finance and Personnel for Northern Ireland,Ministerial department,closed,excluded,
+7cd6bf12-bbe9-4118-8523-f927b0442156,department-of-health-and-social-care,Department of Health and Social Care,Ministerial department,live,included,department-of-health-and-social-care
+3638384a-ae3c-4849-990f-2da23df96833,department-of-health-social-services-and-public-safety,"Department of Health, Social Services and Public Safety",Ministerial department,closed,excluded,
+af13245b-3cf0-4d82-b51e-b519b850bef2,department-of-inland-revenue,Department of Inland Revenue,Ministerial department,closed,excluded,
+e2768146-3fe2-4a81-b1b5-9c931deca22b,department-of-social-security,Department of Social Security,Ministerial department,closed,excluded,
+6b012ebf-20c4-4125-929f-8867ad2a2b4e,department-of-the-environment,Department of the Environment (Northern Ireland),Ministerial department,closed,excluded,
+fc490b59-de8a-4fa8-b5cc-4d9de65b329b,department-of-trade-and-industry,Department of Trade and Industry,Ministerial department,closed,excluded,
+c73fa7ab-6a62-4fb1-890b-d1b1469ad69b,exchequer-and-audit-department,Exchequer and Audit Department,Ministerial department,closed,excluded,
+447f8075-1c8c-40d3-8119-3e45ea9e6496,food-standards-agency,Food Standards Agency,Non-ministerial department,live,included,food-standards-agency
+f9fcf3fe-2751-4dca-97ca-becaeceb4b26,foreign-commonwealth-development-office,"Foreign, Commonwealth & Development Office",Ministerial department,live,included,foreign-commonwealth-development-office
+9adfc4ed-9f6c-4976-a6d8-18d34356367c,foreign-commonwealth-office,Foreign & Commonwealth Office,Ministerial department,closed,excluded,
+8bf5624b-dec2-44fa-9b6c-daed166333a5,forestry-commission,Forestry Commission,Non-ministerial department,live,included,forestry-commission
+02e01dc9-a4c4-46d9-b496-a618c89afe62,government-actuarys-department,Government Actuary's Department,Non-ministerial department,live,included,government-actuarys-department
+bac52ec5-df89-42b3-a034-2de01107f1d3,government-legal-department,Government Legal Department,Non-ministerial department,live,included,government-legal-department
+6667cce2-e809-4e21-ae09-cb0bdc1ddda3,hm-revenue-customs,HM Revenue & Customs,Non-ministerial department,live,included,hm-revenue-customs
+1994e0e4-bd19-4966-bbd7-f293d6e90a6b,hm-treasury,HM Treasury,Ministerial department,live,included,hm-treasury
+06056197-bc69-4147-aa28-070bca132178,home-office,Home Office,Ministerial department,live,included,home-office
+5c54ae52-341b-499e-a6dd-67f04633b8cf,land-registry,HM Land Registry,Non-ministerial department,live,included,land-registry
+dfa0264d-870c-49b4-91c9-d19b1ab8dbe0,lord-chancellors-department,Lord Chancellor's Department,Ministerial department,closed,excluded,
+d994e55c-48c9-4795-b872-58d8ec98af12,ministry-of-defence,Ministry of Defence,Ministerial department,live,included,ministry-of-defence
+2e7868a8-38f5-4ff6-b62f-9a15d1c22d28,ministry-of-housing-communities-and-local-government-2018-2021,"Ministry of Housing, Communities & Local Government (2018 to 2021)",Ministerial department,closed,excluded,
+1390d07f-12b3-4f55-9dd5-fec5fd9e3649,ministry-of-housing-communities-local-government,"Ministry of Housing, Communities and Local Government",Ministerial department,live,included,ministry-of-housing-communities-local-government
+dcc907d6-433c-42df-9ffb-d9c68be5dc4d,ministry-of-justice,Ministry of Justice,Ministerial department,live,included,ministry-of-justice
+4623aadb-f96e-4bfb-b6fb-007dab3c5185,national-crime-agency,National Crime Agency,Non-ministerial department,exempt,pending,
+2aecc4c9-6ef3-43fb-9a82-987e3321db25,northern-ireland-executive,Northern Ireland Executive,Devolved government,exempt,pending,
+234148b2-66d6-457c-9d06-2bf2b98533ca,northern-ireland-office,Northern Ireland Office,Ministerial department,live,included,northern-ireland-office
+590039e7-1976-48fa-b84d-d688d4661269,nsandi,National Savings and Investments,Non-ministerial department,exempt,pending,
+50fdc300-48b8-4ac8-8dc3-7bc1ef054da1,office-of-fair-trading,Office of Fair Trading,Non-ministerial department,closed,excluded,
+a183f1ed-c0ab-45bb-af9a-77e531520ef7,office-of-rail-and-road,Office of Rail and Road,Non-ministerial department,exempt,pending,
+73f390ba-72b1-433e-9b8c-66cf628a2a86,office-of-rail-regulation,Office of Rail Regulation,Non-ministerial department,closed,excluded,
+93f52ac4-7eb5-47bf-acfe-c11d1c8e8d76,office-of-the-advocate-general-for-scotland,Office of the Advocate General for Scotland,Ministerial department,live,included,office-of-the-advocate-general-for-scotland
+7f6b788d-1e91-4f87-b315-8a44fb773182,office-of-the-leader-of-the-house-of-lords,Office of the Leader of the House of Lords,Ministerial department,live,included,office-of-the-leader-of-the-house-of-lords
+db674609-f9d6-4700-b5c7-31ae810a661b,office-of-the-secretary-of-state-for-scotland,Office of the Secretary of State for Scotland,Ministerial department,closed,excluded,
+4f9fe232-e7a2-48e8-99b1-8f7828680493,office-of-the-secretary-of-state-for-wales,Office of the Secretary of State for Wales,Ministerial department,closed,excluded,
+844d0880-14b1-4de1-bfb6-f233f3d5ae1d,ofgem,Ofgem,Non-ministerial department,exempt,pending,
+83f6e93f-bb2c-46ab-9b02-394f972b7030,ofqual,Ofqual,Non-ministerial department,live,included,ofqual
+ad5f6169-ac7b-4382-9eb6-e58af71a2f00,ofsted,Ofsted,Non-ministerial department,live,included,ofsted
+63953ed9-98ac-4d08-a1b9-8ea38dbd0832,scotland-office,Scotland Office,Ministerial department,live,included,scotland-office
+13670958-b893-46a7-8044-af0d6a873e7e,scottish-office,Scottish Office,Ministerial department,closed,excluded,
+ebae4517-422f-44dd-9f87-13304c9815cb,serious-fraud-office,Serious Fraud Office,Non-ministerial department,live,included,serious-fraud-office
+ed629212-17e1-44cd-b41a-52103cdaaea9,supreme-court-of-the-united-kingdom,Supreme Court of the United Kingdom,Non-ministerial department,exempt,pending,
+891aa2d1-7c17-4997-880c-939e0b0d4367,the-national-archives,The National Archives,Non-ministerial department,exempt,pending,
+3cba3de4-da66-470b-ac4a-75a0bd05f7cc,the-office-of-the-leader-of-the-house-of-commons,Office of the Leader of the House of Commons,Ministerial department,live,included,the-office-of-the-leader-of-the-house-of-commons
+f4eaf4ab-3bf0-4c6e-b35c-852eaaa695d9,the-scottish-government,The Scottish Government,Devolved government,exempt,pending,
+99dd36d9-5e9f-4c04-a21e-175d1e680988,the-water-services-regulation-authority,Ofwat,Non-ministerial department,exempt,pending,
+cae0cb98-8c71-416e-b7af-c46f535219fd,treasury-solicitor-s-department,Treasury Solicitor’s Department,Non-ministerial department,closed,excluded,
+c4e41647-ad69-4e96-843b-05fa7867bbc0,uk-export-finance,UK Export Finance,Ministerial department,live,included,uk-export-finance
+cd90918d-e15b-4d9a-939d-deabc465c824,uk-statistics-authority,UK Statistics Authority,Non-ministerial department,exempt,pending,
+b045c8df-d3c4-4219-88d8-264dc9ee5cc8,uk-trade-investment,UK Trade & Investment,Non-ministerial department,closed,excluded,
+99a5828c-79dd-4533-ab18-18069be289cf,wales-office,Wales Office,Ministerial department,live,included,wales-office
+cb0a039c-a89d-4143-8277-67e18c16c6bf,welsh-government,Welsh Government,Devolved government,exempt,pending,
