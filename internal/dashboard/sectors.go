@@ -154,6 +154,13 @@ type directoryPage struct {
 	Groups             []groupEvidence
 }
 
+// Sort only the rendered lists. Exported data retains its original order.
+func sortByName[T any](rows []T, name func(T) string) {
+	slices.SortStableFunc(rows, func(a, b T) int {
+		return strings.Compare(strings.ToLower(name(a)), strings.ToLower(name(b)))
+	})
+}
+
 func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directoryEntry, reviews []byte, p *page) error {
 	d, err := makeDirectory(runs, entries, p)
 	if err != nil {
@@ -163,10 +170,20 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 	if err != nil {
 		return err
 	}
-	p.Directory, p.Groups = d.Entries, d.Groups
 	if err := writeJSON(filepath.Join(out, "data", "directory.json"), d); err != nil {
 		return err
 	}
+	sortByName(d.Groups, func(g groupEvidence) string { return g.Group })
+	p.Groups = d.Groups
+	p.Directory = slices.Clone(d.Entries)
+	sortByName(p.Directory, func(e directoryRecord) string {
+		if e.Group != "" {
+			return e.Group
+		}
+		return e.Name
+	})
+	sortByName(d.Entries, func(e directoryRecord) string { return e.Name })
+
 	t, err := template.New("directory").Funcs(funcs).Parse(withDashboardStyles(sectorsTmpl))
 	if err != nil {
 		return err
@@ -177,6 +194,7 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 		}
 	}
 	write := func(path string, data directoryPage) error {
+		sortByName(data.Orgs, func(o assess.Org) string { return o.Name })
 		data.CanonicalURL = siteURL + path
 		return writeHTML(filepath.Join(out, path), t, data)
 	}

@@ -58,7 +58,8 @@ nav { margin-bottom:24px; }
 {{end}}{{end}}</div>
 <p class="note">These results cover public connections. A shared website may be protected by its provider. <a href="../index.html#levels">How the levels work</a></p>
 <p><a href="#organisations">Jump to organisation histories</a></p>
-<h2>Readiness over time</h2>
+<details class="listing">
+<summary><h2>Readiness over time</h2></summary>
 <div class="legend">{{range .Bar.Segments}}{{if not .AtLeast}}<span style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})">{{if eq .Level 5}}No level{{else}}Level {{.Level}}{{end}}</span>{{end}}{{end}}</div>
 <p class="small">Counts use the same assessment rules across all runs. Stripes on blue show lower bounds. Grey shows where we could not establish a level.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Readiness by scan">
@@ -69,6 +70,7 @@ nav { margin-bottom:24px; }
 <td><div class="bar" aria-hidden="true">{{range .Bar.Segments}}{{if .Count}}<div class="seg {{if eq .Level 5}}lu{{else}}l{{.Level}}{{end}}{{if .AtLeast}} minimum{{end}}" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}});flex:{{.Count}} 1 0"></div>{{end}}{{end}}</div></td>
 {{range .Bar.Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Bar.Total}}</td></tr>
 {{end}}</tbody></table></div>
+</details>
 <h2 id="organisations">Organisation histories</h2>
 <p>Choose an organisation for its full history and the addresses behind its latest result.</p>
 <table><thead><tr><th scope="col">Organisation</th><th scope="col">Latest level</th></tr></thead>
@@ -92,7 +94,8 @@ This small sample covers just the linked pages. A group or service provider may 
 <div class="tile"><div class="n">{{.Visits.Missing}}</div><div class="k">No visit recorded</div></div>
 </div>
 <p><a href="#entries">Jump to the UK directory entries</a></p>
-<h2>Website visits over time</h2>
+<details class="listing">
+<summary><h2>Website visits over time</h2></summary>
 <p class="small">Each row covers the same {{len $.Entries}} directory entries. Earlier runs may predate these visits.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Website visits by scan">
 <table class="history">
@@ -101,6 +104,7 @@ This small sample covers just the linked pages. A group or service provider may 
 <tr><th scope="row">{{template "scan" .}}</th>
 <td class="num">{{.Visits.Hybrid}}</td><td class="num">{{.Visits.NonHybrid}}</td><td class="num">{{.Visits.Unknown}}</td><td class="num">{{.Visits.Missing}}</td></tr>
 {{end}}</tbody></table></div>
+</details>
 {{else}}<p class="note">No scans have run yet.</p>{{end}}
 {{end}}
 <h2 id="entries">UK directory entries</h2>
@@ -113,7 +117,7 @@ This small sample covers just the linked pages. A group or service provider may 
 {{with .Trading}}<p class="trading"><a href="../registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
 {{if .History}}
 <p><strong>Latest run · {{template "scan" .Latest}}</strong><br>{{.Latest.Outcome}}{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}} · {{template "visitTime" .Latest}}{{end}}</p>
-<details{{if not $.Sector}} open{{end}}><summary>Visit history for {{.Name}}</summary>
+<details><summary>Visit history for {{.Name}}</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Visit history for {{.Name}}">
 <table class="history">
 <thead><tr><th scope="col">Scan</th><th scope="col">Visit time</th><th scope="col">Result</th><th scope="col">Key exchange</th></tr></thead>

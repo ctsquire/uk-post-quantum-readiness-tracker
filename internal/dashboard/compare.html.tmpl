@@ -129,7 +129,10 @@ article dd { text-align:right; }
   const input = byId("lookup");
   const sectorFilter = byId("sector");
   const options = new Map();
-  for (const card of byId("options").content.children) options.set(card.dataset.id, card);
+  const cards = Array.from(byId("options").content.children);
+  const byName = new Intl.Collator("en-GB", { sensitivity: "base" });
+  cards.sort((a, b) => byName.compare(a.dataset.name, b.dataset.name));
+  for (const card of cards) options.set(card.dataset.id, card);
   const limit = 3;
   let selected = [];
 
