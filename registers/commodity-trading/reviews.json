@@ -1,0 +1,74 @@
+{
+  "00525037": {
+    "name": "SHELL INTERNATIONAL TRADING AND SHIPPING COMPANY LIMITED",
+    "sic": "46711 | 50200 | 66120",
+    "role": "trading-manager",
+    "finding": "Manages trading for Shell Trading International and Shell Energy Europe. The principals book those transactions. Also reports limited own dealing.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/00525037/filing-history/MzUyMzMwMzg0N2FkaXF6a2N4/document#page=3",
+    "sha256": "6b7e9716a0177499546781a01cb5bed71247df12ec5bedd654cb98420fff3059"
+  },
+  "01170825": {
+    "name": "GLENCORE UK LTD.",
+    "sic": "66120",
+    "role": "holding-and-support",
+    "finding": "Holds investments and provides corporate and administrative support for dealing activities. The subsidiaries report their own trades.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/01170825/filing-history/MzU0NTUxNDIwM2FkaXF6a2N4/document#page=4",
+    "sha256": "2d1c11ec586a6b6d4bc9b13cd2b2ab4c6ef49c4494c9488059d003d76df0543d"
+  },
+  "01788823": {
+    "name": "GLENCORE COMMODITIES LTD",
+    "sic": "66120",
+    "role": "commodity-dealer",
+    "finding": "Buys and sells oil derivatives.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/01788823/filing-history/MzU0NTUxNDIwMWFkaXF6a2N4/document#page=4",
+    "sha256": "f92d4011f4b184b349f43e2c480cba410b6a38a4ba6fe727ef2704b8e22f9be1"
+  },
+  "01850105": {
+    "name": "SHORE CAPITAL STOCKBROKERS LIMITED",
+    "sic": "66120",
+    "role": "securities-only",
+    "finding": "Note 20 attributes all revenue to equity dealing.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/01850105/filing-history/MzU0Mjg1MzExMWFkaXF6a2N4/document#page=26",
+    "sha256": "218865da276cb19f6d67f9ee470b40439e4b026783c326fcdb10e76faf50d409"
+  },
+  "03634752": {
+    "name": "SHELL TRADING INTERNATIONAL LIMITED",
+    "sic": "46711 | 66120",
+    "role": "commodity-dealer",
+    "finding": "Trades crude, refined products, emission rights and LNG derivatives.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/03634752/filing-history/MzU0ODk2MDA5NmFkaXF6a2N4/document#page=3",
+    "sha256": "c6976e0fdfcbd2d5163af59031a892c0b8b7e20f68c4301873c9bc2c755d14ff"
+  },
+  "03769991": {
+    "name": "MERCURIA ENERGY LIMITED",
+    "sic": "46120",
+    "role": "holding-and-support",
+    "finding": "Holds an investment in a business that provides trading and logistics services.",
+    "period_end": "2025-09-30",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/03769991/filing-history/MzUxNDk0NTI0OGFkaXF6a2N4/document#page=4",
+    "sha256": "6b778cfe69611f5cdc4de9cfc0d8a9a5899fde1eb397a9efb04976253e428965"
+  },
+  "04542769": {
+    "name": "GLENCORE ENERGY UK LTD.",
+    "sic": "66120",
+    "role": "commodity-dealer",
+    "finding": "Buys and sells oil, gas, power and environmental products.",
+    "period_end": "2025-12-31",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/04542769/filing-history/MzU0NTUxNDIwMmFkaXF6a2N4/document#page=4",
+    "sha256": "3775ce7d472a647d0ce5ea707637eb064585ee0d149cbf824837ae2ec91c3a10"
+  },
+  "08177676": {
+    "name": "MERCURIA EUROPE TRADING LIMITED",
+    "sic": "66120",
+    "role": "market-intermediation",
+    "finding": "Markets sponsored access to physical markets. Count this intermediation separately from own-account dealing.",
+    "period_end": "2025-09-30",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/08177676/filing-history/MzUwMjI5MjcwM2FkaXF6a2N4/document#page=3",
+    "sha256": "4e6625e02c07a882def4b9a9106ce2033c601be72414b0763fe02be119e11d2a"
+  }
+}
