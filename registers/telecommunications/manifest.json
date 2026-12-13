@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "sector": "telecommunications",
+  "as_of": "2026-12-13",
+  "scope": "Distinct Ofcom provider labels across Connected Nations 2026 annex A2 and the Q2 2026 landline, fixed broadband and pay-monthly mobile provider tables. Inclusion requires a reviewed active legal entity already represented in the tracker directory.",
+  "limitations": "The UK provider denominator is unknown. Labels can overlap across groups, brands and companies. Ofcom combines fixed networks and services, and the retail tables omit smaller providers. Neither allocations nor company status establish live service. Included records are website entries only.",
+  "sources": [
+    {
+      "name": "Ofcom Connected Nations 2026, methodology annex A2, pp. 14–15",
+      "url": "https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/infrastructure-research/connected-nations-2026/methodology-annex-2026.pdf?v=428834",
+      "file": "annex.pdf",
+      "sha256": "088b20a2fcbd3a75121c6296ddd8621a184afe853184b2b27e6e6d31546419a5",
+      "published": "2026-12-01"
+    },
+    {
+      "name": "Ofcom telecoms and pay TV complaints, provider tables",
+      "url": "https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/pay-tv-complaints/2026/q2-2026-summary-csv.csv?v=427004",
+      "file": "complaints.csv",
+      "sha256": "b4300a03c0b9e90dbc5cecbe3b019aa066670ddb2b4a07b3b98ab99c0c51d33a",
+      "quarter": "2026 Q2"
+    },
+    {
+      "name": "Ofcom network and service providers billed for administrative charges 2026/27",
+      "url": "https://www.ofcom.org.uk/siteassets/resources/documents/about-ofcom/how-ofcom-is-run/annual-reports/plans-and-financial-reporting/tariff-tables/networks-and-services-providers-billed-for-ofcoms-administrative-charges/networks-and-services-providers-that-are-to-be-billed-for-ofcoms-administrative-charges-in-202627.pdf?v=416380",
+      "file": "fees.pdf",
+      "sha256": "86f3a1c8d2fba4ca047461ec34d26d5f9cccd7ab76a13eb5f65b95ea81144491",
+      "year": "2026/27"
+    },
+    {
+      "name": "Companies House Free Company Data Product",
+      "url": "https://download.companieshouse.gov.uk/en_output.html",
+      "snapshot": "2026-12-12",
+      "parts": [
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+          "rows": 849997,
+          "joined_lines": 1,
+          "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+          "rows": 850000,
+          "joined_lines": 0,
+          "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+          "rows": 850000,
+          "joined_lines": 0,
+          "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+          "rows": 850000,
+          "joined_lines": 0,
+          "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+          "rows": 850000,
+          "joined_lines": 0,
+          "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+          "rows": 850000,
+          "joined_lines": 0,
+          "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27"
+        },
+        {
+          "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+          "rows": 596133,
+          "joined_lines": 0,
+          "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c"
+        }
+      ]
+    },
+    {
+      "name": "Tracker website directory, telecommunications numbers and legal names",
+      "url": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/3e83b15e1676b82aa5cea77f8e8cb093c46e3fba/internal/dashboard/directory.json"
+    }
+  ],
+  "memberships": {
+    "fixed": 59,
+    "wisp": 17,
+    "landline": 8,
+    "broadband": 7,
+    "mno": 3,
+    "mobile": 8,
+    "mobile-fwa": 2,
+    "satellite": 1,
+    "additional": 1,
+    "neutral": 8
+  },
+  "counts": {
+    "candidates": 90,
+    "unresolved": 64,
+    "excluded": 8,
+    "included": 2,
+    "pending": 16
+  }
+}

@@ -1,0 +1,91 @@
+id,label,memberships,mobile_role,number,company,reference,status
+tel-4th-utility,4th Utility,fixed,,,,,unresolved
+tel-airband,Airband,fixed wisp,,,,,unresolved
+tel-allpoints-fibre,AllPoints Fibre,fixed,,,,,unresolved
+tel-ask4,Ask4,fixed,,,,,unresolved
+tel-atlas-communications,Atlas Communications,fixed,,,,,unresolved
+tel-b4rn,B4RN,fixed,,,,,unresolved
+tel-bogons,Bogons,fixed,,,,,unresolved
+tel-boldyn-networks-uk,Boldyn Networks UK,neutral,,,,,excluded
+tel-briant-broadband,Briant Broadband,fixed,,,,,unresolved
+tel-britannia-towers-ii,Britannia Towers II,neutral,,,,,excluded
+tel-bt,BT,fixed landline broadband,,01800000,BRITISH TELECOMMUNICATIONS LIMITED,directory,included
+tel-bt-ee,BT/EE,mobile-fwa mno,,,,,unresolved
+tel-cellnex-uk,Cellnex UK,neutral,,,,,excluded
+tel-cityfibre,CityFibre,fixed,,,,,unresolved
+tel-community-fibre,Community Fibre,fixed,,07413288,COMMUNITY FIBRE LIMITED,fees-1,pending
+tel-connect-fibre,Connect Fibre,fixed,,,,,unresolved
+tel-connexin,Connexin,fixed,,,,,unresolved
+tel-cornerstone-telecommunications-infrastructure,Cornerstone Telecommunications Infrastructure,neutral,,,,,excluded
+tel-country-connect,Country Connect,fixed,,,,,unresolved
+tel-cromarty-firth-wireless,Cromarty Firth Wireless,wisp,,,,,unresolved
+tel-ee,EE,landline broadband mobile,network,02382161,EE LIMITED,srn,pending
+tel-f-w-networks,F&W Networks,fixed,,,,,unresolved
+tel-fibrenest,FibreNest,fixed,,,,,unresolved
+tel-fibrus,Fibrus,fixed,,NI655901,FIBRUS LTD,fees-1,pending
+tel-fram-broadband,Fram Broadband,wisp,,,,,unresolved
+tel-freedom-fibre,Freedom Fibre,fixed,,,,,unresolved
+tel-freedom-truespeed-group-including-county-broadband,Freedom Truespeed Group (including County Broadband),wisp,,,,,unresolved
+tel-freshwave-services,Freshwave Services,neutral,,,,,excluded
+tel-full-fibre,Full Fibre,fixed,,,,,unresolved
+tel-fusion-fibre-group,Fusion Fibre Group,fixed,,,,,unresolved
+tel-g-network,G.Network,fixed,,,,,unresolved
+tel-giffgaff,Giffgaff,mobile,hosted,04196996,GIFFGAFF LIMITED,decision,pending
+tel-gigaclear,Gigaclear,fixed,,07476617,GIGACLEAR LIMITED,fees-2,pending
+tel-glide-business,Glide Business,fixed,,,,,unresolved
+tel-gofibre,GoFibre,fixed wisp,,,,,unresolved
+tel-grain-connect,Grain Connect,fixed,,,,,unresolved
+tel-grayshott-gigabit,Grayshott Gigabit,fixed,,,,,unresolved
+tel-hampshire-broadband,Hampshire Broadband,fixed,,,,,unresolved
+tel-highland-broadband-networks,Highland Broadband Networks,fixed wisp,,,,,unresolved
+tel-hyperoptic,Hyperoptic,fixed,,07222543,HYPEROPTIC LTD,fees-2,pending
+tel-id-mobile,iD Mobile,mobile,hosted,,,,unresolved
+tel-intouch-systems,InTouch Systems,fixed wisp,,,,,unresolved
+tel-its-technology-group,ITS Technology Group,fixed,,08786229,ITS TECHNOLOGY GROUP LIMITED,fees-2,pending
+tel-ix-wireless,IX Wireless,wisp,,,,,unresolved
+tel-kcom,KCOM,fixed,,,,,unresolved
+tel-kencomp-internet,Kencomp Internet,wisp,,,,,unresolved
+tel-lightning-fibre,Lightning Fibre,fixed,,,,,unresolved
+tel-lightspeed-broadband,LightSpeed Broadband,fixed,,,,,unresolved
+tel-michaelston-y-fedw-internet,Michaelston y Fedw Internet,fixed,,,,,unresolved
+tel-ms3,MS3,fixed,,,,,unresolved
+tel-net1,Net1,wisp,,,,,unresolved
+tel-netomnia,Netomnia,fixed,,12008248,NETOMNIA LIMITED,fees-2,pending
+tel-nexfibre,nexfibre,fixed,,,,,unresolved
+tel-o2,O2,mobile,network,01743099,TELEFONICA UK LIMITED,srn,pending
+tel-o2-business,O2 Business,additional,,,,,unresolved
+tel-ofnl,OFNL,fixed,,,,,unresolved
+tel-ogi,Ogi,fixed,,,,,unresolved
+tel-ontix,Ontix,neutral,,,,,excluded
+tel-openreach,Openreach,fixed,,,,,unresolved
+tel-orbital-net,Orbital Net,fixed wisp,,,,,unresolved
+tel-platformx-communications,PlatformX Communications,fixed,,,,,unresolved
+tel-plusnet,Plusnet,landline broadband,,,,,unresolved
+tel-quickline-communications,Quickline Communications,fixed wisp,,,,,unresolved
+tel-shared-access,Shared Access,neutral,,,,,excluded
+tel-single-mode-networks,Single Mode Networks,fixed,,,,,unresolved
+tel-sky,Sky,fixed landline broadband,,,,,unresolved
+tel-sky-mobile,Sky Mobile,mobile,hosted,,,,unresolved
+tel-starlink,Starlink,satellite,,,,,unresolved
+tel-stix-internet,Stix Internet,wisp,,,,,unresolved
+tel-talktalk-group,TalkTalk Group,landline broadband,,,,,unresolved
+tel-talktalk-telecommunications,TalkTalk Telecommunications,fixed,,,,,unresolved
+tel-technological-services,Technological Services,fixed,,,,,unresolved
+tel-telcom-infrastructure,Telcom Infrastructure,fixed,,,,,unresolved
+tel-tesco-mobile,Tesco Mobile,mobile,hosted,04780736,TESCO MOBILE LIMITED,fees-3,pending
+tel-three-uk,Three UK,mobile,network,03885486,HUTCHISON 3G UK LIMITED,srn,pending
+tel-toob,toob,fixed,,11051348,TOOB LIMITED,fees-3,pending
+tel-trooli,Trooli,fixed,,04366668,TROOLI LTD,fees-3,pending
+tel-truespeed,Truespeed,fixed,,,,,unresolved
+tel-utility-warehouse,Utility Warehouse,landline,,,,,unresolved
+tel-virgin-media,Virgin Media,landline broadband,,,,,unresolved
+tel-virgin-media-o2,Virgin Media O2,fixed mno,,,,,unresolved
+tel-vodafone,Vodafone,fixed landline broadband mobile,network,01471587,VODAFONE LIMITED,srn,included
+tel-vodafonethree,VodafoneThree,mobile-fwa mno,,,,,unresolved
+tel-voneus,Voneus,fixed wisp,,07849963,VONEUS LIMITED,fees-3,pending
+tel-wessex-internet,Wessex Internet,fixed wisp,,,,,unresolved
+tel-wifi-scotland,Wifi Scotland,wisp,,,,,unresolved
+tel-wightfibre,WightFibre,fixed,,05470659,WIGHTFIBRE LIMITED,fees-3,pending
+tel-wildanet,Wildanet,fixed wisp,,,,,unresolved
+tel-wireless-infrastructure-group,Wireless Infrastructure Group,neutral,,,,,excluded
+tel-zen-internet,Zen Internet,fixed,,03101568,ZEN INTERNET LIMITED,fees-3,pending
