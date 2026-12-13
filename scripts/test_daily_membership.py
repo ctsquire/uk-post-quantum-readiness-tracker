@@ -141,3 +141,14 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(dm.visit_key("manufacturing", "SC123456"), "SC123456")
         self.assertEqual(dm.visit_key("manufacturing", "01234567"), "01234567")
         self.assertIsNone(dm.visit_key("manufacturing", "0A123456"))
+
+    def test_enrolled_key_namespaces(self):
+        self.assertEqual(dm.visit_key("education", "10000055"), "ukprn:10000055")
+        self.assertEqual(dm.visit_key("education", "10031982"), "02609100")
+        self.assertEqual(dm.visit_key("local-government", "gss:S12000005"), "gss:S12000005")
+        self.assertIsNone(dm.visit_key("insurance", "pra-1000986"))
+        self.directory["entries"].append(dict(id="ukprn:10000055", history=[dict(self.record, status="hybrid",
+                                                                                   visit={"connected": True})]))
+        self.write("directory", self.directory)
+        education = self.report()["sectors"]["education"]
+        self.assertEqual((education["visit_links"], education["visits"]), (1, 1))
