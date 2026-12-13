@@ -10,9 +10,10 @@ import json
 from pathlib import Path
 import re
 
-from scripts import participant_reports
+from scripts import check_coverage, participant_reports
 
 ROOT = Path(__file__).resolve().parents[1]
+MEMBER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9:_-]{0,99}")
 SECTORS = {p.parent.name for p in (ROOT / "registers").glob("*/manifest.json")}
 # These exceptions require explicit identity evidence in docs/daily-membership.md.
 PROVIDER = ("education", "10099196")
@@ -56,7 +57,7 @@ def membership(folder, sector, metadata, register):
     data = data.replace(b"\r\n", b"\n")
     require(hashlib.sha256(data).hexdigest() == metadata["sha256"], f"{sector}: digest mismatch")
     ids = data.decode("ascii").splitlines()
-    require(all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9:_-]{0,99}", i) for i in ids)
+    require(all(MEMBER_ID.fullmatch(i) for i in ids)
             and all(x < y for x, y in zip(ids, ids[1:])), f"{sector}: invalid, duplicate or unsorted keys")
     counts = register["counts"]
     held = metadata["pending_review"]
@@ -66,29 +67,36 @@ def membership(folder, sector, metadata, register):
     return ids
 
 
-def assessment_keys(inventory):
+def assessment_keys(released, selected):
     path = ROOT / "registers/central-government/decisions.csv"
     with path.open(encoding="utf8", newline="") as source:
         slugs = unique(csv.DictReader(source), "slug")
+    unique(slugs.values(), "content_id")
+    for slug, decision in slugs.items():
+        tracker = decision["tracker_id"]
+        if tracker:
+            require(released.get(tracker) == ("central-government", slug),
+                    f"conflicting government link for {tracker}")
     keys = {}
-    seen = set()
-    for path in sorted((inventory / "organisations").glob("*.json")):
-        group = load(path)
-        sector = group["sector"]
-        for org in group["organisations"]:
-            source = org["register"]["identifier"]
-            if sector == "banks-and-building-societies" and re.fullmatch(r"FRN [0-9]+", source):
-                key = source[4:]
-            elif sector == "central-government" and source in slugs:
-                key = slugs[source]["content_id"]
-            elif sector == "nhs-trusts" and re.fullmatch(r"ODS [A-Za-z0-9]+", source):
-                key = "ods-" + source[4:].lower()
-            else:
-                raise ValueError(f"unreviewed assessment identifier in {sector}")
-            pair = (sector, key)
-            require(pair not in keys and org["id"] not in seen, f"ambiguous assessment {pair}")
-            keys[pair] = org["id"]
-            seen.add(org["id"])
+    for ident, (sector, source) in selected.items():
+        if sector == "banks-and-building-societies":
+            key = source.removeprefix("FRN ")
+        elif sector == "central-government":
+            decision = slugs.get(source)
+            if decision is None:
+                # A slug alone cannot establish the released GOV.UK content ID.
+                require(ident not in released, f"missing released decision for {ident}")
+                continue
+            require(decision["tracker_id"] == (ident if ident in released else ""),
+                    f"conflicting government link for {ident}")
+            key = decision["content_id"]
+        elif sector == "nhs-trusts":
+            key = "ods-" + source.removeprefix("ODS ").lower()
+        else:
+            raise ValueError(f"unreviewed assessment sector {sector}")
+        pair = (sector, key)
+        require(pair not in keys, f"ambiguous assessment {pair}")
+        keys[pair] = ident
     return keys
 
 
@@ -134,15 +142,19 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
     index = load(folder / "index.json")
     by_sector = unique(registers["registers"], "sector")
     require(set(index) == set(by_sector) == SECTORS and len(SECTORS) == 15, "sector set mismatch")
-    keys = assessment_keys(inventory)
+    released, selected = check_coverage.inventories(inventory)
+    keys = assessment_keys(released, selected)
     results = unique(latest["organisations"]) if latest else {}
-    for (sector, _), ident in keys.items():
-        if ident in results:
-            require(results[ident]["sector"] == sector, "assessment sector changed")
+    for ident, result in results.items():
+        require(ident in selected and selected[ident][0] == result["sector"], f"unexpected assessment {ident}")
     visits = unique(directory["entries"])
     registration = inventory / "daily/participants.json"
-    expected = {(r["sector"], r["id"]) for r in participant_reports.participants(registration)}
+    participants = participant_reports.participants(registration)
+    for row in participants:
+        require(row["sector"] in SECTORS and MEMBER_ID.fullmatch(row["id"]), "invalid participant membership")
+    outside = {(r["sector"], r["id"]) for r in participants}
     summaries = {}
+    missing = set(released)
     matched = set()
     visited = set()
     for sector in sorted(index):
@@ -150,11 +162,14 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
         links, counts = [], Counter()
         for key in ids:
             pair = (sector, key)
-            expected.discard(pair)
+            outside.discard(pair)
             assessment = keys.get(HEALTH if pair == PROVIDER else pair)
             visit = visit_key(sector, key)
             row = {"id": key}
             if assessment:
+                # A shared link cannot stand in for the original sector membership.
+                if pair != PROVIDER:
+                    missing.discard(assessment)
                 obs = results.get(assessment)
                 row["assessment_id"] = assessment
                 if obs is not None:
@@ -179,12 +194,14 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
             **{k: counts[k] for k in ("assessed", "unknown_levels", "visit_links", "visits",
                                        "inconclusive_visits", "without_tracker_record")},
         }
-    require(not expected, "participant outside reviewed membership")
     # The inventory on main can gain an organisation before a release adds its
     # key to a membership list. Report it instead of blocking publication.
     unmatched = sorted(set(results) - matched)
-    supplied = participant_reports.collect(registration, day) if online and day else []
+    require(not missing, f"missing released assessment membership: {sorted(missing)}")
+    eligible = [r for r in participants if (r["sector"], r["id"]) not in outside]
+    supplied = participant_reports.collect(eligible, day) if online and day and eligible else []
     for sector, info in summaries.items():
+        info["skipped_participants"] = sorted(key for s, key in outside if s == sector)
         info["participant_reports"] = [r for r in supplied if r["sector"] == sector]
     return {**build, "schema_version": 1, "date": day, "run_id": latest["run_id"] if latest else None,
             "distinct_assessments": len(matched), "unmatched_assessments": unmatched,
@@ -202,10 +219,11 @@ def render(site, report):
              'Participant reports are shown separately and never change scores.</p>'
              + (f'<p>{len(report["unmatched_assessments"]):,} published assessment records are not yet '
                 'in a released membership list.</p>' if report["unmatched_assessments"] else '')
-             +              '<p><a href="data/daily.json">Download daily matches (JSON)</a></p></aside>')
+             + '<p><a href="data/daily.json">Download daily matches (JSON)</a></p></aside>')
     panels = {"overview": intro}
     for sector, info in report["sectors"].items():
         reports = info["participant_reports"]
+        skipped = len(info["skipped_participants"])
         supplied = sum(r["status"] != "unavailable" for r in reports)
         panels[sector] = (
             f'<div class="daily"><h3>Daily evidence · {day}</h3>'
@@ -215,7 +233,9 @@ def render(site, report):
             f'<strong>{info["visits"]:,} recorded visits</strong> from {info["visit_links"]:,} website links '
             f'({info["inconclusive_visits"]:,} inconclusive). '
             f'{info["without_tracker_record"]:,} memberships have no tracker record for this run.</p>'
-            f'<p>Participant reports received {supplied:,} · unavailable {len(reports)-supplied:,}</p></div>')
+            f'<p>Participant reports received {supplied:,} · unavailable {len(reports)-supplied:,}</p>'
+            + (f'<p>Registrations skipped because the ID is outside this list · {skipped:,}</p>' if skipped else '')
+            + '</div>')
     for name, content in panels.items():
         marker = f'<template id="daily-{name}"></template>'
         require(html.count(marker) == 1, f"missing daily marker {name}")

@@ -1,6 +1,7 @@
 # Handover: automatic website enrolment and daily visits (issue #207)
 
-Branch `issue-207-website-enrolment`, stacked on PR #206 (`issue-205-daily-membership`).
+Branch `issue-207-website-enrolment`, PR #208 against `main`. PR #206 is merged and `main` has been merged into this branch.
+FCA enrolment for insurers: issue #209, PR #210 against this branch (merge #208 first).
 Do not merge to main or cut a release from this branch. Only the maintainer merges.
 
 ## Goal
@@ -42,7 +43,8 @@ Approved scope is recorded in [issue #207](https://github.com/ctsquire/uk-post-q
 - No `group`, `number` or `planningID`: those belong to hand-reviewed
   `directory.json` entries only.
 
-`data/enrolment/summary.json` gives per-sector counts: `members`, `enrolled`,
+`data/enrolment/summary.json` gives totals (`entries`, `distinct_urls`,
+`enrolled_memberships`) and per-sector counts: `members`, `enrolled_memberships`, `primary_entries`,
 `reviewed_links` (already in `directory.json`), `ambiguous`, `refused`,
 `opted_out`, `no_source` and `no_source_rule`. A sector whose source was
 skipped (for insurance, when the FCA secrets are missing or rejected) also has
@@ -88,11 +90,25 @@ python3 -B -m scripts.daily_membership fresh-site
 
 ## Coverage still missing
 
-After the first refresh on 13 December 2026. "Daily measurement" counts
-full assessments plus website links (hand-reviewed and enrolled). The exact
-enrolment figures are in `data/enrolment/summary.json` after each refresh.
+After the first refresh on 13 December 2026. Three different units are in
+play, and none of them is an observed visit:
 
-| Sector | Members | Daily measurement | Source | Still missing |
+- **Directory entries**: 1,049 (58 reviewed + 991 enrolled), one per member
+  key. They point at 1,047 distinct URLs, since group companies can share one.
+- **Sector memberships linked**: 1,075 (59 reviewed + 1,016 enrolled). A
+  company in two sectors counts once in each. Transport, for example, has
+  116 enrolled entries of its own and 141 enrolled memberships.
+- **Observed visits**: none yet. Visits start only after a release containing
+  this work is promoted, and each run records connected, inconclusive or
+  missing per entry.
+
+The table counts full assessments plus sector memberships with a website
+link. A link is the precondition for a daily visit, not evidence of one.
+Exact figures are in `data/enrolment/summary.json` (`entries`,
+`distinct_urls`, `enrolled_memberships`, and per sector `primary_entries`)
+and, per run, in `daily.json`.
+
+| Sector | Members | Assessed or website-linked | Source | Still missing |
 | --- | ---: | ---: | --- | ---: |
 | Banks and building societies | 151 | 151 assessed | Full assessment | 0 |
 | Central government | 46 | 34 assessed | Full assessment | 12 need assessment entries |

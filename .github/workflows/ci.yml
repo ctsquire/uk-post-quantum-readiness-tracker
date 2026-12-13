@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  # The enrolment refresh starts CI on the commit it proposes: pull requests
+  # opened with the workflow token do not trigger pull_request runs.
+  workflow_dispatch:
   workflow_call:
     inputs:
       revision:
@@ -58,7 +61,7 @@ jobs:
           node --test .github/scripts/nhs-discovery.test.cjs
       - name: Verify sector register decisions and monthly comparison offline
         run: |
-          python3 -B -m unittest scripts.test_register_changes scripts.test_participant_reports scripts.test_daily_membership scripts.test_enrol_websites
+          python3 -B -m unittest scripts.test_register_changes scripts.test_participant_reports scripts.test_daily_membership scripts.test_daily_publication scripts.test_enrol_websites
           python3 -B -m scripts.enrol_websites --check
           for dir in registers/*/; do
             test -f "${dir}manifest.json"

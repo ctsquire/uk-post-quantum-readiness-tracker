@@ -163,16 +163,37 @@ def reviewed_keys():
 
 
 def opt_outs(path=ENROLMENT / "opt-out.txt"):
-    """Return (hosts, member keys). A line with a dot is a host, otherwise a key."""
+    """Read mandatory withdrawals. Malformed rules must not silently lose protection."""
     hosts, keys = set(), set()
-    if path.exists():
-        for line in path.read_text(encoding="utf8").splitlines():
-            line = line.split("#", 1)[0].strip()
-            if line and "." in line:
-                hosts.add(line.lower())
-            elif line:
-                keys.add(line)
+    for number, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        item = raw.partition("#")[0].strip().lower()
+        if not item:
+            continue
+        if "." in item:
+            host = item.removesuffix(".").removeprefix("www.")
+            if "." in host and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                                   for label in host.split(".")):
+                hosts.add(host)
+                continue
+        elif COMPANY.fullmatch(item.upper()):
+            keys.add(item.upper())
+            continue
+        elif item.startswith("ukprn:") and UKPRN.fullmatch(item[6:]):
+            keys.add(item)
+            continue
+        elif item.startswith("gss:") and GSS.fullmatch(item[4:].upper()):
+            keys.add("gss:" + item[4:].upper())
+            continue
+        elif PLANNING_KEY.fullmatch(item):
+            keys.add(item)
+            continue
+        raise ValueError(f"invalid website opt-out on line {number}")
     return hosts, keys
+
+
+def key_opted_out(entry_key, keys):
+    # Education lists use the bare number. Stored entries use a namespace.
+    return entry_key in keys or entry_key.removeprefix("ukprn:") in keys
 
 
 def build(lists, sources, reviewed, opted, checked, skipped=None, previous=()):
@@ -198,7 +219,7 @@ def build(lists, sources, reviewed, opted, checked, skipped=None, previous=()):
             if entry_key in reviewed or (sector, key) in daily_membership.VISIT_KEYS:
                 counts["reviewed_links"] += 1
                 continue
-            if entry_key in keys_out or key in keys_out:
+            if key_opted_out(entry_key, keys_out):
                 counts["opted_out"] += 1
                 continue
             old = None
@@ -214,10 +235,10 @@ def build(lists, sources, reviewed, opted, checked, skipped=None, previous=()):
                 if state != "ok":
                     counts[state] += 1
                     continue
-            if urlsplit(url).hostname in hosts_out or bare(url) in hosts_out:
+            if bare(url) in hosts_out:
                 counts["opted_out"] += 1
                 continue
-            counts["enrolled"] += 1
+            counts["enrolled_memberships"] += 1
             if entry_key in enrolled:
                 continue  # Shared membership: one directory entry, counted in each sector.
             if old:  # Kept unchanged, with the date it was last confirmed.
@@ -230,12 +251,15 @@ def build(lists, sources, reviewed, opted, checked, skipped=None, previous=()):
                 "source": url, "evidence": row["evidence"], "checked": checked,
             }
         summary[sector] = {"members": len(lists[sector]), "method": "+".join(sorted(methods)) or "none",
-                           **{k: counts[k] for k in ("enrolled", "reviewed_links", "ambiguous", "refused",
+                           **{k: counts[k] for k in ("enrolled_memberships", "reviewed_links", "ambiguous", "refused",
                                                      "opted_out", "no_source", "no_source_rule")}}
         reasons = sorted({skipped[m] for m in methods if m in skipped})
         if reasons:
             summary[sector].update(status="skipped: " + "; ".join(reasons), not_checked=counts["not_checked"])
     entries = sorted(enrolled.values(), key=lambda e: (e["sector"], e["key"]))
+    primary = Counter(e["sector"] for e in entries)
+    for sector in summary:
+        summary[sector]["primary_entries"] = primary[sector]
     shared = Counter(e["source"] for e in entries)
     for e in entries:
         if shared[e["source"]] > 1:
@@ -457,6 +481,17 @@ def fetch(lists, env=None):
     return sources, skipped
 
 
+def totals(entries, sectors):
+    """Three different units. Never present one as another, or any as observed visits.
+
+    entries: distinct directory entries (one per member key, listed under one sector).
+    distinct_urls: origins actually requested; group companies can share one.
+    enrolled_memberships: sector memberships linked, counting a key in each of its sectors.
+    """
+    return {"entries": len(entries), "distinct_urls": len({e["source"] for e in entries}),
+            "enrolled_memberships": sum(v["enrolled_memberships"] for v in sectors.values())}
+
+
 def dump(doc):
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
@@ -465,27 +500,33 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="offline: verify outputs match the member lists")
     args = parser.parse_args(argv)
+    hosts_out, keys_out = opt_outs()
     lists = members()
     if args.check:
         entries = json.loads(ENROLLED.read_bytes())
         summary = json.loads((ENROLMENT / "summary.json").read_bytes())
-        hosts_out, keys_out = opt_outs()
         allowed = {lookup(s, k)[2]: s for s in lists for k in lists[s] if lookup(s, k)}
         for e in entries:
             if allowed.get(e["key"]) is None or origin(e["source"]) != e["source"]:
                 raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
-            if e["key"] in keys_out or urlsplit(e["source"]).hostname in hosts_out or bare(e["source"]) in hosts_out:
+            if key_opted_out(e["key"], keys_out) or bare(e["source"]) in hosts_out:
                 raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
         if set(summary["sectors"]) != set(lists) or any(
                 summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
             raise SystemExit("enrolment summary does not match the member lists")
-        print(f"ok: {len(entries)} enrolled websites across "
-              f"{sum(1 for s in summary['sectors'].values() if s['enrolled'])} sectors")
+        primary = Counter(e["sector"] for e in entries)
+        expected = totals(entries, summary["sectors"])
+        if ({k: summary.get(k) for k in expected} != expected
+                or any(v["primary_entries"] != primary[s] or v["enrolled_memberships"] < primary[s]
+                       for s, v in summary["sectors"].items())):
+            raise SystemExit("enrolment summary totals do not match enrolled.json")
+        print(f"ok: {expected['entries']} enrolled entries, {expected['distinct_urls']} distinct URLs, "
+              f"{expected['enrolled_memberships']} sector memberships (no visits are implied)")
         return
     checked = date.today().isoformat()
     previous = json.loads(ENROLLED.read_bytes()) if ENROLLED.exists() else []
     sources, skipped = fetch(lists)
-    entries, summary = build(lists, sources, reviewed_keys(), opt_outs(), checked, skipped, previous)
+    entries, summary = build(lists, sources, reviewed_keys(), (hosts_out, keys_out), checked, skipped, previous)
     wikidata_names(entries)
     ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
     ENROLMENT.mkdir(exist_ok=True)
@@ -494,11 +535,13 @@ def main(argv=None):
         "wikidata": {scheme: f"{WIKIDATA} ({prop} with P856)" for scheme, prop in PROPERTIES.items()},
         "fca-register": (f"skipped: {skipped['fca']}" if "fca" in skipped else
                          f"{FCA}/Firm/{{FRN}}/Address (Website Address, principal place of business)"),
-    }, "enrolled": len(entries), "sectors": summary}
+    }, **totals(entries, summary), "sectors": summary}
     (ENROLMENT / "summary.json").write_text(dump(report), encoding="utf8", newline="\n")
-    print(f"enrolled {len(entries)} websites")
+    t = report
+    print(f"{t['entries']} entries, {t['distinct_urls']} distinct URLs, {t['enrolled_memberships']} memberships")
     for sector, s in summary.items():
-        print(f"  {sector:30} {s['enrolled']:6} of {s['members']:7} ({s['method']})"
+        print(f"  {sector:30} {s['enrolled_memberships']:6} of {s['members']:7} memberships "
+              f"({s['primary_entries']} entries, {s['method']})"
               + (f" {s['status']}" if "status" in s else ""))
 
 

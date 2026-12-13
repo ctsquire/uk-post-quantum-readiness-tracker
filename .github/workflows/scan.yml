@@ -124,7 +124,12 @@ jobs:
         run: |
           meta=$(python3 .github/scripts/raw-candidate.py "$RUNNER_TEMP/candidate" "$TAG" "$REVISION" "$INVENTORY")
           go run ./cmd/pqtracker validate-run "$meta"
-          python3 scripts/verify_visits.py "$meta" collector/internal/dashboard/directory.json
+          # A collector with enrolled websites must have visited exactly those too.
+          collector=(collector/internal/dashboard/directory.json)
+          if [[ -f collector/internal/dashboard/enrolled.json ]]; then
+            collector+=(collector/internal/dashboard/enrolled.json)
+          fi
+          python3 scripts/verify_visits.py "$meta" "${collector[@]}"
 
   append:
     needs: [select, collect, validate]

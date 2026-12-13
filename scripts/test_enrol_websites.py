@@ -89,7 +89,12 @@ class BuildTests(unittest.TestCase):
         company = [e for e in entries if e["key"] == "01234567"]
         self.assertEqual(len(company), 1)
         self.assertEqual(company[0]["sector"], "manufacturing")
-        self.assertEqual(summary["transport"]["enrolled"], 1)
+        self.assertEqual(summary["transport"]["enrolled_memberships"], 1)
+        self.assertEqual(summary["transport"]["primary_entries"], 0)
+        self.assertEqual(summary["manufacturing"]["primary_entries"], 2)  # 01234567 and 03000000
+        self.assertEqual(ew.totals(entries, summary),
+                         {"entries": len(entries), "distinct_urls": len({e["source"] for e in entries}),
+                          "enrolled_memberships": sum(v["enrolled_memberships"] for v in summary.values())})
         councils = [e for e in entries if e["key"].startswith("planning:")]
         self.assertTrue(all(e.get("shared") for e in councils))
         self.assertEqual(len({e["source"] for e in councils}), 1)
@@ -103,8 +108,39 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "opt-out.txt"
             path.write_text("# comment\nWWW.Example.org  # host\n01234567\nplanning:26\n\n", encoding="utf8")
-            self.assertEqual(ew.opt_outs(path), ({"www.example.org"}, {"01234567", "planning:26"}))
-            self.assertEqual(ew.opt_outs(Path(tmp) / "absent"), (set(), set()))
+            self.assertEqual(ew.opt_outs(path), ({"example.org"}, {"01234567", "planning:26"}))
+            with self.assertRaises(FileNotFoundError):
+                ew.opt_outs(Path(tmp) / "absent")
+            for bad in ("https://example.org/", "ukprn:abc", "www.example..org"):
+                path.write_text(bad, encoding="utf8")
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    ew.opt_outs(path)
+
+    def test_opt_out_aliases_in_build_and_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            policy = folder / "opt-out.txt"
+            entries = folder / "entries.json"
+            lists = {"education": ["10000001"]}
+            (folder / "summary.json").write_text(json.dumps({"entries": 1, "distinct_urls": 1, "enrolled_memberships": 1,
+                "sectors": {"education": {"members": 1, "enrolled_memberships": 1, "primary_entries": 1}}}), encoding="utf8")
+            for item in ("10000001", "ukprn:10000001", "UKPRN:10000001",
+                         "WWW.Example.org.", "example.org"):
+                policy.write_text(item + " # withdrawal", encoding="utf-8-sig")
+                blocked = ew.opt_outs(policy)
+                for url in ("https://www.example.org/", "https://example.org/"):
+                    with self.subTest(item=item, url=url):
+                        sources = {("ukprn", "10000001"): [row(url)]}
+                        result, summary = ew.build(lists, sources, set(), blocked, "2026-12-13")
+                        self.assertEqual(result, [])
+                        self.assertEqual(summary["education"]["opted_out"], 1)
+                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url, sector="education")]),
+                                           encoding="utf8")
+                        with patch.object(ew, "ENROLMENT", folder), patch.object(ew, "ENROLLED", entries), \
+                                patch.object(ew, "members", return_value=lists), \
+                                patch.object(ew, "opt_outs", return_value=blocked), \
+                                self.assertRaisesRegex(SystemExit, "opted-out"):
+                            ew.main(["--check"])
 
 
 class FetchTests(unittest.TestCase):
@@ -318,7 +354,7 @@ class FcaBuildTests(unittest.TestCase):
                                     "source": "https://www.one.example/", "evidence": self.evidence.format(1),
                                     "checked": "2026-12-13"}])
         s = summary["insurance"]
-        self.assertEqual((s["method"], s["enrolled"], s["reviewed_links"], s["ambiguous"], s["refused"],
+        self.assertEqual((s["method"], s["enrolled_memberships"], s["reviewed_links"], s["ambiguous"], s["refused"],
                           s["opted_out"], s["no_source"]), ("fca", 1, 1, 1, 1, 1, 1))
         self.assertNotIn("status", s)
 
@@ -340,7 +376,7 @@ class FcaBuildTests(unittest.TestCase):
         self.assertEqual(entries, previous[:1])
         s = summary["insurance"]
         self.assertEqual(s["status"], "skipped: no FCA credentials")
-        self.assertEqual((s["enrolled"], s["reviewed_links"], s["opted_out"], s["not_checked"], s["no_source"]),
+        self.assertEqual((s["enrolled_memberships"], s["reviewed_links"], s["opted_out"], s["not_checked"], s["no_source"]),
                          (1, 1, 1, 3, 0))
 
     def test_refresh_without_credentials_exits_cleanly(self):
@@ -374,3 +410,16 @@ class CommittedOutputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SummaryTotalsTests(unittest.TestCase):
+    def test_check_rejects_totals_that_disagree_with_entries(self):
+        summary = json.loads((ew.ENROLMENT / "summary.json").read_bytes())
+        for field, value in (("entries", summary["entries"] + 1), ("distinct_urls", summary["entries"]),
+                             ("enrolled_memberships", summary["entries"])):
+            with tempfile.TemporaryDirectory() as tmp, self.subTest(field=field):
+                folder = Path(tmp)
+                (folder / "summary.json").write_text(json.dumps(dict(summary, **{field: value})), encoding="utf8")
+                (folder / "opt-out.txt").write_text("", encoding="utf8")
+                with patch.object(ew, "ENROLMENT", folder), self.assertRaisesRegex(SystemExit, "totals"):
+                    ew.main(["--check"])

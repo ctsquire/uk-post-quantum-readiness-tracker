@@ -74,11 +74,10 @@ def _observation(raw, row, day):
     return data["observation"]
 
 
-def collect(path: Path, day: str):
-    """Return one independent result per participant, never carrying results forward."""
+def collect(rows, day: str):
+    """Read only validated, eligible registrations, never carrying results forward."""
     if date.fromisoformat(day).isoformat() != day:
         raise ValueError("expected ISO calendar date")
-    rows = participants(path)
     deadline = monotonic() + BUDGET
     results = []
     for row in rows:

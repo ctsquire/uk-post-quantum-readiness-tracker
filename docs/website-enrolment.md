@@ -54,7 +54,14 @@ links to this repository.
 
 Add a host or a member key to [`data/enrolment/opt-out.txt`](../data/enrolment/opt-out.txt)
 by pull request, or ask through the [private reporting route](../SECURITY.md).
-The opt-out applies from the next refresh, merge and release.
+The opt-out applies from the next refresh, merge and release. Until then, and
+after a rollback to an older release, that release's list is still visited. Both the refresh
+and offline check recognise a UK Provider Reference Number with or without
+the `ukprn:` prefix. A bare eight-digit number also blocks an identical company
+number. Host rules cover both the bare host and its `www.` variant. Use one
+host or key per line. A missing file or invalid rule stops the check.
+An opt-out here does not remove a previously released link. See
+[Corrections and opt-outs](CORRECTIONS.md) for existing directory entries.
 
 ## Refreshing
 
@@ -90,12 +97,27 @@ python3 -B -m unittest scripts.test_enrol_websites
 ```
 
 The refresh writes `internal/dashboard/enrolled.json` and
-[`data/enrolment/summary.json`](../data/enrolment/summary.json). The summary
-gives, for each sector, the members, enrolled websites, links already in the
-hand-reviewed directory, and the members held back as ambiguous, refused,
-opted out, without a published website or without a source for their
-identifier type. A sector whose source was skipped also has `status` and
-`not_checked`.
+[`data/enrolment/summary.json`](../data/enrolment/summary.json). Keep its
+units apart:
+
+- `entries`: distinct directory entries, one per member key, each listed
+  under one sector.
+- `distinct_urls`: the origins actually requested. Group companies can share one.
+- `enrolled_memberships`: sector memberships linked. A key in two sectors
+  counts in both. Per sector, `primary_entries` counts the entries listed
+  under that sector.
+
+Per sector it also counts links already in the hand-reviewed directory and
+members held back as ambiguous, refused, opted out, without a published
+website or without a source for their identifier type. When a source is skipped, `status` records the reason and
+`not_checked` counts members without a retained entry or another outcome.
+None of these counts
+is an observed visit. Each run's visits are in its raw metadata and in
+`daily.json`.
+
+Before append, the daily scan checks that the run visited exactly the
+reviewed directory plus the enrolled list shipped with the promoted
+release. An addition, omission, duplicate or changed URL fails the run.
 
 ## Limits
 
