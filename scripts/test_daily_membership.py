@@ -148,7 +148,10 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(dm.visit_key("education", "10000055"), "ukprn:10000055")
         self.assertEqual(dm.visit_key("education", "10031982"), "02609100")
         self.assertEqual(dm.visit_key("local-government", "gss:S12000005"), "gss:S12000005")
-        self.assertIsNone(dm.visit_key("insurance", "pra-1000986"))
+        self.assertEqual(dm.visit_key("insurance", "pra-1000986"), "pra-1000986")
+        self.assertEqual(dm.visit_key("insurance", "pra-121849"), "00084638")  # VISIT_KEYS exception first
+        self.assertIsNone(dm.visit_key("insurance", "pra-01"))
+        self.assertIsNone(dm.visit_key("manufacturing", "pra-1000986"))
         self.directory["entries"].append(dict(id="ukprn:10000055", history=[dict(self.record, status="hybrid",
                                                                                    visit={"connected": True})]))
         self.write("directory", self.directory)

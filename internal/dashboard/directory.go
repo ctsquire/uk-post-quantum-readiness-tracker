@@ -51,6 +51,7 @@ var (
 	companyNumber = regexp.MustCompile(`^([A-Z]{2}|[0-9]{2})[0-9]{6}$`)
 	councilKey    = regexp.MustCompile(`^(planning:[1-9][0-9]*|gss:[A-Z][0-9]{8})$`)
 	providerKey   = regexp.MustCompile(`^ukprn:1[0-9]{7}$`)
+	insurerKey    = regexp.MustCompile(`^pra-[1-9][0-9]*$`)
 )
 
 // Register names an enrolled entry's key in its own scheme, with the public
@@ -127,6 +128,7 @@ func (c directoryEntry) identity() string {
 
 // Enrolled entries carry the member key itself, namespaced so identifiers
 // from different schemes never collide, and a public HTTPS evidence page.
+// Insurers are keyed by their PRA/FCA firm reference number (pra-<FRN>).
 func (c directoryEntry) enrolledIdentity() string {
 	if c.Group != "" || c.Number != "" || c.PlanningID != 0 || result.WebsiteHostname(c.Evidence) == "" {
 		return ""
@@ -137,6 +139,7 @@ func (c directoryEntry) enrolledIdentity() string {
 	switch {
 	case c.Sector == "local-government" && councilKey.MatchString(c.Key),
 		c.Sector == "education" && providerKey.MatchString(c.Key),
+		c.Sector == "insurance" && insurerKey.MatchString(c.Key),
 		c.Sector != "local-government" && c.Sector != "education" && companyNumber.MatchString(c.Key):
 		return c.Key
 	}

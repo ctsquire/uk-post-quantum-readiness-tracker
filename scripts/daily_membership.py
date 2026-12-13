@@ -101,7 +101,8 @@ def assessment_keys(released, selected):
 
 
 def visit_key(sector, key):
-    """Directory identity for a member. Enrolled UKPRNs are namespaced (scripts/enrol_websites.py)."""
+    """Directory identity for a member. Enrolled UKPRNs are namespaced (scripts/enrol_websites.py);
+    insurers enrolled from the FCA register keep their pra-<FRN> key."""
     if sector == "local-government" and re.fullmatch(r"planning:[1-9][0-9]*|gss:[A-Z][0-9]{8}", key):
         return key
     if sector in COMPANY_SECTORS and re.fullmatch(r"(?:[A-Z]{2}|[0-9]{2})[0-9]{6}", key):
@@ -110,6 +111,8 @@ def visit_key(sector, key):
         return VISIT_KEYS[(sector, key)]
     if sector == "education" and re.fullmatch(r"1[0-9]{7}", key):
         return "ukprn:" + key
+    if sector == "insurance" and re.fullmatch(r"pra-[1-9][0-9]*", key):
+        return key
     return None
 
 

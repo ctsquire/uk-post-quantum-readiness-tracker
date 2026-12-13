@@ -160,12 +160,13 @@ func TestEnrolledEntries(t *testing.T) {
 	const company = `{"sector":"manufacturing","key":"SC123456","name":"Example Ltd","source":"https://www.example.co.uk/","evidence":"https://www.wikidata.org/wiki/Q1","checked":"2026-12-13"}`
 	const provider = `{"sector":"education","key":"ukprn:10000001","name":"Example College","source":"https://example.ac.uk/","evidence":"https://www.wikidata.org/wiki/Q2","checked":"2026-12-13","shared":true}`
 	const council = `{"sector":"local-government","key":"gss:S12000005","name":"Example Council","source":"https://example.scot/","evidence":"https://www.wikidata.org/wiki/Q3","checked":"2026-12-13"}`
-	valid := "[" + company + "," + provider + "," + council + "]"
+	const insurer = `{"sector":"insurance","key":"pra-1000986","name":"Example Insurance","source":"https://www.insurer.example/","evidence":"https://register.fca.org.uk/s/search?q=1000986&type=Companies","checked":"2026-12-13"}`
+	valid := "[" + company + "," + provider + "," + council + "," + insurer + "]"
 	entries, _, err := directoryWith([]byte(reviewed), []byte(valid))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 4 || entries[1].identity() != "SC123456" || entries[2].identity() != "ukprn:10000001" || entries[3].identity() != "gss:S12000005" {
+	if len(entries) != 5 || entries[1].identity() != "SC123456" || entries[2].identity() != "ukprn:10000001" || entries[3].identity() != "gss:S12000005" || entries[4].identity() != "pra-1000986" {
 		t.Fatalf("unexpected enrolled identities %+v", entries)
 	}
 	if _, _, err := directoryWith([]byte(reviewed), []byte("[]")); err != nil {
@@ -187,6 +188,12 @@ func TestEnrolledEntries(t *testing.T) {
 		strings.ReplaceAll(valid, "ukprn:10000001", "10000001"),
 		strings.ReplaceAll(valid, "gss:S12000005", "S12000005"),
 		strings.ReplaceAll(valid, "SC123456", "ukprn:10000001"),
+		strings.ReplaceAll(valid, "SC123456", "pra-1000987"),
+		strings.ReplaceAll(valid, `"sector":"insurance","key":"pra-1000986"`, `"sector":"transport","key":"pra-1000986"`),
+		strings.ReplaceAll(valid, "pra-1000986", "pra-01000986"),
+		strings.ReplaceAll(valid, "pra-1000986", "pra-"),
+		strings.ReplaceAll(valid, "pra-1000986", "PRA-1000986"),
+		strings.ReplaceAll(valid, "pra-1000986", "1000986"),
 		strings.ReplaceAll(valid, `"key":"SC123456"`, `"key":"SC123456","group":"Example"`),
 		strings.ReplaceAll(valid, "https://www.example.co.uk/", "https://www.example.co.uk/about"),
 		strings.ReplaceAll(valid, "https://www.wikidata.org/wiki/Q1", "http://www.wikidata.org/wiki/Q1"),

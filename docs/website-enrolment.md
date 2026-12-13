@@ -3,7 +3,8 @@
 The daily website visit measures only organisations whose official website the
 tracker knows. Enrolment adds eligible register members automatically, where a
 public source links the member's own identifier to an official website.
-Approved scope: [issue #207](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/207).
+Approved scope: [issue #207](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/207),
+and [issue #209](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/209) for insurers.
 
 ## Who is enrolled
 
@@ -18,6 +19,7 @@ enrolled by this route.
 | GSS code (`gss:…`) | [Wikidata](https://www.wikidata.org/) official website (P856) by GSS code (P836) | `gss:…` |
 | UKPRN (education) | Wikidata P856 by UK Provider Reference Number (P4971) | `ukprn:N` |
 | Company number (company sectors) | Wikidata P856 by Companies House company ID (P2622) | the number |
+| Firm reference number (insurance, `pra-<FRN>`) | [FCA Financial Services Register API](https://register.fca.org.uk/Developer/s/) `Website Address` of the firm's principal place of business | `pra-<FRN>` |
 
 The identifier must match exactly. Nothing is matched by name, brand or parent
 company, and no domain is guessed. A member with more than one candidate site
@@ -26,6 +28,15 @@ encyclopaedia and URL-shortening hosts are refused. Each published website is
 reduced to its HTTPS origin, `https://<host>/`, which is the exact address
 visited. The entry's evidence link is the public page that makes the
 association.
+
+For insurers the evidence link is the public
+[FCA register](https://register.fca.org.uk/s/) search for the firm reference
+number (FRN), the identifier the Financial Conduct Authority and Prudential
+Regulation Authority give each authorised firm. The website is taken only from
+the firm's "Principal Place of Business" address; complaints contacts are
+often run by a claims handler and are not used. The two insurers already linked
+by hand in the reviewed directory are counted as reviewed links and not
+enrolled again.
 
 Wikidata is community-edited. A wrong association produces a visit to the
 wrong site, never a readiness level, and the weekly review shows every added or
@@ -47,7 +58,8 @@ The opt-out applies from the next refresh, merge and release. Until then, and
 after a rollback to an older release, that release's list is still visited. Both the refresh
 and offline check recognise a UK Provider Reference Number with or without
 the `ukprn:` prefix. A bare eight-digit number also blocks an identical company
-number. Host rules cover both the bare host and its `www.` variant. Use one
+number. For an insurer use the full key, for example `pra-123`.
+Host rules cover both the bare host and its `www.` variant. Use one
 host or key per line. A missing file or invalid rule stops the check.
 An opt-out here does not remove a previously released link. See
 [Corrections and opt-outs](CORRECTIONS.md) for existing directory entries.
@@ -68,6 +80,31 @@ reviewed directory, foreign evidence, a duplicate, an opt-out or inflated
 counts. A changed URL with matching evidence cannot be detected offline, so
 review added and removed hosts in the proposal's diff.
 
+### FCA register credentials
+
+The FCA register API is free but needs a registered email address and API key.
+The workflow reads them from the repository's Actions secrets `FCA_API_EMAIL`
+and `FCA_API_KEY`, and passes them only to the refresh step, which sends them
+only as the `X-AUTH-EMAIL` and `X-AUTH-KEY` request headers. They are never
+printed, logged, committed or put in a URL. The client sends credentials
+only to the configured HTTPS endpoint and refuses redirects. A redirect
+skips the source for that run. Normal CI never contacts the FCA.
+
+Without the secrets, or when the register rejects them or keeps failing, the
+FCA source is skipped: existing insurance entries are kept unchanged, the run
+still succeeds, and the summary records the reason, such as
+`"status": "skipped: no FCA credentials"` for insurance and under
+`sources`. Insurers without a kept entry are then counted as `not_checked`.
+
+Requests are paced at no more than 40 every 10 seconds, under the published
+limit of 50. A rate-limit reply (HTTP 429) waits out the one-minute block and
+retries. Server errors and dropped connections are retried with backoff.
+An isolated malformed reply supplies no website for that firm. Five failed
+lookups without a valid response, including HTTP 200 maintenance pages or
+invalid data, cause the refresh to retain previously verified entries with
+their original dates. Withdrawals still apply. A valid empty list resets
+the failure count.
+
 ```sh
 python3 -B -m scripts.enrol_websites            # network: rebuild the list
 python3 -B -m scripts.enrol_websites --check    # offline consistency check
@@ -87,9 +124,10 @@ units apart:
 
 Per sector it also counts links already in the hand-reviewed directory and
 members held back as ambiguous, refused, opted out, without a published
-website or without a source for their identifier type. None of these counts
-is an observed visit. Each run's visits are in its raw metadata and in
-`daily.json`.
+website or without a source for their identifier type. When a source is
+skipped, `status` records the reason and `not_checked` counts members without
+a retained entry or another outcome. Each run records actual visits in its
+raw metadata and in `daily.json`.
 
 Before append, the daily scan checks that the run visited exactly the
 reviewed directory plus the enrolled list shipped with the promoted
@@ -99,7 +137,12 @@ release. An addition, omission, duplicate or changed URL fails the run.
 
 Companies House publishes no website field, and Wikidata links only a few
 thousand UK company numbers to websites. Most members of the large company
-sectors therefore remain unmeasured. The insurance list uses PRA numbers, for
-which no free machine-readable website source is used yet. Closing these gaps
-needs another reviewed source, such as the FCA register API, an opt-in
-registration or reviewed manual evidence.
+sectors therefore remain unmeasured. Closing these gaps needs another reviewed
+source, an opt-in registration or reviewed manual evidence.
+
+Insurers are enrolled only once a refresh runs with the FCA secrets. Until
+then only the two hand-linked insurers are visited. Firms that publish no
+website, or more than one, on the register stay unmeasured. The register is
+maintained by the FCA from firms' own notifications, so a listed site can be
+out of date: review added hosts in the weekly pull request and opt out any that
+are not the member's own.

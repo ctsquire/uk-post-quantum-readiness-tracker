@@ -1,9 +1,13 @@
 name: Website enrolment refresh
 
-# Weekly: re-read Planning Data and Wikidata, rebuild the enrolled website list
-# for eligible members of the reviewed data/daily lists, and propose any change
-# as a pull request. The maintainer reviews, merges and releases; the daily
-# scan visits only websites in the promoted release.
+# Weekly: re-read Planning Data, Wikidata and the FCA register, rebuild the
+# enrolled website list for eligible members of the reviewed data/daily lists,
+# and open a pull request when it changes. The maintainer reviews, merges and
+# releases; the daily scan visits only websites in the promoted release.
+#
+# The FCA register needs the FCA_API_EMAIL and FCA_API_KEY repository secrets.
+# Only the refresh step sees them. Without them the FCA source is skipped and
+# existing insurance entries are kept.
 #
 # The refresh and its tests run with read-only access. Only the short propose
 # job can write, and only the two generated files. Each proposal gets its own
@@ -29,7 +33,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     outputs:
@@ -44,6 +48,9 @@ jobs:
           cache: false
       # Unchanged links keep their dates, so a quiet week leaves no diff.
       - name: Refresh enrolment from public sources
+        env:
+          FCA_API_EMAIL: ${{ secrets.FCA_API_EMAIL }}
+          FCA_API_KEY: ${{ secrets.FCA_API_KEY }}
         run: python3 -B -m scripts.enrol_websites
       - name: Check the refreshed list offline
         run: |
@@ -122,10 +129,12 @@ jobs:
           s = json.load(open("data/enrolment/summary.json"))
           rows = "\n".join(f"| {k} | {v['members']:,} | {v['primary_entries']:,} | {v['enrolled_memberships']:,} | {v['ambiguous']:,} | {v['method']} |"
                            for k, v in s["sectors"].items())
+          fca = s["sources"].get("fca-register", "")
+          note = f"FCA register: {fca}.\n\n" if fca.startswith("skipped") else ""
           run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           print(f"Weekly refresh for #207 on {s['checked']} ([run]({run})), from `{os.environ['GITHUB_SHA']}`.\n\n"
                 f"{s['entries']:,} enrolled entries, {s['distinct_urls']:,} distinct URLs, "
-                f"{s['enrolled_memberships']:,} sector memberships. These are links, not observed visits.\n\n"
+                f"{s['enrolled_memberships']:,} sector memberships. These are links, not observed visits.\n\n{note}"
                 "| Sector | Members | Entries | Memberships | Ambiguous | Source |\n| --- | ---: | ---: | ---: | ---: | --- |\n"
                 f"{rows}\n\nReview added and removed hosts in `internal/dashboard/enrolled.json`. "
                 "CI was started on this commit by the refresh workflow; merge only when it passes. "
