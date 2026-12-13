@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "sector": "manufacturing",
+  "as_of": "2026-12-12",
+  "scope": "Active Companies House numbers declaring UK SIC Section C in any slot, plus possible legacy manufacturers. Divisions 10–20 and 22–33 qualify. Only exact manufacturing website sample IDs are included. Other matches await review.",
+  "limitations": "Declared activity only. Division 21 alone does not qualify. Legacy-only matches remain unresolved. Missing declarations, unregistered businesses and actual UK production are not covered reliably. Total UK population unknown.",
+  "sources": [
+    {
+      "name": "Companies House Free Company Data Product",
+      "url": "https://download.companieshouse.gov.uk/en_output.html"
+    },
+    {
+      "name": "Companies House condensed SIC list",
+      "url": "https://resources.companieshouse.gov.uk/sic/"
+    },
+    {
+      "name": "Tracker manufacturing website sample, 2026-12-12",
+      "url": "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/3e83b15e1676b82aa5cea77f8e8cb093c46e3fba/data/coverage/samples.json"
+    },
+    {
+      "name": "ONS UK SIC 2003, section D (legacy screen)",
+      "url": "https://cy.ons.gov.uk/file?uri=%2Fmethodology%2Fclassificationsandstandards%2Fukstandardindustrialclassificationofeconomicactivities%2Fuksicarchive%2Fsicea200tcm77231995.pdf"
+    }
+  ],
+  "counts": {
+    "included": 2,
+    "pending": 211432,
+    "excluded": 1524,
+    "unresolved": 662,
+    "candidates": 213620
+  },
+  "source_rows": 5696130,
+  "inputs": [
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+      "rows": 849997,
+      "joined_lines": 1,
+      "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+      "rows": 850000,
+      "joined_lines": 0,
+      "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+      "rows": 850000,
+      "joined_lines": 0,
+      "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+      "rows": 850000,
+      "joined_lines": 0,
+      "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+      "rows": 850000,
+      "joined_lines": 0,
+      "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+      "rows": 850000,
+      "joined_lines": 0,
+      "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27"
+    },
+    {
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+      "rows": 596133,
+      "joined_lines": 0,
+      "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c"
+    }
+  ],
+  "other_rows": {
+    "other_status": 505624,
+    "active_no_sic": 217312,
+    "active_outside_screen": 4759574,
+    "duplicate_candidates": 0
+  },
+  "candidates_by_current_division": {
+    "10": 23532,
+    "11": 6541,
+    "12": 106,
+    "13": 6557,
+    "14": 9200,
+    "15": 1822,
+    "16": 11086,
+    "17": 2905,
+    "18": 12952,
+    "19": 317,
+    "20": 8364,
+    "21": 1830,
+    "22": 6218,
+    "23": 5490,
+    "24": 2847,
+    "25": 21386,
+    "26": 8651,
+    "27": 6464,
+    "28": 9811,
+    "29": 5397,
+    "30": 3754,
+    "31": 9671,
+    "32": 30404,
+    "33": 32140
+  },
+  "qualifying_overlaps": {
+    "also_outside_section_c": 68969,
+    "multiple_qualifying_divisions": 12600,
+    "qualify_only_in_slots_2_to_4": 2095,
+    "also_division_21": 306
+  },
+  "qualifying_companies": 211434,
+  "pilot": {
+    "01261512": [
+      "included",
+      "30920",
+      "",
+      "",
+      ""
+    ],
+    "01672070": [
+      "included",
+      "29100",
+      "",
+      "",
+      ""
+    ]
+  },
+  "candidates_sha256": "2981a311ea5c8ab7d1dc375e4d61b3a45c7fdf93769c7e551f340a8d19466b51"
+}
