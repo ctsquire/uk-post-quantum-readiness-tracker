@@ -185,9 +185,20 @@ jobs:
           [[ -n $run ]] || { echo "CI did not start on $SHA within ten minutes"; exit 1; }
           echo "CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
           gh run watch "$run" --exit-status --interval 30 > /dev/null
-          ok=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" --paginate \
-            --jq '.check_runs[] | select(.name == "Lint, test, validate" and .conclusion == "success") | .id')
-          [[ -n $ok ]] || { echo "Required check 'Lint, test, validate' has not passed on $SHA"; exit 1; }
+          # The pull request can also start its own CI run. GitHub judges the
+          # required check on every run of it for this commit, so wait for all.
+          for _ in $(seq 60); do
+            states=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=Lint,%20test,%20validate" --paginate \
+              --jq '.check_runs[] | if .status == "completed" then .conclusion else "pending" end' | sort -u)
+            [[ $states == *pending* ]] || break
+            sleep 30
+          done
+          case "$states" in
+            success) ;;
+            *action_required*)
+              echo "GitHub is holding this pull request's CI for approval: the repository's Actions setting asks first-time contributors for approval, and github-actions[bot] has no merged pull request yet. Approve the held runs on the pull request once; later runs will not need it."; exit 1 ;;
+            *) echo "Required check 'Lint, test, validate' has not passed on every run for $SHA: $(echo $states)"; exit 1 ;;
+          esac
       # The refreshed files were built from github.sha. If main has since
       # changed an input, merging them could leave main failing --check, so
       # close this proposal and start a fresh refresh from the new main.
