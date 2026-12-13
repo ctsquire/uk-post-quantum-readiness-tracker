@@ -60,7 +60,7 @@ Approved scope is recorded in [issue #207](https://github.com/ctsquire/uk-post-q
 | `scripts/daily_membership.py`: `ukprn:` and `gss:` visit keys | Done |
 | `.github/workflows/enrolment.yml`: weekly refresh opening a PR | Done |
 | Docs: `docs/website-enrolment.md`, method update | Done |
-| Small live pilot of the visit against a few enrolled sites | Next |
+| Live pilot, 13 December 2026 11:24 UTC: 8 sites (2 councils, 2 colleges, 4 companies) all connected with verified HTTPS and negotiated `X25519MLKEM768`, using the scanner's own visit code from a home connection | Done |
 | CI green, PR marked ready, independent review | Next |
 | After merge: maintainer promotes a release so the daily scan visits the enrolled sites | Maintainer |
 
@@ -103,10 +103,16 @@ enrolment figures are in `data/enrolment/summary.json` after each refresh.
 Companies House publishes no website field, so company sectors depend on
 public identifier-to-website mappings. Ways to close the gap, best first:
 
-1. FCA register API for insurers (website field; needs a free API key).
-2. Opt-in registration of websites by organisations, reusing the reviewed
-   participant route from #206.
-3. Reviewed manual evidence for priority organisations.
+1. Insurance (272): the FCA Financial Services Register API includes a firm's
+   website, keyed by firm reference number. It is free but needs a key the
+   maintainer registers for. Store it as an Actions secret, never in the repo.
+2. Energy and telecommunications: Ofgem, Ofwat and Ofcom licensee pages often
+   link each licensee's website. The member lists are small enough for a
+   reviewed per-sector list with the regulator page as evidence.
+3. Manufacturing and transport (about 257,000): no free source. Commercial
+   datasets pairing company numbers with websites are paid and licensed. The
+   opt-in route from #206 lets organisations enrol themselves.
+4. Reviewed manual evidence for priority organisations.
 
 Guessing domains from company names is out of scope: it would attach readings
 to the wrong organisations.
