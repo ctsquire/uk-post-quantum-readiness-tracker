@@ -189,6 +189,9 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := writeComparison(outDir, entries, runs); err != nil {
 		return err
 	}
+	if err := writeRegisters(outDir, opt.Build); err != nil {
+		return err
+	}
 	if err := writeCoverage(outDir, p); err != nil {
 		return err
 	}
@@ -205,7 +208,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	urls := append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...)
-	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"})
+	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"}, sitemapURL{siteURL + "registers.html"})
 	for _, sector := range p.Sectors {
 		urls = append(urls, sitemapURL{siteURL + "sector/" + sector.ID + ".html"})
 	}

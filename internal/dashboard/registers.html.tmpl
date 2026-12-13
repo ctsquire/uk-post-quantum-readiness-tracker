@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sector registers | UK post-quantum readiness tracker</title>
+<meta name="description" content="Which organisations were considered for each UK sector, how they were selected and what remains unresolved.">
+<style>
+/* DASHBOARD STYLES */
+main { overflow-wrap:anywhere; max-width:980px }
+:focus-visible { outline:3px solid var(--l3); outline-offset:4px }
+nav ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:6px; padding:0; list-style:none }
+nav a { display:block; background:var(--panel); padding:10px; border-radius:6px }
+section { border-top:1px solid var(--rule); padding:24px 0; scroll-margin:12px }
+section:target { border-top:4px solid var(--l3) }
+h2 { margin:0 0 6px }
+dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:8px }
+dl div { padding:12px; background:var(--panel); border-radius:8px }
+dd { margin:0; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums }
+dt, .date { color:var(--ink-2) }
+summary { padding:10px 0; cursor:pointer; font-weight:600 }
+</style>
+</head>
+<body><main>
+<p><a href="index.html">UK readiness index</a> · <a href="coverage.html">Coverage by nation</a></p>
+<h1>Sector registers</h1>
+<p>These {{len .Registers}} reviews start from published lists and stated selection rules. A candidate is an organisation or record considered for inclusion. The same organisation can appear in several sectors. Do not add these counts together.</p>
+<p><strong>Included</strong> records meet the stated criteria and are represented in the tracker. A pilot website can fall outside a register or belong to a different group entity. <strong>Pending</strong> records await review or inclusion. <strong>Excluded</strong> records fall outside the rules. <strong>Unresolved</strong> records need more evidence. The scope below explains the unit and boundaries for each list.</p>
+<p>These counts describe membership. See <a href="coverage.html">coverage and gaps</a> for assessments and website visits. Candidate counts do not measure readiness or establish the size of a UK industry.</p>
+<p><a download href="data/registers.json">Download all sector summaries (JSON)</a> · <a href="data/build.json">Build details</a></p>
+<nav id="sectors" aria-label="Choose a sector"><ul>{{range .Registers}}
+<li><a href="#{{.Sector}}">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></li>{{end}}</ul></nav>
+{{range .Registers}}
+<section id="{{.Sector}}" aria-labelledby="{{.Sector}}-title">
+<h2 id="{{.Sector}}-title">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</h2>
+<div class="date">Register date · <time datetime="{{.AsOf}}">{{.AsOf}}</time></div>
+<p>{{.Scope}}</p>
+<dl>
+<div><dt>Candidates</dt><dd>{{.Counts.candidates}}</dd></div>
+<div><dt>Included</dt><dd>{{.Counts.included}}</dd></div>
+<div><dt>Pending</dt><dd>{{.Counts.pending}}</dd></div>
+<div><dt>Excluded</dt><dd>{{.Counts.excluded}}</dd></div>
+<div><dt>Unresolved</dt><dd>{{.Counts.unresolved}}</dd></div>
+</dl>
+<p>{{.Limitations}}</p>
+<details><summary>Sources and selection rules</summary>
+<ul>{{range .Sources}}<li><a href="{{.URL}}">{{.Name}}</a></li>{{end}}</ul>
+<p><a href="{{.Evidence}}">Review the method, evidence and refresh instructions</a></p></details>
+{{if eq .Sector "commodity-trading"}}<p>The original Glencore UK website entry remains visible for continuity. The trading review distinguishes that company from its trading affiliate. See the selection rules for both decisions.</p>{{end}}
+{{if .Filings}}<details><summary>Company filings reviewed ({{len .Filings}})</summary>
+<p>These are the records with individual filing evidence so far. A review does not add a website or assign a score.</p>
+{{$decisions := .Decisions}}{{range $id, $review := .Filings}}<h3>{{$review.Name}} · {{$id}}</h3><p><strong>{{index $decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>{{end}}</details>{{end}}
+<p><a href="sector/{{.Sector}}.html">View tracker entries</a> · <a href="#sectors">Choose another sector</a></p>
+</section>{{end}}
+</main></body></html>

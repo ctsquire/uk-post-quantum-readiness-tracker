@@ -1,0 +1,11 @@
+# Monthly changes to reviewed sector registers
+
+Run `python3 -B scripts/register_changes.py` from a clean checkout of main with full Git history. Use `fetch-depth: 0` in Actions. The command writes `register-changes.json`, prints the comparison and appends it to the GitHub job summary. To test offline run `python3 -B -m unittest scripts.test_register_changes`.
+
+The comparison uses the last first-parent commit on main by 23:59:59 UTC on the final day of the previous calendar month. The report records that commit, the cutoff and the actual review dates. The previous snapshot can be older than a month if no review took place. Missing manifests, incomplete history, future dates and invalid counts leave the change unavailable. A new sector has no numerical change until a baseline exists.
+
+For each of the 15 sectors the report compares candidate totals and the counts included, pending, excluded and unresolved. A positive value means the category grew. These are net changes. Equal totals can hide individual entries joining or leaving. A change in the selection rule can also affect the figures. Check the before and after sources, scope and limitations in the JSON before interpreting a change. The comparison makes no identity matches or readiness claims.
+
+Review dates and explicitly dated sources older than 90 days are flagged. The only network request goes to the [Companies House free company data listing](https://download.companieshouse.gov.uk/en_output.html). We compare the date in the single-file download link with the oldest dated Companies House bulk input in each relevant manifest. Where only the listing is cited, the manifest date is the reference. This includes sectors that use Standard Industrial Classification (SIC) codes and those that use the same files to check identities.
+
+A newer listing is a prompt to review the sector. It does not prove a membership change. An older, ambiguous or unavailable listing calls for a manual check. Evidence gaps appear in the report without preventing other comparisons or artifact upload. No archives or member sites are visited. This command never writes issues or changes membership. The [other monthly review](coverage-review.md) checks the separate administrative registers.
