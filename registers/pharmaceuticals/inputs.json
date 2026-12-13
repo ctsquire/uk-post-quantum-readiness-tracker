@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-13",
+  "companies_house": "2026-12-12",
+  "wda": {
+    "date": "2026-12-04",
+    "url": "https://assets.publishing.service.gov.uk/media/6b1293acaff8a57535c697b0/Register_of_Licensed_Wholesale_Distribution_Sites__Human__-_December_2026.csv"
+  },
+  "mansa": {
+    "date": "2026-12-04",
+    "url": "https://assets.publishing.service.gov.uk/media/6b1295742e2e489d043d1969/MANSA_Register_-_December_2026.csv"
+  },
+  "ms": null,
+  "ms_gap": "The MHRA manufacturing publication on 13 December linked the key and MANSA only. No current human specials (MS) file was available there."
+}
