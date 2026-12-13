@@ -586,6 +586,12 @@ class KeepDatesTests(unittest.TestCase):
         entries, report = ew.keep_dates(moved, dict(old_report, entries=2, checked="2026-12-20"), old, old_report)
         self.assertEqual((entries[0]["checked"], report["checked"]), ("2026-12-20", "2026-12-20"))
 
+    def test_unchanged_figures_in_a_different_key_order_leave_the_file_unchanged(self):
+        old_report = {"checked": "2026-12-13", "sectors": {"education": {"members": 2, "enrolled_memberships": 1}}}
+        new_report = {"checked": "2026-12-20", "sectors": {"education": {"enrolled_memberships": 1, "members": 2}}}
+        _, report = ew.keep_dates([], new_report, [], old_report)
+        self.assertEqual(ew.dump(report), ew.dump(old_report))
+
 
 if __name__ == "__main__":
     unittest.main()
