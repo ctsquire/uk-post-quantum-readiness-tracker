@@ -92,6 +92,7 @@ type coverageRow struct {
 type page struct {
 	Index        publicIndex
 	Directory    []directoryRecord
+	Filings      []filingMatch
 	Sectors      []sectorOption
 	Opt          Options
 	CanonicalURL string
@@ -192,10 +193,13 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
-	if err := writeComparison(outDir, entries, runs); err != nil {
+	if err := writeRegisters(outDir, report); err != nil {
 		return err
 	}
-	if err := writeRegisters(outDir, report); err != nil {
+	p.Filings = report.filingMatches(entries)
+	c := comparisonData(entries, runs)
+	c.Filings, c.Sectors = p.Filings, sectors
+	if err := writeComparison(outDir, c); err != nil {
 		return err
 	}
 	if err := writeCoverage(outDir, p); err != nil {
@@ -206,7 +210,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
-	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
+	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err
 	}
@@ -311,6 +315,7 @@ func writeJSON(path string, v any) error {
 }
 
 var funcs = template.FuncMap{
+	"filingID": filingID,
 	"sector": func(id string) string {
 		if n, ok := SectorNames[id]; ok {
 			return n

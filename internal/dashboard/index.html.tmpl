@@ -220,13 +220,14 @@ We count each address where a public source shows the organisation or its corpor
 <ul>{{range .Sectors}}<li><strong><a href="sector/{{.ID}}.html">{{.Name}}</a></strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
 </details>
 <div class="filters" hidden>
-  <label>Search by name or registration number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
+  <label>Search by name or registration number<input type="search" id="lookup" placeholder="e.g. Glencore" aria-describedby="matches"></label>
   <label>Sector<select id="sector"><option value="">All sectors</option>
     {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
   </select></label>
   <button type="button" id="reset-filter">Clear filters</button>
 </div>
 <p class="small" role="status" id="matches"></p>
+{{template "filingResults" .Filings}}
 {{if .Latest}}<p id="skip-directory"><a href="#measurements">Skip to measured organisations</a></p>{{end}}
 <div id="companies">
 <h3>Daily website visits · Unscored</h3>
@@ -311,8 +312,10 @@ We count each address where a public source shows the organisation or its corpor
   const sector = root.querySelector("#sector");
   const measured = root.querySelector("#measurements");
   const entries = Array.from(root.querySelectorAll("[data-name]"));
+  {{template "filingFilter"}}
   function filter() {
-    const query = input.value.trim().toLowerCase();
+    const query = input.value.trim().replace(/\s+/g, " ").toLowerCase();
+    const filings = filterFilings(query, sector.value);
     let groups = 0, orgs = 0;
     for (const row of entries) {
       row.hidden = (sector.value !== "" && row.dataset.sector !== sector.value) ||
@@ -328,10 +331,13 @@ We count each address where a public source shows the organisation or its corpor
       root.querySelector("#skip-directory").hidden = orgs === 0 || groups === 0;
     }
     const selected = sector.selectedOptions[0].dataset;
-    const count = groups + orgs === 0 ? "No matches." :
-      "Websites listed: " + groups + " · Tracker organisations shown: " + orgs;
+    const miss = groups + orgs + filings === 0;
+    root.querySelector("#search-help").hidden = !miss;
+    const count = miss ? noMatches :
+      "Websites listed: " + groups + " · Tracker organisations shown: " + orgs +
+      (filings ? " · Reviewed filings: " + filings : "");
     root.querySelector("#matches").textContent = (selected.scope ? selected.scope + " " : "") +
-      (selected.status === "Planned" ? "Planned sector. No entries yet." : count);
+      (selected.status === "Planned" && !query ? "Planned sector. No entries yet." : count);
   }
   root.querySelector(".filters").hidden = false;
   input.addEventListener("input", filter);
@@ -342,7 +348,8 @@ We count each address where a public source shows the organisation or its corpor
     filter();
     input.focus();
   });
-  filter();
+  // History traversal can restore controls silently after pageshow, even on a cached page.
+  window.addEventListener("pageshow", () => requestAnimationFrame(filter));
 })();
 </script>
 {{if .Latest}}

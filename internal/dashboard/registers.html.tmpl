@@ -13,6 +13,8 @@ nav ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17r
 nav a { display:block; background:var(--panel); padding:10px; border-radius:6px }
 section { border-top:1px solid var(--rule); padding:24px 0; scroll-margin:12px }
 section:target { border-top:4px solid var(--l3) }
+.filing { scroll-margin:16px }
+.filing:target { border-left:4px solid var(--l3); padding:1px 12px; background:var(--panel) }
 h2 { margin:0 0 6px }
 dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:8px }
 dl div { padding:12px; background:var(--panel); border-radius:8px }
@@ -56,7 +58,23 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <p><a href="{{.Evidence}}">Review the method, evidence and refresh instructions</a></p></details>
 {{if .Filings}}<details><summary>Company filings reviewed ({{len .Filings}})</summary>
 <p>These are the records with individual filing evidence so far. A review does not add a website or assign a score.</p>
-{{$decisions := .Decisions}}{{range $id, $review := .Filings}}<h3>{{$review.Name}} · {{$id}}</h3><p><strong>{{index $decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>{{end}}</details>{{end}}
+{{$register := .}}{{range $id, $review := .Filings}}
+<div class="filing" id="{{filingID $register.Sector $id}}" tabindex="-1">
+<h3>{{$review.Name}} · {{$id}}</h3>
+<p><strong>{{index $register.Decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>
+</div>{{end}}</details>{{end}}
 <p>{{if ne .Sector "commodity-trading"}}<a href="sector/{{.Sector}}.html">View tracker entries</a> · {{end}}<a href="#sectors">Choose another sector</a></p>
 </section>{{end}}
-</main></body></html>
+</main>
+<script>
+function revealFiling() {
+  const filing = document.getElementById(location.hash.slice(1));
+  if (!filing?.classList.contains("filing")) return;
+  filing.closest("details").open = true;
+  filing.focus();
+  filing.scrollIntoView();
+}
+window.addEventListener("hashchange", revealFiling);
+revealFiling();
+</script>
+</body></html>

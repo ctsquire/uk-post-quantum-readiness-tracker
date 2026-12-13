@@ -1,0 +1,37 @@
+{{define "filingDecision"}}
+  {{if eq .Decision "pending"}}<p>Eligible for this sector. Directory inclusion is pending.</p>
+  {{else}}<p>Excluded from this sector under the register’s selection rules.</p>{{end}}
+  <p>No direct website visit or readiness assessment is available for this company.</p>
+  <a href="registers.html#{{filingID .Sector .Number}}">Review the filing for {{.Number}}</a>
+{{end}}
+
+{{define "filingResults"}}
+<div id="filing-results" hidden>
+  <h3>Reviewed company filings</h3>
+  <ul class="company-list">{{range .}}
+    <li data-sector="{{.Sector}}" data-number="{{.Number}}" data-legal-name="{{.Name}}">
+      <span class="small">{{sector .Sector}} · Company {{.Number}}</span>
+      <strong>{{.Name}}</strong>
+      {{template "filingDecision" .}}
+    </li>{{end}}
+  </ul>
+</div>
+<p id="search-help" hidden>Try a different name or the full company number, including leading zeros.
+  <a href="registers.html">Browse the sector registers</a> for selection rules and other sources.</p>
+{{end}}
+
+{{define "filingFilter"}}
+  function filterFilings(query, sector) {
+    const results = document.getElementById("filing-results");
+    let count = 0;
+    for (const row of results.querySelectorAll("li")) {
+      const data = row.dataset;
+      row.hidden = !query || (sector && data.sector !== sector) ||
+        (data.number.toLowerCase() !== query && !data.legalName.toLowerCase().includes(query));
+      if (!row.hidden) count++;
+    }
+    results.hidden = count === 0;
+    return count;
+  }
+  const noMatches = "No matches in assessments, listed websites or reviewed company filings.";
+{{end}}
