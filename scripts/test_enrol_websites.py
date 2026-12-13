@@ -105,18 +105,26 @@ class BuildTests(unittest.TestCase):
 
 
 class FetchTests(unittest.TestCase):
+    @staticmethod
+    def bindings(*rows):
+        return json.dumps({"results": {"bindings": [
+            {"i": {"value": f"http://www.wikidata.org/entity/{i}"}, "n": {"value": n}, "w": {"value": w}}
+            for i, n, w in rows]}}).encode()
+
+    def count(self, n):
+        return json.dumps({"results": {"bindings": [{"c": {"value": str(n)}}]}}).encode()
+
     def test_truncated_wikidata_result_is_rejected(self):
-        count = json.dumps({"results": {"bindings": [{"c": {"value": "3"}}]}}).encode()
-        short = b"i,n,w\nhttp://www.wikidata.org/entity/Q1,01234567,https://a.example/\n"
-        with patch.object(ew, "_sparql", side_effect=[count, short] * 4), patch.object(ew.time, "sleep"):
-            with self.assertRaisesRegex(RuntimeError, "does not match"):
+        cut = self.bindings(("Q1", "01234567", "https://a.example/"))[:-10]
+        short = self.bindings(("Q1", "01234567", "https://a.example/"))
+        with patch.object(ew, "_sparql", side_effect=[self.count(3), cut, self.count(3), short] * 2), \
+                patch.object(ew.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "incomplete"):
                 ew.wikidata("company")
 
     def test_complete_wikidata_result(self):
-        count = json.dumps({"results": {"bindings": [{"c": {"value": "2"}}]}}).encode()
-        body = (b"i,n,w\nhttp://www.wikidata.org/entity/Q1,01234567,https://a.example/\n"
-                b"http://www.wikidata.org/entity/Q2,01234567,https://www.a.example/\n")
-        with patch.object(ew, "_sparql", side_effect=[count, body]):
+        body = self.bindings(("Q1", "01234567", "https://a.example/"), ("Q2", "01234567", "https://www.a.example/"))
+        with patch.object(ew, "_sparql", side_effect=[self.count(2), body]):
             found = ew.wikidata("company")
         self.assertEqual(len(found[("company", "01234567")]), 2)
 

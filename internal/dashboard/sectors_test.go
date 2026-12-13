@@ -31,7 +31,7 @@ func TestDirectoryPages(t *testing.T) {
 			}
 		}
 	}
-	entries, sectors, err := directory(directoryJSON)
+	entries, sectors, err := allEntries()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,9 +118,9 @@ func TestDirectoryPages(t *testing.T) {
 		want := visitCounts{Missing: sample}
 		switch s.ID {
 		case "commodity-trading":
-			want = visitCounts{Hybrid: 1, NonHybrid: 1}
+			want = visitCounts{Hybrid: 1, NonHybrid: 1, Missing: sample - 2}
 		case "energy-utilities":
-			want = visitCounts{Unknown: 2}
+			want = visitCounts{Unknown: 2, Missing: sample - 2} // enrolled entries had no visit
 		}
 		if latest.Counts != nil || latest.Minimums != nil || *latest.Visits != want || s.History[0].Visits.Missing != sample {
 			t.Errorf("incorrect visit counts for %s: %+v", s.ID, latest)

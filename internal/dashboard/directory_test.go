@@ -71,7 +71,11 @@ func TestInvalidDirectory(t *testing.T) {
 }
 
 func TestDailyWebsites(t *testing.T) {
-	entries, _, err := directory(directoryJSON)
+	reviewed, _, err := directory(directoryJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, _, err := allEntries()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +83,7 @@ func TestDailyWebsites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(visits) != 58 || len(visits) != len(entries) {
+	if len(reviewed) != 58 || len(visits) != len(entries) || len(entries) <= len(reviewed) {
 		t.Fatalf("got %d visits for %d entries", len(visits), len(entries))
 	}
 	for i, c := range entries {

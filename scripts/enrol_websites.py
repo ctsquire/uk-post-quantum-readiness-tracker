@@ -10,7 +10,6 @@ official website. Nothing is matched by name, brand or parent company.
 
 import argparse
 from collections import Counter, defaultdict
-import csv
 from datetime import date
 import gzip
 import hashlib
@@ -166,14 +165,14 @@ def build(lists, sources, reviewed, opted, checked):
     enrolled, summary = {}, {}
     for sector in sorted(lists):
         counts = Counter()
-        method = None
+        methods = set()
         for key in lists[sector]:
             rule = lookup(sector, key)
             if rule is None:
                 counts["no_source_rule"] += 1
                 continue
             scheme, value, entry_key = rule
-            method = method or scheme
+            methods.add(scheme)
             if entry_key in reviewed or (sector, key) in daily_membership.VISIT_KEYS:
                 counts["reviewed_links"] += 1
                 continue
@@ -197,7 +196,7 @@ def build(lists, sources, reviewed, opted, checked):
                 "sector": sector, "key": entry_key, "name": row["name"].strip() or entry_key,
                 "source": url, "evidence": row["evidence"], "checked": checked,
             }
-        summary[sector] = {"members": len(lists[sector]), "method": method or "none",
+        summary[sector] = {"members": len(lists[sector]), "method": "+".join(sorted(methods)) or "none",
                            **{k: counts[k] for k in ("enrolled", "reviewed_links", "ambiguous", "refused",
                                                      "opted_out", "no_source", "no_source_rule")}}
     entries = sorted(enrolled.values(), key=lambda e: (e["sector"], e["key"]))
@@ -225,26 +224,32 @@ def _sparql(query, accept="text/csv"):
 
 
 def wikidata(scheme):
+    """Exact identifier to official website rows. A stream cut off by a query
+    timeout is not valid JSON, so it is retried rather than used. The separate
+    count can differ by a row or two between query plans, so it only guards
+    against a materially short result."""
     prop = PROPERTIES[scheme]
     where = f"?i wdt:{prop} ?n ; wdt:P856 ?w ."
     for _ in range(4):
-        total = int(json.loads(_sparql(f"SELECT (COUNT(*) AS ?c) WHERE {{ {where} }}",
-                                       "application/sparql-results+json"))
-                    ["results"]["bindings"][0]["c"]["value"])
-        body = _sparql(f"SELECT ?i ?n ?w WHERE {{ {where} }}").decode("utf8")
-        rows = list(csv.DictReader(io.StringIO(body)))
-        # A query that times out mid-stream returns a short, well-formed CSV.
-        if len(rows) == total and all(r.get("i", "").startswith("http://www.wikidata.org/entity/Q")
-                                      for r in rows):
+        try:
+            total = int(json.loads(_sparql(f"SELECT (COUNT(*) AS ?c) WHERE {{ {where} }}",
+                                           "application/sparql-results+json"))
+                        ["results"]["bindings"][0]["c"]["value"])
+            rows = json.loads(_sparql(f"SELECT ?i ?n ?w WHERE {{ {where} }}",
+                                      "application/sparql-results+json"))["results"]["bindings"]
+        except ValueError:
+            rows, total = [], 1
+        if rows and len(rows) >= total * 0.99 and all(
+                r["i"]["value"].startswith("http://www.wikidata.org/entity/Q") for r in rows):
             break
         time.sleep(30)
     else:
-        raise RuntimeError(f"Wikidata {prop}: result does not match its count")
+        raise RuntimeError(f"Wikidata {prop}: incomplete result")
     found = defaultdict(list)
     for r in rows:
-        item = r["i"].rsplit("/", 1)[1]
-        found[(scheme, r["n"].strip())].append(
-            {"url": r["w"], "name": "", "evidence": f"https://www.wikidata.org/wiki/{item}"})
+        item = r["i"]["value"].rsplit("/", 1)[1]
+        found[(scheme, r["n"]["value"].strip())].append(
+            {"url": r["w"]["value"], "name": "", "evidence": f"https://www.wikidata.org/wiki/{item}"})
     return found
 
 
