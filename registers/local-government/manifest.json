@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "sector": "local-government",
+  "as_of": "2026-12-13",
+  "scope": "Serving UK principal councils, counting both county and district tiers. Candidates include all English Planning Data records and three devolved lists.",
+  "limitations": "Included councils have website entries only. Pending councils await service review. Area codes do not establish legal continuity. Scottish hosted access remains under review in #186.",
+  "sources": [
+    {
+      "name": "Planning Data, England",
+      "url": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&period=all&limit=500",
+      "sha256": "37cade537cfe354085d172967be70e40afc7ad38bce041d1a0b141a1acc5880b"
+    },
+    {
+      "name": "Scottish Government, mygov.scot",
+      "url": "https://www.mygov.scot/contact-local-council",
+      "sha256": "abaed43f7a4451f1f4654e837bbf7a0ee8a807a498a222a8d7e8edc5010b03df"
+    },
+    {
+      "name": "Welsh Government, council tax contacts",
+      "url": "https://www.gov.wales/local-authority-council-tax-contacts",
+      "sha256": "2f129a5182c018329759afe6a5a633053ee7f8f7fd7bb06d589a472951410563"
+    },
+    {
+      "name": "nidirect, Northern Ireland",
+      "url": "https://www.nidirect.gov.uk/contacts/local-councils-in-northern-ireland",
+      "sha256": "4447ef4aecb018393af00a68c9bb198b00e871ad2a8ceea6e03115bc1895e963"
+    },
+    {
+      "name": "ONS, UK districts April 2025 v2",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LAD_APR_2025_UK_NC_v2/FeatureServer/0/query?where=1%3D1&outFields=LAD25CD%2CLAD25NM&returnGeometry=false&f=json",
+      "sha256": "db1277f5de5bea99211c28b374bd6e720d9cc1172daad9aacde5153bcb0fe439"
+    },
+    {
+      "name": "ONS, UK districts December 2026",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LAD_DEC_2026_UK_NC/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+      "sha256": "e35be64a50e8cfc904d08c30e8635b2d9ff06ba89ba4c4a94b5a5e312896fed1"
+    },
+    {
+      "name": "ONS, district to county and unitary lookup December 2026 (England and Wales rows)",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LAD26_CTYUA26_EW_LU/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+      "sha256": "58980b359e6670ede31915704e9357ac967e962fea4b15ad7acf8fec27c5bbd7"
+    },
+    {
+      "name": "MHCLG, structure and elections",
+      "url": "https://www.gov.uk/guidance/local-government-structure-and-elections",
+      "sha256": "860334c690be9114f51c0c0182f5b283d76a9504057b8541f1972404a764689a",
+      "text_sha256": "24141b5e863b0850e94b08ad939c5907e8895f532b2147f33b74cf6253bb2da7"
+    },
+    {
+      "name": "MHCLG, reorganisation announcements",
+      "url": "https://www.gov.uk/guidance/local-government-reorganisation-list-of-programme-announcements",
+      "sha256": "14058c611db405f9a773b0d989090a2db04469cb77063eb88eb4abd83f42513c",
+      "text_sha256": "09f69a17a7a8f4f8b1910a86bee9f85912d8e668b7a9acb886d0ddaaa9f88f4a"
+    },
+    {
+      "name": "GOV.UK, 36 council finder pages",
+      "url": "https://www.gov.uk/find-local-council",
+      "links_sha256": "734dca4e730f850b615ab27d90753b61887256fb77d5619d19d5dfcb8485e90f"
+    }
+  ],
+  "counts": {
+    "candidates": 444,
+    "included": 36,
+    "pending": 346,
+    "excluded": 62,
+    "unresolved": 0
+  }
+}
