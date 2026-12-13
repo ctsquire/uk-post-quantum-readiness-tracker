@@ -45,7 +45,13 @@ func TestDirectoryPages(t *testing.T) {
 		check(path, siteURL+path, "No scans have run yet.")
 	}
 	check("sector/local-government.html", "https://www.planning.data.gov.uk/entity/195")
-	check("group/glencore.html", "No visits recorded yet.")
+	check("group/glencore.html", "No visits recorded yet.", "No group website observation recorded.")
+	check("group/mercuria.html", "No group website observation recorded.", "Companies House 08177676",
+		"https://mercuria.com/legal/entities/", "https://mercuria.com/legal/", "2026-12-13", "UK entity readiness")
+	check("sector/commodity-trading.html", "08177676", "01788823", "04542769", "../group/mercuria.html", "Affiliation source")
+	if strings.Contains(read("group/mercuria.html"), "Website visits only") {
+		t.Fatal("presented an affiliation as a directory visit")
+	}
 	// Every identity link names a record: none may point at an empty company number.
 	for _, path := range append([]string{"index.html"}, func() (paths []string) {
 		for _, s := range sectors {
@@ -95,6 +101,13 @@ func TestDirectoryPages(t *testing.T) {
 	if d.SchemaVersion != 1 || d.RawCommit != "pinned" || len(d.Entries) != len(entries) || len(d.Sectors) != len(sectors) {
 		t.Fatal("directory metadata or size changed")
 	}
+	if len(d.Groups) != 2 || d.Groups[0].GroupID != "mercuria" || d.Groups[0].Observation != nil ||
+		d.Groups[1].GroupID != "glencore" || d.Groups[1].DirectoryID != "01170825" || d.Groups[1].Scope != "group_website_only" {
+		t.Fatalf("unexpected group evidence: %+v", d.Groups)
+	}
+	if o := d.Groups[1].Observation; o == nil || o.Status != "hybrid" || !o.At.Equal(at) || o.RunID != runs[1].RunID {
+		t.Fatalf("unexpected observation: %+v", o)
+	}
 	for i, c := range d.Entries {
 		if c.ID != entries[i].identity() || c.Source != entries[i].Source || len(c.History) != 2 || c.History[0].Visit != nil || c.History[0].Status != "missing" {
 			t.Fatalf("incorrect identity or historical match for %+v", c)
@@ -140,7 +153,7 @@ func TestDirectoryPages(t *testing.T) {
 		}
 	}
 	check("sector/"+orgs.SectorBanks+".html", "At least level 2", "No level", "../org/bank.html", `class="seg l2 minimum"`, runs[0].RunID, runs[1].RunID)
-	check("group/glencore.html", "Hybrid key exchange observed", "12 Dec 2026 at 03:00:00 UTC", "X25519MLKEM768")
+	check("group/glencore.html", "Group page only · Hybrid key exchange observed", "Glencore UK Ltd. (01170825)", "01788823", "04542769", "12 Dec 2026 at 03:00:00 UTC", "X25519MLKEM768")
 	check("sector/energy-utilities.html", "Unknown · Could not connect", "Unknown · Key exchange unavailable")
 	check("group/bt.html", "No visit recorded for this run")
 	if strings.Contains(read("group/bt.html"), "X25519") {
@@ -149,7 +162,7 @@ func TestDirectoryPages(t *testing.T) {
 }
 
 func TestDirectoryOutputOwnership(t *testing.T) {
-	for _, path := range []string{"data/directory.json", "sector/insurance.html", "group/glencore.html"} {
+	for _, path := range []string{"data/directory.json", "sector/insurance.html", "group/glencore.html", "group/mercuria.html"} {
 		dir := t.TempDir()
 		target := filepath.Join(dir, path)
 		if err := os.MkdirAll(filepath.Dir(target), 0o750); err != nil {
@@ -166,11 +179,11 @@ func TestDirectoryOutputOwnership(t *testing.T) {
 		}
 	}
 	owned := map[string]bool{}
-	const previous = `{"schema_version":1,"sectors":[{"id":"sector-a"}],"entries":[{"group_id":"old-group"}]}`
-	if err := previousDirectoryOutputs([]byte(previous), owned); err != nil || !owned["sector/sector-a.html"] || !owned["group/old-group.html"] {
+	const previous = `{"schema_version":1,"sectors":[{"id":"sector-a"}],"entries":[{"group_id":"old-group"}],"group_evidence":[{"group_id":"retired"}]}`
+	if err := previousDirectoryOutputs([]byte(previous), owned); err != nil || !owned["sector/sector-a.html"] || !owned["group/old-group.html"] || !owned["group/retired.html"] {
 		t.Fatalf("previous directory ownership: %v, %v", owned, err)
 	}
-	for _, id := range []string{"sector-a", "old-group"} {
+	for _, id := range []string{"sector-a", "old-group", "retired"} {
 		if previousDirectoryOutputs([]byte(strings.Replace(previous, id, "../outside", 1)), owned) == nil {
 			t.Fatal("accepted unsafe previous path")
 		}

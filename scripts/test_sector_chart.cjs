@@ -123,3 +123,54 @@ test("website visits stay separate from assessments and older runs show no infer
   assert.ok(await rows.first().locator(":scope > tr.detail").isVisible());
   assert.equal(await page.locator("#companies").isVisible(), false);
 });
+
+test("reviewed affiliations are searchable separately on desktop and mobile", async (t) => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  for (const dir of process.argv.slice(2)) {
+    for (const width of [1280, 360]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.goto(pathToFileURL(path.resolve(dir, "index.html")).href);
+      const input = page.locator("#lookup");
+      const sector = page.locator("#sector");
+      const matches = page.locator("#matches");
+      const members = page.locator("[data-affiliation]:visible");
+      const groups = page.locator(".group-card:visible");
+      await sector.selectOption("commodity-trading");
+      for (const [query, name] of [
+        ["MERCURIA EUROPE TRADING LIMITED", "Mercuria Europe Trading Limited"],
+        ["08177676", "Mercuria Europe Trading Limited"],
+        ["01788823", "Glencore Commodities Ltd"],
+        ["Glencore Energy UK Ltd", "Glencore Energy UK Ltd."],
+        ["04542769", "Glencore Energy UK Ltd."],
+      ]) {
+        await input.fill(query);
+        assert.equal(await groups.count(), 1);
+        assert.equal(await members.count(), 1);
+        assert.ok((await members.innerText()).includes(name));
+        assert.match(await matches.innerText(), /Group affiliations: 1 · Websites listed: 0 · Tracker organisations shown: 0/);
+        assert.equal(await page.locator("#companies, #measurements").filter({ visible: true }).count(), 0);
+        assert.match(await groups.innerText(), /No group website observation/);
+        assert.ok(await groups.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+      }
+      await input.fill("gLenCoRe");
+      assert.equal(await members.count(), 2);
+      assert.equal(await groups.count(), 1);
+      assert.match(await matches.innerText(), /Group affiliations: 2 · Websites listed: 1/);
+      await input.fill("01170825");
+      assert.equal(await members.count(), 0);
+      assert.match(await matches.innerText(), /Group affiliations: 0 · Websites listed: 1/);
+      await input.fill("Mercuria");
+      await sector.selectOption("banks-and-building-societies");
+      assert.match(await matches.innerText(), /No matches/);
+      assert.equal(await groups.count(), 0);
+      await page.locator("#reset-filter").click();
+      assert.equal(await sector.inputValue(), "");
+      await input.fill("mercuria");
+      await groups.getByText("Group evidence and sources").click();
+      assert.equal(await page.locator("h1").innerText(), "Mercuria");
+      assert.match(await page.locator("main").innerText(), /No group website observation recorded/);
+      await page.close();
+    }
+  }
+});

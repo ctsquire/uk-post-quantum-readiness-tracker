@@ -87,6 +87,7 @@ a { color: var(--l3); }
 .company-list li { display:flex; flex-direction:column; border-left:3px solid var(--l3); padding:12px 16px; background:var(--panel); overflow-wrap:anywhere; }
 .company-list strong { display:block; font-size:1.1rem; }
 .company-list p { margin:4px 0; }
+.group-card [data-affiliation] { border-top:1px solid var(--rule); margin:.5rem 0; }
 .company-list .visit { margin-top:auto; padding-top:12px; }
 .visit p { border-top:1px solid var(--rule); margin:0 0 4px; padding-top:8px; }
 </style>
@@ -219,7 +220,7 @@ We count each address where a public source shows the organisation or its corpor
 <ul>{{range .Sectors}}<li><strong><a href="sector/{{.ID}}.html">{{.Name}}</a></strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
 </details>
 <div class="filters" hidden>
-  <label>Search by name or registration number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
+  <label>Search by name, group or registration number<input type="search" id="lookup" placeholder="e.g. Glencore"></label>
   <label>Sector<select id="sector"><option value="">All sectors</option>
     {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
   </select></label>
@@ -227,6 +228,25 @@ We count each address where a public source shows the organisation or its corpor
 </div>
 <p class="small" role="status" id="matches"></p>
 {{if .Latest}}<p id="skip-directory"><a href="#measurements">Skip to measured organisations</a></p>{{end}}
+{{if .Groups}}
+<section id="affiliations" aria-labelledby="affiliations-title">
+<h3 id="affiliations-title">Reviewed group affiliations</h3>
+<p>These sources confirm group membership. A group website result covers only that page. It cannot establish UK entity readiness. We count each original visit once.</p>
+<ul class="company-list">{{range $g := .Groups}}
+  <li class="group-card">
+    <strong><a href="group/{{.GroupID}}.html">{{.Group}}</a></strong>
+    <span class="small">Affiliations checked {{.Checked}}</span>
+    {{range .Members}}
+    <div data-affiliation data-sector="{{.Sector}}" data-name="{{$g.Group}} {{.Name}} {{.MemberID}}">
+      <p>{{.Name}} · {{.MemberID}}</p>
+      <a class="small" href="sector/{{.Sector}}.html#group-{{$g.GroupID}}">{{sector .Sector}}</a>
+    </div>{{end}}
+    <p class="small">{{.WebsiteStatus}}</p>
+    <a class="small" href="group/{{.GroupID}}.html#group-{{.GroupID}}">Group evidence and sources</a>
+  </li>{{end}}
+</ul>
+</section>
+{{end}}
 <div id="companies">
 <h3>Daily website visits · Unscored</h3>
 <p>We visit each linked page once per daily run to see whether the connection uses hybrid key exchange, which combines traditional and post-quantum protection.</p>
@@ -247,7 +267,7 @@ We count each address where a public source shows the organisation or its corpor
     <span class="small">Identity checked {{.Checked}}</span>
     <div class="visit">
       <p><a href="{{.Source}}">{{.Hostname}}</a></p>
-      <div>{{.Latest.Outcome}}</div>
+      <div>{{if .History}}{{.Latest.Outcome}}{{else}}No visits recorded yet.{{end}}</div>
       {{with .Latest.Visit}}{{if not .At.IsZero}}
       <time class="small" datetime="{{.At.UTC.Format "2006-01-02T15:04:05Z"}}">{{.At.UTC.Format "2 Jan 2006 at 15:04:05 UTC"}}</time>
       {{end}}{{end}}
@@ -312,25 +332,33 @@ We count each address where a public source shows the organisation or its corpor
   const entries = Array.from(root.querySelectorAll("[data-name]"));
   function filter() {
     const query = input.value.trim().toLowerCase();
-    let groups = 0, orgs = 0;
+    let websites = 0, orgs = 0, affiliations = 0;
     for (const row of entries) {
       row.hidden = (sector.value !== "" && row.dataset.sector !== sector.value) ||
         !row.dataset.name.toLowerCase().includes(query);
       if (!row.hidden) {
-        if (row.tagName === "LI") groups++;
+        if (row.hasAttribute("data-affiliation")) affiliations++;
+        else if (row.tagName === "LI") websites++;
         else orgs++;
       }
     }
-    root.querySelector("#companies").hidden = groups === 0;
+    const evidence = root.querySelector("#affiliations");
+    if (evidence) {
+      evidence.hidden = affiliations === 0;
+      for (const card of evidence.querySelectorAll(".group-card")) {
+        card.hidden = !card.querySelector("[data-affiliation]:not([hidden])");
+      }
+    }
+    root.querySelector("#companies").hidden = websites === 0;
     if (measured) {
       measured.hidden = orgs === 0;
-      root.querySelector("#skip-directory").hidden = orgs === 0 || groups === 0;
+      root.querySelector("#skip-directory").hidden = orgs === 0 || websites + affiliations === 0;
     }
     const selected = sector.selectedOptions[0].dataset;
-    const count = groups + orgs === 0 ? "No matches." :
-      "Websites listed: " + groups + " · Tracker organisations shown: " + orgs;
+    const count = websites + orgs + affiliations === 0 ? "No matches." :
+      "Group affiliations: " + affiliations + " · Websites listed: " + websites + " · Tracker organisations shown: " + orgs;
     root.querySelector("#matches").textContent = (selected.scope ? selected.scope + " " : "") +
-      (selected.status === "Planned" ? "Planned sector. No entries yet." : count);
+      (selected.status === "Planned" && affiliations === 0 ? "Planned sector. No entries yet." : count);
   }
   root.querySelector(".filters").hidden = false;
   input.addEventListener("input", filter);

@@ -146,14 +146,14 @@ func (c directoryEntry) enrolledIdentity() string {
 	return ""
 }
 
-func decodeEntries(data []byte, name string, allowEmpty bool) ([]directoryEntry, error) {
-	var entries []directoryEntry
+func decodeList[T any](data []byte, name string, allowEmpty bool) ([]T, error) {
+	var entries []T
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&entries); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
-	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) || (len(entries) == 0 && !allowEmpty) {
+	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) || entries == nil || (len(entries) == 0 && !allowEmpty) {
 		return nil, fmt.Errorf("%s: expected a single non-empty array", name)
 	}
 	return entries, nil
@@ -169,7 +169,7 @@ func directory(data []byte) ([]directoryEntry, []sectorOption, error) {
 }
 
 func directoryWith(data, enrolled []byte) ([]directoryEntry, []sectorOption, error) {
-	entries, err := decodeEntries(data, "organisation directory", false)
+	entries, err := decodeList[directoryEntry](data, "organisation directory", false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -178,7 +178,7 @@ func directoryWith(data, enrolled []byte) ([]directoryEntry, []sectorOption, err
 			return nil, nil, fmt.Errorf("reviewed directory entry %q has enrolment fields", c.Name)
 		}
 	}
-	extra, err := decodeEntries(enrolled, "enrolled websites", true)
+	extra, err := decodeList[directoryEntry](enrolled, "enrolled websites", true)
 	if err != nil {
 		return nil, nil, err
 	}

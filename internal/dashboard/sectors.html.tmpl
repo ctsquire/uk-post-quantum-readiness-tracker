@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
 <title>{{.Name}} | UK post-quantum readiness tracker</title>
-<meta name="description" content="{{if and .Sector .Sector.Assessed}}Readiness levels and scan history for {{.Name}}.{{else}}UK directory links and unscored website visit history for {{.Name}}.{{end}}">
+<meta name="description" content="{{if and .Sector .Sector.Assessed}}Readiness levels and scan history for {{.Name}}.{{else}}Group affiliations and website evidence for {{.Name}}.{{end}}">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
 /* DASHBOARD STYLES */
@@ -26,7 +26,27 @@ nav { margin-bottom:24px; }
 <nav aria-label="Tracker"><a href="../index.html">UK tracker</a> · <a href="../index.html#sectors">All sectors</a> · <a href="../compare.html">Compare organisations</a></nav>
 <h1>{{.Name}}</h1>
 {{with .Sector}}<p class="sub">{{.Scope}}</p>
-<p><a href="../registers.html#{{.ID}}">View the source population and selection rules</a></p>{{else}}<p class="sub">Group or brand · UK entities in the directory</p>{{end}}
+<p><a href="../registers.html#{{.ID}}">View the source population and selection rules</a></p>{{else}}<p class="sub">Group or brand · UK entities</p>{{end}}
+
+{{if .Groups}}
+<h2>Reviewed group affiliations</h2>
+<p class="note">The sources confirm group membership. A website result covers only the linked group page. It cannot establish UK entity readiness. These affiliations add no visits, scores or coverage.</p>
+{{range $group := .Groups}}
+<section id="group-{{.GroupID}}">
+<h3>{{if $.Sector}}<a href="../group/{{.GroupID}}.html">{{.Group}}</a>{{else}}{{.Group}}{{end}}</h3>
+<p class="small">Sources reviewed <time datetime="{{.Checked}}">{{.Checked}}</time></p>
+<ul>{{range .Members}}
+<li><strong>{{.Name}}</strong> · {{if .IsCompany}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.MemberID}}">Companies House {{.MemberID}}</a>{{else}}Register ID {{.MemberID}}{{end}}
+{{if not $.Sector}} · <a href="../sector/{{.Sector}}.html#group-{{$group.GroupID}}">{{sector .Sector}}</a>{{end}}
+ · <a href="{{.Source}}">Affiliation source</a></li>
+{{end}}</ul>
+<p><a href="{{.Website}}">Group website</a> · <a href="{{.WebsiteSource}}">Website source</a></p>
+<p><strong>{{.WebsiteStatus}}</strong>
+{{with .Observation}} · <a href="../data/runs/{{.RunID}}.json">Run {{.RunID}}</a>{{end}}</p>
+{{if .DirectoryID}}<p class="small">This page is listed under {{.DirectoryName}} ({{.DirectoryID}}). Its <a href="../group/{{.GroupID}}.html#entries">visit history</a> is separate from the affiliations above.</p>{{end}}
+</section>
+{{end}}
+{{end}}
 
 {{if and .Sector .Sector.Assessed}}
 {{with .Latest}}
@@ -55,7 +75,7 @@ nav { margin-bottom:24px; }
 {{else}}<tr><td colspan="2">No organisations in this run.</td></tr>{{end}}</tbody></table>
 {{else}}<p class="note">No scans have run yet.</p>{{end}}
 
-{{else}}
+{{else if or .Sector .Entries}}
 <p class="note"><strong>Website visits only · Unscored</strong><br>
 This small sample covers just the linked pages. A group or service provider may handle the connection. A visit cannot establish readiness for an organisation, group or sector.</p>
 <p>Hybrid key exchange combines traditional and post-quantum protection when a connection starts. A failed connection or an unavailable key exchange leaves the result unknown. A missing visit means the run has no record matching both the current identity and the exact link.</p>
@@ -80,7 +100,7 @@ This small sample covers just the linked pages. A group or service provider may 
 {{end}}</tbody></table></div>
 {{else}}<p class="note">No scans have run yet.</p>{{end}}
 {{end}}
-{{if .Sector}}<h2 id="entries">UK directory entries</h2>{{end}}
+<h2 id="entries">UK directory entries</h2>
 {{range .Entries}}
 <section class="entry">
 <h2>{{.Name}}</h2>
@@ -100,7 +120,7 @@ This small sample covers just the linked pages. A group or service provider may 
 {{else}}<p>No entries yet.</p>{{end}}
 {{end}}
 <h2>Data</h2>
-<p><a href="../data/directory.json">Download sector counts and website visit histories (JSON)</a> · <a href="../data/build.json">Build details</a></p>
+<p><a href="../data/directory.json">Download group evidence, sector counts and website visit histories (JSON)</a> · <a href="../data/build.json">Build details</a></p>
 </main></body></html>
 {{define "scan"}}{{.Date}} <a class="small" href="../data/runs/{{.RunID}}.json">{{.RunID}}</a>{{end}}
 {{define "visitTime"}}{{if and .Visit (not .Visit.At.IsZero)}}<time datetime="{{.Visit.At.UTC.Format "2006-01-02T15:04:05Z"}}">{{.Visit.At.UTC.Format "2 Jan 2006 at 15:04:05 UTC"}}</time>{{else}}—{{end}}{{end}}
