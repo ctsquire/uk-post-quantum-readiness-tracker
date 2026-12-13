@@ -28,6 +28,10 @@ register is empty.
 - **Without a tracker record** counts memberships with neither an assessment
   nor a recorded visit for this run. An optional participant report is separate.
   An empty result list on an offline build means collection was disabled.
+- **Unmatched assessments** lists published assessment IDs whose key is not
+  yet in a released membership list. This happens when the inventory on main
+  gains an organisation before the next release. It is reported rather than
+  blocking the daily publication. Add the key in the next list update.
 
 Only the top-level totals deduplicate tracker IDs. North London NHS Foundation
 Trust appears in two sectors. Its education identifier 10099196 matches the

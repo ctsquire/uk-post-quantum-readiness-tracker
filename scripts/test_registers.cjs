@@ -28,7 +28,7 @@ test("sector register links, methods and mobile layout", async t => {
     const matches=daily.sectors[id];
     const evidence=await section.locator(".daily").innerText();
     assert.ok(evidence.includes(matches.members.toLocaleString("en-GB")+" approved memberships"));
-    assert.ok(evidence.includes(matches.visits+" recorded visits"));
+    assert.ok(evidence.includes(matches.visits.toLocaleString("en-GB")+" recorded visits"));
     const counts=report.registers.find(r=>r.sector===id).counts;
     const expected=["candidates","included","pending","excluded","unresolved"].map(k=>String(counts[k]));
     assert.deepEqual(await section.locator("dd").allTextContents(), expected);

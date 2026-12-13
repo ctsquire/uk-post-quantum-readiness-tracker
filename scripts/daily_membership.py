@@ -95,7 +95,7 @@ def assessment_keys(inventory):
 def visit_key(sector, key):
     if sector == "local-government" and key.startswith("planning:"):
         return key
-    if sector in COMPANY_SECTORS and re.fullmatch(r"[A-Z0-9]{2}[0-9]{6}", key):
+    if sector in COMPANY_SECTORS and re.fullmatch(r"(?:[A-Z]{2}|[0-9]{2})[0-9]{6}", key):
         return key
     return VISIT_KEYS.get((sector, key))
 
@@ -172,12 +172,15 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
                                        "inconclusive_visits", "without_tracker_record")},
         }
     require(not expected, "participant outside reviewed membership")
-    require(matched == set(results), "unmatched assessment result")
+    # The inventory on main can gain an organisation before a release adds its
+    # key to a membership list. Report it instead of blocking publication.
+    unmatched = sorted(set(results) - matched)
     supplied = participant_reports.collect(registration, day) if online and day else []
     for sector, info in summaries.items():
         info["participant_reports"] = [r for r in supplied if r["sector"] == sector]
     return {**build, "schema_version": 1, "date": day, "run_id": latest["run_id"] if latest else None,
-            "distinct_assessments": len(matched), "distinct_visits": len(visited), "sectors": summaries}
+            "distinct_assessments": len(matched), "unmatched_assessments": unmatched,
+            "distinct_visits": len(visited), "sectors": summaries}
 
 
 def render(site, report):
@@ -189,7 +192,9 @@ def render(site, report):
              f'{report["distinct_visits"]:,} recorded website visits match these lists. '
              'Sector memberships overlap. A missing record says nothing about readiness. '
              'Participant reports are shown separately and never change scores.</p>'
-             '<p><a href="data/daily.json">Download daily matches (JSON)</a></p></aside>')
+             + (f'<p>{len(report["unmatched_assessments"]):,} published assessment records are not yet '
+                'in a released membership list.</p>' if report["unmatched_assessments"] else '')
+             +              '<p><a href="data/daily.json">Download daily matches (JSON)</a></p></aside>')
     panels = {"overview": intro}
     for sector, info in report["sectors"].items():
         reports = info["participant_reports"]

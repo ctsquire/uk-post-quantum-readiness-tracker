@@ -127,3 +127,17 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(sector["assessed"], 0)
         self.assertEqual(sector["visits"], 0)
         self.assertEqual(sector["without_tracker_record"], sector["members"])
+
+    def test_inventory_ahead_of_release_is_reported_not_fatal(self):
+        self.latest["organisations"].append(
+            {"sector": "banks-and-building-societies", "id": "added-on-main", "level": 1, "at_least": False})
+        self.write("latest", self.latest)
+        report = self.report()
+        self.assertEqual(report["unmatched_assessments"], ["added-on-main"])
+        self.assertEqual(report["distinct_assessments"], 2)
+        self.assertEqual(report["sectors"]["banks-and-building-societies"]["assessed"], 1)
+
+    def test_company_keys_follow_directory_rule(self):
+        self.assertEqual(dm.visit_key("manufacturing", "SC123456"), "SC123456")
+        self.assertEqual(dm.visit_key("manufacturing", "01234567"), "01234567")
+        self.assertIsNone(dm.visit_key("manufacturing", "0A123456"))
