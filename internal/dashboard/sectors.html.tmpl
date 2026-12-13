@@ -60,8 +60,10 @@ nav { margin-bottom:24px; }
 This small sample covers just the linked pages. A group or service provider may handle the connection. A visit cannot establish readiness for an organisation, group or sector.</p>
 <p>Hybrid key exchange combines traditional and post-quantum protection when a connection starts. A failed connection or an unavailable key exchange leaves the result unknown. A missing visit means the run has no record matching both the current identity and the exact link.</p>
 {{with .Sector}}
+{{if eq .ID "commodity-trading"}}<p><a href="../coverage.html#commodity-trading">Trading pilot coverage</a></p>
+<template id="daily-trading"></template>{{end}}
 {{with $.Latest}}
-<h2>Latest visits · {{template "scan" .}}</h2>
+<h2>Latest {{if eq $.Sector.ID "commodity-trading"}}directory {{end}}visits · {{template "scan" .}}</h2>
 <div class="tiles">
 <div class="tile"><div class="n">{{.Visits.Hybrid}}</div><div class="k">Hybrid observed</div></div>
 <div class="tile"><div class="n">{{.Visits.NonHybrid}}</div><div class="k">Hybrid not observed</div></div>
@@ -87,6 +89,7 @@ This small sample covers just the linked pages. A group or service provider may 
 <p>{{if $.Sector}}{{if .GroupID}}<a href="../group/{{.GroupID}}.html">{{.Group}} group page</a> · {{end}}{{else}}<a href="../sector/{{.Sector}}.html">{{sector .Sector}}</a> · {{end}}
 {{if .Evidence}}{{if .RegisterLink}}<a href="{{.RegisterLink}}">{{.RegisterLabel}}</a>{{else}}{{.RegisterLabel}}{{end}}{{else if .PlanningID}}<a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Planning Data entity {{.PlanningID}}</a>{{else}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.Number}}">Companies House {{.Number}}</a>{{end}}</p>
 <p><a href="{{.Source}}">{{.Hostname}}</a>{{if .Evidence}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically{{end}} · Identity checked <time datetime="{{.Checked}}">{{.Checked}}</time></p>
+{{with .Trading}}<p class="trading"><a href="../registers.html#commodity-trading">Trading register</a> · {{.}} This company remains in the unscored pilot. Its visits do not transfer to affiliates.</p>{{end}}
 {{if .History}}
 <p><strong>Latest run · {{template "scan" .Latest}}</strong><br>{{.Latest.Outcome}}{{if and .Latest.Visit (not .Latest.Visit.At.IsZero)}} · {{template "visitTime" .Latest}}{{end}}</p>
 <details{{if not $.Sector}} open{{end}}><summary>Visit history for {{.Name}}</summary>

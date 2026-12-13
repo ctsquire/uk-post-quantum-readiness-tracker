@@ -186,6 +186,22 @@ func loadRegisters(files fs.FS, build assess.BuildSource) (registerReport, error
 	return report, nil
 }
 
+// Only the hand-reviewed pilot entries carry a Number. Enrolments use
+// separate keys and a shared group name never establishes a match.
+func (report registerReport) labelTradingPilot(entries []directoryEntry) {
+	for _, r := range report.Registers {
+		if r.Sector != "commodity-trading" {
+			continue
+		}
+		for i, entry := range entries {
+			if decision, ok := r.Decisions[entry.Number]; ok && entry.Sector == r.Sector {
+				entries[i].Trading = fmt.Sprintf("Review · %s · %s. %s",
+					r.AsOf, decision, r.Filings[entry.Number].Finding)
+			}
+		}
+	}
+}
+
 func writeRegisters(out string, report registerReport) error {
 	if err := writeJSON(filepath.Join(out, "data", "registers.json"), report); err != nil {
 		return err

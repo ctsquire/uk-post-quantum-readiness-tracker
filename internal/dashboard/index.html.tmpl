@@ -122,7 +122,8 @@ a { color: var(--l3); }
     {{if .Organisations}}<progress aria-label="Level 2 or higher" value="{{.Level2OrHigher}}" max="{{.Organisations}}"></progress>{{end}}
     <p class="small">This includes minimum levels of 2 or above. A shared provider may protect the connection.</p>
   </div>
-  <div><h3>Separate website sample</h3>
+  <div><h3>Separate website sample · {{.Date}}</h3>
+    <a class="small" href="registers.html#daily">Which visits match sector registers?</a>
     <p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded{{else}}<b>Visits not collected</b>{{end}}</p>
     <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
   </div>
@@ -231,7 +232,7 @@ We count each address where a public source shows the organisation or its corpor
 <div id="companies">
 <h3>Daily website visits · Unscored</h3>
 <p>We visit each linked page once per daily run to see whether the connection uses hybrid key exchange, which combines traditional and post-quantum protection.</p>
-<p class="small">The link may lead to a group or support site. Each result describes just that visit. These organisations have no readiness score and do not count towards the charts or coverage totals.</p>
+<p class="small">The link may lead to a group or support site. Each result describes just that visit. Recorded visits count towards national website coverage. Only visits linked to an eligible register entry count towards <a href="registers.html#daily">register coverage</a>. Visits never contribute to readiness scores.</p>
 <ul class="company-list">{{range .Directory}}
   <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}} {{.Key}}">
     <a class="small" href="sector/{{.Sector}}.html">{{sector .Sector}}</a>

@@ -25,8 +25,9 @@ li { margin:6px 0 }
 <a href="index.html">← UK readiness index</a>
 <h1>UK coverage and gaps</h1>
 <p><a href="registers.html">Explore all sector registers</a> to see who was considered beyond these samples.</p>
+<p><a href="registers.html#daily">Compare national visits with register matches</a></p>
 <p>Each card describes one register or named sample. An organisation can appear in more than one jurisdiction. Do not add the cards together.</p>
-<p>Included organisations have an assessment record or a website entry. Pending entries await review and contribute no results. An assessment can have an unknown outcome. A website visit carries no readiness score.</p>
+<p>Included organisations have an assessment record or a website entry. Pending entries on these cards contribute no results. Sector registers distinguish eligibility review from waiting for a directory entry. An assessment can have an unknown outcome. A website visit carries no readiness score.</p>
 <p><a href="data/coverage.json" download>Download membership and decisions (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/main/docs">Review methods</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md">Bank decisions by FRN</a></p>
 {{if .RunID}}<p>Results from <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>. Review dates are shown separately. We flag registers after 90 days.</p>{{else}}<p>No scan results available.</p>{{end}}
 <details id="matched" hidden>
@@ -43,15 +44,24 @@ li { margin:6px 0 }
 </form>
 <div class="grid">
 {{range .Cohorts}}
-<article data-sector="{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}" data-nation="{{.Nation}}">
+<article {{if eq .Sector "commodity-trading"}}id="commodity-trading" {{end}}data-sector="{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}" data-nation="{{.Nation}}">
 <p class="tag">{{.Nation}} · <a href="sector/{{.Sector}}.html">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></p>
 <h2>{{.Scope}}</h2>
+{{if eq .Sector "commodity-trading"}}
+<p><a href="registers.html#commodity-trading">Trading register and filing decisions</a></p>
+<div class="counts"><strong>Pilot sample · {{.AsOf}}</strong><br>
+{{.Included}} included in pilot · {{.Pending}} pending · {{.Excluded}} excluded<br>
+{{.Assessed}} assessed · {{.Websites}} website only</div>
+{{if $.RunID}}<p>Run {{$.RunID}} · {{if $.Collected}}{{.Visits}} of {{.Websites}} pilot visits recorded · {{.Conclusive}} conclusive{{else}}Visits not collected{{end}} · Unscored</p>{{end}}
+<template id="daily-trading"></template>
+{{else}}
 <div class="counts">
 {{if .Bounded}}<strong>{{.Included}} of {{.Eligible}} eligible included</strong>{{else}}<strong>{{.Included}} included · Denominator unavailable</strong>{{end}}
 <br>{{.Assessed}} assessed · {{.Websites}} website only<br>{{.Pending}} pending · {{.Excluded}} excluded
 </div>
 {{if $.RunID}}{{if .Assessed}}<p>{{.Exact}} exact levels · {{.Minimum}} minimum levels · {{.Unknown}} unknown</p>{{end}}
 {{if .Websites}}<p>{{if not $.Collected}}Visits not collected{{else if .Visits}}{{.Visits}} of {{.Websites}} visits recorded · {{.Conclusive}} conclusive{{else}}No matching visits recorded{{end}}</p>{{end}}{{end}}
+{{end}}
 <p>{{.Note}}</p>
 <p class="small"><a href="{{.Source}}">Source</a> · {{.AsOf}}<br><span data-review="{{.ReviewBy}}">Review by {{.ReviewBy}}</span></p>
 <details><summary>View {{len .Members}} decisions</summary><ul>{{range .Members}}

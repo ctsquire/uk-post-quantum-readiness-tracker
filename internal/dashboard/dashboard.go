@@ -126,6 +126,11 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
+	report, err := loadRegisters(registers.Snapshots, opt.Build)
+	if err != nil {
+		return err
+	}
+	report.labelTradingPilot(entries)
 	p := page{Sectors: sectors, Opt: opt, CanonicalURL: siteURL, Levels: assess.LevelNames}
 	if err := writeDirectoryPages(outDir, runs, entries, &p); err != nil {
 		return err
@@ -185,10 +190,6 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 
 	orgURLs, err := writeOrgPages(outDir, runs)
-	if err != nil {
-		return err
-	}
-	report, err := loadRegisters(registers.Snapshots, opt.Build)
 	if err != nil {
 		return err
 	}

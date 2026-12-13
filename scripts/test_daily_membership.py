@@ -69,12 +69,63 @@ class DailyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "run mismatch"):
             self.report()
 
+    def test_pilot_and_distinct_national_visits(self):
+        # The first entry matches two sectors. The excluded pilot company
+        # and the airline still count nationally, even if inconclusive.
+        self.record.update(status="unknown", visit={"connected": False})
+        for ident in ("00525037", "01170825", "03034606"):
+            record = dict(self.record, status="hybrid", visit={"connected": True})
+            self.directory["entries"].append(dict(id=ident, history=[record]))
+        self.write("directory", self.directory)
+        report = self.report()
+        self.assertEqual(report["recorded_visits"], 4)
+        self.assertEqual(report["inconclusive_visits"], 1)
+        self.assertEqual(report["distinct_visits"], 2)
+        self.assertEqual(report["unmatched_visits"], ["01170825", "03034606"])
+        trading = report["sectors"][dm.TRADING]
+        self.assertEqual([r["visit_id"] for r in trading["links"]], ["00525037"])
+        self.assertEqual((trading["visits"], trading["assessed"]), (1, 0))
+        review = dm.load(dm.ROOT / "registers" / dm.TRADING / "manifest.json")
+        self.assertEqual(trading["members"], len((self.folder / "commodity-trading.txt").read_text().splitlines()))
+        self.assertEqual(trading["awaiting_directory"], trading["members"] - review["counts"]["included"])
+        self.assertNotIn("awaiting_directory", report["sectors"]["retail"])
+        self.assertGreater(report["sectors"]["retail"]["pending_review"], 0)
+
+        self.directory["entries"][1]["history"][0].update(status="missing", visit=None)
+        self.directory["entries"].pop()
+        self.write("directory", self.directory)
+        changed = self.report()
+        self.assertEqual((changed["recorded_visits"], changed["distinct_visits"]), (2, 1))
+        self.assertEqual(changed["unmatched_visits"], ["01170825"])
+        self.assertEqual(changed["sectors"][dm.TRADING]["visits"], 0)
+        self.assertEqual(changed["sectors"][dm.TRADING]["awaiting_directory"], trading["awaiting_directory"])
+
+    def test_pending_review_is_not_approved(self):
+        before = self.report()["sectors"][dm.TRADING]
+        registers = dm.load(self.data / "registers.json")
+        trading = next(r for r in registers["registers"] if r["sector"] == dm.TRADING)
+        trading["counts"]["pending"] += 1
+        self.write("registers", registers)
+        index = dm.load(self.folder / "index.json")
+        index[dm.TRADING]["pending_review"] += 1
+        original = dm.load
+        with patch.object(dm, "load", lambda p: index if p == self.folder / "index.json" else original(p)):
+            changed = self.report()["sectors"][dm.TRADING]
+        self.assertEqual(changed["members"], before["members"])
+        self.assertEqual(changed["awaiting_directory"], before["awaiting_directory"])
+        self.assertEqual(changed["pending_review"], before["pending_review"] + 1)
+        self.assertIn(f'{changed["pending_review"]} awaiting eligibility review', dm.trading_summary(changed, None))
+
     def test_empty_history(self):
         (self.data / "latest.json").unlink()
         with patch.object(dm.participant_reports, "collect") as call:
             report = dm.reconcile(self.site, self.inventory, True)
         call.assert_not_called()
         self.assertIsNone(report["date"])
+        self.assertEqual(report["unmatched_visits"], [])
+        self.assertEqual(report["recorded_visits"], 0)
+        self.assertEqual(dm.national_visits(report), "")
+        self.assertNotIn("matching visit", dm.trading_summary(report["sectors"][dm.TRADING], None))
         self.assertEqual(report["distinct_assessments"], 0)
 
     def test_invalid_roster(self):
