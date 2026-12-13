@@ -99,43 +99,45 @@ class DailyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "provenance"):
             self.report()
 
-    def test_withdrawal_in_inventory_overrides_release(self):
-        inventory = self.site / "inventory"
-        (inventory / "daily").mkdir(parents=True)
-        registration = inventory / "daily/participants.json"
-        registration.write_text("[]", encoding="utf8")
-        with patch.object(dm, "assessment_keys", return_value=dm.assessment_keys(self.inventory)), \
-                patch.object(dm.participant_reports, "collect", return_value=[]) as call:
-            dm.reconcile(self.site, inventory, True)
-        call.assert_called_once_with(registration, "2026-12-12")
+    def test_shared_link_cannot_hide_missing_health_membership(self):
+        original = dm.membership
+
+        def omit_health(folder, sector, metadata, register):
+            ids = original(folder, sector, metadata, register)
+            if sector == dm.HEALTH[0]:
+                ids.remove(dm.HEALTH[1])
+            return ids
+
+        with patch.object(dm, "membership", omit_health):
+            with self.assertRaisesRegex(ValueError, "missing released assessment membership.*north-london"):
+                self.report()
 
     def test_unapproved_participant_never_fetched(self):
-        with patch.object(dm.participant_reports, "participants", return_value=[dict(sector="education", id="fake")]), \
+        row = dict(sector="education", id="00000007")
+        with patch.object(dm.participant_reports, "participants", return_value=[row]), \
                 patch.object(dm.participant_reports, "collect") as call:
-            with self.assertRaisesRegex(ValueError, "outside reviewed membership"):
-                dm.reconcile(self.site, self.inventory, True)
+            report = dm.reconcile(self.site, self.inventory, True)
             call.assert_not_called()
+        self.assertEqual(report["sectors"]["education"]["skipped_participants"], ["00000007"])
 
     def test_participant_does_not_change_independent_counts(self):
         row = dict(sector="commodity-trading", id="08177676", repository_id=17)
         with patch.object(dm.participant_reports, "participants", return_value=[row]), \
                 patch.object(dm.participant_reports, "collect", return_value=[dict(row, status="hybrid")]) as call:
             report = dm.reconcile(self.site, self.inventory, True)
-        call.assert_called_once_with(self.folder / "participants.json", "2026-12-12")
+        call.assert_called_once_with([row], "2026-12-12")
         sector = report["sectors"]["commodity-trading"]
         self.assertEqual(len(sector["participant_reports"]), 1)
         self.assertEqual(sector["assessed"], 0)
         self.assertEqual(sector["visits"], 0)
         self.assertEqual(sector["without_tracker_record"], sector["members"])
 
-    def test_inventory_ahead_of_release_is_reported_not_fatal(self):
+    def test_result_outside_selected_inventory_is_not_drift(self):
         self.latest["organisations"].append(
             {"sector": "banks-and-building-societies", "id": "added-on-main", "level": 1, "at_least": False})
         self.write("latest", self.latest)
-        report = self.report()
-        self.assertEqual(report["unmatched_assessments"], ["added-on-main"])
-        self.assertEqual(report["distinct_assessments"], 2)
-        self.assertEqual(report["sectors"]["banks-and-building-societies"]["assessed"], 1)
+        with self.assertRaisesRegex(ValueError, "unexpected assessment"):
+            self.report()
 
     def test_company_keys_follow_directory_rule(self):
         self.assertEqual(dm.visit_key("manufacturing", "SC123456"), "SC123456")

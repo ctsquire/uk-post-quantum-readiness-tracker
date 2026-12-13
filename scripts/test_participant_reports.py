@@ -28,7 +28,7 @@ class ParticipantReports(unittest.TestCase):
 
     def collect(self, *rows):
         self.path.write_text(json.dumps(rows), encoding="utf-8")
-        return reports.collect(self.path, DAY)
+        return reports.collect(reports.participants(self.path), DAY)
 
     def test_no_participants_no_network(self):
         self.assertEqual(self.collect(), [])
