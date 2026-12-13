@@ -1,6 +1,7 @@
 # Handover: automatic website enrolment and daily visits (issue #207)
 
-Branch `issue-207-website-enrolment`, stacked on PR #206 (`issue-205-daily-membership`).
+Branch `issue-207-website-enrolment`, PR #208 against `main`. PR #206 is merged and `main` has been merged into this branch.
+FCA enrolment for insurers: issue #209, PR #210 against this branch (merge #208 first).
 Do not merge to main or cut a release from this branch. Only the maintainer merges.
 
 ## Goal
