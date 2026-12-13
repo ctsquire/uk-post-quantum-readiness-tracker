@@ -110,6 +110,11 @@ test("compare register and website results offline, restore a selection and remo
   const input = page.getByRole("searchbox", { name: /organisation/ });
   const cards = page.getByRole("article");
   assert.ok(await page.locator("#empty").isVisible());
+  await input.fill("british");
+  const names = await page.locator("#results button span").evaluateAll(spans =>
+    spans.map(span => span.firstChild.textContent));
+  assert.ok(names.length > 1);
+  assert.deepEqual(names, [...names].sort(new Intl.Collator("en-GB", { sensitivity: "base" }).compare));
   await input.fill("no such company");
   assert.match(await page.locator("#matches").innerText(), /No matches/);
   await input.fill("HM Revenue");

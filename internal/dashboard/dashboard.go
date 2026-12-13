@@ -212,6 +212,10 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
+	if p.Latest != nil {
+		p.Latest.Orgs = slices.Clone(p.Latest.Orgs)
+		sortByName(p.Latest.Orgs, func(o assess.Org) string { return o.Name })
+	}
 	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err

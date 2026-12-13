@@ -58,7 +58,7 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <p><a href="{{.Evidence}}">Review the method, evidence and refresh instructions</a></p></details>
 {{if .Filings}}<details><summary>Company filings reviewed ({{len .Filings}})</summary>
 <p>These are the records with individual filing evidence so far. A review does not add a website or assign a score.</p>
-{{$register := .}}{{range $id, $review := .Filings}}
+{{$register := .}}{{range $id := .FilingNumbers}}{{$review := index $register.Filings $id}}
 <div class="filing" id="{{filingID $register.Sector $id}}" tabindex="-1">
 <h3>{{$review.Name}} · {{$id}}</h3>
 <p><strong>{{index $register.Decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>

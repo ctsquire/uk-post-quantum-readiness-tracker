@@ -75,7 +75,11 @@ tr:has(+ tr.detail) > :is(th, td) { border-bottom: none; }
 ol.levels li { margin: 4px 0; }
 a { color: var(--l3); }
 @media (prefers-color-scheme: dark) { a { color: var(--l3); } }
-@media (max-width: 720px) { .bar-row { grid-template-columns: 1fr; } .scroll { overflow-x: auto; } }
+@media (max-width: 720px) { .bar-row { grid-template-columns: 1fr; } }
+.scroll { overflow-x: auto; }
+.listing { margin: 8px 0; }
+.listing > summary { padding: 12px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+.listing > summary :is(h2,h3) { display: inline; font-size: 1.05rem; }
 #directory { scroll-margin-top: 1rem; }
 .filters { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin:16px 0 4px; }
 .filters label { flex:1 1 16rem; font-weight:600; min-width:0; }
@@ -189,7 +193,8 @@ We count each address where a public source shows the organisation or its corpor
 </details>
 {{end}}
 
-<h3 id="endpoint-coverage">Endpoint coverage by sector</h3>
+<details class="listing">
+<summary><h3 id="endpoint-coverage">Endpoint coverage by sector</h3></summary>
 <p class="small">Each role shows <strong>conclusive / listed</strong> organisation counts. Listed means the organisation has at least one address or email domain in scope for that role. Each organisation counts once per role. It counts as conclusive if the scan gave a definite yes or no on post-quantum key exchange for at least one of those addresses or one of the domain's mail servers. A shared address counts for each organisation that lists it.</p>
 <p class="small">We exclude reference-only entries from scans, levels and coverage counts. The gap between total and listed shows how many organisations have no address in scope for that role. The gap between listed and conclusive shows how many had only inconclusive or missing results.</p>
 <div class="scroll">
@@ -203,7 +208,9 @@ We count each address where a public source shows the organisation or its corpor
 </table>
 </div>
 
-<h2 id="levels">What the levels mean</h2>
+</details>
+<details class="listing">
+<summary><h2 id="levels">What the levels mean</h2></summary>
 <ol class="levels" start="0">
   <li><strong>Outdated encryption.</strong> At least one web address still accepts TLS 1.0 or 1.1 (retired versions of the protocol that secures web connections), or doesn't support TLS 1.3, the version post-quantum protection needs.</li>
   <li><strong>Modern, not quantum-safe.</strong> Every web address uses modern TLS, but the main website does not accept post-quantum key exchange.</li>
@@ -212,7 +219,7 @@ We count each address where a public source shows the organisation or its corpor
   <li><strong>Quantum-safe everywhere we check.</strong> Every website, login, API and mail server in scope accepts it.</li>
 </ol>
 <p class="small">“≥ 2” means at least level 2. “Key exchange” is how the two ends of a connection agree a secret key. Post-quantum key exchange protects today's traffic from being recorded now and decrypted by a quantum computer later.</p>
-
+</details>
 {{end}}
 
 <section id="directory" aria-labelledby="find-title">
@@ -221,7 +228,7 @@ We count each address where a public source shows the organisation or its corpor
 <ul>{{range .Sectors}}<li><strong><a href="sector/{{.ID}}.html">{{.Name}}</a></strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
 </details>
 <div class="filters" hidden>
-  <label>Search by name, group or registration number<input type="search" id="lookup" placeholder="e.g. Glencore" aria-describedby="matches"></label>
+  <label>Search by name, group or registration number<input type="search" id="lookup" placeholder="Search all organisations" aria-describedby="matches"></label>
   <label>Sector<select id="sector"><option value="">All sectors</option>
     {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
   </select></label>
@@ -231,8 +238,8 @@ We count each address where a public source shows the organisation or its corpor
 {{template "filingResults" .Filings}}
 {{if .Latest}}<p id="skip-directory"><a href="#measurements">Skip to measured organisations</a></p>{{end}}
 {{if .Groups}}
-<section id="affiliations" aria-labelledby="affiliations-title">
-<h3 id="affiliations-title">Reviewed group affiliations</h3>
+<details class="listing" id="affiliations">
+<summary><h3>Reviewed group affiliations</h3></summary>
 <p>These sources confirm the relationships shown, including partnerships and independent network members. A group website result covers only that page. It cannot establish UK entity readiness. We count each original visit once.</p>
 <ul class="company-list">{{range $g := .Groups}}
   <li class="group-card">
@@ -248,10 +255,10 @@ We count each address where a public source shows the organisation or its corpor
     <a class="small" href="group/{{.GroupID}}.html#group-{{.GroupID}}">Group evidence and sources</a>
   </li>{{end}}
 </ul>
-</section>
+</details>
 {{end}}
-<div id="companies">
-<h3>Daily website visits · Unscored</h3>
+<details class="listing" id="companies">
+<summary><h3>Daily website visits · Unscored</h3></summary>
 <p>We visit each linked page once per daily run to see whether the connection uses hybrid key exchange, which combines traditional and post-quantum protection.</p>
 <p class="small">The link may lead to a group or support site. Each result describes just that visit. Recorded visits count towards national website coverage. Only visits linked to an eligible register entry count towards <a href="registers.html#daily">register coverage</a>. Visits never contribute to readiness scores.</p>
 <ul class="company-list">{{range .Directory}}
@@ -277,10 +284,10 @@ We count each address where a public source shows the organisation or its corpor
     </div>
   </li>{{end}}
 </ul>
-</div>
+</details>
 {{if .Latest}}
-<div id="measurements">
-<h3>Organisations in the tracker</h3>
+<details class="listing" id="measurements">
+<summary><h3>Organisations in the tracker</h3></summary>
 <p class="small">The last three columns cover websites, logins and APIs. Expand an organisation's details to see TLS 1.3 support and certificate keys for individual mail servers.</p>
 <p><a href="data/latest.csv">Download the latest organisation assessments as CSV</a></p>
 <div class="scroll">
@@ -318,23 +325,27 @@ We count each address where a public source shows the organisation or its corpor
 {{end}}
 </table>
 </div>
-</div>
+</details>
 {{end}}
 </section>
 <script>
 (() => {
   const root = document.getElementById("directory");
-  const scopes = root.querySelector("#sectors");
-  if (location.hash === "#sectors") scopes.open = true;
-  document.querySelector('a[href="#sectors"]').addEventListener("click", () => {
-    scopes.open = true;
-  });
+  const lists = root.querySelectorAll("details.listing");
+  function openTarget() {
+    const target = document.querySelector(":target")?.closest("details");
+    if (target) target.open = true;
+  }
+  window.addEventListener("hashchange", openTarget);
+  for (const link of document.querySelectorAll('a[href="#sectors"], a[href="#measurements"]')) {
+    link.addEventListener("click", () => { root.querySelector(link.hash).open = true; });
+  }
   const input = root.querySelector("#lookup");
   const sector = root.querySelector("#sector");
   const measured = root.querySelector("#measurements");
   const entries = Array.from(root.querySelectorAll("[data-name]"));
   {{template "filingFilter"}}
-  function filter() {
+  function filter(restore = false) {
     const normalise = text => text.toLowerCase().replaceAll("’", "'");
     const query = normalise(input.value.trim().replace(/\s+/g, " "));
     const filings = filterFilings(query, sector.value);
@@ -368,6 +379,11 @@ We count each address where a public source shows the organisation or its corpor
       root.querySelector("#skip-directory").hidden = orgs === 0 || websites + affiliations === 0;
     }
     const selected = sector.selectedOptions[0].dataset;
+    const active = !!(query || sector.value);
+    for (const list of lists) {
+      if (active || !restore) list.open = active && !list.hidden;
+    }
+    if (restore) openTarget();
     const miss = affiliations + websites + orgs + filings === 0;
     root.querySelector("#search-help").hidden = !miss;
     const count = miss ? noMatches + " No group affiliations." :
@@ -377,8 +393,8 @@ We count each address where a public source shows the organisation or its corpor
       (selected.status === "Planned" && !query && !affiliations ? "Planned sector. No entries yet." : count);
   }
   root.querySelector(".filters").hidden = false;
-  input.addEventListener("input", filter);
-  sector.addEventListener("change", filter);
+  input.addEventListener("input", () => filter());
+  sector.addEventListener("change", () => filter());
   root.querySelector("#reset-filter").addEventListener("click", () => {
     input.value = "";
     sector.value = "";
@@ -386,11 +402,12 @@ We count each address where a public source shows the organisation or its corpor
     input.focus();
   });
   // History traversal can restore controls silently after pageshow, even on a cached page.
-  window.addEventListener("pageshow", () => requestAnimationFrame(filter));
+  window.addEventListener("pageshow", () => requestAnimationFrame(() => filter(true)));
 })();
 </script>
 {{if .Latest}}
-<h2>History</h2>
+<details class="listing" id="history">
+<summary><h2>History</h2> · {{len .HistoryBars}} scan{{if ne (len .HistoryBars) 1}}s{{end}}</summary>
 <p class="small">Earlier scans are re-assessed with today's rules. The table includes every category for each scan, including zero counts.</p>
 {{with .HistoryBars}}
 <div aria-hidden="true">
@@ -403,6 +420,7 @@ We count each address where a public source shows the organisation or its corpor
 </table>
 </div>
 {{end}}
+</details>
 {{end}}
 
 <h2>About this data</h2>

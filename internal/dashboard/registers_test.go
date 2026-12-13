@@ -35,8 +35,8 @@ func TestFilingMatches(t *testing.T) {
 		{Sector: sector, Key: "00000005", Source: "https://example.org/", Evidence: "https://example.org/source"},
 	}
 	want := []filingMatch{
-		{filingKey{sector, "00000001"}, "Trading Ltd", "pending"},
 		{filingKey{sector, "00000002"}, "Holding Ltd", "excluded"},
+		{filingKey{sector, "00000001"}, "Trading Ltd", "pending"},
 	}
 	if got := report.filingMatches(entries); !slices.Equal(got, want) {
 		t.Fatalf("filing matches = %+v, want %+v", got, want)

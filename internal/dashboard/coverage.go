@@ -149,6 +149,9 @@ func writeCoverage(out string, p page) error {
 	if err := writeJSON(filepath.Join(out, "data", "coverage.json"), report); err != nil {
 		return err
 	}
+	for _, cohort := range report.Cohorts {
+		sortByName(cohort.Members, func(m coverageMember) string { return m.Name })
+	}
 	t, err := template.New("coverage").Funcs(funcs).Parse(withDashboardStyles(coverageTemplate))
 	if err != nil {
 		return err

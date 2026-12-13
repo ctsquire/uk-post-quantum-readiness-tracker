@@ -60,6 +60,7 @@ test("reconcile the national sample with distinct register visits", async t => {
   for (const width of [320, 1280]) {
     const page = await browser.newPage({offline:true, viewport:{width, height:800}});
     await page.goto(pathToFileURL(path.join(site, "index.html")).href);
+    await page.locator("#companies summary").press("Enter");
     const directory = await page.locator("#directory").innerText();
     assert.match(directory, /Recorded visits count towards national website coverage/);
     assert.doesNotMatch(directory, /do not count towards the charts or coverage totals/);

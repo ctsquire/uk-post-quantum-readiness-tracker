@@ -69,6 +69,7 @@ test("website visits stay separate from assessments and older runs show no infer
   const rows = page.locator("#measurements tbody[data-name]");
   const count = await rows.count();
   assert.ok(count > 0);
+  await page.locator("#companies summary").press("Enter");
   const visits = page.locator("#companies .visit");
   // Hand-reviewed and automatically enrolled websites (docs/website-enrolment.md).
   const entries = JSON.parse(fs.readFileSync(path.resolve(process.argv[2], "data/directory.json"), "utf8")).entries.length;
@@ -118,6 +119,8 @@ test("website visits stay separate from assessments and older runs show no infer
   await input.fill("Leeds");
   assert.equal(await page.locator("#companies").isVisible(), false);
   await page.getByText("Clear filters").click();
+  assert.equal(await page.locator("#directory .listing[open]").count(), 0);
+  await page.locator("#measurements > summary").press("Enter");
   assert.equal(await page.locator("#measurements tbody[data-name]:visible").count(), count);
   await input.fill(await rows.first().getAttribute("data-name"));
   assert.ok(await rows.first().locator(":scope > tr.detail").isVisible());
@@ -200,6 +203,31 @@ test("reviewed affiliations are searchable separately on desktop and mobile", as
   }
 });
 
+async function assertAlphabetical(labels) {
+  const names = (await labels.allTextContents()).map(name => name.trim().toLowerCase());
+  assert.ok(names.length > 1);
+  assert.deepEqual(names, [...names].sort());
+}
+
+test("compact lists open by keyboard and show alphabetical labels without JavaScript", async t => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  for (const width of [1280, 360]) {
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+    await page.goto(pathToFileURL(path.resolve(process.argv[2], "index.html")).href);
+    assert.equal(await page.locator(".listing[open]").count(), 0);
+    for (const selector of ["#affiliations", "#companies", "#measurements"]) {
+      const list = page.locator(selector);
+      await list.locator(":scope > summary").press("Enter");
+      await assertAlphabetical(list.locator("li > strong:visible, th > strong:visible"));
+      await list.locator(":scope > summary").press("Space");
+    }
+    await page.locator("#history > summary").press("Enter");
+    assert.ok(await page.locator("#history table").isVisible());
+    await page.close();
+  }
+});
+
 async function directoryState(page) {
   return page.locator("#directory").evaluate(async root => {
     await new Promise(requestAnimationFrame);
@@ -230,7 +258,7 @@ test("Back restores directory results with the search and sector controls", asyn
     assert.equal(all.sector, "");
     assert.ok(all.websites && all.assessments && all.skip);
     assert.ok(all.status);
-    assert.equal(all.rows.length, await page.locator("#directory [data-name]").count());
+    assert.equal(all.rows.length, 0);
 
     const input = page.locator("#lookup");
     const sector = page.locator("#sector");
@@ -278,6 +306,9 @@ test("Back restores directory results with the search and sector controls", asyn
       assert.deepEqual(await directoryState(page), all);
       assert.ok(await input.evaluate(field => field === document.activeElement));
     }
+    await page.locator("#skip-directory a").click();
+    assert.ok(await page.locator("#measurements table").isVisible());
+    await page.locator("#measurements > summary").press("Enter");
     await page.close();
   }
 });

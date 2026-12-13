@@ -73,6 +73,12 @@ type registerReport struct {
 	Registers []sectorRegister `json:"registers"`
 }
 
+func (r sectorRegister) FilingNumbers() []string {
+	numbers := slices.Sorted(maps.Keys(r.Filings))
+	sortByName(numbers, func(number string) string { return r.Filings[number].Name })
+	return numbers
+}
+
 type filingKey struct {
 	Sector, Number string
 }
@@ -95,7 +101,7 @@ func (report registerReport) filingMatches(entries []directoryEntry) []filingMat
 	}
 	var matches []filingMatch
 	for _, r := range report.Registers {
-		for _, number := range slices.Sorted(maps.Keys(r.Filings)) {
+		for _, number := range r.FilingNumbers() {
 			key := filingKey{r.Sector, number}
 			review, decision := r.Filings[number], r.Decisions[number]
 			if represented[key] || review.Name == "" || (decision != "pending" && decision != "excluded") {

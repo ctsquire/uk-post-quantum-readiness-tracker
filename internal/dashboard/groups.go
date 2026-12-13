@@ -52,6 +52,7 @@ func (g groupEvidence) Entities() []groupMember {
 		}
 		entities = append(entities, groupMember{a, []string{a.Sector}})
 	}
+	sortByName(entities, func(m groupMember) string { return m.Name })
 	return entities
 }
 
