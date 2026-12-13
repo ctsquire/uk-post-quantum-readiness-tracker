@@ -5,10 +5,35 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_replay import check
+from scripts.check_replay import check, comparison, research_rows
 
 
 class CandidateReplay(unittest.TestCase):
+    def test_research_pairs(self):
+        def org(web, *mail):
+            endpoints = [dict(role="website", host="shared.example"), dict(role="login", pq="yes")]
+            return dict(coverage=dict(website_pq=web, has_mail_listed=bool(mail)),
+                        endpoints=endpoints + [dict(role="mail", pq=v) for v in mail])
+
+        orgs = [org("yes", "yes", "yes"), org("yes", "no", "yes"), org("yes", "yes", "unknown"),
+                org("yes", "no"), org("no", "yes"), org("no", "no", "no"),
+                org("unknown"), org("unknown", "no"), org("yes", "no", "unknown")]
+        orgs[0]["endpoints"][0]["host"] = "SHARED.example."
+        counts, both_hosts = comparison(orgs)
+        self.assertEqual(both_hosts, 1)
+        self.assertEqual(counts, dict(
+            total=9, paired=6, both=3, both_all_mail=1, website_only=1, mail_only=1, neither=1,
+            no_mail=1, inconclusive=2, website=dict(yes=5, no=2, unknown=2), mail=dict(yes=4, no=3, unknown=1)))
+
+    def test_research_legacy_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "index.html").write_text("<h1>Previous release</h1>")
+            self.assertIsNone(research_rows(site, {}, []))
+            (site / "research.html").touch()
+            with self.assertRaisesRegex(ValueError, "incomplete research"):
+                research_rows(site, {}, [])
+
     def test_candidate_reads_mixed_history(self):
         fixture = Path("cmd/pqtracker/testdata/raw/2026")
         with tempfile.TemporaryDirectory() as directory:
@@ -29,6 +54,8 @@ class CandidateReplay(unittest.TestCase):
                 current["schema"] = 3
                 if path.name.endswith(".run.json"):
                     current["website_visits"] = visits
+                    current["org_list_commit"] = "a" * 40
+                    current["scanner_version"] = "v1.0.1+" + "b" * 40
                 (year / path.name).write_text(json.dumps(current) + "\n")
                 # A second stored run uses schema 1, without newer optional fields.
                 older = json.loads(data.replace(b"2026-12-01", b"2026-11-30"))
@@ -41,6 +68,36 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            report = site / "data/research.json"
+            saved = report.read_bytes()
+            for change, message in (
+                (lambda d: d["build"].update(raw_commit="wrong"), "build provenance"),
+                (lambda d: d["runs"].reverse(), "research history"),
+                (lambda d: d["runs"][0].update(scanner_version="invented"), "run provenance"),
+                (lambda d: d["runs"][1].pop("scan_org_list_commit"), "run provenance"),
+                (lambda d: d["runs"][1].pop("previous_run_id"), "run provenance"),
+                (lambda d: d["runs"][0]["comparison"].update(paired=1), "research outcomes"),
+                (lambda d: d["runs"][0].update(both_website_hosts=1), "research outcomes"),
+                (lambda d: d["runs"][1]["sectors"][0]["comparison"].update(total=0), "research outcomes"),
+                (lambda d: d["runs"][0]["services"].pop(), "research services"),
+                (lambda d: d["runs"][0]["services"][0].update(hhi=10000), "provider concentration"),
+                (lambda d: d["runs"][0]["services"][1].update(baseline_unknown=999), "algorithm counts"),
+                (lambda d: d["runs"][1]["changes"].clear(), "research intervals"),
+                (lambda d: d["runs"][1]["changes"][0].update(gains=999), "matched changes"),
+            ):
+                with self.subTest(message=message):
+                    doc = json.loads(saved)
+                    change(doc)
+                    report.write_text(json.dumps(doc))
+                    with self.assertRaisesRegex(ValueError, message):
+                        check(raw, site)
+            report.write_bytes(saved)
+            table = site / "data/research.csv"
+            saved = table.read_bytes()
+            table.write_bytes(saved.replace(b"a" * 40, b"b" * 40))
+            with self.assertRaisesRegex(ValueError, "research CSV mismatch"):
+                check(raw, site)
+            table.write_bytes(saved)
             html = site / "sector" / (example["sector"] + ".html")
             original = html.read_bytes()
             html.write_bytes(original.replace(b"Could not connect", b"Wrong outcome"))

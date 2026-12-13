@@ -1,9 +1,11 @@
 """Verify that the candidate build rendered every run in the pinned raw tree."""
 import argparse
+import csv
 import gzip
 import html
-import re
 import json
+import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -72,10 +74,133 @@ def check_pages(site, entries):
                     raise ValueError(f"incorrect rendered outcome for {entry['id']}")
 
 
+def comparison(orgs):
+    """Reconstruct paired outcomes from the published individual assessments."""
+    website = dict(yes=0, no=0, unknown=0)
+    mail = website.copy()
+    both_hosts = set()
+    counts = dict(total=len(orgs), paired=0, both=0, website_only=0, mail_only=0,
+                  neither=0, no_mail=0, inconclusive=0, both_all_mail=0)
+    outcomes = {("yes", "yes"): "both", ("yes", "no"): "website_only",
+                ("no", "yes"): "mail_only", ("no", "no"): "neither"}
+    for org in orgs:
+        web = org["coverage"]["website_pq"]
+        website[web] += 1
+        if not org["coverage"]["has_mail_listed"]:
+            counts["no_mail"] += 1
+            continue
+        # Keep the missing-domain placeholders. Only an all-negative set settles "no".
+        states = {e["pq"] for e in org["endpoints"] if e["role"] == "mail"}
+        mx = "yes" if "yes" in states else "no" if states == {"no"} else "unknown"
+        mail[mx] += 1
+        outcome = outcomes.get((web, mx), "inconclusive")
+        counts[outcome] += 1
+        counts["paired"] += outcome != "inconclusive"
+        if outcome == "both":
+            counts["both_all_mail"] += states == {"yes"}
+            main = next(e for e in reversed(org["endpoints"]) if e["role"] == "website")
+            both_hosts.add(main["host"].strip().removesuffix(".").lower())
+    return dict(counts, website=website, mail=mail), len(both_hosts)
+
+
+SCAN_FIELDS = ("run_id", "date", "finished_at", "scanner_version", "scan_org_list_commit")
+BUILD_FIELDS = ("release", "build_commit", "org_list_commit", "raw_commit")
+RESEARCH_FIELDS = ("method_version", *SCAN_FIELDS, *BUILD_FIELDS, "total", "paired", "both",
+                   "website_only", "mail_only", "neither", "no_mail", "inconclusive", "both_all_mail",
+                   "website_yes", "website_no", "website_unknown", "mail_yes", "mail_no", "mail_unknown")
+
+
+def research_rows(site, build, run_ids):
+    """The publisher also replays releases that predate the research page."""
+    page = site / "research.html"
+    report = site / "data/research.json"
+    table = site / "data/research.csv"
+    linked = 'href="research.html"' in (site / "index.html").read_text(encoding="utf-8")
+    if not linked and not any(p.exists() for p in (page, report, table)):
+        return None
+    if not linked or not all(p.is_file() for p in (page, report, table)):
+        raise ValueError("incomplete research publication")
+    doc = json.loads(report.read_bytes())
+    if doc["method_version"] != "1" or doc["build"] != build:
+        raise ValueError("research method or build provenance mismatch")
+    with table.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != list(RESEARCH_FIELDS):
+            raise ValueError("incorrect research CSV header")
+        rows = list(reader)
+    for history in (doc["runs"], rows):
+        if [r["run_id"] for r in history] != run_ids:
+            raise ValueError("research history differs from published runs")
+    return list(zip(doc["runs"], rows, strict=True))
+
+
+def check_services(row):
+    """Check host denominators and changes before publishing a replay."""
+    ident = row["run_id"]
+    protocols = ["HTTPS", "SMTP"]
+    if [s["protocol"] for s in row["services"]] != protocols:
+        raise ValueError(f"incomplete research services for {ident}")
+    for service in row["services"]:
+        hosts = service["hosts"]
+        total = sum(hosts.values())
+        providers = sorted((p["hosts"]["yes"] for p in service["providers"]), reverse=True)
+        named = sum(providers)
+        hhi = service["hhi"]
+        if (named != service["attributed"] or named != service["positive_cdn"] + service["positive_hosted"]
+                or named + service["positive_unattributed"] + service["positive_own"] != hosts["yes"]
+                or service["top_one"] != sum(providers[:1]) or service["top_three"] != sum(providers[:3])
+                or (hhi is None) != (named == 0)
+                or named and not math.isclose(hhi, sum((100 * n / named) ** 2 for n in providers))):
+            raise ValueError(f"inconsistent provider concentration for {ident}")
+        groups = service["algorithms"]
+        if ([g["group"] for g in groups] != ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"]
+                or any(sum(g["targeted"].values()) != total for g in groups)
+                or sum(g["negotiated"] for g in groups) + service["baseline_unknown"] + service["baseline_other"] != total):
+            raise ValueError(f"inconsistent research algorithm counts for {ident}")
+    expected = protocols if row.get("previous_run_id") else []
+    if [c["protocol"] for c in row["changes"]] != expected:
+        raise ValueError(f"incomplete research intervals for {ident}")
+    for c in row["changes"]:
+        if (c["matched"] != c["gains"] + c["losses"] + c["stable_yes"] + c["stable_no"]
+                or c["gain_hosts"] > c["gains"] or c["loss_hosts"] > c["losses"]
+                or c["provider_switches"] > c["matched"]):
+            raise ValueError(f"inconsistent matched changes for {ident}")
+
+
+def check_research(run, build, previous, row, csv_row):
+    ident = run["run_id"]
+    if row.get("previous_run_id") != previous or any(row.get(k) != run.get(k) for k in SCAN_FIELDS):
+        raise ValueError(f"research run provenance mismatch for {ident}")
+    orgs = run["organisations"]
+    expected, both_hosts = comparison(orgs)
+    sectors = {}
+    for org in orgs:
+        sectors.setdefault(org["sector"], []).append(org)
+    groups = [{"id": k, "comparison": comparison(sectors[k])[0]} for k in sorted(sectors)]
+    if row["comparison"] != expected or row["both_website_hosts"] != both_hosts or row["sectors"] != groups:
+        raise ValueError(f"research outcomes differ from assessments for {ident}")
+    check_services(row)
+    if None in csv_row:
+        raise ValueError(f"unexpected research CSV fields for {ident}")
+    fields = dict(method_version="1", **build, **{k: run.get(k, "") for k in SCAN_FIELDS})
+    for key, value in expected.items():
+        if key in ("website", "mail"):
+            fields.update({f"{key}_{state}": n for state, n in value.items()})
+        else:
+            fields[key] = value
+    for key in RESEARCH_FIELDS:
+        value = str(fields.get(key, ""))
+        if re.match(r"^[\s\x00-\x1f\x7f-\x9f\ufeff]*[=+@-]", value):
+            value = "'" + value  # Spreadsheet formula protection in the export.
+        if csv_row[key] != value:
+            raise ValueError(f"research CSV mismatch for {ident} in {key}")
+
+
 def check_index(site, run_ids):
     """Reconcile the public time series against individual assessments and visits."""
     data = site / "data"
     build = json.loads((data / "build.json").read_bytes())
+    research = research_rows(site, build, run_ids)
     path = data / "index.json"
     # The publisher can still rebuild releases from before the index existed.
     if not path.exists() and build.get("release", "").startswith("v0."):
@@ -100,6 +225,8 @@ def check_index(site, run_ids):
 
     for i, row in enumerate(index["runs"]):
         run = json.loads((data / "runs" / (row["run_id"] + ".json")).read_bytes())
+        if research is not None:
+            check_research(run, build, run_ids[i - 1] if i else None, *research[i])
         if "visits_collected" in row and row["visits_collected"] is not bool(run.get("website_visits")):
             raise ValueError("index totals misstate visit collection")
         orgs = run["organisations"]

@@ -22,6 +22,8 @@ import (
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/research"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/registers"
 )
@@ -62,6 +64,9 @@ func sectorLabels() (map[string]string, []string) {
 type Options struct {
 	RepoURL string
 	Build   assess.BuildSource
+	// Records supplies per-run probe evidence for the algorithm breakdown.
+	// Builds from summaries alone report these observations as unknown.
+	Records map[string][]result.Record
 }
 
 type segment struct {
@@ -122,6 +127,21 @@ type orgPage struct {
 
 func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
+		return err
+	}
+	study := research.Build(runs, opt.Build, opt.Records)
+	opt.Records = nil // Keep raw observations out of page templates.
+	if err := writeResearch(outDir, study, opt); err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(outDir, "data", "research.json"), study); err != nil {
+		return err
+	}
+	var csvData bytes.Buffer
+	if err := writeResearchCSV(&csvData, study); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(outDir, "data", "research.csv"), csvData.Bytes(), 0o644); err != nil { //nolint:gosec // public aggregate data
 		return err
 	}
 	entries, sectors, err := allEntries()
@@ -224,7 +244,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	urls := append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...)
-	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"}, sitemapURL{siteURL + "registers.html"})
+	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"}, sitemapURL{siteURL + "registers.html"}, sitemapURL{siteURL + "research.html"})
 	for _, sector := range p.Sectors {
 		urls = append(urls, sitemapURL{siteURL + "sector/" + sector.ID + ".html"})
 	}

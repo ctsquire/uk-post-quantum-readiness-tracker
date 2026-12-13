@@ -194,6 +194,11 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 		owned["coverage.html"] = true
 		owned["data/coverage.json"] = true
 	}
+	if bytes.Contains(index, []byte(`href="research.html"`)) {
+		owned["research.html"] = true
+		owned["data/research.json"] = true
+		owned["data/research.csv"] = true
+	}
 	if bytes.Contains(index, []byte(`href="data/directory.json"`)) {
 		data, err := read("data/directory.json")
 		if err != nil {

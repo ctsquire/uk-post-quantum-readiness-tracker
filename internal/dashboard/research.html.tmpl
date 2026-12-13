@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="pqtracker">
+<title>Post-quantum adoption research | UK post-quantum readiness tracker</title>
+<meta name="description" content="Compare post-quantum key exchange on public websites and incoming email across the tracker’s assessed register. Explore shared providers, hybrid algorithms and changes over time.">
+<link rel="canonical" href="{{.CanonicalURL}}">
+<link rel="alternate" type="application/json" href="data/research.json">
+<style>
+/* DASHBOARD STYLES */
+:focus-visible { outline:3px solid var(--l3); outline-offset:3px }
+main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+h1 { margin:12px 0 4px }
+nav { display:flex; flex-wrap:wrap; gap:0 20px; border-block:1px solid var(--rule); padding:4px 0 }
+nav a { padding:8px 0 }
+section { scroll-margin-top:16px; margin-top:32px }
+section + section { border-top:1px solid var(--rule); padding-top:28px }
+h2 { margin:0 0 10px; font-size:1.4rem }
+h3 { margin:20px 0 8px; font-size:1.06rem }
+p { margin:8px 0 14px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:16px }
+.grid > * { min-width:0 }
+.panel { background:var(--panel); border-radius:12px; padding:18px }
+.panel > :first-child { margin-top:0 }
+.panel > :last-child { margin-bottom:0 }
+.track { display:block; border-radius:3px; background:var(--rule); overflow:hidden; margin:5px 0; height:10px }
+.track > span { display:block; background:var(--l2); height:100%; border-radius:inherit }
+.track.mail > span { background:var(--ink-2) }
+.trend td { min-width:9rem }
+summary { padding:12px 0; font-weight:600; color:var(--l3) }
+.scroll { margin:10px 0; padding-bottom:4px }
+.scroll :focus-visible { outline-offset:-2px }
+table { overflow-wrap:normal }
+caption { font-weight:600; text-align:left; margin:4px 0 8px }
+th, td { text-align:right; padding:9px 8px }
+tr > :first-child { text-align:left }
+thead th { vertical-align:bottom }
+th[scope=row] { color:var(--ink); background:transparent }
+.pairs { margin:18px 0; align-items:center; gap:clamp(16px,4vw,52px) }
+.pairs .panel strong { display:block; font-size:clamp(1.9rem,4vw,2.6rem); color:var(--l3); line-height:1.2; margin-bottom:6px }
+.pairs table { overflow-wrap:anywhere; table-layout:fixed }
+.pairs th, .pairs td { vertical-align:middle; padding:8px 4px }
+.pairs th:first-child { width:34% }
+.pairs td:last-child { width:30% }
+.pairs .track { height:14px }
+@media (max-width:34rem) {
+  main { padding:16px 14px 40px }
+  nav { gap:0 14px }
+  .pairs td:last-child { width:40% }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<a href="index.html">← UK readiness index</a>
+<h1>Post-quantum adoption research</h1>
+<p class="sub">Independent measurements of public connections in the assessed register. These observations cannot establish who controls the encryption or estimate UK-wide adoption.</p>
+<nav aria-label="Research sections">
+{{if .Latest}}
+<a href="#comparison">Web and email</a>
+<a href="#history">Changes over time</a>
+<a href="#sectors">Sectors</a>
+<a href="#providers">Providers</a>
+<a href="#algorithms">Algorithms</a>
+{{end}}
+<a href="#methods">Methods</a>
+<a href="#downloads">Downloads</a>
+</nav>
+
+{{with .Latest}}
+<section id="comparison">
+<h2>Websites and incoming email</h2>
+<p class="small">Latest run · <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>{{if not .FinishedAt.IsZero}} · Completed <time datetime="{{.FinishedAt.UTC.Format "2006-01-02T15:04:05Z"}}">{{.FinishedAt.UTC.Format "2 January 2006 at 15:04 UTC"}}</time>{{else}} · {{.Date}} · Completion time unavailable{{end}}</p>
+{{with .Comparison}}
+<p>We could compare both services for <strong>{{.Paired}} of {{.Total}} {{if eq .Total 1}}organisation{{else}}organisations{{end}}</strong>.
+The register listed no in-scope email service for {{.NoMail}}. Results for {{.Inconclusive}} were inconclusive.</p>
+{{if .Paired}}
+<div class="grid pairs">
+<div class="panel">
+<p><strong>{{.Both}} of {{.Paired}}</strong> showed post-quantum key exchange support on their main website and at least one incoming mail server.</p>
+{{if .Both}}<p>For <b>{{.BothAllMail}} of {{if gt .Both 1}}those {{end}}{{.Both}}</b>, every checked mail server showed support.</p>{{end}}
+{{with $.Latest.BothWebsiteHosts}}<p class="small">The {{$.Latest.Comparison.Both}} with support on both services used {{.}} distinct main website {{if eq . 1}}host{{else}}hosts{{end}}. A shared service can affect several results.</p>{{end}}
+</div>
+<table aria-label="Support among organisations with conclusive results for both services">
+<thead><tr><th scope="col">Support</th><th scope="col" colspan="2">Share of {{.Paired}} {{if eq .Paired 1}}comparison{{else}}comparisons{{end}}</th></tr></thead>
+<tbody>
+<tr><th scope="row">Both</th><td><span class="track" aria-hidden="true"><span style="width:{{width .Both .Paired}}%"></span></span></td><td>{{.Both}} · {{pct .Both .Paired}}</td></tr>
+<tr><th scope="row">Website only</th><td><span class="track" aria-hidden="true"><span style="width:{{width .WebsiteOnly .Paired}}%"></span></span></td><td>{{.WebsiteOnly}} · {{pct .WebsiteOnly .Paired}}</td></tr>
+<tr><th scope="row">Email only</th><td><span class="track" aria-hidden="true"><span style="width:{{width .MailOnly .Paired}}%"></span></span></td><td>{{.MailOnly}} · {{pct .MailOnly .Paired}}</td></tr>
+<tr><th scope="row">Neither</th><td><span class="track" aria-hidden="true"><span style="width:{{width .Neither .Paired}}%"></span></span></td><td>{{.Neither}} · {{pct .Neither .Paired}}</td></tr>
+</tbody>
+</table>
+</div>
+{{else}}
+<p class="note"><strong>No conclusive comparisons.</strong> Each comparison needs a known result for both the main website and incoming email.</p>
+{{end}}
+<details>
+<summary>View each service separately, including unknowns</summary>
+<p>Each row counts organisations independently. A single positive mail result shows support. A negative requires conclusive negatives across all listed mail services. Missing or failed checks can leave the answer unknown.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Individual service results">
+<table>
+<thead><tr><th scope="col">Service</th><th scope="col">In scope</th><th scope="col">Supported</th><th scope="col">Unsupported</th><th scope="col">Unknown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Main website</th><td>{{total .Website}}</td><td>{{.Website.Yes}}</td><td>{{.Website.No}}</td><td>{{.Website.Unknown}}</td></tr>
+<tr><th scope="row">Incoming email</th><td>{{total .Mail}}</td><td>{{.Mail.Yes}}</td><td>{{.Mail.No}}</td><td>{{.Mail.Unknown}}</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+{{end}}
+</section>
+{{template "history" $}}
+{{template "providers" $}}
+{{else}}
+<p class="note"><strong>No scans have run yet.</strong> Results will appear here after the first scan.</p>
+{{end}}
+{{template "methods" .}}
+<section id="downloads">
+<h2>Download research data</h2>
+<p>Method version {{.Report.MethodVersion}} · {{len .Report.Runs}} saved {{if eq (len .Report.Runs) 1}}run{{else}}runs{{end}}. Both files use the current register and assessment rules throughout.</p>
+<ul>
+<li><a href="data/research.csv" download>Website and email comparisons (CSV)</a> · One row per run with outcomes, exclusions and source revisions where available.</li>
+<li><a href="data/research.json" download>Full research report (JSON)</a> · Includes sectors, providers, algorithms and matched changes.</li>
+</ul>
+</section>
+<p><a href="#top">Back to top</a> · <a href="index.html">UK readiness index</a></p>
+</main>
+</body>
+</html>
