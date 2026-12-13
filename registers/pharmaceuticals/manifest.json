@@ -1,0 +1,158 @@
+{
+  "as_of": "2026-12-13",
+  "counts": {
+    "candidates": 3525,
+    "excluded": 1402,
+    "included": 2,
+    "pending": 2083,
+    "unresolved": 38
+  },
+  "directory": {
+    "00711851": "included",
+    "02723534": "included"
+  },
+  "limitations": "Screening records, not a sector denominator. Name links are provisional. Development-only organisations can be missed. Licences may cover import only. No inference about website observations or readiness. The MHRA manufacturing publication on 13 December linked the key and MANSA only. No current human specials (MS) file was available there.",
+  "reconciliation": {
+    "active_name_links": 1501,
+    "both": 234,
+    "category_numbers": {
+      "MANSA": 15,
+      "MIA": 314,
+      "MIA(IMP)": 186,
+      "ManA": 21,
+      "WDA(H)": 1749
+    },
+    "category_rows": {
+      "MIA": 314,
+      "MIA(IMP)": 186,
+      "ManA": 21,
+      "WDA(H)": 1746,
+      "unknown": 1
+    },
+    "exceptions": {
+      "ambiguous": 2,
+      "conflict": 14,
+      "no-number": 1,
+      "status": 21
+    },
+    "mhra_buckets": 1925,
+    "numbered_manufacturing": 409,
+    "numbered_wholesale": 1749,
+    "sic_overlap": 230,
+    "wholesale_export_only": 7,
+    "wholesale_sites_only": 6
+  },
+  "schema_version": 1,
+  "scope": "UK MHRA manufacturing/import and wholesale holder references plus active Companies House SIC 21100/21200 companies. Included means manufacturing evidence and a same-company Pharmaceuticals website directory entry.",
+  "sector": "pharmaceuticals",
+  "sic_statuses": {
+    "Active": 1830,
+    "Active - Proposal to Strike off": 134,
+    "In Administration": 1,
+    "Liquidation": 31,
+    "Voluntary Arrangement": 2
+  },
+  "sources": [
+    {
+      "date": "2026-12-12",
+      "name": "MHRA-GMDP MIA",
+      "rows": 522,
+      "sha256": "be535dc7d15af3591a086a024931dc4ea9b6cd93a8d6eb6d896b0d6d896d9d87",
+      "site_mentions": 682,
+      "url": "https://cms.mhra.gov.uk/mhra/mia?_format=xlsx"
+    },
+    {
+      "date": "2026-12-12",
+      "name": "MHRA-GMDP WDA",
+      "rows": 1746,
+      "sha256": "9a2a2cd8f83debecbecb233d34e4023d278d300cc0240332467cdbc757a57bf6",
+      "site_mentions": 2882,
+      "url": "https://cms.mhra.gov.uk/mhra/wda?_format=xlsx"
+    },
+    {
+      "blank_rows": 421,
+      "date": "2026-12-04",
+      "licence_site_pairs": 5137,
+      "name": "MHRA WDA(H) sites",
+      "publication": "https://www.gov.uk/government/publications/human-and-veterinary-medicines-register-of-licensed-wholesale-distribution-sites",
+      "rows": 5137,
+      "sha256": "cc93a6b651c34ec2d1681e21cfa906b29950824a18817dea0578fe086ba8b241",
+      "site_ids": 2857,
+      "third_party": {
+        "Null": 30,
+        "Yes": 2264,
+        "blank": 2843
+      },
+      "url": "https://assets.publishing.service.gov.uk/media/6b1293acaff8a57535c697b0/Register_of_Licensed_Wholesale_Distribution_Sites__Human__-_December_2026.csv"
+    },
+    {
+      "blank_rows": 0,
+      "date": "2026-12-04",
+      "licence_site_pairs": 28,
+      "name": "MHRA MANSA sites",
+      "publication": "https://www.gov.uk/government/publications/human-and-veterinary-medicines-register-of-licensed-manufacturing-sites",
+      "rows": 29,
+      "sha256": "f821b55036dd682ef5f1f756ae17a32fd0a85bea441dbfc5a8679260bec99ca4",
+      "site_ids": 26,
+      "third_party": {},
+      "url": "https://assets.publishing.service.gov.uk/media/6b1295742e2e489d043d1969/MANSA_Register_-_December_2026.csv"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 1,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part1_7",
+      "rows": 849997,
+      "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part2_7",
+      "rows": 850000,
+      "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part3_7",
+      "rows": 850000,
+      "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part4_7",
+      "rows": 850000,
+      "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part5_7",
+      "rows": 850000,
+      "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part6_7",
+      "rows": 850000,
+      "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip"
+    },
+    {
+      "date": "2026-12-12",
+      "joined_lines": 0,
+      "name": "Companies House basic data BasicCompanyData-2026-12-12-part7_7",
+      "rows": 596133,
+      "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip"
+    }
+  ],
+  "stale_sources": []
+}
