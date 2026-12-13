@@ -50,8 +50,18 @@ class EducationTests(unittest.TestCase):
         by_id = {r["id"]: r["status"] for r in self.rows}
         self.assertEqual(by_id["ni-ptfi"], "excluded")
         self.assertEqual(by_id["ni-union"], "pending")
-        self.assertEqual(by_id["ni-qubisc"], "unresolved")
+        self.assertEqual(by_id["ni-qubisc"], "pending")
+        self.assertEqual(by_id["ni-leadership"], "pending")
+        self.assertTrue(all(not r["tracker_id"] for r in self.rows
+                            if r["id"] in {"ni-qubisc", "ni-leadership"}))
         self.assertEqual(by_id["10038772"], "excluded")
+
+    def test_centre_without_operator_evidence_remains_unresolved(self):
+        record = dict(name="An unnamed centre", role="ni-listed")
+        review = dict(record, id="ni-centre", index_name="", basis="uncertain")
+        rows = app.reconcile([record], [review], {}, {})
+        self.assertEqual(rows[0]["status"], "unresolved")
+        self.assertEqual(rows[0]["tracker_id"], "")
 
     def test_names_do_not_merge_providers(self):
         row = dict(number="00000001", role="ofs", name="A", trading="B", embedded="C")
