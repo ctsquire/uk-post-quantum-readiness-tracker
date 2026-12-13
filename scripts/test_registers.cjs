@@ -13,6 +13,9 @@ test("sector register links, methods and mobile layout", async t => {
   await page.locator('a[href="../registers.html#energy-utilities"]').click();
   await page.waitForURL("**/registers.html#energy-utilities");
   assert.equal(await page.locator("section").count(),15);
+  const daily=JSON.parse(fs.readFileSync(path.resolve(process.argv[2],"data/daily.json"),"utf8"));
+  assert.equal(await page.locator("#daily a").getAttribute("href"),"data/daily.json");
+  assert.equal(await page.locator(".daily").count(),15);
   assert.equal(await page.locator('a[download]').getAttribute('href'),"data/registers.json");
   const report=JSON.parse(fs.readFileSync(path.resolve(process.argv[2],"data/registers.json"),"utf8"));
   for(const section of await page.locator("section").all()){
@@ -22,6 +25,10 @@ test("sector register links, methods and mobile layout", async t => {
     }
     assert.equal(await section.locator("details:not([open])").count(),0);
     const id=await section.getAttribute("id");
+    const matches=daily.sectors[id];
+    const evidence=await section.locator(".daily").innerText();
+    assert.ok(evidence.includes(matches.members.toLocaleString("en-GB")+" approved memberships"));
+    assert.ok(evidence.includes(matches.visits+" recorded visits"));
     const counts=report.registers.find(r=>r.sector===id).counts;
     const expected=["candidates","included","pending","excluded","unresolved"].map(k=>String(counts[k]));
     assert.deepEqual(await section.locator("dd").allTextContents(), expected);

@@ -62,7 +62,11 @@ jobs:
           git fetch --no-tags origin refs/heads/main
           inventory=$(git rev-parse FETCH_HEAD)
           mkdir inventory
-          git archive "$inventory" data/organisations | tar -x -C inventory
+          paths=(data/organisations)
+          if [[ -f source/scripts/daily_membership.py ]]; then
+            paths+=(data/daily/participants.json)
+          fi
+          git archive "$inventory" "${paths[@]}" | tar -x -C inventory
           echo "inventory=$inventory" >> "$GITHUB_OUTPUT"
           bash .github/scripts/snapshot-raw.sh "$REQUIRED_RAW"
           echo "artifact=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -104,6 +108,9 @@ jobs:
           fi
           if [[ -f scripts/check_registers.py ]]; then
             python3 -B scripts/check_registers.py ../site
+          fi
+          if [[ -f scripts/daily_membership.py ]]; then
+            python3 -B -m scripts.daily_membership ../site --inventory ../inventory/data --collect
           fi
       - name: Package the verified site once for archive and deployment
         if: steps.production.outputs.revision != ''
