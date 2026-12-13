@@ -199,3 +199,85 @@ test("reviewed affiliations are searchable separately on desktop and mobile", as
     }
   }
 });
+
+async function directoryState(page) {
+  return page.locator("#directory").evaluate(async root => {
+    await new Promise(requestAnimationFrame);
+    const visible = selector => root.querySelector(selector).checkVisibility();
+    return {
+      query: root.querySelector("#lookup").value,
+      sector: root.querySelector("#sector").value,
+      rows: Array.from(root.querySelectorAll("[data-name]"))
+        .filter(row => row.checkVisibility())
+        .map(row => row.querySelector("strong a")?.getAttribute("href") ?? row.dataset.name),
+      websites: visible("#companies h3"),
+      assessments: visible("#measurements h3"),
+      skip: visible("#skip-directory a"),
+      status: root.querySelector("#matches").innerText,
+    };
+  });
+}
+
+test("Back restores directory results with the search and sector controls", async t => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const url = pathToFileURL(path.resolve(process.argv[2], "index.html")).href + "#directory";
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({ offline: true, viewport: { width, height: 844 } });
+    await page.goto(url);
+    const all = await directoryState(page);
+    assert.equal(all.query, "");
+    assert.equal(all.sector, "");
+    assert.ok(all.websites && all.assessments && all.skip);
+    assert.ok(all.status);
+    assert.equal(all.rows.length, await page.locator("#directory [data-name]").count());
+
+    const input = page.locator("#lookup");
+    const sector = page.locator("#sector");
+    const reset = page.locator("#reset-filter");
+    for (const [query, selection, group] of [
+      ["Glencore", "", "glencore"],
+      ["", "commodity-trading", "glencore"],
+      ["Shell", "commodity-trading", "shell"],
+    ]) {
+      if (query) await input.fill(query);
+      if (selection) await sector.selectOption(selection);
+      const filtered = await directoryState(page);
+      if (group === "shell") {
+        assert.deepEqual(filtered.rows.filter(row => row.startsWith("group/")), ["group/shell.html"]);
+        assert.match(filtered.status, /Group affiliations: 2 · Websites listed: 1.*Reviewed filings: 1/);
+      }
+      const link = page.locator(`#companies a[href="group/${group}.html"]:visible`).first();
+      await link.click();
+      await page.waitForURL(`**/group/${group}.html`);
+      const destination = page.url();
+      await page.goBack();
+      assert.equal(page.url(), url);
+      assert.deepEqual(await directoryState(page), filtered);
+      await page.goForward();
+      assert.equal(page.url(), destination);
+      await page.goBack();
+      assert.equal(page.url(), url);
+      assert.deepEqual(await directoryState(page), filtered);
+
+      // Simulate a cached page whose controls are restored silently after pageshow.
+      await input.fill("no such company");
+      assert.equal((await directoryState(page)).rows.length, 0);
+      await sector.selectOption("manufacturing");
+      await reset.focus();
+      const scroll = await page.evaluate(({ query, selection }) => {
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        document.querySelector("#lookup").value = query;
+        document.querySelector("#sector").value = selection;
+        return window.scrollY;
+      }, { query, selection });
+      assert.deepEqual(await directoryState(page), filtered);
+      assert.ok(await reset.evaluate(button => button === document.activeElement));
+      assert.equal(await page.evaluate(() => window.scrollY), scroll);
+      await reset.click();
+      assert.deepEqual(await directoryState(page), all);
+      assert.ok(await input.evaluate(field => field === document.activeElement));
+    }
+    await page.close();
+  }
+});

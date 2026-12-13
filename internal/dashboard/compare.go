@@ -19,6 +19,8 @@ var compareTmpl string
 type comparison struct {
 	Latest       *assess.RunSummary
 	Directory    []directoryEntry
+	Filings      []filingMatch
+	Sectors      []sectorOption
 	CanonicalURL string
 	Scans        []string
 	History      map[string][]string
@@ -82,13 +84,13 @@ func comparisonData(entries []directoryEntry, runs []assess.RunSummary) comparis
 	return c
 }
 
-func writeComparison(outDir string, entries []directoryEntry, runs []assess.RunSummary) error {
+func writeComparison(outDir string, c comparison) error {
 	t, err := template.New("compare").Funcs(funcs).Funcs(template.FuncMap{
 		"comparisonLevel": comparisonLevel,
 		"visitID":         directoryEntry.identity,
-	}).Parse(withDashboardStyles(compareTmpl) + attributionTmpl)
+	}).Parse(withDashboardStyles(compareTmpl) + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err
 	}
-	return writeHTML(filepath.Join(outDir, "compare.html"), t, comparisonData(entries, runs))
+	return writeHTML(filepath.Join(outDir, "compare.html"), t, c)
 }

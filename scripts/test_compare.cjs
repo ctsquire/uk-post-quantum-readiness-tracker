@@ -4,6 +4,94 @@ const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
 
+const pending = [
+  ["08177676", "Mercuria Europe Trading Limited"],
+  ["01788823", "Glencore Commodities Ltd"],
+  ["04542769", "Glencore Energy UK Ltd."],
+  ["03634752", "Shell Trading International Limited"],
+];
+
+for (const file of ["index.html", "compare.html"]) {
+  test(`${file} finds reviewed filings separately from measurements`, async t => {
+    const browser = await chromium.launch({ channel: "chrome" });
+    t.after(() => browser.close());
+    const page = await browser.newPage({ offline: true });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const compare = file === "compare.html";
+    const url = pathToFileURL(path.resolve(process.argv[2], file)).href + (compare ? "" : "#directory");
+    await page.goto(url);
+    const input = page.locator("#lookup");
+    const sector = page.locator("#sector");
+    const status = page.locator('#matches[role="status"]');
+    const filings = page.locator("[data-legal-name]:visible");
+    const direct = page.locator(compare ? "#results button" : "#companies li:visible");
+    await sector.selectOption("commodity-trading");
+    for (const [number, name] of pending) {
+      for (const query of [`  ${number}  `, " " + name.replace(" ", "   ").replace("e", "E") + " "]) {
+        await input.fill(query);
+        assert.equal(await filings.count(), 1, query);
+        const text = await filings.innerText();
+        assert.ok(text.toUpperCase().includes(name.toUpperCase()) && text.includes(number));
+        assert.match(text, /Eligible.*Directory inclusion is pending.*No direct website visit or readiness assessment/s);
+        assert.equal(await filings.getByRole("link").getAttribute("href"), "registers.html#filing-commodity-trading-" + number);
+        assert.equal(await direct.count(), 0);
+        assert.match(await status.innerText(), /Reviewed filings: 1/);
+        if (compare) {
+          assert.match(await status.innerText(), /no measurement to compare/);
+          assert.equal(await page.getByRole("article").count(), 0);
+        }
+      }
+    }
+    await input.fill("03769991");
+    assert.match(await filings.innerText(), /MERCURIA ENERGY LIMITED.*Excluded/s);
+    assert.doesNotMatch(await filings.innerText(), /Eligible|08177676/);
+    await input.fill("mErCuRiA");
+    assert.equal(await filings.count(), 2);
+    for (const number of ["01170825", "00525037"]) {
+      await input.fill(number);
+      assert.equal(await filings.count(), 0);
+      assert.equal(await direct.count(), 1);
+      assert.match(await direct.innerText(), compare ? /Unscored website visit/ : /No visit recorded/);
+    }
+    for (const [filter, query] of [["manufacturing", "08177676"], ["", "8177676"], ["", "No such company"]]) {
+      await sector.selectOption(filter);
+      await input.fill(query);
+      assert.match(await status.innerText(), /No matches.*assessments.*websites.*filings/);
+      assert.equal(await filings.count(), 0);
+      assert.ok(await page.locator('#search-help a[href="registers.html"]').isVisible());
+    }
+    await input.fill("08177676");
+    await input.fill("   ");
+    assert.equal(await filings.count(), 0);
+    assert.ok(await page.locator("#search-help").isHidden());
+    await sector.selectOption("commodity-trading");
+    await input.fill("Mercuria");
+    await page.getByRole("button", { name: "Clear filters" }).press("Enter");
+    assert.equal(await input.inputValue(), "");
+    assert.equal(await sector.inputValue(), "");
+    assert.ok(await input.evaluate(node => node === document.activeElement));
+    assert.equal(await filings.count(), 0);
+
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(url);
+      await input.fill("08177676");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await filings.getByRole("link").press("Enter");
+      await page.waitForURL("**/registers.html#filing-commodity-trading-08177676");
+      const target = page.locator("#commodity-trading details[open] .filing:target");
+      assert.match(await target.innerText(), /MERCURIA EUROPE TRADING LIMITED.*08177676.*pending.*Markets sponsored access/s);
+      assert.match(await target.getByRole("link").getAttribute("href"), /company\/08177676\/filing-history\//);
+      assert.ok(await target.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.right <= innerWidth;
+      }));
+    }
+    assert.deepEqual(errors, []);
+  });
+}
+
 test("compare register and website results offline, restore a selection and remove entries", async t => {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());

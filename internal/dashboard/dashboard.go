@@ -23,6 +23,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/tri"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/registers"
 )
 
 //go:embed index.html.tmpl
@@ -93,6 +94,7 @@ type page struct {
 	Directory    []directoryRecord
 	Groups       []groupEvidence
 	GroupIDs     []string
+	Filings      []filingMatch
 	Sectors      []sectorOption
 	Opt          Options
 	CanonicalURL string
@@ -188,10 +190,17 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err != nil {
 		return err
 	}
-	if err := writeComparison(outDir, entries, runs); err != nil {
+	report, err := loadRegisters(registers.Snapshots, opt.Build)
+	if err != nil {
 		return err
 	}
-	if err := writeRegisters(outDir, opt.Build); err != nil {
+	if err := writeRegisters(outDir, report); err != nil {
+		return err
+	}
+	p.Filings = report.filingMatches(entries)
+	c := comparisonData(entries, runs)
+	c.Filings, c.Sectors = p.Filings, sectors
+	if err := writeComparison(outDir, c); err != nil {
 		return err
 	}
 	if err := writeCoverage(outDir, p); err != nil {
@@ -202,7 +211,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.WriteFile(filepath.Join(outDir, quantumPath), quantumPage, 0o644); err != nil { //nolint:gosec // public site
 		return err
 	}
-	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl)
+	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err
 	}
@@ -303,6 +312,7 @@ func writeJSON(path string, v any) error {
 }
 
 var funcs = template.FuncMap{
+	"filingID": filingID,
 	"sector": func(id string) string {
 		if n, ok := SectorNames[id]; ok {
 			return n
