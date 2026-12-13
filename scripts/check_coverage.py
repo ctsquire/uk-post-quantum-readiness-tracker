@@ -68,7 +68,12 @@ def check(site):
         require(public["eligible"] == (counts["included"] + counts["pending"] if c["complete"] else None),
                 "unsupported denominator")
     if latest:
-        require(linked == Counter([*orgs, *entries]), "duplicate or missing tracker membership")
+        # Enrolled websites carry an evidence link and are accounted for by
+        # data/enrolment and daily.json rather than the dated coverage lists.
+        reviewed = [k for k, e in entries.items() if not e.get("evidence")]
+        require(not any(entries[k].get("evidence") for k in linked if k in entries),
+                "enrolled website listed in a coverage cohort")
+        require(linked == Counter([*orgs, *reviewed]), "duplicate or missing tracker membership")
     print(f"Verified {len(expected)} dated lists and {len(linked)} unique tracker links")
 
 

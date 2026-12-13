@@ -232,9 +232,12 @@ We count each address where a public source shows the organisation or its corpor
 <p>We visit each linked page once per daily run to see whether the connection uses hybrid key exchange, which combines traditional and post-quantum protection.</p>
 <p class="small">The link may lead to a group or support site. Each result describes just that visit. These organisations have no readiness score and do not count towards the charts or coverage totals.</p>
 <ul class="company-list">{{range .Directory}}
-  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}}">
+  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}} {{.Key}}">
     <a class="small" href="sector/{{.Sector}}.html">{{sector .Sector}}</a>
-    {{if .PlanningID}}
+    {{if .Evidence}}
+    <strong>{{.Name}}</strong>
+    <p>{{.Key}} · <a href="{{.Evidence}}">Website source</a> · Enrolled automatically</p>
+    {{else if .PlanningID}}
     <strong>{{.Name}}</strong>
     <p><a href="https://www.planning.data.gov.uk/entity/{{.PlanningID}}">Local authority record</a></p>
     {{else}}
