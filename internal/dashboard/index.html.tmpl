@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
+<meta name="pqtracker-ui" content="1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
@@ -30,17 +31,6 @@ h2 { font-size: 1.25rem; margin: 40px 0 8px; }
 p, li { max-width: 72ch; }
 .sub { color: var(--ink-2); margin: 0 0 16px; }
 .note { background: var(--panel); border-left: 4px solid var(--l2); padding: 12px 16px; border-radius: 4px; }
-.overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
-.overview > div { padding:18px 20px; background:var(--panel); }
-.overview h3 { font-size:1rem; margin:0; }
-.overview p { margin:6px 0 0; }
-.overview b { font-variant-numeric:tabular-nums; color:var(--l3); font-size:1.8rem; margin-right:4px; }
-.overview progress { accent-color:var(--l3); width:100%; height:12px; }
-#overview h2 { margin:16px 0 10px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
-.tile { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
-.tile .n { font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.tile .k { color: var(--ink-2); font-size: .9rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 12px; font-size: .9rem; color: var(--ink-2); }
 .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
   margin-right: 6px; vertical-align: -1px; background: var(--c); }
@@ -98,43 +88,99 @@ a { color: var(--l3); }
 </head>
 <body>
 <main>
-<h1>UK post-quantum readiness index</h1>
-<p class="sub">Daily evidence from public connections across {{len .Sectors}} UK sectors. Coverage varies by sector.</p>
-
-<p><a href="#directory">Find a company or organisation</a> · <a href="#sectors">Explore {{len .Sectors}} sectors</a> · <a href="compare.html">Compare organisations</a> · <a href="coverage.html">UK coverage and gaps</a> · <a href="registers.html">Sector registers</a> · <a href="research.html">Research</a> · <a href="paired-coverage.html">Paired coverage</a></p>
-
+<div class="q-head">
+  <div><h1 id="overview-title">Readiness overview</h1>
+    <p>Post-quantum protection across {{len .Sectors}} UK sectors</p>
+  </div>
+  <details class="q-export">
+    <summary class="q-action"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Export data</summary>
+    <div>
+      {{if .Latest}}<a href="data/latest.csv" download>Assessments <span>CSV</span></a>{{end}}
+      <a href="data/paired-coverage.csv" download>Web &amp; email <span>CSV</span></a>
+      <a href="data/research.csv" download>Research <span>CSV</span></a>
+      <a href="data/index.json" download>National index <span>JSON</span></a>
+      <a href="data/directory.json" download>Sector directory <span>JSON</span></a>
+    </div>
+  </details>
+</div>
 {{with .Latest}}
 {{if .FinishedAt.IsZero}}
 <p class="note">The completion time of the latest published scan is unavailable.</p>
 {{else}}
-<p class="small">Latest published scan completed at <time id="scan-finished" datetime="{{.FinishedAt.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.Format "2 January 2006 at 15:04:05 UTC"}}</time>. <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></p>
 <p id="scan-freshness" class="note" role="status" hidden></p>
-<noscript><p class="note">Treat these results as stale 48 hours after the scan completion time shown above.</p></noscript>
+<noscript><p class="note">Treat these results as stale 48 hours after the scan completion time shown in the scan details.</p></noscript>
 <script src="freshness.js" defer></script>
 {{end}}
 {{end}}
 
 {{with .Index.Latest}}
 <section id="overview" aria-labelledby="overview-title">
-<h2 id="overview-title">National overview</h2>
-<div class="overview">
-  <div><h3>Organisations assessed</h3>
-    <p><b>{{.Organisations}}</b> across {{$.Index.AssessmentSectors}} sectors</p>
-    <p class="small">{{.Exact}} exact levels, {{.Minimum}} minimum levels and {{.Unknown}} without enough evidence to assign a level.</p>
+<div class="q-kpis">
+  <div class="q-card q-kpi">
+    <div class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-org"/></svg></div><h3>Organisations assessed</h3>
+    <div class="q-number">{{formatCount .Organisations}}</div><p>Across {{$.Index.AssessmentSectors}} assessed sectors</p>
   </div>
-  <div><h3>Confirmed at level 2 or higher</h3>
-    <p><b>{{.Level2OrHigher}}</b> of {{.Organisations}} organisations</p>
-    {{if .Organisations}}<progress aria-label="Level 2 or higher" value="{{.Level2OrHigher}}" max="{{.Organisations}}"></progress>{{end}}
-    <p class="small">This includes minimum levels of 2 or above. A shared provider may protect the connection.</p>
+  <div class="q-card q-kpi">
+    <div class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-shield"/></svg></div><h3>Level 2 or higher</h3>
+    <div class="q-number">{{formatCount .Level2OrHigher}}</div>
+    <p>{{if .Organisations}}<em>{{printf "%.1f" (percentage .Level2OrHigher .Organisations)}}%</em> of organisations{{else}}No assessments{{end}}</p>
   </div>
-  <div><h3>Separate website sample · {{.Date}}</h3>
-    <a class="small" href="registers.html#daily">Which visits match sector registers?</a>
-    <p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded{{else}}<b>Visits not collected</b>{{end}}</p>
-    <p class="small">{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
+  <div class="q-card q-kpi">
+    <div class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-globe"/></svg></div><h3>Website visits</h3>
+    <div class="q-number">{{if .Collected}}{{formatCount .Visits}}{{else}}—{{end}}</div>
+    <p><a href="registers.html#daily">{{if .Collected}}{{$.Index.WebsiteSectors}} additional sectors · Unscored{{else}}Visits not collected{{end}}</a></p>
   </div>
 </div>
-<p class="small">These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
-<details><summary>View trends and download data</summary>
+<div class="q-panels">
+  <section class="q-card q-graph">
+    <div class="q-row"><h2>Readiness over time</h2>
+      <select id="trend-range" aria-label="Number of scans to show">
+        <option value="0">All scans</option><option value="7">Last 7 scans</option><option value="30">Last 30 scans</option>
+      </select>
+    </div>
+    <div class="q-key"><div><i class="q-dot" style="--c:var(--blue)"></i>Level 2 or higher</div><div><i class="q-dot" style="--c:var(--unassigned)"></i>No level assigned</div></div>
+    <div id="trend-lines"></div>
+    <script type="application/json" id="trend-data">{{$.Index.Runs}}</script>
+    <noscript><a href="#trends">View counts for each scan</a></noscript>
+  </section>
+  <section class="q-card q-mix">
+    <div class="q-row"><h2>Readiness breakdown</h2><a href="#levels" aria-label="What the levels mean"><svg class="q-icon" aria-hidden="true"><use href="#q-info"/></svg></a></div>
+    {{$parts := $.Breakdown}}
+    <div class="q-ring">
+      <svg viewBox="0 0 112 112" aria-hidden="true">
+        {{range $parts}}{{if .Count}}<circle cx="56" cy="56" r="48" fill="none" stroke="var(--{{.Colour}})" stroke-width="14" pathLength="100" stroke-dasharray="{{.Length}} 100" stroke-dashoffset="{{.Offset}}"/>{{end}}{{end}}
+      </svg>
+      <strong>{{formatCount .Organisations}}</strong><span>Organisations</span>
+    </div>
+    {{range $parts}}<div class="q-mixrow"><i class="q-dot" style="--c:var(--{{.Colour}})"></i>{{.Label}}<b>{{formatCount .Count}}</b><span>{{if $.OrgCount}}{{printf "%.1f" .Percent}}%{{else}}—{{end}}</span></div>{{end}}
+  </section>
+</div>
+{{with $.Performance}}
+<section class="q-card q-sect">
+  <div class="q-row"><h2>Sector performance</h2><a href="#sectors">Explore {{len $.Sectors}} sectors<svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a></div>
+  <table>
+    <thead><tr><th scope="col">Sector</th><th scope="col">Assessed</th><th scope="col">Level 2 or higher</th><th scope="col" style="width:28%">Share at level 2+</th><th></th></tr></thead>
+    <tbody>
+    {{range .}}<tr>
+      <td><a href="sector/{{.ID}}.html"><span class="q-chip {{.Colour}}"><svg class="q-icon" aria-hidden="true"><use href="#q-{{.Icon}}"/></svg></span>{{sector .ID}}</a></td>
+      <td>{{.Total}}</td><td>{{.Ready}}</td>
+      <td><div class="q-meter"><div><i style="width:{{.Share}}%"></i></div>{{.Share}}%</div></td><td><svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></td>
+    </tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+<p class="small q-scope">Minimum levels are grouped by the lowest confirmed level. Shared providers can protect a connection. These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
+<details id="trends"><summary>View trends and download data</summary>
+<p class="small">Latest scan: {{$.Latest.Date}} · {{$.OrgCount}} organisations · scanned from {{$.Latest.Vantage}}{{if $.Latest.Port25.Checked}} · mail checks {{if $.Latest.Port25.Open}}ran{{else}}could not run (port 25 blocked where the scan ran), so every mail result is Unknown{{end}}{{end}}</p>
+
+
+{{with $.Latest}}{{if not .FinishedAt.IsZero}}
+<p class="small">Latest published scan completed at <time id="scan-finished" datetime="{{.FinishedAt.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.Format "2 January 2006 at 15:04:05 UTC"}}</time>. <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></p>
+{{end}}{{end}}
+<p>{{.Exact}} exact levels, {{.Minimum}} minimum levels and {{.Unknown}} without enough evidence to assign a level.</p>
+<p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded.{{else}}<b>Visits not collected.</b>{{end}}
+{{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
 <div class="scroll">
 <table aria-label="National coverage by run">
 <thead><tr><th scope="col">Run (UTC)</th><th scope="col">Level 2 or higher</th><th scope="col">No level</th><th scope="col">Visits recorded</th><th scope="col">Hybrid on visit</th></tr></thead>
@@ -145,34 +191,38 @@ a { color: var(--l3); }
 </details>
 </section>
 {{end}}
-<p class="note"><strong>How to read this.</strong> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. The same goes for shared platforms: most government departments' websites are on GOV.UK, run by the Government Digital Service, and some sign-in pages run on hosted platforms that many organisations buy. We show all of that separately from what an organisation has done on its own servers, logins, APIs and email. Shared and hosted platforms count towards "everywhere we check", because visitors really are protected there, but never as an organisation's own servers. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p>
+<details class="q-how"><summary>How to read these results</summary><p> Many websites look "quantum-safe" only because a content delivery network (CDN), a company that sits in front of the site and handles visitors' connections, switched it on for every customer. The same goes for shared platforms: most government departments' websites are on GOV.UK, run by the Government Digital Service, and some sign-in pages run on hosted platforms that many organisations buy. We show all of that separately from what an organisation has done on its own servers, logins, APIs and email. Shared and hosted platforms count towards "everywhere we check", because visitors really are protected there, but never as an organisation's own servers. If we could not measure something, we say "Unknown". Unknown is never counted as "not ready".</p></details>
 
 {{if not .Latest}}
 <p><strong>No scans have run yet.</strong> The first daily scan will appear here.</p>
 {{else}}
-<p class="small">Latest scan: {{.Latest.Date}} · {{.OrgCount}} organisations · scanned from {{.Latest.Vantage}}{{if .Latest.Port25.Checked}} · mail checks {{if .Latest.Port25.Open}}ran{{else}}could not run (port 25 blocked where the scan ran), so every mail result is Unknown{{end}}{{end}}</p>
-
-<h2>Where post-quantum protection comes from</h2>
-<p class="small">Counted over distinct web addresses in the readiness assessment (a shared address such as www.gov.uk counts once).</p>
-<div class="tiles">
-  <div class="tile"><div class="n">{{.Latest.Edge.Total}}</div><div class="k">web addresses checked</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.PQViaCDN}}</div><div class="k">quantum-safe, via a CDN ({{pctOf .Latest.Edge.PQViaCDN .Latest.Edge.Total}}%)</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.PQPlatform}}</div><div class="k">quantum-safe, on a shared or hosted platform ({{pctOf .Latest.Edge.PQPlatform .Latest.Edge.Total}}%)</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.PQOwn}}</div><div class="k">quantum-safe under documented organisational control ({{pctOf .Latest.Edge.PQOwn .Latest.Edge.Total}}%)</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.NotPQ}}</div><div class="k">not quantum-safe ({{pctOf .Latest.Edge.NotPQ .Latest.Edge.Total}}%)</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.PQUnknownWho}}</div><div class="k">quantum-safe, operator unverified</div></div>
-  <div class="tile"><div class="n">{{.Latest.Edge.Unknown}}</div><div class="k">post-quantum result unknown or conflicting</div></div>
-</div>
-
+<section class="q-card q-depth">
+  <h2>Where post-quantum protection comes from</h2>
+  <p class="small">Each of the <strong>{{.Latest.Edge.Total}} web addresses checked</strong> counts once, even if several organisations use it.</p>
+  <div class="q-edge">
+    <div>
+    {{with .Latest.Edge}}
+    <h3>Post-quantum key exchange observed</h3>
+    <div class="q-source"><span>Via a content delivery network</span><div aria-hidden="true"><i style="background:var(--blue);width:{{percentage .PQViaCDN .Total}}%"></i></div><b>{{.PQViaCDN}}</b><span>{{if .Total}}{{pctOf .PQViaCDN .Total}}%{{else}}—{{end}}</span></div>
+    <div class="q-source"><span>On a shared or hosted platform</span><div aria-hidden="true"><i style="background:var(--blue);width:{{percentage .PQPlatform .Total}}%"></i></div><b>{{.PQPlatform}}</b><span>{{if .Total}}{{pctOf .PQPlatform .Total}}%{{else}}—{{end}}</span></div>
+    <div class="q-source"><span>Under documented organisational control</span><div aria-hidden="true"><i style="background:var(--blue);width:{{percentage .PQOwn .Total}}%"></i></div><b>{{.PQOwn}}</b><span>{{if .Total}}{{pctOf .PQOwn .Total}}%{{else}}—{{end}}</span></div>
+    <div class="q-source"><span>Operator unverified</span><div aria-hidden="true"><i style="background:var(--blue);width:{{percentage .PQUnknownWho .Total}}%"></i></div><b>{{.PQUnknownWho}}</b><span>{{if .Total}}{{pctOf .PQUnknownWho .Total}}%{{else}}—{{end}}</span></div>
+    <h3>Other results</h3>
+    <div class="q-source"><span>No post-quantum key exchange</span><div aria-hidden="true"><i style="background:var(--amber);width:{{percentage .NotPQ .Total}}%"></i></div><b>{{.NotPQ}}</b><span>{{if .Total}}{{pctOf .NotPQ .Total}}%{{else}}—{{end}}</span></div>
+    <div class="q-source"><span>Unknown or conflicting result</span><div aria-hidden="true"><i style="background:var(--unassigned);width:{{percentage .Unknown .Total}}%"></i></div><b>{{.Unknown}}</b><span>{{if .Total}}{{pctOf .Unknown .Total}}%{{else}}—{{end}}</span></div>
+    {{end}}
+    </div>
 <p class="note"><strong>Documented control of web encryption (TLS) · {{.Latest.Edge.DocumentedControl}} of {{.Latest.Edge.Total}} web addresses checked</strong><br>
 We count each address where a public source shows the organisation or its corporate group runs the TLS service or controls its settings, whatever the scan result. Level 3 also needs a scan confirming post-quantum key exchange at that same address. Level 4 requires level 3 and support across all listed web and mail services.{{if eq .Latest.Edge.DocumentedControl 0}} Without that evidence we cannot confirm either level for any organisation.{{end}}
 <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md#reviewing-public-evidence-of-tls-control">How to review the evidence</a></p>
+  </div>
+</section>
 
-<h2>Readiness levels by sector</h2>
+<section class="q-card q-depth"><h2>Readiness levels by sector</h2>
 <div class="legend">
   {{range $i, $n := .Levels}}<span style="--c: var(--l{{$i}})">Level {{$i}}: {{$n}}</span>{{end}}
   <span style="--c: var(--lu)">No level (couldn't measure)</span>
-  <span class="minimum" style="--c: var(--l1)">Diagonal stripes on a blue bar mean at least that level</span>
+  <span class="minimum" style="--c: var(--l2)">Diagonal stripes on a coloured level mean at least that level</span>
 </div>
 <p class="small">An exact level means the checks established where the organisation sits on the scale. “At least” means it reached the level shown and the checks could not establish whether it reached the next one.</p>
 {{range .Bars}}
@@ -193,6 +243,7 @@ We count each address where a public source shows the organisation or its corpor
 </details>
 {{end}}
 
+</section>
 <details class="listing">
 <summary><h3 id="endpoint-coverage">Endpoint coverage by sector</h3></summary>
 <p class="small">Each role shows <strong>conclusive / listed</strong> organisation counts. Listed means the organisation has at least one address or email domain in scope for that role. Each organisation counts once per role. It counts as conclusive if the scan gave a definite yes or no on post-quantum key exchange for at least one of those addresses or one of the domain's mail servers. A shared address counts for each organisation that lists it.</p>
@@ -222,13 +273,13 @@ We count each address where a public source shows the organisation or its corpor
 </details>
 {{end}}
 
-<section id="directory" aria-labelledby="find-title">
+<section class="q-card q-depth" id="directory" aria-labelledby="find-title">
 <h2 id="find-title">Find a company or organisation</h2>
 <details id="sectors"><summary>Scope and status of all {{len .Sectors}} sectors</summary>
 <ul>{{range .Sectors}}<li><strong><a href="sector/{{.ID}}.html">{{.Name}}</a></strong> · {{.Status}}<br>{{.Scope}}</li>{{end}}</ul>
 </details>
 <div class="filters" hidden>
-  <label>Search by name, group or registration number<input type="search" id="lookup" placeholder="Search all organisations" aria-describedby="matches"></label>
+  <label>Name, website or registration number<input type="search" id="lookup" placeholder="Search all organisations" aria-describedby="matches"></label>
   <label>Sector<select id="sector"><option value="">All sectors</option>
     {{range .Sectors}}<option value="{{.ID}}" data-scope="{{.Scope}}" data-status="{{.Status}}">{{.Name}} · {{.Status}}</option>{{end}}
   </select></label>
@@ -242,7 +293,7 @@ We count each address where a public source shows the organisation or its corpor
 <summary><h3>Reviewed group affiliations</h3></summary>
 <p>These sources confirm the relationships shown, including partnerships and independent network members. A group website result covers only that page. It cannot establish UK entity readiness. We count each original visit once.</p>
 <ul class="company-list">{{range $g := .Groups}}
-  <li class="group-card">
+  <li class="group-card" data-host="{{$g.Website}}">
     <strong><a href="group/{{.GroupID}}.html">{{.Group}}</a></strong>
     <span class="small">Affiliations checked {{.Checked}}</span>
     {{range .Entities}}
@@ -262,7 +313,7 @@ We count each address where a public source shows the organisation or its corpor
 <p>We visit each linked page once per daily run to see whether the connection uses hybrid key exchange, which combines traditional and post-quantum protection.</p>
 <p class="small">The link may lead to a group or support site. Each result describes just that visit. Recorded visits count towards national website coverage. Only visits linked to an eligible register entry count towards <a href="registers.html#daily">register coverage</a>. Visits never contribute to readiness scores.</p>
 <ul class="company-list">{{range .Directory}}
-  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}} {{.Key}}">
+  <li data-sector="{{.Sector}}" data-name="{{.Group}} {{.Name}} {{.Number}} {{.Key}}" data-entry="entry-{{.ID}}" data-host="{{.Hostname}}">
     <a class="small" href="sector/{{.Sector}}.html">{{sector .Sector}}</a>
     {{if .Evidence}}
     <strong>{{.Name}}</strong>
@@ -294,7 +345,7 @@ We count each address where a public source shows the organisation or its corpor
 <table>
 <thead><tr><th>Organisation</th><th>Level</th><th>Website</th><th>Login</th><th>API</th><th>Email</th><th>TLS 1.3 on all web addresses</th><th>Retired TLS accepted on any web address</th><th><a href="quantum.html">Web certificate keys</a></th></tr></thead>
 {{range .Latest.Orgs}}
-<tbody data-sector="{{.Sector}}" data-name="{{.Name}}">
+<tbody data-sector="{{.Sector}}" data-name="{{.Name}}" data-host="{{with .MainWebsite}}{{.Host}}{{end}}">
 <tr>
   <th scope="row"><strong><a href="org/{{.ID}}.html">{{.Name}}</a></strong><div class="small">{{sector .Sector}}</div></th>
   <td><span class="lv" style="--c: var({{if eq (levelNum .) 5}}--lu{{else}}--l{{levelNum .}}{{end}})" title="{{levelName .}}">{{level .}}</span></td>
@@ -359,7 +410,7 @@ We count each address where a public source shows the organisation or its corpor
         }
       }
       const exactMember = row.dataset.affiliation?.toLowerCase() === query;
-      row.hidden = !inSector || !(exactMember || normalise(row.dataset.name).includes(query));
+      row.hidden = !inSector || !(exactMember || normalise([row.dataset.name, row.dataset.host, row.closest(".group-card")?.dataset.host].join(" ")).includes(query));
       if (!row.hidden) {
         if (row.hasAttribute("data-affiliation")) affiliations++;
         else if (row.tagName === "LI") websites++;
@@ -423,6 +474,7 @@ We count each address where a public source shows the organisation or its corpor
 </details>
 {{end}}
 
+<section class="q-card q-depth q-about">
 <h2>About this data</h2>
 <p><a href="data/directory.json">Download sector counts and website visit histories (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/workflows/reliability.yml">Daily publication checks</a></p>
 <dl class="small" style="overflow-wrap: anywhere">
@@ -436,6 +488,7 @@ We count each address where a public source shows the organisation or its corpor
   {{with .Opt.Build.RawCommit}}<dt>Raw history revision</dt><dd><a href="{{$.Opt.RepoURL}}/tree/{{.}}/data/raw">{{.}}</a></dd>{{end}}
 </dl>
 <p>Readiness results are derived from raw handshake records kept in the project's repository, so anyone can check or recompute it. Read <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/METHOD.md">how we measure</a> and <a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/LIMITATIONS.md">what this can't tell you</a>. If something about your organisation is wrong, <a href="{{.Opt.RepoURL}}/issues/new?template=correction.yml">ask for a correction</a>. Read the <a href="{{.Opt.RepoURL}}/blob/main/docs/CORRECTIONS.md">corrections and opt-out policy</a> and <a href="{{.Opt.RepoURL}}/blob/main/SECURITY.md">security and disclosure policy</a> before sharing sensitive information.</p>
+</section>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>

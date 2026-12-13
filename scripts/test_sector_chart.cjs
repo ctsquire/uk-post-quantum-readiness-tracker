@@ -14,7 +14,7 @@ test("sector values are available by keyboard and hover tooltips dismiss with Es
   const disclosure = page.locator("details").filter({ has: page.getByText("Show counts by sector", { exact: true }) });
   const table = disclosure.getByRole("table");
   assert.equal(await table.isVisible(), false);
-  for (let i = 0; i < 20 && !(await disclosure.locator("summary:focus").count()); i++) {
+  for (let i = 0; i < 45 && !(await disclosure.locator("summary:focus").count()); i++) {
     await page.keyboard.press("Tab");
     assert.equal(await page.locator("[data-tip]:focus").count(), 0, "segments should not add tab stops");
   }

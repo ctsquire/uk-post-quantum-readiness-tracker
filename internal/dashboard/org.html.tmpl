@@ -8,15 +8,142 @@
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
 /* DASHBOARD STYLES */
-.scan-summary { overflow-wrap: anywhere; }
-.scan-summary .lv { white-space: normal; }
-.endpoint-scroll { overflow-x: auto; }
-.endpoint-scroll table { min-width: 52rem; }
+main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+main h2 { margin:0 0 6px; font-size:18px }
+main p { margin:0 }
+.profile-back { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:550; margin-bottom:15px; text-decoration:none }
+.profile-back:hover { text-decoration:underline }
+.profile-back .q-icon { width:16px; transform:rotate(180deg) }
+.q-head > div { flex:1 1 25rem; min-width:0 }
+.profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.profile-stat { position:relative; padding:20px 22px }
+.profile-stat .q-chip { position:absolute; top:18px; right:18px }
+.profile-stat h2 { color:var(--ink-2); margin-right:42px; font-size:14px; font-weight:560; letter-spacing:-.01em }
+.profile-stat strong { display:block; line-height:1.2; font-size:clamp(23px,2.2vw,31px); letter-spacing:-.04em; margin:10px 0 6px }
+.profile-change,.profile-ref,.profile-scan { margin-top:18px }
+.profile-change,.profile-ref,.scan-summary { padding:20px 22px }
+.profile-change { display:flex; align-items:flex-start; gap:14px }
+.profile-change p,.profile-change li { font-size:14px; max-width:80ch }
+.profile-change ul { margin:10px 0 0; padding:0; list-style:none }
+.profile-change li { padding:3px 0; color:var(--ink-2) }
+.profile-change strong { color:var(--ink); font-weight:610; margin-right:8px }
+.profile-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.profile-change .q-icon { width:17px; color:var(--accent) }
+.profile-change .q-chip { width:34px; height:34px }
+.profile-change h2 { margin-bottom:4px }
+.profile-change a { font-weight:550 }
+.profile-ref p + p { margin-top:6px }
+.profile-ref ul { margin-bottom:0 }
+.profile-scan { min-width:0 }
+.scan-summary .lv { white-space:normal; margin-top:16px; font-weight:600; font-size:14px; gap:9px }
+.scan-summary .lv::before,.profile-level::before { flex:none; display:inline-block; content:""; width:10px; height:10px; border-radius:50%; background:var(--c) }
+.scan-summary ul { margin:7px 0 0; font-size:14px; padding-left:20px }
+.scan-summary li { padding-left:2px; margin-top:3px; max-width:90ch }
+.scan-summary li::marker { color:var(--quiet) }
+.endpoint-scroll { overflow-x:auto; border-radius:0 0 var(--radius) var(--radius) }
+.endpoint-scroll:focus-visible { outline-offset:-3px }
+.endpoint-scroll table { min-width:52rem; table-layout:fixed; font-size:13px }
+.endpoint-scroll :is(td,th) { padding:14px 12px; border:0; border-top:1px solid var(--rule) }
+.endpoint-scroll :is(td,th):first-child { padding-left:22px }
+.endpoint-scroll :is(td,th):last-child { padding-right:22px }
+.endpoint-scroll th { background:var(--panel); color:var(--ink-2); font-weight:560; font-size:12px; padding-block:10px }
+.endpoint-scroll th:nth-child(2) { width:10% }
+.endpoint-scroll th:last-child { width:23% }
+.endpoint-scroll .address { font-weight:550 }
+.endpoint-scroll .role { font-weight:560; color:var(--accent); background:var(--blue-soft); padding:4px 7px; border-radius:6px; display:inline-block; font-size:12px }
+.endpoint-scroll .small { margin-top:4px }
+.endpoint-scroll .uncertain td { background:var(--panel); color:var(--ink-2); font-size:12px; padding-block:10px }
+.field-label { display:none }
+.profile-history { margin:30px 0 14px }
+.profile-past { margin-top:10px }
+.profile-past summary { display:flex; gap:12px; align-items:center; padding:16px 20px; flex-wrap:wrap; list-style:none; font-size:14px; font-weight:560; border-radius:var(--radius) }
+.profile-past summary::-webkit-details-marker { display:none }
+.profile-past summary .q-icon { transform:rotate(90deg); color:var(--ink-2) }
+.profile-level { margin-left:auto; display:inline-flex; align-items:center; gap:8px; color:var(--ink-2) }
+.profile-past[open] summary { border-bottom:1px solid var(--rule); border-radius:var(--radius) var(--radius) 0 0 }
+.profile-past[open] summary .q-icon { transform:rotate(-90deg) }
+.profile-past summary:hover { background:var(--panel) }
+@media(max-width:768px) {
+  .profile-stats { grid-template-columns:1fr; gap:10px }
+  .profile-stat { padding:15px 14px 15px 68px }
+  .profile-stat .q-chip { top:15px; left:15px }
+  .profile-stat h2 { font-size:13px; margin:0 }
+  .profile-stat strong { margin:4px 0; font-size:25px }
+  .profile-change,.profile-ref,.scan-summary { padding:16px }
+  .profile-change,.profile-ref,.profile-scan { margin-top:12px }
+  .profile-change .q-chip { display:none }
+  .profile-past summary { gap:8px; padding:14px; font-size:13px }
+  .profile-past summary .q-icon { margin-left:auto }
+  .profile-level { margin:0 }
+  .endpoint-scroll { padding:0 12px 12px }
+  .endpoint-scroll table,.endpoint-scroll tbody { display:block; min-width:0 }
+  .endpoint-scroll thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .endpoint-scroll tr { display:grid; grid-template-columns:minmax(0,1fr) auto; border:1px solid var(--rule); border-radius:12px; margin-top:10px; overflow:hidden }
+  .endpoint-scroll tr:first-child { margin-top:0 }
+  .endpoint-scroll tr.uncertain { display:block; margin-top:4px }
+  .endpoint-scroll tr td:nth-child(n) { padding:11px 12px; grid-column:1/-1; min-width:0 }
+  .endpoint-scroll tr td.address,.endpoint-scroll tr td.use { grid-column:auto; border:0; background:var(--panel) }
+  .endpoint-scroll tr td.use { padding-left:0; max-width:6rem }
+  .field-label { display:block; margin-bottom:4px; font-size:12px; font-weight:620; color:var(--ink-2) }
+}
 </style></head>
-<body><main><p><a href="../">All organisations</a></p><h1>{{.Name}}</h1><p class="sub">Most recent scan first. Earlier scans are re-assessed with today's rules.</p>
-{{template "references" (index .Scans 0).Org.ReferenceOnly}}
-{{range .Scans}}
-<section>
+<body><main>
+{{$latest := index .Scans 0}}
+<a class="profile-back" href="../index.html#directory"><svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg>All organisations</a>
+<div class="q-head">
+  <div><h1>{{.Name}}</h1><p>{{with $latest.Org.Sector}}{{sector .}} · {{end}}Latest scan {{$latest.Start}}</p></div>
+  <a class="q-action" href="../compare.html#org={{$latest.Org.ID}}"><svg class="q-icon" aria-hidden="true"><use href="#q-compare"/></svg>Compare</a>
+</div>
+{{with $latest}}
+<div class="profile-stats">
+  <div class="profile-stat q-card">
+    <span class="q-chip" aria-hidden="true"><svg class="q-icon" viewBox="0 0 24 24"><path d="M12 3 4 6v5q0 7 8 10 8-3 8-10V6Z"/><path d="m9 12 2 2 4-5"/></svg></span>
+    <h2>Readiness</h2>
+    <strong>{{.Rating}}</strong><p class="small">{{if .Org.NoAddressRecords}}No address records{{else}}{{levelName .Org}}{{end}}</p>
+  </div>
+  <div class="profile-stat q-card">
+    <span class="q-chip teal" aria-hidden="true"><svg class="q-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
+    <h2>Main website</h2>
+    <strong>{{.WebsiteSupport}}</strong><p class="small">Post-quantum support{{with .Org.MainWebsite}}{{template "websiteQualifier" .}}{{end}}</p>
+  </div>
+  <div class="profile-stat q-card">
+    <span class="q-chip violet" aria-hidden="true"><svg class="q-icon"><use href="#q-mail"/></svg></span>
+    <h2>Incoming email</h2>
+    <strong>{{.MailSupport}}</strong><p class="small">{{if .Org.Coverage.HasMail}}Post-quantum support on every listed route{{else}}No email service in the assessment{{end}}</p>
+  </div>
+</div>
+{{end}}
+{{if gt (len .Scans) 1}}
+<div class="q-card profile-change">
+  <span class="q-chip" aria-hidden="true"><svg class="q-icon"><use href="#q-chart"/></svg></span>
+  <div>
+    <h2>Since the previous scan</h2>
+    {{$previous := index .Scans 1}}
+    {{with .Changes}}
+    <p class="small">Changes in recorded results since <a href="#history">{{$previous.Start}}</a>. An unknown result can reflect incomplete evidence.</p>
+    <ul>{{range .}}<li><strong>{{.Metric}}</strong> {{.Previous}} <span aria-hidden="true">→</span><span class="profile-sr"> to </span> {{.Current}}</li>{{end}}</ul>
+    {{else}}
+    <p>Readiness and post-quantum support summaries match the scan on <a href="#history">{{$previous.Start}}</a>.</p>
+    {{end}}
+  </div>
+</div>
+{{end}}
+{{with $latest.Org.ReferenceOnly}}<div class="profile-ref q-card">{{template "references" .}}</div>{{end}}
+<section class="profile-scan q-card">{{template "scan" $latest}}</section>
+{{if gt (len .Scans) 1}}
+<div class="profile-history" id="history">
+  <h2>Earlier scans</h2><p class="small">Most recent first. We apply the current register and assessment rules to each saved scan.</p>
+</div>
+{{range slice .Scans 1}}
+<details class="profile-past q-card">
+  <summary>{{.Start}}<span class="profile-level" style="--c:var({{if eq (levelNum .Org) 5}}--lu{{else}}--l{{levelNum .Org}}{{end}})">{{.Rating}}</span><svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></summary>
+  <section>{{template "scan" .}}</section>
+</details>
+{{end}}
+{{end}}
+</main></body></html>
+
+{{define "scan"}}
   <header class="scan-summary">
     <h2>Scan on {{.Date}}</h2>
     <p class="small">{{.RunID}} · {{.Vantage}}</p>
@@ -25,24 +152,23 @@
     {{template "loginCoverage" .Org.Coverage}}
   </header>
   <div class="endpoint-scroll" tabindex="0" role="region" aria-label="Addresses checked in scan {{.RunID}}">
-    <table>
-      <thead><tr>
-        <th scope="col">Address</th><th scope="col">Use</th><th scope="col">Results</th>
-        <th scope="col">Handled by</th><th scope="col">Certificate</th>
+    <table role="table" aria-label="Technical evidence for {{.RunID}}">
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">Address</th><th role="columnheader" scope="col">Use</th><th role="columnheader" scope="col">Results</th>
+        <th role="columnheader" scope="col">Handled by</th><th role="columnheader" scope="col">Certificate</th>
       </tr></thead>
-      <tbody>{{if .Org.NoAddressRecords}}
-        <tr><td colspan="5">This run has no address records for this organisation.</td></tr>
+      <tbody role="rowgroup">{{if .Org.NoAddressRecords}}
+        <tr role="row"><td role="cell" colspan="5">This run has no address records for this organisation.</td></tr>
       {{end}}{{range .Org.Endpoints}}
-        <tr>
-          <td>{{.Host}}{{if .MailFor}} (mail for {{.MailFor}}){{end}}{{if .Shared}} (shared){{end}}{{with .Operator}} (run by {{.}}){{end}}</td>
-          <td>{{.Role}}</td>
-          <td>Reachable: {{tri .Reachable}}<br>Post-quantum: {{tri .PQ}}<br>TLS 1.3: {{tri .TLS13}}{{if eq .Role "mail"}}<br>Mail encrypted: {{tri .Encrypted}}{{else}}<br>Legacy TLS: {{tri .Legacy}}<br>Accepts no forward secrecy: {{tri .NoFS}}{{end}}</td>
-          <td>{{template "attribution" .}}</td>
-          <td>{{.CertKey}}<br>Post-quantum certificate: {{tri .CertPQ}}<br>Passed certificate validation: {{tri .CertValid}}</td>
+        <tr role="row">
+          <td role="cell" class="address">{{.Host}}{{if .MailFor}} (mail for {{.MailFor}}){{end}}{{if .Shared}} (shared){{end}}{{with .Operator}} (run by {{.}}){{end}}</td>
+          <td role="cell" class="use"><span class="role">{{.Role}}</span></td>
+          <td role="cell"><span class="field-label" aria-hidden="true">Results</span>Reachable: {{tri .Reachable}}<br>Post-quantum: {{tri .PQ}}<br>TLS 1.3: {{tri .TLS13}}{{if eq .Role "mail"}}<br>Mail encrypted: {{tri .Encrypted}}{{else}}<br>Legacy TLS: {{tri .Legacy}}<br>Accepts no forward secrecy: {{tri .NoFS}}{{end}}</td>
+          <td role="cell"><span class="field-label" aria-hidden="true">Handled by</span>{{template "attribution" .}}</td>
+          <td role="cell"><span class="field-label" aria-hidden="true">Certificate</span>{{with .CertKey}}{{.}}<br>{{end}}Post-quantum certificate: {{tri .CertPQ}}<br>Passed certificate validation: {{tri .CertValid}}</td>
         </tr>
-        {{if .Unknowns}}<tr><td colspan="5">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}
+        {{if .Unknowns}}<tr role="row" class="uncertain"><td role="cell" colspan="5">Unknown because: {{join .Unknowns "; "}}</td></tr>{{end}}
       {{end}}</tbody>
     </table>
   </div>
-</section>
-{{end}}</main></body></html>
+{{end}}

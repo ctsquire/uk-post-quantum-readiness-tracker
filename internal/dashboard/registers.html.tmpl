@@ -7,50 +7,128 @@
 <meta name="description" content="Which organisations were considered for each UK sector, how they were selected and what remains unresolved.">
 <style>
 /* DASHBOARD STYLES */
-main { overflow-wrap:anywhere; max-width:980px }
-:focus-visible { outline:3px solid var(--l3); outline-offset:4px }
-nav ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:6px; padding:0; list-style:none }
-nav a { display:block; background:var(--panel); padding:10px; border-radius:6px }
-section { border-top:1px solid var(--rule); padding:24px 0; scroll-margin:12px }
-section:target { border-top:4px solid var(--l3) }
-.filing { scroll-margin:16px }
-.filing:target { border-left:4px solid var(--l3); padding:1px 12px; background:var(--panel) }
-h2 { margin:0 0 6px }
-dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:8px }
-dl div { padding:12px; background:var(--panel); border-radius:8px }
-dd { margin:0; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums }
-dt, .date { color:var(--ink-2) }
-.daily, #daily { padding:14px; border-left:3px solid var(--ink-2); background:var(--panel); margin-block:16px }
-.daily h3, #daily h2 { margin:0 }
+main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; --pad:23px }
+main h2, main h3, main dl, main dd { margin:0 }
+main p { max-width:90ch; margin:9px 0 }
+.reg-head, .reg-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px }
+.reg-links { font-size:14px; font-weight:550 }
+.reg-links a { display:inline-flex; align-items:center; gap:6px; min-height:40px; text-decoration:none }
+.reg-links a:hover, #sectors tbody a:hover { text-decoration:underline }
+.reg-links .q-icon, #sectors tbody .q-icon { width:16px; height:16px }
+#sectors .reg-head { padding:14px var(--pad) 0 }
+#sectors .reg-scope { padding:0 var(--pad); margin:3px 0 16px }
+#sectors details { padding:0 var(--pad); font-size:14px }
+#sectors details[open] { padding-bottom:12px }
+#sectors table { width:100%; border-collapse:collapse; font-size:14px }
+#sectors th, #sectors td { border-block:1px solid var(--rule); padding:10px 8px; vertical-align:middle; text-align:right }
+#sectors tr > :first-child { text-align:left; padding-left:var(--pad) }
+#sectors tr > :last-child { padding-right:var(--pad) }
+#sectors thead th { background:var(--panel); color:var(--ink-2); font-size:12px; font-weight:550 }
+#sectors tbody th { position:static; background:transparent }
+#sectors tbody tr:is(:hover,:focus-within) { background:var(--panel) }
+#sectors tbody a { color:var(--ink); font-weight:580; text-decoration:none; display:flex; justify-content:space-between; gap:8px; align-items:center; min-height:28px }
+#sectors tbody .q-icon { color:var(--accent) }
+#sectors .distribution { width:19%; text-align:left; padding-left:18px }
+.reg-bar { display:flex; overflow:hidden; border-radius:8px; height:8px; background:var(--panel) }
+.reg-bar i { flex-basis:0; background:var(--swatch) }
+.included { --swatch:var(--teal) }
+.pending { --swatch:var(--blue) }
+.excluded { --swatch:var(--quiet) }
+.unresolved { --swatch:var(--amber) }
+#sectors th[scope=col][class]:not(.distribution)::before, dt[class]::before {
+  content:""; display:inline-block; width:8px; height:8px; background:var(--swatch); border-radius:50%; margin-right:6px
+}
+main section, #daily { padding:var(--pad); margin-top:20px }
+main :is(section,#daily,.filing):target { border-color:var(--accent) }
+main section .reg-head { justify-content:start; margin-bottom:14px }
+main section h2 { flex:1 1 12rem }
+.date, dt { font-size:13px; color:var(--ink-2) }
+main dl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:18px 0 12px }
+main dl div { padding:12px 14px; background:var(--panel); border-radius:10px; display:flex; flex-direction:column; justify-content:space-between }
+main dl div:first-child { background:var(--blue-soft) }
+main dd { font-size:clamp(21px,2vw,27px); font-weight:680; letter-spacing:-.03em }
+main section .reg-bar { margin-bottom:18px }
+main section .reg-links { border-top:1px solid var(--rule); padding-top:10px }
+.daily { margin-block:18px; padding:16px; background:var(--panel); border-radius:12px }
+.daily, #daily p { font-size:14px }
+.daily h3, .filing h3 { font-size:16px }
 .daily p:last-child, #daily p:last-child { margin-bottom:0 }
-summary { padding:10px 0; cursor:pointer; font-weight:600 }
+#daily:has(template), main:has(#daily template) a[href="#daily"] { display:none }
+main summary { padding:13px 0; color:var(--accent); font-weight:600; cursor:pointer }
+main section details { border-top:1px solid var(--rule) }
+main section details ul { padding-left:20px; margin:0 }
+main section details li { margin-block:6px }
+.filing { padding:14px; border:1px solid var(--rule); border-radius:10px; margin-block:12px }
+.filing:target { background:var(--blue-soft) }
+@media(max-width:1120px) {
+  #sectors .distribution { display:none }
+  #sectors tr > :nth-child(6) { padding-right:var(--pad) }
+}
+@media(max-width:760px) {
+  main { --pad:15px }
+  main .q-head { align-items:start; flex-wrap:nowrap }
+  main .q-head .q-action { padding:10px; min-height:38px }
+  main .q-head .q-action span { display:none }
+  #sectors tr > :nth-child(n+4) { display:none }
+  #sectors th, #sectors td { padding:9px 5px; font-size:13px }
+  #sectors tr > :nth-child(3) { padding-right:var(--pad) }
+  #sectors tbody a { min-height:36px; color:var(--accent) }
+  #sectors tbody .q-icon { display:none }
+  main dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  main dl div:first-child { grid-column:1/-1; flex-direction:row; gap:8px; align-items:center }
+  main dl div { padding:10px }
+}
 </style>
 </head>
 <body><main>
-<p><a href="index.html">UK readiness index</a> · <a href="coverage.html">Coverage by nation</a></p>
-<h1>Sector registers</h1>
-<p>These {{len .Registers}} reviews start from published lists and stated selection rules. A candidate is an organisation or record considered for inclusion. The same organisation can appear in several sectors. Do not add these counts together.</p>
+{{define "regName"}}{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}{{end}}
+{{define "regBar"}}<div class="reg-bar" aria-hidden="true">
+<i class="included" style="flex-grow:{{.included}}"></i><i class="pending" style="flex-grow:{{.pending}}"></i><i class="excluded" style="flex-grow:{{.excluded}}"></i><i class="unresolved" style="flex-grow:{{.unresolved}}"></i>
+</div>{{end}}
+<div class="q-head">
+<div><h1>Sector registers</h1>
+<p>Selection rules and membership decisions across {{len .Registers}} UK sectors</p></div>
+<a class="q-action" download href="data/registers.json" aria-label="Download all sector summaries (JSON)"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg><span>Download JSON</span></a>
+</div>
+<nav class="q-card" id="sectors" aria-label="Choose a sector">
+<div class="reg-head">
+<h2 id="reg-title">Review by sector</h2>
+<div class="reg-links"><a href="#daily">Daily evidence</a><a href="coverage.html">UK coverage <svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a></div>
+</div>
+<p class="small reg-scope" id="reg-scope">Each register has its own selection rules. Records can overlap, so keep the sector totals separate.</p>
+<table aria-labelledby="reg-title" aria-describedby="reg-scope">
+<thead><tr><th scope="col">Sector</th><th scope="col">Candidates</th><th scope="col" class="included">Included</th><th scope="col" class="pending">Pending</th><th scope="col" class="excluded">Excluded</th><th scope="col" class="unresolved">Unresolved</th><th scope="col" class="distribution">Decision mix</th></tr></thead>
+<tbody>{{range .Registers}}
+<tr><th scope="row"><a href="#{{.Sector}}">{{template "regName" .}}<svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a></th>
+<td>{{.Counts.candidates}}</td><td>{{.Counts.included}}</td><td>{{.Counts.pending}}</td><td>{{.Counts.excluded}}</td><td>{{.Counts.unresolved}}</td>
+<td class="distribution">{{template "regBar" .Counts}}</td></tr>{{end}}
+</tbody></table>
+<details><summary>How to read the decisions</summary>
+<p>A candidate is an organisation or source record considered for inclusion. Trading records overlap and the same organisation can appear in several sectors.</p>
 <p><strong>Included</strong> records meet the stated criteria and are represented in the tracker. A pilot website can fall outside a register or belong to a different group entity. <strong>Pending</strong> records await review or inclusion. <strong>Excluded</strong> records fall outside the rules. <strong>Unresolved</strong> records need more evidence. The scope below explains the unit and boundaries for each list.</p>
 <p>These counts describe membership. See <a href="coverage.html">coverage and gaps</a> for assessments and website visits. Candidate counts do not measure readiness or establish the size of a UK industry.</p>
-<p><a download href="data/registers.json">Download all sector summaries (JSON)</a> · <a href="data/build.json">Build details</a></p>
-<aside id="daily"><template id="daily-overview"></template></aside>
-<nav id="sectors" aria-label="Choose a sector"><ul>{{range .Registers}}
-<li><a href="#{{.Sector}}">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></li>{{end}}</ul></nav>
+<p><a href="data/build.json">Build details</a> · <a href="index.html">UK readiness index</a></p></details>
+</nav>
+<aside class="q-card" id="daily"><template id="daily-overview"></template></aside>
 {{range .Registers}}
-<section id="{{.Sector}}" aria-labelledby="{{.Sector}}-title">
-<h2 id="{{.Sector}}-title">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</h2>
+<section id="{{.Sector}}" class="q-card" aria-labelledby="{{.Sector}}-title">
+<div class="reg-head">
+<span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-doc"/></svg></span>
+<h2 id="{{.Sector}}-title">{{template "regName" .}}</h2>
 <div class="date">Register date · <time datetime="{{.AsOf}}">{{.AsOf}}</time></div>
+</div>
 {{if eq .Sector "commodity-trading"}}
 <p>We screen Companies House activity codes and Ofgem registrations. A UK company qualifies if its filings show that it deals in commodities, manages trading or gives others access to physical markets. Inclusion also requires a directory entry under the same company number.</p>
 <p><a href="coverage.html#commodity-trading">Trading pilot coverage</a> · <a href="sector/{{.Sector}}.html">Trading directory and visits</a></p>
 {{else}}<p>{{.Scope}}</p>{{end}}
 <dl>
 <div><dt>{{if eq .Sector "commodity-trading"}}Overlapping source records{{else}}Candidates{{end}}</dt><dd>{{.Counts.candidates}}</dd></div>
-<div><dt>Included</dt><dd>{{.Counts.included}}</dd></div>
-<div><dt>Pending</dt><dd>{{.Counts.pending}}</dd></div>
-<div><dt>Excluded</dt><dd>{{.Counts.excluded}}</dd></div>
-<div><dt>Unresolved</dt><dd>{{.Counts.unresolved}}</dd></div>
+<div><dt class="included">Included</dt><dd>{{.Counts.included}}</dd></div>
+<div><dt class="pending">Pending</dt><dd>{{.Counts.pending}}</dd></div>
+<div><dt class="excluded">Excluded</dt><dd>{{.Counts.excluded}}</dd></div>
+<div><dt class="unresolved">Unresolved</dt><dd>{{.Counts.unresolved}}</dd></div>
 </dl>
+{{template "regBar" .Counts}}
 <p>{{.Limitations}}</p>
 <template id="daily-{{.Sector}}"></template>
 <details><summary>Sources and selection rules</summary>
@@ -63,7 +141,7 @@ summary { padding:10px 0; cursor:pointer; font-weight:600 }
 <h3>{{$review.Name}} · {{$id}}</h3>
 <p><strong>{{index $register.Decisions $id}}</strong> · {{$review.Finding}} <a href="{{$review.URL}}">Accounts to {{$review.PeriodEnd}}</a></p>
 </div>{{end}}</details>{{end}}
-<p>{{if ne .Sector "commodity-trading"}}<a href="sector/{{.Sector}}.html">View tracker entries</a> · {{end}}<a href="#sectors">Choose another sector</a></p>
+<div class="reg-links">{{if ne .Sector "commodity-trading"}}<a href="sector/{{.Sector}}.html">View tracker entries <svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a>{{end}}<a href="#sectors">Choose another sector</a></div>
 </section>{{end}}
 </main>
 <script>

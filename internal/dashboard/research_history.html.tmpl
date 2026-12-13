@@ -1,24 +1,32 @@
-{{define "history"}}
-<section id="history">
+{{define "trend"}}
+<div class="q-card">
 <h2>Support over time</h2>
-<p>Each row compares website and email support for the same group of organisations. The group can change between runs as evidence becomes available or checks fail. We apply the current register and rules throughout.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Recent paired support">
+<div class="trend-view" role="region" aria-label="Recent paired support">
 <table class="trend">
-<caption>Recent runs, oldest first. Bars show the share of conclusive pairs with support on each service.</caption>
-<thead><tr><th scope="col">Run</th><th scope="col">Pairs in register</th><th scope="col">Website</th><th scope="col">Email</th></tr></thead>
+<caption>Share of conclusive pairs supporting each service, oldest first.</caption>
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col" class="dot">Website</th><th scope="col" class="dot" style="--dot:var(--teal)">Email</th></tr></thead>
 <tbody>
 {{range recent .Report.Runs}}
-<tr><th scope="row">{{.RunID}}</th>
-{{with .Comparison}}
-<td>{{.Paired}} of {{.Total}}</td>
+<tr><th scope="row">{{if ge (len .RunID) 17}}
+<time datetime="{{.Date}}T{{slice .RunID 11 13}}:{{slice .RunID 13 15}}:{{slice .RunID 15 17}}Z">
+<a href="data/runs/{{.RunID}}.json" aria-label="Results for {{.RunID}} (JSON)" title="{{.RunID}}">{{slice .RunID 8 10}}/{{slice .RunID 5 7}} <span>{{slice .RunID 11 13}}:{{slice .RunID 13 15}}</span></a>
+</time>{{else}}{{.RunID}}<br>{{end}}
+{{with .Comparison}}<small>{{.Paired}} of {{.Total}} paired</small></th>
 {{if .Paired}}
 {{$web := add .Both .WebsiteOnly}}{{$mail := add .Both .MailOnly}}
-<td>{{$web}} ({{pct $web .Paired}})<span class="track" aria-hidden="true"><span style="width:{{width $web .Paired}}%"></span></span></td>
-<td>{{$mail}} ({{pct $mail .Paired}})<span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Paired}}%"></span></span></td>
+<td><span class="value">{{$web}}</span> ({{pct $web .Paired}})<span class="track" aria-hidden="true"><span style="width:{{width $web .Paired}}%"></span></span></td>
+<td><span class="value">{{$mail}}</span> ({{pct $mail .Paired}})<span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Paired}}%"></span></span></td>
 {{else}}<td colspan="2">No conclusive comparisons</td>{{end}}
 {{end}}</tr>
 {{end}}
 </tbody></table></div>
+</div>
+{{end}}
+
+{{define "history"}}
+<section id="history" class="q-card">
+<h2>Changes over time</h2>
+<p>Each run compares website and email support for the same group of organisations. The group can change between runs as evidence becomes available or checks fail. We apply the current register and rules throughout.</p>
 <details id="paired-history">
 <summary>Paired outcomes and exclusions for every run</summary>
 <p>Each run links to the assessed results in JSON. The last column counts a subset of those with support on both services.</p>
@@ -66,7 +74,7 @@
 {{else}}<p>Comparing changes requires at least two runs.</p>{{end}}
 </section>
 
-<section id="sectors">
+<section id="sectors" class="q-card">
 <h2>Assessed sectors</h2>
 <p>Website and email counts use each service’s conclusive results. The last column uses only organisations with a conclusive pair. A dash means there were no conclusive results for that comparison.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Latest sector comparisons">

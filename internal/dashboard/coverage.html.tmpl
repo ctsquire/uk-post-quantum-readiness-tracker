@@ -6,92 +6,172 @@
 <title>UK coverage and gaps | Post-quantum readiness tracker</title>
 <style>
 /* DASHBOARD STYLES */
-:focus-visible { outline:3px solid var(--l3);outline-offset:4px }
-.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:16px }
-article { border:1px solid var(--rule);border-radius:12px;padding:16px;overflow-wrap:anywhere }
-article h2 { margin:6px 0 10px }
-.tag { color:var(--ink-2);margin:0 }
-.counts { background:var(--panel);padding:12px;border-radius:8px }
-summary { cursor:pointer;padding:10px 0;font-weight:600 }
 main { overflow-wrap:anywhere }
-label { display:inline-block;width:min(100%,22rem);margin:0 0 12px;vertical-align:top }
-@media (max-width:40rem) { label { display:block;width:100% } }
-select { font:inherit;display:block;width:100%;min-width:0;max-width:100%;background:var(--surface);color:var(--ink);padding:10px;border:1px solid var(--ink-2);border-radius:6px }
-article[hidden] { display:none }
-li { margin:6px 0 }
+main .coverage-stats[hidden],.coverage-tools form[hidden],.coverage-grid article[hidden] { display:none }
+.coverage-stats,.coverage-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px }
+.coverage-stats>div { position:relative;padding:21px 22px 18px }
+.coverage-stats .q-chip { position:absolute;top:19px;right:20px }
+.coverage-stats h2 { margin:0 40px 8px 0;color:var(--ink-2);font-size:14px;font-weight:560;letter-spacing:-.01em }
+.coverage-stats strong { display:block;font-size:36px;font-weight:700;letter-spacing:-.05em;line-height:1.2;font-variant-numeric:tabular-nums }
+.coverage-stats p { margin:7px 0 0 }
+.coverage-tools,#matched { margin:18px 0;padding:19px 22px;font-size:14px }
+.coverage-tools form { display:flex;align-items:end;flex-wrap:wrap;gap:12px }
+.coverage-tools label { font-size:13px;font-weight:570;flex:1 1 13rem;min-width:0 }
+.coverage-tools select,.coverage-tools button { padding:9px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:9px;font-size:14px;min-height:42px }
+.coverage-tools select { display:block;width:100%;min-width:0;margin:5px 0 0;font-weight:450 }
+.coverage-tools button { background:var(--blue-soft);border-color:transparent;color:var(--accent);font-weight:600 }
+.coverage-tools button:hover { border-color:currentColor }
+.coverage-tools [role=status] { margin:0;padding:10px 0;min-width:8rem;text-align:right }
+.coverage-tools summary,#matched summary,.coverage-grid summary { cursor:pointer;font-weight:600;color:var(--accent);padding:9px 0 }
+.coverage-tools form:not([hidden])+details { margin-top:16px;padding-top:5px;border-top:1px solid var(--rule) }
+.coverage-tools details { margin-bottom:-9px }
+.coverage-tools p,#matched p { margin:6px 0 12px;max-width:90ch }
+.coverage-links { display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:14px 0;font-size:13px }
+.coverage-links a,.coverage-grid .tag a { font-weight:550;text-decoration:none }
+.coverage-links a:hover,.coverage-grid .tag a:hover { text-decoration:underline }
+.coverage-links .q-icon { height:15px;width:15px;margin-left:4px }
+.coverage-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.coverage-grid article { display:flex;flex-direction:column;padding:21px 22px 10px;font-size:14px;min-width:0 }
+.coverage-grid:has(details[open]) { align-items:start }
+.coverage-grid .tag { display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:13px;margin:0 }
+.coverage-grid .tag span { border-radius:6px;background:var(--panel);color:var(--ink-2);font-size:12px;padding:3px 8px;font-weight:550 }
+.coverage-grid h2 { font-size:18px;margin:11px 0 15px }
+.coverage-grid p { margin:0 0 12px }
+.coverage-grid .counts { font-variant-numeric:tabular-nums;margin-bottom:12px }
+.coverage-grid .counts strong { display:block;font-size:15px;font-weight:640 }
+.coverage-grid .counts span { color:var(--ink-2);font-size:13px }
+.coverage-grid progress { display:block;appearance:none;background:var(--rule);border:none;border-radius:6px;overflow:hidden;height:7px;width:100%;margin:7px 0 10px }
+.coverage-grid progress::-webkit-progress-bar { background:var(--rule) }
+.coverage-grid progress::-webkit-progress-value { background:var(--blue);border-radius:6px }
+.coverage-grid progress::-moz-progress-bar { background:var(--blue);border-radius:6px }
+.coverage-grid .run-results { background:var(--panel);border-radius:9px;padding:9px 12px;font-size:13px }
+.coverage-grid .source { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px;margin-top:auto }
+.coverage-grid .overdue { font-weight:650;color:var(--ink) }
+.coverage-grid details { border-top:1px solid var(--rule);padding-top:2px }
+.coverage-grid ul { margin:0;padding:0;list-style:none }
+.coverage-grid li { padding:12px 0;border-top:1px solid var(--rule) }
+.coverage-grid li span { display:block;font-size:13px;color:var(--ink-2);margin-top:3px }
+@media(max-width:760px) {
+ .coverage-head.q-head { position:relative;display:block }
+ .coverage-head h1 { margin-right:47px;font-size:24px }
+ .coverage-head .q-action { position:absolute;right:0;top:0;gap:0;min-height:38px;padding:9px }
+ .coverage-head .q-action span { display:none }
+ .coverage-stats,.coverage-grid { grid-template-columns:minmax(0,1fr);gap:12px }
+ .coverage-stats>div { padding:14px 14px 14px 66px }
+ .coverage-stats .q-chip { left:15px;top:17px;width:38px;height:38px }
+ .coverage-stats h2 { margin:0;font-size:13px }
+ .coverage-stats strong { font-size:29px }
+ .coverage-stats .small { font-size:12px;margin-top:3px }
+ .coverage-grid article { padding:16px 16px 8px }
+ .coverage-tools,#matched { padding:16px;margin:12px 0 }
+ .coverage-tools label { flex-basis:100% }
+ .coverage-tools [role=status] { min-width:0;text-align:left;font-size:12px }
+ .coverage-grid h2 { font-size:17px }
+}
+@media(forced-colors:active) { .coverage-grid progress { appearance:auto } }
 </style>
 </head>
 <body><main>
-<a href="index.html">← UK readiness index</a>
-<h1>UK coverage and gaps</h1>
-<p><a href="paired-coverage.html">See website and email coverage</a> for the assessed organisations.</p>
-<p><a href="registers.html">Explore all sector registers</a> to see who was considered beyond these samples.</p>
-<p><a href="registers.html#daily">Compare national visits with register matches</a></p>
-<p>Each card describes one register or named sample. An organisation can appear in more than one jurisdiction. Do not add the cards together.</p>
-<p>Included organisations have an assessment record or a website entry. Pending entries on these cards contribute no results. Sector registers distinguish eligibility review from waiting for a directory entry. An assessment can have an unknown outcome. A website visit carries no readiness score.</p>
-<p><a href="data/coverage.json" download>Download membership and decisions (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/main/docs">Review methods</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md">Bank decisions by FRN</a></p>
-{{if .RunID}}<p>Results from <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>. Review dates are shown separately. We flag registers after 90 days.</p>{{else}}<p>No scan results available.</p>{{end}}
-<details id="matched" hidden>
+<div class="q-head coverage-head">
+<div><h1>UK coverage and gaps</h1>
+<p>See which organisations the tracker includes by sector and jurisdiction.</p></div>
+<a class="q-action" href="data/coverage.json" download aria-label="Export data on membership and decisions (JSON)"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg><span>Export data</span></a>
+</div>
+<section class="coverage-stats" aria-label="Selected lists" hidden>
+<div class="q-card"><span class="q-chip"><svg class="q-icon" aria-hidden="true"><use href="#q-sectors"/></svg></span>
+<h2>Lists in view</h2><strong id="list-count"></strong><p class="small">Registers and named samples</p></div>
+<div class="q-card"><span class="q-chip teal"><svg class="q-icon" aria-hidden="true"><use href="#q-shield"/></svg></span>
+<h2>Fully covered lists</h2><strong id="full-count"></strong><p class="small">All eligible organisations included</p></div>
+<div class="q-card"><span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-doc"/></svg></span>
+<h2>Lists with pending entries</h2><strong id="pending-count"></strong><p class="small">Awaiting review or a directory entry</p></div>
+</section>
+<div class="q-card coverage-tools">
+<form id="coverage-filter" hidden>
+<label>Sector<select id="sector"><option value="">All sectors</option></select></label>
+<label>Nation or jurisdiction<select id="nation"><option value="">All jurisdictions</option></select></label>
+<button type="reset">Clear filters</button>
+<p class="small" role="status"></p>
+</form>
+<details><summary>How to read these lists</summary>
+<p>Each card covers a register or named sample. Organisations may appear in several jurisdictions, so adding the cards together would double count them. A list with an unknown number of eligible organisations cannot count as fully covered.</p>
+<p>Included organisations have an assessment record or a website entry. An assessment can have an unknown outcome. A website visit carries no readiness score. Pending entries contribute no results. The sector registers separate eligibility reviews from entries waiting to join the directory.</p>
+{{if .RunID}}<p>Results come from <a href="data/runs/{{.RunID}}.json">run {{.RunID}}</a>. Each list has its own review date. We flag lists for review after 90 days.</p>{{else}}<p>No scan results available.</p>{{end}}
+<p><a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/main/docs">Review methods</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md">Bank decisions by firm reference number</a></p>
+</details>
+</div>
+<nav class="coverage-links" aria-label="Related coverage reports">
+<a href="paired-coverage.html">Website and email coverage<svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a>
+<a href="registers.html">Sector registers<svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a>
+<a href="registers.html#daily">Daily register matches<svg class="q-icon" aria-hidden="true"><use href="#q-right"/></svg></a>
+</nav>
+<details class="q-card" id="matched" hidden>
 <summary>Compare level 2 or higher over time</summary>
 <p>The fixed group includes only IDs present in every register. Both columns use the current assessment rules. The services covered may have changed.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Register and fixed group results"><table><thead><tr><th scope="col">Run</th><th scope="col">Register at the time</th><th scope="col">Fixed group</th></tr></thead><tbody></tbody></table></div>
 <p><a href="data/matched.json" download>Download matched results and membership (JSON)</a></p>
 </details>
-<form hidden>
-<label>Sector<select id="sector"><option value="">All sectors</option></select></label>
-<label>Nation or jurisdiction<select id="nation"><option value="">All jurisdictions</option></select></label>
-<button type="reset">Clear filters</button>
-<p role="status"></p>
-</form>
-<div class="grid">
+<div class="coverage-grid">
 {{range .Cohorts}}
-<article {{if eq .Sector "commodity-trading"}}id="commodity-trading" {{end}}data-sector="{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}" data-nation="{{.Nation}}">
-<p class="tag">{{.Nation}} · <a href="sector/{{.Sector}}.html">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a></p>
+<article class="q-card" {{if eq .Sector "commodity-trading"}}id="commodity-trading" {{end}}data-sector="{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}" data-nation="{{.Nation}}" {{if .Pending}}data-pending{{else if and .Bounded .Included}}data-full{{end}}>
+<p class="tag"><a href="sector/{{.Sector}}.html">{{if eq .Sector "nhs-trusts"}}NHS and HSC bodies{{else}}{{sector .Sector}}{{end}}</a><span>{{.Nation}}</span></p>
 <h2>{{.Scope}}</h2>
 {{if eq .Sector "commodity-trading"}}
 <p><a href="registers.html#commodity-trading">Trading register and filing decisions</a></p>
-<div class="counts"><strong>Pilot sample · {{.AsOf}}</strong><br>
+<div class="counts"><strong>Pilot sample · {{.AsOf}}</strong>
 {{.Included}} included in pilot · {{.Pending}} pending · {{.Excluded}} excluded<br>
 {{.Assessed}} assessed · {{.Websites}} website only</div>
 {{if $.RunID}}<p>Run {{$.RunID}} · {{if $.Collected}}{{.Visits}} of {{.Websites}} pilot visits recorded · {{.Conclusive}} conclusive{{else}}Visits not collected{{end}} · Unscored</p>{{end}}
 <template id="daily-trading"></template>
 {{else}}
 <div class="counts">
-{{if .Bounded}}<strong>{{.Included}} of {{.Eligible}} eligible included</strong>{{else}}<strong>{{.Included}} included · Denominator unavailable</strong>{{end}}
-<br>{{.Assessed}} assessed · {{.Websites}} website only<br>{{.Pending}} pending · {{.Excluded}} excluded
+{{if .Bounded}}<strong>{{.Included}} of {{.Eligible}} eligible included</strong>
+{{if or .Included .Pending}}<progress aria-hidden="true" value="{{.Included}}" max="{{.Eligible}}"></progress>{{end}}
+{{else}}<strong>{{.Included}} included · Eligible total unknown</strong>{{end}}
+<span>{{.Assessed}} assessed · {{.Websites}} website only · {{.Pending}} pending · {{.Excluded}} excluded</span>
 </div>
-{{if $.RunID}}{{if .Assessed}}<p>{{.Exact}} exact levels · {{.Minimum}} minimum levels · {{.Unknown}} unknown</p>{{end}}
-{{if .Websites}}<p>{{if not $.Collected}}Visits not collected{{else if .Visits}}{{.Visits}} of {{.Websites}} visits recorded · {{.Conclusive}} conclusive{{else}}No matching visits recorded{{end}}</p>{{end}}{{end}}
+{{if $.RunID}}{{if .Assessed}}<p class="run-results">{{.Exact}} exact levels · {{.Minimum}} minimum levels · {{.Unknown}} unknown</p>{{end}}
+{{if .Websites}}<p class="run-results">{{if not $.Collected}}Visits not collected{{else if .Visits}}{{.Visits}} of {{.Websites}} visits recorded · {{.Conclusive}} conclusive{{else}}No matching visits recorded{{end}}</p>{{end}}{{end}}
 {{end}}
 <p>{{.Note}}</p>
-<p class="small"><a href="{{.Source}}">Source</a> · {{.AsOf}}<br><span data-review="{{.ReviewBy}}">Review by {{.ReviewBy}}</span></p>
+<p class="source small"><span><a href="{{.Source}}">Source</a> · {{.AsOf}}</span><span data-review="{{.ReviewBy}}">Review by {{.ReviewBy}}</span></p>
 <details><summary>View {{len .Members}} decisions</summary><ul>{{range .Members}}
-<li>{{if and $.RunID (eq .Status "assessed")}}<a href="org/{{.TrackerID}}.html">{{.Name}}</a>{{else}}{{.Name}}{{end}} · {{.ID}} · <strong>{{.Status}}</strong>{{if .Reason}} · {{.Reason}}{{end}}</li>{{end}}</ul></details>
+<li>{{if and $.RunID (eq .Status "assessed")}}<a href="org/{{.TrackerID}}.html">{{.Name}}</a>{{else}}{{.Name}}{{end}}<span>{{.ID}} · <strong>{{.Status}}</strong>{{if .Reason}} · {{.Reason}}{{end}}</span></li>{{end}}</ul></details>
 </article>{{end}}
 </div>
 </main>
 <script>
-const form=document.querySelector("form"), cards=Array.from(document.querySelectorAll("article"));
+(() => {
+const form=document.getElementById("coverage-filter"), cards=Array.from(document.querySelectorAll(".coverage-grid article"));
 const fields=["sector","nation"];
 for (const field of fields) {
   const values=new Set(cards.map(card=>card.dataset[field]));
   for (const v of [...values].sort()) document.getElementById(field).add(new Option(v,v));
 }
 function filter() {
-  let n=0;
+  let n=0, full=0, pending=0;
   for (const card of cards) {
     card.hidden=fields.some(k=>document.getElementById(k).value && document.getElementById(k).value!==card.dataset[k]);
-    if(!card.hidden) n++;
+    if(card.hidden) continue;
+    n++;
+    if(card.hasAttribute("data-full")) full++;
+    if(card.hasAttribute("data-pending")) pending++;
   }
-  form.querySelector("[role=status]").textContent=n+" of "+cards.length+" lists shown";
+  document.getElementById("list-count").textContent=n;
+  document.getElementById("full-count").textContent=full;
+  document.getElementById("pending-count").textContent=pending;
+  form.querySelector("[role=status]").textContent=n ? n+" of "+cards.length+" lists shown" : "No lists match. Try clearing the filters.";
 }
 form.addEventListener("change",filter);
 form.addEventListener("reset",()=>setTimeout(filter,0));
 form.hidden=false;
 filter();
+document.querySelector(".coverage-stats").hidden=false;
 const today=new Date().toISOString().slice(0,10);
 for(const el of document.querySelectorAll("[data-review]")){
-  if(el.dataset.review<today) el.textContent="Review overdue since "+el.dataset.review;
+  if(el.dataset.review<today) {
+    el.textContent="Review overdue since "+el.dataset.review;
+    el.classList.add("overdue");
+  }
 }
 if(location.protocol.startsWith("http")) fetch("data/matched.json").then(r=>r.json()).then(data=>{
   const panel=document.getElementById("matched");
@@ -105,5 +185,6 @@ if(location.protocol.startsWith("http")) fetch("data/matched.json").then(r=>r.js
   }
   panel.hidden=false;
 }).catch(()=>{ /* Offline copies may only contain the administrative lists. */ });
+})();
 </script>
 </body></html>

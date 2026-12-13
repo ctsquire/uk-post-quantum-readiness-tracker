@@ -48,11 +48,23 @@ def check_width(page, path, width):
     page.set_viewport_size({"width": width, "height": 800})
     page.goto(path.as_uri())
     assert page.evaluate("document.documentElement.scrollWidth") == width
-    expect(page.get_by_role("table")).to_have_count(2)
+    expect(page.get_by_role("table")).to_have_count(1)
+    back = page.get_by_role("link", name="All organisations", exact=True)
+    back.focus()
     page.keyboard.press("Tab")
-    expect(page.get_by_role("link", name="All organisations")).to_be_focused()
+    compare = page.locator('main a[href="../compare.html#org=example"]')
+    expect(compare).to_be_focused()
+    # The previous scan link precedes the latest evidence region.
+    page.keyboard.press("Tab")
+    expect(page.locator('main a[href="#history"]')).to_be_focused()
 
-    for date in reversed(DATES):
+    summary = page.locator("details.profile-past > summary")
+    for index, date in enumerate(reversed(DATES)):
+        if index:
+            page.keyboard.press("Tab")
+            expect(summary).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.get_by_role("table")).to_have_count(2)
         section = page.locator("section").filter(has=page.get_by_role("heading", name="Scan on " + date))
         run_id = date + "T030000Z"
         expect(section.locator("header")).to_contain_text(run_id + " · Fixture runner")
@@ -65,9 +77,16 @@ def check_width(page, path, width):
         page.keyboard.press("Tab")
         expect(region).to_be_focused()
         expect(region.get_by_role("cell", name=HOST + " (run by Example operator)", exact=True)).to_be_visible()
-        cert = region.get_by_role("columnheader", name="Certificate")
+        cert = region.get_by_role("columnheader", name="Certificate", exact=True)
+        expect(cert).to_have_count(1)
         overflows = region.evaluate("el => el.scrollWidth > el.clientWidth")
         if width <= 768:
+            assert not overflows
+            # The technical table becomes stacked labelled cards on small screens.
+            cert = region.locator(".field-label", has_text="Certificate")
+            expect(cert).to_be_visible()
+            assert region.locator("tbody tr").first.evaluate("el => getComputedStyle(el).display") == "grid"
+        if width == 800:
             assert overflows
         if overflows:
             # Drive the native scroller through its focused keyboard interface.
@@ -90,14 +109,19 @@ def check_width(page, path, width):
         expect(region.get_by_role("cell", name="cdn: Cloudflare", exact=False)).to_contain_text("13335")
         assert page.evaluate("window.scrollX") == 0
         assert labels.evaluate_all(positions) == before
-    print(f"{width}px: both scan summaries held position and the final columns were reachable")
+    summary.focus()
+    page.keyboard.press("Space")
+    expect(page.get_by_role("table")).to_have_count(1)
+    compare.press("Enter")
+    expect(page.locator('#selection [data-id="example"]')).to_be_visible()
+    print(f"{width}px: both scan summaries held position and all evidence was reachable")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as playwright:
         path = build_fixture(Path(tmp))
         browser = playwright.chromium.launch(channel="chrome", args=["--disable-smooth-scrolling"])
-        for width in (320, 390, 721, 768, 1440):
+        for width in (320, 390, 721, 768, 800, 1440):
             page = browser.new_page()
             check_width(page, path, width)
             page.close()
