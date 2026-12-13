@@ -123,7 +123,12 @@ def check(site, inventory=RELEASE):
                 "unsupported denominator")
     # Cohorts are frozen with the release. Only independently verified additions
     # to the selected inventory may lack a link in this snapshot.
-    require(linked == Counter([*released, *entries]), "duplicate or missing tracker membership")
+    # Enrolled websites carry an evidence link and are accounted for by
+    # data/enrolment and daily.json rather than the dated coverage lists.
+    reviewed = [k for k, e in entries.items() if not e.get("evidence")]
+    require(not any(entries[k].get("evidence") for k in linked if k in entries),
+            "enrolled website listed in a coverage cohort")
+    require(linked == Counter([*released, *reviewed]), "duplicate or missing tracker membership")
     if added := sorted(selected.keys() - released.keys()):
         print("Assessments added since the coverage snapshot:", ", ".join(added))
     print(f"Verified {len(expected)} dated lists and {len(linked)} unique tracker links")

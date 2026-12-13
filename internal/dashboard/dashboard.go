@@ -120,7 +120,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	if err := os.MkdirAll(filepath.Join(outDir, "data", "runs"), 0o750); err != nil {
 		return err
 	}
-	entries, sectors, err := directory(directoryJSON)
+	entries, sectors, err := allEntries()
 	if err != nil {
 		return err
 	}

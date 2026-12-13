@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { test } = require("node:test");
@@ -69,13 +70,16 @@ test("website visits stay separate from assessments and older runs show no infer
   const count = await rows.count();
   assert.ok(count > 0);
   const visits = page.locator("#companies .visit");
-  assert.equal(await visits.count(), 58);
-  assert.equal(await visits.getByText("No visit recorded for this run", { exact: true }).count(), 58);
+  // Hand-reviewed and automatically enrolled websites (docs/website-enrolment.md).
+  const entries = JSON.parse(fs.readFileSync(path.resolve(process.argv[2], "data/directory.json"), "utf8")).entries.length;
+  assert.ok(entries > 58);
+  assert.equal(await visits.count(), entries);
+  assert.equal(await visits.getByText("No visit recorded for this run", { exact: true }).count(), entries);
   assert.equal(await visits.locator("time").count(), 0);
   assert.equal(await page.locator("#companies .lv").count(), 0);
   assert.match(await page.locator("#companies").innerText(), /group or support site/);
   const links = await visits.locator("a").evaluateAll(anchors => anchors.map(a => [a.textContent, a.href]));
-  assert.equal(links.length, 58);
+  assert.equal(links.length, entries);
   for (const [label, href] of links) assert.equal(label, new URL(href).hostname);
   await sector.selectOption("commodity-trading");
   for (const query of ["gLenCoRe", "01170825"]) {
@@ -94,7 +98,9 @@ test("website visits stay separate from assessments and older runs show no infer
   for (const option of await pilots.all()) {
     const id = await option.getAttribute("value");
     await sector.selectOption(id);
-    assert.equal(await page.locator("#companies li:visible").count(), id === "local-government" ? 36 : 2);
+    const listed = JSON.parse(fs.readFileSync(path.resolve(process.argv[2], "data/directory.json"), "utf8"))
+      .entries.filter(e => e.sector === id).length;
+    assert.equal(await page.locator("#companies li:visible").count(), listed);
     assert.equal(await page.locator("#measurements").isVisible(), false);
   }
   await sector.selectOption("local-government");

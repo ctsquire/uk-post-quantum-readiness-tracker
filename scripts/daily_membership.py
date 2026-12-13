@@ -101,11 +101,16 @@ def assessment_keys(released, selected):
 
 
 def visit_key(sector, key):
-    if sector == "local-government" and key.startswith("planning:"):
+    """Directory identity for a member. Enrolled UKPRNs are namespaced (scripts/enrol_websites.py)."""
+    if sector == "local-government" and re.fullmatch(r"planning:[1-9][0-9]*|gss:[A-Z][0-9]{8}", key):
         return key
     if sector in COMPANY_SECTORS and re.fullmatch(r"(?:[A-Z]{2}|[0-9]{2})[0-9]{6}", key):
         return key
-    return VISIT_KEYS.get((sector, key))
+    if (sector, key) in VISIT_KEYS:
+        return VISIT_KEYS[(sector, key)]
+    if sector == "education" and re.fullmatch(r"1[0-9]{7}", key):
+        return "ukprn:" + key
+    return None
 
 
 def visit_status(entry, latest):

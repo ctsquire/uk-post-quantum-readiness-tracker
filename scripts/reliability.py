@@ -24,6 +24,12 @@ def read(path, revision):
     return api(f"contents/{path}?ref={revision}")
 
 
+def enrolled(revision):
+    """Enrolled websites shipped with a collector revision. Older releases have none."""
+    names = {item["name"] for item in api(f"contents/internal/dashboard?ref={revision}")}
+    return read("internal/dashboard/enrolled.json", revision) if "enrolled.json" in names else []
+
+
 def proof(run):
     prefix = f"attempts/{run['id']}-{run['run_attempt']}/"
     publication = read(prefix + "candidate.json", "pages-archive")
@@ -49,7 +55,7 @@ def proof(run):
     revision = meta["scanner_version"].split("+")[-1]
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("unpinned collector")
-    counts = verify(meta, read("internal/dashboard/directory.json", revision))
+    counts = verify(meta, read("internal/dashboard/directory.json", revision), enrolled(revision))
     with urlopen(f"{SITE}data/runs/{key}.json", timeout=30) as response:
         public = json.load(response)
     if (public["run_id"] != key or public["scanner_version"] != meta["scanner_version"]

@@ -64,6 +64,10 @@ func TestComparisonHistory(t *testing.T) {
 }
 
 func TestComparisonPublish(t *testing.T) {
+	entries, _, err := allEntries()
+	if err != nil {
+		t.Fatal(err)
+	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "compare.html")
 	run := assess.RunSummary{RunID: "2026-12-01T030000Z", Orgs: []assess.Org{
@@ -81,7 +85,7 @@ func TestComparisonPublish(t *testing.T) {
 		return string(data)
 	}
 	if html := build(run); strings.Contains(html, run.Orgs[0].Name) ||
-		!strings.Contains(html, "Level 0") || strings.Count(html, `data-id="visit:`) != 58 {
+		!strings.Contains(html, "Level 0") || strings.Count(html, `data-id="visit:`) != len(entries) {
 		t.Fatal("expected escaped name, level zero and all website examples")
 	}
 	if html := build(); !strings.Contains(html, "No scans have run yet") || strings.Contains(html, "example.html") {

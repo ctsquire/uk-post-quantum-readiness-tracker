@@ -71,7 +71,11 @@ func TestInvalidDirectory(t *testing.T) {
 }
 
 func TestDailyWebsites(t *testing.T) {
-	entries, _, err := directory(directoryJSON)
+	reviewed, _, err := directory(directoryJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, _, err := allEntries()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +83,7 @@ func TestDailyWebsites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(visits) != 58 || len(visits) != len(entries) {
+	if len(reviewed) != 58 || len(visits) != len(entries) || len(entries) <= len(reviewed) {
 		t.Fatalf("got %d visits for %d entries", len(visits), len(entries))
 	}
 	for i, c := range entries {
@@ -148,5 +152,56 @@ func TestWebsiteVisitsOnDashboard(t *testing.T) {
 	}
 	if strings.Count(html, pending) != len(sites)-4 {
 		t.Error("expected exactly four current website results")
+	}
+}
+
+func TestEnrolledEntries(t *testing.T) {
+	const reviewed = `[{"sector":"local-government","name":"Sample Council","planningID":123,"source":"https://example.gov.uk/","checked":"2026-12-12"}]`
+	const company = `{"sector":"manufacturing","key":"SC123456","name":"Example Ltd","source":"https://www.example.co.uk/","evidence":"https://www.wikidata.org/wiki/Q1","checked":"2026-12-13"}`
+	const provider = `{"sector":"education","key":"ukprn:10000001","name":"Example College","source":"https://example.ac.uk/","evidence":"https://www.wikidata.org/wiki/Q2","checked":"2026-12-13","shared":true}`
+	const council = `{"sector":"local-government","key":"gss:S12000005","name":"Example Council","source":"https://example.scot/","evidence":"https://www.wikidata.org/wiki/Q3","checked":"2026-12-13"}`
+	valid := "[" + company + "," + provider + "," + council + "]"
+	entries, _, err := directoryWith([]byte(reviewed), []byte(valid))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 4 || entries[1].identity() != "SC123456" || entries[2].identity() != "ukprn:10000001" || entries[3].identity() != "gss:S12000005" {
+		t.Fatalf("unexpected enrolled identities %+v", entries)
+	}
+	if _, _, err := directoryWith([]byte(reviewed), []byte("[]")); err != nil {
+		t.Fatalf("an empty enrolment must be allowed: %v", err)
+	}
+	for _, tc := range []struct{ key, label, link string }{
+		{"SC123456", "Companies House SC123456", "https://find-and-update.company-information.service.gov.uk/company/SC123456"},
+		{"planning:42", "Planning Data entity 42", "https://www.planning.data.gov.uk/entity/42"},
+		{"gss:S12000005", "GSS code S12000005", ""},
+		{"ukprn:10000001", "UKPRN 10000001", ""},
+	} {
+		if label, link := (directoryEntry{Key: tc.key}).Register(); label != tc.label || link != tc.link {
+			t.Errorf("Register(%s) = %q, %q", tc.key, label, link)
+		}
+	}
+	for _, bad := range []string{
+		strings.ReplaceAll(valid, `"key":"SC123456",`, ""),
+		strings.ReplaceAll(valid, `"evidence":"https://www.wikidata.org/wiki/Q1",`, ""),
+		strings.ReplaceAll(valid, "ukprn:10000001", "10000001"),
+		strings.ReplaceAll(valid, "gss:S12000005", "S12000005"),
+		strings.ReplaceAll(valid, "SC123456", "ukprn:10000001"),
+		strings.ReplaceAll(valid, `"key":"SC123456"`, `"key":"SC123456","group":"Example"`),
+		strings.ReplaceAll(valid, "https://www.example.co.uk/", "https://www.example.co.uk/about"),
+		strings.ReplaceAll(valid, "https://www.wikidata.org/wiki/Q1", "http://www.wikidata.org/wiki/Q1"),
+		strings.ReplaceAll(valid, `"sector":"manufacturing"`, `"sector":"`+orgs.SectorBanks+`"`),
+		"[" + company + "," + company + "]",
+	} {
+		if _, _, err := directoryWith([]byte(reviewed), []byte(bad)); err == nil {
+			t.Errorf("accepted %s", bad)
+		}
+	}
+	keyed := strings.Replace(reviewed, `"planningID":123,`, `"planningID":123,"key":"planning:123",`, 1)
+	if _, _, err := directoryWith([]byte(keyed), []byte("[]")); err == nil {
+		t.Error("reviewed entries must not carry enrolment fields")
+	}
+	if _, _, err := allEntries(); err != nil {
+		t.Fatalf("committed enrolment is invalid: %v", err)
 	}
 }

@@ -8,7 +8,7 @@ The [catalogue](../internal/orgs/sectors.go) gives each sector a scope and a sta
 
 For companies and limited liability partnerships, check the legal name, number and active status at Companies House. Match the entity to a first-party source and record the review date. A display name may represent a brand or group. For example, [Glencore](https://www.glencore.com/who-we-are/transparency/group-entities) lists [Glencore UK Ltd.](https://find-and-update.company-information.service.gov.uk/company/01170825). The group link establishes identity only. Each entry also links to a website we visit daily. These visits do not change readiness levels or chart totals. A full assessment requires a separate register review, including service attribution and the evidence rules below.
 
-The sample, checked on 12 December 2026, includes all 36 English metropolitan district councils and two UK organisations in each of the other eleven sectors with website visits only. We chose examples with public evidence of identity. The sample cannot establish the proportion of organisations covered in each sector.
+The hand-reviewed sample, checked on 12 December 2026, includes all 36 English metropolitan district councils and two UK organisations in each of the other eleven sectors with website visits only. We chose examples with public evidence of identity. Other members of the reviewed daily lists are [enrolled automatically](website-enrolment.md) where a public source links their exact identifier to an official website. The sample cannot establish the proportion of organisations covered in each sector.
 
 | Sector | Examples in the sample |
 | --- | --- |
@@ -31,7 +31,7 @@ Use the legal entity's activity to select one sector, even when the wider group 
 
 ### Daily directory visits
 
-Each full daily run makes one HTTPS request for headers (HEAD) to each of the 58 first-party links in the directory shipped with the promoted release. These can include a group, help or careers site. We check the original connection only, using the standard Go client settings, certificate verification and a ten-second timeout. We do not follow redirects or save headers, page content or cookies. Even an HTTP error response can establish which key exchange the verified connection used.
+Each full daily run makes one HTTPS request for headers (HEAD) to each first-party link in the directory shipped with the promoted release: the 58 hand-reviewed entries and the websites enrolled automatically from public registers (see [website enrolment](website-enrolment.md)). Up to 16 requests run at once, and an address shared by several entries is requested once per run. These can include a group, help or careers site. We check the original connection only, using the standard Go client settings, certificate verification and a ten-second timeout. We do not follow redirects or save headers, page content or cookies. Even an HTTP error response can establish which key exchange the verified connection used.
 
 A recognised hybrid key exchange means this particular connection used post-quantum protection. A different exchange tells us only what the client and site agreed on that visit. A failed request or an unreported exchange leaves the result unknown. Results concern the named site only. They cannot establish who controls its encryption or whether a subsidiary, login, API or email service is protected.
 

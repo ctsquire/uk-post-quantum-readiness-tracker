@@ -29,6 +29,44 @@ class DailyProof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pre-collection"):
             verify(dict(self.meta, schema=2), self.directory)
 
+    def test_enrolled_websites_are_part_of_the_exact_inventory(self):
+        enrolled = [{"key": "ukprn:10000001", "source": "https://college.test/",
+                     "evidence": "https://www.wikidata.org/wiki/Q1"},
+                    {"key": "gss:S12000005", "source": "https://council.test/",
+                     "evidence": "https://www.wikidata.org/wiki/Q2"}]
+        third = dict(self.first, id="ukprn:10000001", url="https://college.test/")
+        fourth = dict(self.first, id="gss:S12000005", url="https://council.test/")
+        meta = dict(self.meta, website_visits=[self.first, self.second, third, fourth])
+        self.assertEqual(verify(meta, self.directory, enrolled)["expected"], 4)
+        # The reviewed directory alone rejects enrolled visits as extras.
+        with self.assertRaisesRegex(ValueError, "extra"):
+            verify(meta, self.directory)
+        for visits in ([self.first, self.second, third],
+                       [self.first, self.second, third, fourth, fourth],
+                       [self.first, self.second, third, dict(fourth, url="https://other.test/")],
+                       [self.first, self.second, third, dict(fourth, id="S12000005")]):
+            with self.subTest(visits=visits), self.assertRaises(ValueError):
+                verify(dict(self.meta, website_visits=visits), self.directory, enrolled)
+        for bad in ([dict(enrolled[0], key="")], [dict(enrolled[0], evidence="")],
+                    [dict(enrolled[0], key="00123456")]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify(dict(self.meta, website_visits=[self.first, self.second, third]), self.directory, bad)
+        reviewed = [dict(self.directory[0], key="00123456"), self.directory[1]]
+        with self.assertRaisesRegex(ValueError, "enrolment fields"):
+            verify(dict(self.meta, website_visits=[self.first, self.second]), reviewed)
+
+    def test_collector_without_enrolment(self):
+        from scripts import reliability
+        listing = [{"name": "directory.json"}]
+        with patch("scripts.reliability.api", return_value=listing), patch("scripts.reliability.read") as read:
+            self.assertEqual(reliability.enrolled("a" * 40), [])
+            read.assert_not_called()
+        listing.append({"name": "enrolled.json"})
+        with patch("scripts.reliability.api", return_value=listing), \
+                patch("scripts.reliability.read", return_value=["entry"]) as read:
+            self.assertEqual(reliability.enrolled("a" * 40), ["entry"])
+            read.assert_called_once_with("internal/dashboard/enrolled.json", "a" * 40)
+
     def test_paired_publication(self):
         key = "2026-12-13T043000Z"
         base = "data/raw/2026/" + key
@@ -42,6 +80,7 @@ class DailyProof(unittest.TestCase):
             return [dict(run="1", attempt="1", sha256="digest", raw="c"*40), success, meta, self.directory]
         with patch("scripts.reliability.read", side_effect=receipts()), patch(
                 "scripts.reliability.api", return_value={"files": files}), patch(
+                "scripts.reliability.enrolled", return_value=[]), patch(
                 "scripts.reliability.urlopen", return_value=BytesIO(json.dumps(public).encode())):
             self.assertEqual(proof(run)["unknown"], 1)
         with patch("scripts.reliability.read", side_effect=receipts()), patch(

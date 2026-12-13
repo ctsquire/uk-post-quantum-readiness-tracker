@@ -1,0 +1,196 @@
+{
+ "checked": "2026-12-13",
+ "sources": {
+  "planning-data": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500",
+  "wikidata": {
+   "company": "https://query.wikidata.org/sparql (P2622 with P856)",
+   "ukprn": "https://query.wikidata.org/sparql (P4971 with P856)",
+   "gss": "https://query.wikidata.org/sparql (P836 with P856)"
+  }
+ },
+ "entries": 991,
+ "distinct_urls": 989,
+ "enrolled_memberships": 1016,
+ "sectors": {
+  "banks-and-building-societies": {
+   "members": 151,
+   "method": "none",
+   "reviewed_links": 0,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 151,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "central-government": {
+   "members": 46,
+   "method": "none",
+   "reviewed_links": 0,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 46,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "commodity-trading": {
+   "members": 5,
+   "method": "company",
+   "reviewed_links": 1,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 4,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "education": {
+   "members": 474,
+   "method": "ukprn",
+   "reviewed_links": 2,
+   "ambiguous": 24,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 154,
+   "no_source_rule": 10,
+   "enrolled_memberships": 284,
+   "primary_entries": 284
+  },
+  "energy-utilities": {
+   "members": 347,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 264,
+   "no_source_rule": 71,
+   "enrolled_memberships": 10,
+   "primary_entries": 10
+  },
+  "insurance": {
+   "members": 272,
+   "method": "none",
+   "reviewed_links": 0,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 272,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "local-government": {
+   "members": 382,
+   "method": "gss+planning",
+   "reviewed_links": 36,
+   "ambiguous": 1,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 3,
+   "no_source_rule": 0,
+   "enrolled_memberships": 342,
+   "primary_entries": 342
+  },
+  "manufacturing": {
+   "members": 211434,
+   "method": "company",
+   "reviewed_links": 3,
+   "ambiguous": 7,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 211175,
+   "no_source_rule": 10,
+   "enrolled_memberships": 239,
+   "primary_entries": 239
+  },
+  "nhs-trusts": {
+   "members": 239,
+   "method": "none",
+   "reviewed_links": 0,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 239,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "pharmaceuticals": {
+   "members": 2,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "professional-services": {
+   "members": 2,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "retail": {
+   "members": 2,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "technology": {
+   "members": 2,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 0,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 0,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "telecommunications": {
+   "members": 8,
+   "method": "company",
+   "reviewed_links": 2,
+   "ambiguous": 1,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 5,
+   "no_source_rule": 0,
+   "enrolled_memberships": 0,
+   "primary_entries": 0
+  },
+  "transport": {
+   "members": 45978,
+   "method": "company",
+   "reviewed_links": 3,
+   "ambiguous": 6,
+   "refused": 0,
+   "opted_out": 0,
+   "no_source": 45800,
+   "no_source_rule": 28,
+   "enrolled_memberships": 141,
+   "primary_entries": 116
+  }
+ }
+}
