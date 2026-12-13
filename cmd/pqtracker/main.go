@@ -93,7 +93,11 @@ func cmdValidate(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if _, err := orgs.LoadMailEvidence(*dir, list); err != nil {
+	evidence, err := orgs.LoadMailEvidence(*dir, list)
+	if err != nil {
+		return err
+	}
+	if _, err := orgs.LoadMailAuthorisations(*dir, list, evidence); err != nil {
 		return err
 	}
 	counts := map[string]int{}
@@ -197,6 +201,10 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	authorisations, err := orgs.LoadMailAuthorisations(*dir, list, evidence)
+	if err != nil {
+		return err
+	}
 	runs, err := scan.ReadAll(*raw)
 	if err != nil {
 		return err
@@ -204,14 +212,18 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	sums := make([]assess.RunSummary, 0, len(runs))
 	records := make(map[string][]result.Record, len(runs))
 	for _, r := range runs {
+		if err := validateSupplementaryRun(r, authorisations); err != nil {
+			return err
+		}
 		sums = append(sums, assess.Summarise(list, r.Run, r.Records))
 		records[r.Run.RunID] = r.Records
 	}
 	opt := dashboard.Options{
-		Records:      records,
-		Register:     list,
-		MailEvidence: evidence,
-		RepoURL:      repoURL,
+		Records:            records,
+		Register:           list,
+		MailEvidence:       evidence,
+		MailAuthorisations: authorisations,
+		RepoURL:            repoURL,
 		Build: assess.BuildSource{
 			Release: version, BuildCommit: *buildCommit, OrgListCommit: *orgCommit, RawCommit: *rawCommit,
 		},
@@ -221,6 +233,26 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	}
 	_, err = fmt.Fprintf(stdout, "built %s from %d runs\n", *out, len(runs))
 	return err
+}
+
+// Missing routes can turn a partial negative into a false pair. Check the
+// exact stored window on eligible runs, leaving legacy runs unaffected.
+func validateSupplementaryRun(r scan.StoredRun, approvals []orgs.MailAuthorisation) error {
+	for _, a := range approvals {
+		if !a.Covers(r.Run.StartedAt, r.Run.FinishedAt) {
+			continue
+		}
+		if result.RunID(r.Run.StartedAt) != r.Run.RunID || len(r.Records) != r.Run.Endpoints {
+			return fmt.Errorf("run %s: inconsistent start time or record count", r.Run.RunID)
+		}
+		for _, record := range r.Records {
+			if record.StartedAt.Before(r.Run.StartedAt) || record.StartedAt.After(r.Run.FinishedAt) {
+				return fmt.Errorf("run %s: record outside observation window", r.Run.RunID)
+			}
+		}
+		break
+	}
+	return nil
 }
 
 func cmdPort25(ctx context.Context, args []string, stdout io.Writer) error {

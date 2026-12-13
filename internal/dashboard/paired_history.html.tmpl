@@ -1,9 +1,17 @@
 {{define "pairedHistory"}}
 {{with .Latest}}
 <section id="sectors">
-<h2>Coverage by sector</h2>
+<h2>Baseline coverage by sector</h2>
 <p>Website and email counts include both positive and negative results. Each percentage uses everyone registered in that sector, including organisations without email in scope.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Latest coverage by sector">
+<div class="scroll" tabindex="0" role="region" aria-label="Baseline coverage by sector">
+{{template "pairedSectors" .}}
+</div>
+</section>
+{{end}}
+{{template "baselineHistory" .}}
+{{end}}
+
+{{define "pairedSectors"}}
 <table>
 <caption>Organisations in run {{.RunID}}</caption>
 <thead><tr><th scope="col">Sector</th><th scope="col">Registered</th><th scope="col">Conclusive pairs</th><th scope="col">Website</th><th scope="col">Email</th><th scope="col">No email in scope</th><th scope="col">Inconclusive pairs</th></tr></thead>
@@ -18,13 +26,12 @@
 {{else}}<tr><td colspan="7">No assessed sectors in this run.</td></tr>{{end}}
 </tbody>
 </table>
-</div>
-</section>
 {{end}}
 
+{{define "baselineHistory"}}
 {{if .Report.Runs}}
 <section id="history">
-<h2>Coverage over time</h2>
+<h2>Baseline coverage over time</h2>
 <p>Each run stands alone. A failed check can reduce coverage even when a service stays the same. We apply the current register and rules to all saved runs.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Recent coverage by run">
 <table class="trend">
@@ -65,3 +72,21 @@
 {{end}}
 
 {{define "pairedShare"}}{{.Paired}} ({{pct .Paired .Total}})<span class="track" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span></span>{{end}}
+
+{{define "diagnostics"}}
+<details id="diagnostics">
+<summary>Inconclusive results by recorded problem and run</summary>
+<p>Each inconclusive baseline comparison appears once below. Multiple kinds of failure count as mixed. The recorded symptoms alone cannot establish why a check failed.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Inconclusive baseline results by diagnostic">
+<table>
+<caption>Organisations by recorded problem, oldest run first</caption>
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Missing record</th><th scope="col">Name lookup</th><th scope="col">Mail conversation</th><th scope="col">Ambiguous alert</th><th scope="col">Timeout</th><th scope="col">Mixed</th><th scope="col">Mail blocked at collector</th><th scope="col">Other or unknown</th><th scope="col">Total</th></tr></thead>
+<tbody>
+{{range .Report.Runs}}
+<tr><th scope="row">{{.RunID}}</th>{{with .Causes}}<td>{{.Missing}}</td><td>{{.DNS}}</td><td>{{.SMTP}}</td><td>{{.Ambiguous}}</td><td>{{.Timeout}}</td><td>{{.Mixed}}</td><td>{{.Collector}}</td><td>{{.Other}}</td>{{end}}<td>{{.Comparison.Inconclusive}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</details>
+{{end}}

@@ -29,15 +29,46 @@ async function checkHistory(page, runs) {
   }
 }
 
+async function checkCoverage(page, report) {
+  assert.equal(report.schema_version, 2);
+  assert.deepEqual(report.expanded.map(r => r.run_id), report.runs.map(r => r.run_id));
+  const latest = report.expanded.at(-1);
+  assert.equal(await page.locator("#expanded .panel b").innerText(),
+    `${latest.comparison.paired} of ${latest.comparison.total}`);
+  assert.deepEqual(await page.locator("#expanded .services strong").allTextContents(),
+    [report.register.documented, latest.authorised, latest.observed, latest.added].map(String));
+
+  const rows = async selector => {
+    const table = page.locator(selector);
+    assert.ok(await table.isVisible(), selector);
+    return table.locator("tbody tr").evaluateAll(rows =>
+      rows.map(row => Array.from(row.cells, cell => cell.textContent.trim())));
+  };
+  const rate = new Intl.NumberFormat("en-GB", {
+    minimumFractionDigits: 1, maximumFractionDigits: 1, roundingMode: "halfEven",
+  });
+  assert.deepEqual(await rows('#expanded [aria-label="Expanded coverage history"] table'),
+    report.expanded.map(r => {
+      const { paired, total } = r.comparison;
+      const share = total ? rate.format(100 * paired / total) + "%" : "—";
+      return [r.run_id, r.authorised, r.observed, r.added, r.shared_pairs,
+        `${paired} (${share})`, r.gap, r.stretch_gap].map(String);
+    }));
+  assert.deepEqual(await rows("#diagnostics table"), report.runs.map(({ run_id, causes: c, comparison }) =>
+    [run_id, c.missing, c.dns, c.smtp, c.ambiguous, c.timeout, c.mixed, c.collector, c.other, comparison.inconclusive].map(String)));
+}
+
 test("research navigation, keyboard history, exports and empty state in both themes", async t => {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
   const site = path.resolve(process.argv[2]);
   const empty = path.resolve(process.argv[3]);
   const read = dir => JSON.parse(fs.readFileSync(path.join(dir, "data/research.json"), "utf8"));
+  const coverage = dir => JSON.parse(fs.readFileSync(path.join(dir, "data/paired-coverage.json"), "utf8"));
   const { runs } = read(site);
   assert.ok(runs.length);
   assert.deepEqual(read(empty).runs, []);
+  assert.deepEqual(coverage(empty).expanded, []);
   for (const width of [320, 1280]) {
     const page = await browser.newPage({ offline: true, viewport: { width, height: 800 } });
     const errors = [];
@@ -73,7 +104,7 @@ test("research navigation, keyboard history, exports and empty state in both the
       await fits();
       await page.locator('a[href="paired-coverage.html"]').first().press("Enter");
       await page.waitForURL("**/paired-coverage.html");
-      const report = JSON.parse(fs.readFileSync(path.join(site, "data/paired-coverage.json"), "utf8"));
+      const report = coverage(site);
       const latest = runs.at(-1).comparison;
       assert.ok((await page.locator("#overview").innerText()).includes(latest.paired + " of " + latest.total));
       for (const id of ["sectors", "history", "evidence", "infrastructure", "downloads"]) {
@@ -83,6 +114,7 @@ test("research navigation, keyboard history, exports and empty state in both the
         assert.ok(await page.locator('a[download][href="data/paired-coverage.' + ext + '"]').isVisible());
       }
       for (const summary of await page.locator("details > summary").all()) await summary.press("Enter");
+      await checkCoverage(page, report);
       assert.equal(await page.locator("#history details tbody tr").count(), runs.length);
       const reviews = page.locator(".reviews tbody tr");
       assert.equal(await reviews.count(), report.evidence.length);
@@ -100,6 +132,7 @@ test("research navigation, keyboard history, exports and empty state in both the
       await page.goto(pathToFileURL(path.join(empty, "paired-coverage.html")).href);
       assert.match(await page.locator("main").innerText(), /No scans have run yet/);
       assert.equal(await page.locator("#history").count(), 0);
+      assert.equal(await page.locator('#expanded, #diagnostics, a[href="#expanded"]').count(), 0);
       await fits();
       await page.goto(pathToFileURL(path.join(empty, "research.html")).href);
       assert.match(await page.locator("main").innerText(), /No scans have run yet/);

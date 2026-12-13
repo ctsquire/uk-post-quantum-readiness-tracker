@@ -14,9 +14,13 @@ var pairedTemplate string
 //go:embed paired_history.html.tmpl
 var pairedHistory string
 
+//go:embed paired_expanded.html.tmpl
+var pairedExpanded string
+
 type pairedPage struct {
 	Report              research.CoverageReport
 	Latest              *research.CoverageRun
+	Expanded            *research.ExpandedRun
 	Opt                 Options
 	CanonicalURL        string
 	Names               map[string]string
@@ -41,6 +45,9 @@ func writePairedCoverage(outDir string, report research.CoverageReport, opt Opti
 	}
 	if n := len(report.Runs); n > 0 {
 		p.Latest = &report.Runs[n-1]
+		if len(report.Expanded) == n && report.Expanded[n-1].RunID == p.Latest.RunID {
+			p.Expanded = &report.Expanded[n-1]
+		}
 	}
 	t, err := template.New("paired").Funcs(researchFuncs).Funcs(template.FuncMap{
 		"recentCoverage": func(runs []research.CoverageRun) []research.CoverageRun {
@@ -48,7 +55,7 @@ func writePairedCoverage(outDir string, report research.CoverageReport, opt Opti
 		},
 		"gap":      func(target, count int) int { return max(0, target-count) },
 		"category": mailCategory,
-	}).Parse(withDashboardStyles(pairedTemplate) + pairedHistory)
+	}).Parse(withDashboardStyles(pairedTemplate) + pairedHistory + pairedExpanded)
 	if err != nil {
 		return err
 	}
