@@ -6,6 +6,10 @@ official website. Nothing is matched by name, brand or parent company.
 
     python3 -B -m scripts.enrol_websites            # fetch sources and rewrite outputs
     python3 -B -m scripts.enrol_websites --check    # fail if outputs are stale (offline)
+
+The FCA register needs FCA_API_EMAIL and FCA_API_KEY in the environment. They
+are sent only as request headers. Without them the FCA source is skipped and
+existing insurance entries are kept.
 """
 
 import argparse
@@ -13,13 +17,15 @@ from collections import Counter, defaultdict
 from datetime import date
 import gzip
 import hashlib
-import io
+from http.client import HTTPException
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
@@ -34,6 +40,12 @@ AGENT = ("uk-post-quantum-readiness-tracker-enrolment/1 "
          "(+https://github.com/ctsquire/uk-post-quantum-readiness-tracker)")
 WIKIDATA = "https://query.wikidata.org/sparql"
 PLANNING = "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500"
+FCA = "https://register.fca.org.uk/services/V0.1"
+# Public register search for one firm reference number. The API itself needs a key.
+FCA_REGISTER = "https://register.fca.org.uk/s/search?q={frn}&type=Companies"
+FCA_INTERVAL = 0.25  # 40 requests per 10 seconds, under the published limit of 50.
+FCA_BLOCKED = 61     # HTTP 429 blocks requests for one minute.
+FCA_STREAK = 5       # consecutive failed lookups before the register counts as unavailable.
 
 # Sectors with full assessments keep them. They are not enrolled here.
 MEASURED = {"banks-and-building-societies", "central-government", "nhs-trusts"}
@@ -41,6 +53,7 @@ COMPANY = re.compile(r"(?:[A-Z]{2}|[0-9]{2})[0-9]{6}")
 UKPRN = re.compile(r"1[0-9]{7}")
 GSS = re.compile(r"[A-Z][0-9]{8}")
 PLANNING_KEY = re.compile(r"planning:[1-9][0-9]*")
+PRA_KEY = re.compile(r"pra-([1-9][0-9]*)")
 PROPERTIES = {"company": "P2622", "ukprn": "P4971", "gss": "P836"}
 
 # Hosts run for many customers or by publishers say nothing about the member's
@@ -67,6 +80,9 @@ def lookup(sector, key):
         return None
     if sector == "education":
         return ("ukprn", key, "ukprn:" + key) if UKPRN.fullmatch(key) else None
+    if sector == "insurance":
+        frn = PRA_KEY.fullmatch(key)
+        return ("fca", frn.group(1), key) if frn else None
     if sector in daily_membership.COMPANY_SECTORS and COMPANY.fullmatch(key):
         return "company", key, key
     return None
@@ -159,9 +175,15 @@ def opt_outs(path=ENROLMENT / "opt-out.txt"):
     return hosts, keys
 
 
-def build(lists, sources, reviewed, opted, checked):
-    """Pure enrolment step. sources maps (scheme, value) to [{url, name, evidence}]."""
+def build(lists, sources, reviewed, opted, checked, skipped=None, previous=()):
+    """Pure enrolment step. sources maps (scheme, value) to [{url, name, evidence}].
+
+    skipped maps a scheme whose source could not be read this run to the reason.
+    Members under that scheme keep their entry from previous (the committed
+    list) and are otherwise counted as not checked."""
     hosts_out, keys_out = opted
+    skipped = skipped or {}
+    previous = {e["key"]: e for e in previous}
     enrolled, summary = {}, {}
     for sector in sorted(lists):
         counts = Counter()
@@ -179,17 +201,28 @@ def build(lists, sources, reviewed, opted, checked):
             if entry_key in keys_out or key in keys_out:
                 counts["opted_out"] += 1
                 continue
-            rows = sources.get((scheme, value), [])
-            url, state = choose([r["url"] for r in rows])
-            if state != "ok":
-                counts[state] += 1
-                continue
+            old = None
+            if scheme in skipped:
+                old = previous.get(entry_key)
+                if not old or old.get("sector") != sector or origin(old.get("source", "")) != old.get("source"):
+                    counts["not_checked"] += 1
+                    continue
+                url = old["source"]
+            else:
+                rows = sources.get((scheme, value), [])
+                url, state = choose([r["url"] for r in rows])
+                if state != "ok":
+                    counts[state] += 1
+                    continue
             if urlsplit(url).hostname in hosts_out or bare(url) in hosts_out:
                 counts["opted_out"] += 1
                 continue
             counts["enrolled"] += 1
             if entry_key in enrolled:
                 continue  # Shared membership: one directory entry, counted in each sector.
+            if old:  # Kept unchanged, with the date it was last confirmed.
+                enrolled[entry_key] = {k: old[k] for k in ("sector", "key", "name", "source", "evidence", "checked")}
+                continue
             row = sorted((r for r in rows if origin(r["url"]) and bare(origin(r["url"])) == bare(url)),
                          key=lambda r: r["evidence"])[0]
             enrolled[entry_key] = {
@@ -199,6 +232,9 @@ def build(lists, sources, reviewed, opted, checked):
         summary[sector] = {"members": len(lists[sector]), "method": "+".join(sorted(methods)) or "none",
                            **{k: counts[k] for k in ("enrolled", "reviewed_links", "ambiguous", "refused",
                                                      "opted_out", "no_source", "no_source_rule")}}
+        reasons = sorted({skipped[m] for m in methods if m in skipped})
+        if reasons:
+            summary[sector].update(status="skipped: " + "; ".join(reasons), not_checked=counts["not_checked"])
     entries = sorted(enrolled.values(), key=lambda e: (e["sector"], e["key"]))
     shared = Counter(e["source"] for e in entries)
     for e in entries:
@@ -293,12 +329,132 @@ def planning():
     return found
 
 
-def fetch():
-    sources = {}
+class FcaUnavailable(Exception):
+    """The register refused the credentials or kept failing. Messages never carry credentials."""
+
+
+def fca_credentials(env=None):
+    """Return ((email, key), None) or (None, reason). Values are never echoed."""
+    env = os.environ if env is None else env
+    email, key = env.get("FCA_API_EMAIL", "").strip(), env.get("FCA_API_KEY", "").strip()
+    if not email or not key:
+        return None, "no FCA credentials"
+    if not all(re.fullmatch(r"[\x21-\x7e]+", v) for v in (email, key)):
+        return None, "FCA credentials are not plain printable text"
+    return (email, key), None
+
+
+def _fca_request(url, headers):
+    """One GET. Returns (HTTP status, body), or (None, b"") when no response arrived.
+    Exceptions are reduced to a status so no message can carry a header value."""
+    try:
+        with urlopen(Request(url, headers=headers), timeout=60) as r:
+            return r.status, r.read()
+    except HTTPError as e:
+        e.close()
+        return e.code, b""
+    except (OSError, HTTPException, ValueError):
+        return None, b""
+
+
+class FcaRegister:
+    """Paced client for the FCA Financial Services Register API."""
+
+    def __init__(self, credentials):
+        email, key = credentials
+        self._headers = {"User-Agent": AGENT, "Accept": "application/json",
+                         "X-AUTH-EMAIL": email, "X-AUTH-KEY": key}
+        self._next = 0.0
+        self._streak = 0
+
+    def __repr__(self):
+        return "FcaRegister()"
+
+    def data(self, path, attempts=4):
+        """The response's Data list, or None when the register gives no usable answer.
+        HTTP 429, server errors and dropped connections are retried with backoff."""
+        for attempt in range(attempts):
+            wait = self._next - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            status, body = _fca_request(FCA + path, self._headers)
+            self._next = time.monotonic() + FCA_INTERVAL
+            if status in (401, 403):
+                raise FcaUnavailable("FCA register rejected the credentials")
+            if status == 429 or status is None or status >= 500:
+                if attempt < attempts - 1:
+                    time.sleep(FCA_BLOCKED if status == 429 else 5 * 2 ** attempt)
+                continue
+            self._streak = 0
+            if status != 200:
+                return None
+            try:
+                doc = json.loads(body)
+            except ValueError:
+                return None
+            rows = doc.get("Data") if isinstance(doc, dict) else None
+            if isinstance(rows, list) and all(isinstance(r, dict) for r in rows):
+                return rows
+            return None
+        self._streak += 1
+        if self._streak >= FCA_STREAK:
+            raise FcaUnavailable("FCA register unavailable")
+        return None
+
+
+def _same_firm(row, frn):
+    """A row that names a register resource must name this firm reference number."""
+    link = str(row.get("URL") or "")
+    number = str(row.get("FRN") or "").strip()
+    return (not link or f"/Firm/{frn}/" in link + "/") and (not number or number == frn)
+
+
+def fca(frns, credentials):
+    """Firm reference number to the website of the firm's principal place of
+    business. The firm's name comes from its register details."""
+    register = FcaRegister(credentials)
+    found = defaultdict(list)
+    for frn in sorted(set(frns), key=int):
+        sites = []
+        for row in register.data(f"/Firm/{frn}/Address") or []:
+            if (str(row.get("Address Type") or "").strip().lower() == "principal place of business"
+                    and _same_firm(row, frn)):
+                for site in re.split(r"[\s,;]+", str(row.get("Website Address") or "").strip()):
+                    if site:
+                        sites.append(site if "://" in site else "https://" + site)
+        if not sites:
+            continue
+        details = [r for r in register.data(f"/Firm/{frn}") or [] if _same_firm(r, frn)]
+        name = str(details[0].get("Organisation Name") or "").strip() if details else ""
+        found[("fca", frn)] = [{"url": s, "name": name, "evidence": FCA_REGISTER.format(frn=frn)}
+                               for s in sites]
+    return found
+
+
+def fca_sources(frns, env=None):
+    """Return (sources, None) or ({}, reason) when the FCA source is skipped."""
+    credentials, reason = fca_credentials(env)
+    if credentials is None:
+        return {}, reason
+    try:
+        return fca(frns, credentials), None
+    except FcaUnavailable as e:
+        return {}, str(e)
+
+
+def fetch(lists, env=None):
+    """Read every source. Returns (sources, skipped schemes with the reason)."""
+    sources, skipped = {}, {}
     sources.update(planning())
     for scheme in PROPERTIES:
         sources.update(wikidata(scheme))
-    return sources
+    frns = [rule[1] for key in lists.get("insurance", []) if ("insurance", key) not in daily_membership.VISIT_KEYS
+            for rule in [lookup("insurance", key)] if rule and rule[0] == "fca"]
+    found, reason = fca_sources(frns, env)
+    sources.update(found)
+    if reason:
+        skipped["fca"] = reason
+    return sources, skipped
 
 
 def dump(doc):
@@ -327,18 +483,23 @@ def main(argv=None):
               f"{sum(1 for s in summary['sectors'].values() if s['enrolled'])} sectors")
         return
     checked = date.today().isoformat()
-    entries, summary = build(lists, fetch(), reviewed_keys(), opt_outs(), checked)
+    previous = json.loads(ENROLLED.read_bytes()) if ENROLLED.exists() else []
+    sources, skipped = fetch(lists)
+    entries, summary = build(lists, sources, reviewed_keys(), opt_outs(), checked, skipped, previous)
     wikidata_names(entries)
     ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
     ENROLMENT.mkdir(exist_ok=True)
     report = {"checked": checked, "sources": {
         "planning-data": PLANNING,
         "wikidata": {scheme: f"{WIKIDATA} ({prop} with P856)" for scheme, prop in PROPERTIES.items()},
+        "fca-register": (f"skipped: {skipped['fca']}" if "fca" in skipped else
+                         f"{FCA}/Firm/{{FRN}}/Address (Website Address, principal place of business)"),
     }, "enrolled": len(entries), "sectors": summary}
     (ENROLMENT / "summary.json").write_text(dump(report), encoding="utf8", newline="\n")
     print(f"enrolled {len(entries)} websites")
     for sector, s in summary.items():
-        print(f"  {sector:30} {s['enrolled']:6} of {s['members']:7} ({s['method']})")
+        print(f"  {sector:30} {s['enrolled']:6} of {s['members']:7} ({s['method']})"
+              + (f" {s['status']}" if "status" in s else ""))
 
 
 if __name__ == "__main__":

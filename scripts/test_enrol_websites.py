@@ -1,9 +1,12 @@
 """Offline enrolment tests. No requests leave the machine."""
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from scripts import enrol_websites as ew
 
@@ -73,8 +76,8 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(summary["manufacturing"]["refused"], 1)
         self.assertEqual(summary["manufacturing"]["opted_out"], 1)
         self.assertEqual(summary["manufacturing"]["no_source"], 1)
-        self.assertEqual(summary["insurance"]["no_source_rule"], 1)
-        self.assertEqual(summary["insurance"]["method"], "none")
+        self.assertEqual(summary["insurance"]["no_source"], 1)
+        self.assertEqual(summary["insurance"]["method"], "fca")
 
     def test_measured_sectors_are_never_enrolled(self):
         entries, summary = self.build()
@@ -134,6 +137,234 @@ class FetchTests(unittest.TestCase):
         with patch.object(ew, "_get", return_value=json.dumps(page).encode()):
             with self.assertRaisesRegex(RuntimeError, "incomplete"):
                 ew.planning()
+
+
+EMAIL = "maintainer-test@example.invalid"
+KEY = "test-key-5f2a9c1e"
+CREDENTIALS = {"FCA_API_EMAIL": EMAIL, "FCA_API_KEY": KEY}
+
+
+def fca_doc(*rows, status="FSR-API-02-01-00", message="Ok. Firm Found"):
+    """Shaped like a Financial Services Register API response."""
+    return json.dumps({"Status": status, "ResultInfo": {"page": "1", "per_page": "1", "total_count": "1"},
+                       "Message": message, "Data": list(rows)}).encode()
+
+
+def address(frn, website, kind="Principal Place of Business"):
+    return {"URL": f"https://register.fca.org.uk/services/V0.1/Firm/{frn}/Address?Type=PPOB",
+            "Website Address": website, "Phone Number": "+442070000000", "Country": "UNITED KINGDOM",
+            "Postcode": "EC3M 1AA", "County": "", "Town": "London", "Address Line 4": "",
+            "Address LIne 3": "", "Address Line 2": "", "Address Line 1": "1 Example Street",
+            "Address Type": kind}
+
+
+def firm(frn, name):
+    return {"Name": f"https://register.fca.org.uk/services/V0.1/Firm/{frn}/Names", "FRN": frn,
+            "Organisation Name": name, "Status": "Authorised", "Business Type": "Regulated"}
+
+
+class FakeRegister:
+    """Stands in for the HTTP layer. Maps an API path to a list of (status, body) replies."""
+
+    def __init__(self, replies):
+        self.replies = {k: list(v) for k, v in replies.items()}
+        self.calls = []
+
+    def __call__(self, url, headers):
+        self.calls.append((url, dict(headers)))
+        path = url[len(ew.FCA):]
+        queue = self.replies.get(path)
+        if not queue:
+            return 404, b""
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+
+class FcaTests(unittest.TestCase):
+    def setUp(self):
+        self.sleeps = []
+        patcher = patch.object(ew.time, "sleep", side_effect=self.sleeps.append)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def run_fca(self, replies, frns=("1000986",), env=CREDENTIALS):
+        fake = FakeRegister(replies)
+        out = io.StringIO()
+        with patch.object(ew, "_fca_request", fake), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(out):
+            found, reason = ew.fca_sources(list(frns), env)
+        return found, reason, fake, out.getvalue()
+
+    def test_lookup_maps_pra_keys_in_insurance_only(self):
+        self.assertEqual(ew.lookup("insurance", "pra-1000986"), ("fca", "1000986", "pra-1000986"))
+        for sector, key in (("insurance", "pra-01"), ("insurance", "1000986"), ("insurance", "pra-12a"),
+                            ("manufacturing", "pra-1000986")):
+            self.assertIsNone(ew.lookup(sector, key), (sector, key))
+
+    def test_missing_credentials_skip_without_requests(self):
+        for env in ({}, {"FCA_API_EMAIL": EMAIL}, {"FCA_API_KEY": KEY}, {"FCA_API_EMAIL": " ", "FCA_API_KEY": KEY}):
+            found, reason, fake, _ = self.run_fca({}, env=env)
+            self.assertEqual((found, reason, fake.calls), ({}, "no FCA credentials", []))
+
+    def test_website_of_principal_place_of_business(self):
+        replies = {"/Firm/1000986/Address": [(200, fca_doc(
+                       address("1000986", "www.insurer.example"),
+                       address("1000986", "www.claims-handler.example", "Complaints Contact")))],
+                   "/Firm/1000986": [(200, fca_doc(firm("1000986", "Example Insurance Ltd")))]}
+        found, reason, fake, _ = self.run_fca(replies)
+        self.assertIsNone(reason)
+        self.assertEqual(found[("fca", "1000986")], [{
+            "url": "https://www.insurer.example", "name": "Example Insurance Ltd",
+            "evidence": "https://register.fca.org.uk/s/search?q=1000986&type=Companies"}])
+        url, headers = fake.calls[0]
+        self.assertEqual(url, "https://register.fca.org.uk/services/V0.1/Firm/1000986/Address")
+        self.assertEqual((headers["X-AUTH-EMAIL"], headers["X-AUTH-KEY"], headers["Accept"]),
+                         (EMAIL, KEY, "application/json"))
+        self.assertTrue(all(EMAIL not in u and KEY not in u for u, _ in fake.calls))
+
+    def test_no_website_needs_no_name_lookup(self):
+        replies = {"/Firm/1000986/Address": [(200, fca_doc(address("1000986", "")))]}
+        found, reason, fake, _ = self.run_fca(replies)
+        self.assertEqual((dict(found), reason, len(fake.calls)), ({}, None, 1))
+
+    def test_rows_for_another_firm_are_ignored(self):
+        replies = {"/Firm/1000986/Address": [(200, fca_doc(address("999999", "www.other.example")))]}
+        found, _, _, _ = self.run_fca(replies)
+        self.assertEqual(dict(found), {})
+
+    def test_non_200_and_malformed_responses_are_no_source(self):
+        replies = {"/Firm/1/Address": [(404, b"")],
+                   "/Firm/2/Address": [(200, b"<html>maintenance</html>")],
+                   "/Firm/3/Address": [(200, json.dumps({"Data": "none"}).encode())],
+                   "/Firm/4/Address": [(200, b"[1, 2]")],
+                   "/Firm/5/Address": [(200, fca_doc(address("5", "https://www.five.example/")))],
+                   "/Firm/5": [(400, b"")]}
+        found, reason, _, _ = self.run_fca(replies, frns=("1", "2", "3", "4", "5"))
+        self.assertIsNone(reason)
+        self.assertEqual(list(found), [("fca", "5")])
+        self.assertEqual(found[("fca", "5")][0]["name"], "")  # build() falls back to the member key
+
+    def test_rate_limit_is_retried_after_the_block(self):
+        replies = {"/Firm/1000986/Address": [(429, b""), (200, fca_doc(address("1000986", "insurer.example")))],
+                   "/Firm/1000986": [(503, b""), (200, fca_doc(firm("1000986", "Example")))]}
+        found, reason, fake, _ = self.run_fca(replies)
+        self.assertIsNone(reason)
+        self.assertEqual(found[("fca", "1000986")][0]["url"], "https://insurer.example")
+        self.assertEqual(len(fake.calls), 4)
+        self.assertIn(ew.FCA_BLOCKED, self.sleeps)
+        self.assertIn(5, self.sleeps)  # first server-error backoff
+
+    def test_requests_are_paced(self):
+        replies = {f"/Firm/{n}/Address": [(200, fca_doc())] for n in range(1, 4)}
+        clock = iter(range(1000))
+        with patch.object(ew.time, "monotonic", side_effect=lambda: next(clock) * 0.01):
+            self.run_fca(replies, frns=("1", "2", "3"))
+        self.assertEqual(len(self.sleeps), 2)
+        self.assertTrue(all(0 < s <= ew.FCA_INTERVAL for s in self.sleeps))
+
+    def test_lookup_that_keeps_failing_is_bounded(self):
+        replies = {"/Firm/1/Address": [(500, b"")], "/Firm/2/Address": [(200, fca_doc(address("2", "two.example")))],
+                   "/Firm/2": [(200, fca_doc(firm("2", "Two")))]}
+        found, reason, fake, _ = self.run_fca(replies, frns=("1", "2"))
+        self.assertIsNone(reason)
+        self.assertEqual(list(found), [("fca", "2")])
+        self.assertEqual(sum(u.endswith("/Firm/1/Address") for u, _ in fake.calls), 4)
+
+    def test_rejected_or_unavailable_register_skips_the_source(self):
+        found, reason, fake, _ = self.run_fca({"/Firm/1/Address": [(401, b"")]}, frns=("1", "2"))
+        self.assertEqual((found, reason, len(fake.calls)), ({}, "FCA register rejected the credentials", 1))
+        down = {f"/Firm/{n}/Address": [(None, b"")] for n in range(1, 10)}
+        found, reason, fake, _ = self.run_fca(down, frns=[str(n) for n in range(1, 10)])
+        self.assertEqual((found, reason), ({}, "FCA register unavailable"))
+        self.assertEqual(len(fake.calls), ew.FCA_STREAK * 4)
+
+    def test_credentials_never_appear_in_output_or_exceptions(self):
+        def broken(request, timeout):
+            if "/Firm/1/" in request.full_url:
+                raise HTTPError(request.full_url, 500, "Server Error", {}, None)
+            if "/Firm/2/" in request.full_url:
+                raise ValueError(f"Invalid header value {request.get_header('X-auth-key')!r}")
+            raise HTTPError(request.full_url, 401, "Unauthorized", {}, None)
+
+        out = io.StringIO()
+        with patch.object(ew, "urlopen", broken), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(out):
+            found, reason = ew.fca_sources(["1", "2", "3"], CREDENTIALS)
+            self.assertEqual(reason, "FCA register rejected the credentials")
+            register = ew.FcaRegister((EMAIL, KEY))
+            with self.assertRaises(ew.FcaUnavailable) as raised:
+                ew.fca(["3"], (EMAIL, KEY))
+        text = out.getvalue() + reason + repr(register) + str(raised.exception) + repr(raised.exception)
+        for secret in (EMAIL, KEY):
+            self.assertNotIn(secret, text)
+        self.assertEqual(ew.fca_credentials({"FCA_API_EMAIL": EMAIL, "FCA_API_KEY": "bad\nkey"}),
+                         (None, "FCA credentials are not plain printable text"))
+
+
+class FcaBuildTests(unittest.TestCase):
+    lists = {"insurance": ["pra-1", "pra-121849", "pra-2", "pra-3", "pra-4", "pra-5"]}
+    evidence = "https://register.fca.org.uk/s/search?q={}&type=Companies"
+
+    def rows(self, frn, *urls, name="Insurer"):
+        return [{"url": u, "name": name, "evidence": self.evidence.format(frn)} for u in urls]
+
+    def test_fca_rows_go_through_the_usual_rules(self):
+        sources = {("fca", "1"): self.rows("1", "https://www.one.example"),
+                   ("fca", "121849"): self.rows("121849", "https://reviewed.example"),
+                   ("fca", "2"): self.rows("2", "https://a.example", "https://b.example"),
+                   ("fca", "3"): self.rows("3", "https://www.facebook.com/insurer"),
+                   ("fca", "4"): self.rows("4", "https://opted.example")}
+        entries, summary = ew.build(self.lists, sources, set(), ({"opted.example"}, set()), "2026-12-13")
+        self.assertEqual(entries, [{"sector": "insurance", "key": "pra-1", "name": "Insurer",
+                                    "source": "https://www.one.example/", "evidence": self.evidence.format(1),
+                                    "checked": "2026-12-13"}])
+        s = summary["insurance"]
+        self.assertEqual((s["method"], s["enrolled"], s["reviewed_links"], s["ambiguous"], s["refused"],
+                          s["opted_out"], s["no_source"]), ("fca", 1, 1, 1, 1, 1, 1))
+        self.assertNotIn("status", s)
+
+    def test_key_opt_out(self):
+        sources = {("fca", "1"): self.rows("1", "https://www.one.example")}
+        entries, summary = ew.build(self.lists, sources, set(), (set(), {"pra-1"}), "2026-12-13")
+        self.assertEqual((entries, summary["insurance"]["opted_out"]), ([], 1))
+
+    def test_skipped_source_keeps_previous_entries(self):
+        previous = [{"sector": "insurance", "key": "pra-1", "name": "One", "source": "https://www.one.example/",
+                     "evidence": self.evidence.format(1), "checked": "2026-12-06"},
+                    {"sector": "insurance", "key": "pra-4", "name": "Four", "source": "https://opted.example/",
+                     "evidence": self.evidence.format(4), "checked": "2026-12-06"},
+                    {"sector": "education", "key": "ukprn:10000001", "name": "College",
+                     "source": "https://college.example/", "evidence": "https://www.wikidata.org/wiki/Q1",
+                     "checked": "2026-12-06"}]
+        entries, summary = ew.build(self.lists, {}, set(), ({"opted.example"}, set()), "2026-12-13",
+                                    {"fca": "no FCA credentials"}, previous)
+        self.assertEqual(entries, previous[:1])
+        s = summary["insurance"]
+        self.assertEqual(s["status"], "skipped: no FCA credentials")
+        self.assertEqual((s["enrolled"], s["reviewed_links"], s["opted_out"], s["not_checked"], s["no_source"]),
+                         (1, 1, 1, 3, 0))
+
+    def test_refresh_without_credentials_exits_cleanly(self):
+        """The whole refresh, with the other sources mocked: FCA is skipped and the run succeeds."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            enrolled = tmp / "enrolled.json"
+            kept = {"sector": "insurance", "key": "pra-1000986", "name": "Kept Insurer",
+                    "source": "https://www.kept.example/", "evidence": self.evidence.format(1000986),
+                    "checked": "2026-12-06"}
+            enrolled.write_text(json.dumps([kept]), encoding="utf8")
+            out = io.StringIO()
+            with patch.dict(ew.os.environ, {}, clear=True), patch.object(ew, "planning", return_value={}), \
+                    patch.object(ew, "wikidata", return_value={}), patch.object(ew, "_fca_request") as http, \
+                    patch.object(ew, "wikidata_names"), patch.object(ew, "ENROLLED", enrolled), \
+                    patch.object(ew, "ENROLMENT", tmp / "enrolment"), contextlib.redirect_stdout(out):
+                self.assertIsNone(ew.main([]))
+            http.assert_not_called()
+            report = json.loads((tmp / "enrolment/summary.json").read_text(encoding="utf8"))
+            self.assertEqual(report["sources"]["fca-register"], "skipped: no FCA credentials")
+            self.assertEqual(report["sectors"]["insurance"]["status"], "skipped: no FCA credentials")
+            self.assertEqual(report["sectors"]["insurance"]["reviewed_links"], 2)
+            self.assertEqual(json.loads(enrolled.read_text(encoding="utf8")), [kept])
+            self.assertIn("skipped: no FCA credentials", out.getvalue())
 
 
 class CommittedOutputTests(unittest.TestCase):

@@ -3,7 +3,8 @@
 The daily website visit measures only organisations whose official website the
 tracker knows. Enrolment adds eligible register members automatically, where a
 public source links the member's own identifier to an official website.
-Approved scope: [issue #207](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/207).
+Approved scope: [issue #207](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/207),
+and [issue #209](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/209) for insurers.
 
 ## Who is enrolled
 
@@ -18,6 +19,7 @@ enrolled by this route.
 | GSS code (`gss:…`) | [Wikidata](https://www.wikidata.org/) official website (P856) by GSS code (P836) | `gss:…` |
 | UKPRN (education) | Wikidata P856 by UK Provider Reference Number (P4971) | `ukprn:N` |
 | Company number (company sectors) | Wikidata P856 by Companies House company ID (P2622) | the number |
+| Firm reference number (insurance, `pra-<FRN>`) | [FCA Financial Services Register API](https://register.fca.org.uk/Developer/s/) `Website Address` of the firm's principal place of business | `pra-<FRN>` |
 
 The identifier must match exactly. Nothing is matched by name, brand or parent
 company, and no domain is guessed. A member with more than one candidate site
@@ -26,6 +28,15 @@ encyclopaedia and URL-shortening hosts are refused. Each published website is
 reduced to its HTTPS origin, `https://<host>/`, which is the exact address
 visited. The entry's evidence link is the public page that makes the
 association.
+
+For insurers the evidence link is the public
+[FCA register](https://register.fca.org.uk/s/) search for the firm reference
+number (FRN), the identifier the Financial Conduct Authority and Prudential
+Regulation Authority give each authorised firm. The website is taken only from
+the firm's "Principal Place of Business" address; complaints contacts are
+often run by a claims handler and are not used. The two insurers already linked
+by hand in the reviewed directory are counted as reviewed links and not
+enrolled again.
 
 Wikidata is community-edited. A wrong association produces a visit to the
 wrong site, never a readiness level, and the weekly review shows every added or
@@ -52,6 +63,26 @@ every Monday and opens a pull request when the list changes. Pull requests
 opened by a workflow do not start CI automatically: close and reopen it to run
 the checks. The daily scan uses the list in the promoted release.
 
+### FCA register credentials
+
+The FCA register API is free but needs a registered email address and API key.
+The workflow reads them from the repository's Actions secrets `FCA_API_EMAIL`
+and `FCA_API_KEY`, and passes them only to the refresh step, which sends them
+only as the `X-AUTH-EMAIL` and `X-AUTH-KEY` request headers. They are never
+printed, logged, committed or put in a URL. Normal CI never contacts the FCA.
+
+Without the secrets, or when the register rejects them or keeps failing, the
+FCA source is skipped: existing insurance entries are kept unchanged, the run
+still succeeds, and the summary records the reason, such as
+`"status": "skipped: no FCA credentials"` for insurance and under
+`sources`. Insurers without a kept entry are then counted as `not_checked`.
+
+Requests are paced at no more than 40 every 10 seconds, under the published
+limit of 50. A rate-limit reply (HTTP 429) waits out the one-minute block and
+retries; server errors and dropped connections are retried with backoff. Any
+other non-200 or malformed reply means no website for that firm, not a failed
+run.
+
 ```sh
 python3 -B -m scripts.enrol_websites            # network: rebuild the list
 python3 -B -m scripts.enrol_websites --check    # offline consistency check
@@ -63,13 +94,19 @@ The refresh writes `internal/dashboard/enrolled.json` and
 gives, for each sector, the members, enrolled websites, links already in the
 hand-reviewed directory, and the members held back as ambiguous, refused,
 opted out, without a published website or without a source for their
-identifier type.
+identifier type. A sector whose source was skipped also has `status` and
+`not_checked`.
 
 ## Limits
 
 Companies House publishes no website field, and Wikidata links only a few
 thousand UK company numbers to websites. Most members of the large company
-sectors therefore remain unmeasured. The insurance list uses PRA numbers, for
-which no free machine-readable website source is used yet. Closing these gaps
-needs another reviewed source, such as the FCA register API, an opt-in
-registration or reviewed manual evidence.
+sectors therefore remain unmeasured. Closing these gaps needs another reviewed
+source, an opt-in registration or reviewed manual evidence.
+
+Insurers are enrolled only once a refresh runs with the FCA secrets. Until
+then only the two hand-linked insurers are visited. Firms that publish no
+website, or more than one, on the register stay unmeasured. The register is
+maintained by the FCA from firms' own notifications, so a listed site can be
+out of date: review added hosts in the weekly pull request and opt out any that
+are not the member's own.

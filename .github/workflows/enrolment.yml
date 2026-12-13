@@ -1,9 +1,13 @@
 name: Website enrolment refresh
 
-# Weekly: re-read Planning Data and Wikidata, rebuild the enrolled website list
-# for eligible members of the reviewed data/daily lists, and open a pull
-# request when it changes. The maintainer reviews, merges and releases; the
-# daily scan visits only websites in the promoted release.
+# Weekly: re-read Planning Data, Wikidata and the FCA register, rebuild the
+# enrolled website list for eligible members of the reviewed data/daily lists,
+# and open a pull request when it changes. The maintainer reviews, merges and
+# releases; the daily scan visits only websites in the promoted release.
+#
+# The FCA register needs the FCA_API_EMAIL and FCA_API_KEY repository secrets.
+# Only the refresh step sees them. Without them the FCA source is skipped and
+# existing insurance entries are kept.
 
 on:
   schedule:
@@ -21,7 +25,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
@@ -34,6 +38,9 @@ jobs:
           go-version-file: go.mod
           cache: false
       - name: Refresh enrolment from public sources
+        env:
+          FCA_API_EMAIL: ${{ secrets.FCA_API_EMAIL }}
+          FCA_API_KEY: ${{ secrets.FCA_API_KEY }}
         run: python3 -B -m scripts.enrol_websites
       - name: Check the refreshed list offline
         run: |
@@ -59,7 +66,9 @@ jobs:
           s = json.load(open("data/enrolment/summary.json"))
           rows = "\n".join(f"| {k} | {v['members']:,} | {v['enrolled']:,} | {v['ambiguous']:,} | {v['method']} |"
                            for k, v in s["sectors"].items())
-          print(f"Weekly refresh for #207 on {s['checked']}: {s['enrolled']:,} enrolled websites.\n\n"
+          fca = s["sources"].get("fca-register", "")
+          note = f"FCA register: {fca}.\n\n" if fca.startswith("skipped") else ""
+          print(f"Weekly refresh for #207 on {s['checked']}: {s['enrolled']:,} enrolled websites.\n\n{note}"
                 "| Sector | Members | Enrolled | Ambiguous | Source |\n| --- | ---: | ---: | ---: | --- |\n"
                 f"{rows}\n\nReview added and removed hosts in `internal/dashboard/enrolled.json`. "
                 "CI does not start automatically for pull requests opened by this workflow: "
