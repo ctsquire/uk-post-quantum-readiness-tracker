@@ -43,7 +43,13 @@ links to this repository.
 
 Add a host or a member key to [`data/enrolment/opt-out.txt`](../data/enrolment/opt-out.txt)
 by pull request, or ask through the [private reporting route](../SECURITY.md).
-The opt-out applies from the next refresh, merge and release.
+The opt-out applies from the next refresh, merge and release. Both the refresh
+and offline check recognise a UK Provider Reference Number with or without
+the `ukprn:` prefix. A bare eight-digit number also blocks an identical company
+number. Host rules cover both the bare host and its `www.` variant. Use one
+host or key per line. A missing file or invalid rule stops the check.
+An opt-out here does not remove a previously released link. See
+[Corrections and opt-outs](CORRECTIONS.md) for existing directory entries.
 
 ## Refreshing
 

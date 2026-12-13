@@ -100,8 +100,37 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "opt-out.txt"
             path.write_text("# comment\nWWW.Example.org  # host\n01234567\nplanning:26\n\n", encoding="utf8")
-            self.assertEqual(ew.opt_outs(path), ({"www.example.org"}, {"01234567", "planning:26"}))
-            self.assertEqual(ew.opt_outs(Path(tmp) / "absent"), (set(), set()))
+            self.assertEqual(ew.opt_outs(path), ({"example.org"}, {"01234567", "planning:26"}))
+            with self.assertRaises(FileNotFoundError):
+                ew.opt_outs(Path(tmp) / "absent")
+            for bad in ("https://example.org/", "ukprn:abc", "www.example..org"):
+                path.write_text(bad, encoding="utf8")
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    ew.opt_outs(path)
+
+    def test_opt_out_aliases_in_build_and_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            policy = folder / "opt-out.txt"
+            entries = folder / "entries.json"
+            lists = {"education": ["10000001"]}
+            (folder / "summary.json").write_text('{"sectors":{"education":{"members":1}}}', encoding="utf8")
+            for item in ("10000001", "ukprn:10000001", "UKPRN:10000001",
+                         "WWW.Example.org.", "example.org"):
+                policy.write_text(item + " # withdrawal", encoding="utf-8-sig")
+                blocked = ew.opt_outs(policy)
+                for url in ("https://www.example.org/", "https://example.org/"):
+                    with self.subTest(item=item, url=url):
+                        sources = {("ukprn", "10000001"): [row(url)]}
+                        result, summary = ew.build(lists, sources, set(), blocked, "2026-12-13")
+                        self.assertEqual(result, [])
+                        self.assertEqual(summary["education"]["opted_out"], 1)
+                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url)]), encoding="utf8")
+                        with patch.object(ew, "ENROLMENT", folder), patch.object(ew, "ENROLLED", entries), \
+                                patch.object(ew, "members", return_value=lists), \
+                                patch.object(ew, "opt_outs", return_value=blocked), \
+                                self.assertRaisesRegex(SystemExit, "opted-out"):
+                            ew.main(["--check"])
 
 
 class FetchTests(unittest.TestCase):

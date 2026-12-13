@@ -147,16 +147,37 @@ def reviewed_keys():
 
 
 def opt_outs(path=ENROLMENT / "opt-out.txt"):
-    """Return (hosts, member keys). A line with a dot is a host, otherwise a key."""
+    """Read mandatory withdrawals. Malformed rules must not silently lose protection."""
     hosts, keys = set(), set()
-    if path.exists():
-        for line in path.read_text(encoding="utf8").splitlines():
-            line = line.split("#", 1)[0].strip()
-            if line and "." in line:
-                hosts.add(line.lower())
-            elif line:
-                keys.add(line)
+    for number, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        item = raw.partition("#")[0].strip().lower()
+        if not item:
+            continue
+        if "." in item:
+            host = item.removesuffix(".").removeprefix("www.")
+            if "." in host and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                                   for label in host.split(".")):
+                hosts.add(host)
+                continue
+        elif COMPANY.fullmatch(item.upper()):
+            keys.add(item.upper())
+            continue
+        elif item.startswith("ukprn:") and UKPRN.fullmatch(item[6:]):
+            keys.add(item)
+            continue
+        elif item.startswith("gss:") and GSS.fullmatch(item[4:].upper()):
+            keys.add("gss:" + item[4:].upper())
+            continue
+        elif PLANNING_KEY.fullmatch(item):
+            keys.add(item)
+            continue
+        raise ValueError(f"invalid website opt-out on line {number}")
     return hosts, keys
+
+
+def key_opted_out(entry_key, keys):
+    # Education lists use the bare number. Stored entries use a namespace.
+    return entry_key in keys or entry_key.removeprefix("ukprn:") in keys
 
 
 def build(lists, sources, reviewed, opted, checked):
@@ -176,7 +197,7 @@ def build(lists, sources, reviewed, opted, checked):
             if entry_key in reviewed or (sector, key) in daily_membership.VISIT_KEYS:
                 counts["reviewed_links"] += 1
                 continue
-            if entry_key in keys_out or key in keys_out:
+            if key_opted_out(entry_key, keys_out):
                 counts["opted_out"] += 1
                 continue
             rows = sources.get((scheme, value), [])
@@ -184,7 +205,7 @@ def build(lists, sources, reviewed, opted, checked):
             if state != "ok":
                 counts[state] += 1
                 continue
-            if urlsplit(url).hostname in hosts_out or bare(url) in hosts_out:
+            if bare(url) in hosts_out:
                 counts["opted_out"] += 1
                 continue
             counts["enrolled"] += 1
@@ -309,16 +330,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="offline: verify outputs match the member lists")
     args = parser.parse_args(argv)
+    hosts_out, keys_out = opt_outs()
     lists = members()
     if args.check:
         entries = json.loads(ENROLLED.read_bytes())
         summary = json.loads((ENROLMENT / "summary.json").read_bytes())
-        hosts_out, keys_out = opt_outs()
         allowed = {lookup(s, k)[2]: s for s in lists for k in lists[s] if lookup(s, k)}
         for e in entries:
             if allowed.get(e["key"]) is None or origin(e["source"]) != e["source"]:
                 raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
-            if e["key"] in keys_out or urlsplit(e["source"]).hostname in hosts_out or bare(e["source"]) in hosts_out:
+            if key_opted_out(e["key"], keys_out) or bare(e["source"]) in hosts_out:
                 raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
         if set(summary["sectors"]) != set(lists) or any(
                 summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
@@ -327,7 +348,7 @@ def main(argv=None):
               f"{sum(1 for s in summary['sectors'].values() if s['enrolled'])} sectors")
         return
     checked = date.today().isoformat()
-    entries, summary = build(lists, fetch(), reviewed_keys(), opt_outs(), checked)
+    entries, summary = build(lists, fetch(), reviewed_keys(), (hosts_out, keys_out), checked)
     wikidata_names(entries)
     ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
     ENROLMENT.mkdir(exist_ok=True)
