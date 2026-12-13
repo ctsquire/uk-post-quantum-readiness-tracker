@@ -52,14 +52,17 @@ Approved scope is recorded in [issue #207](https://github.com/ctsquire/uk-post-q
 | --- | --- |
 | PR #206 review and fixes (`fd7de1a`, pushed to #206) | Done |
 | Issue #207 with approved scope | Done |
-| `scripts/enrol_websites.py` (fetch, truncation checks, ambiguity, refusals, opt-outs) | Done, first live run in progress |
-| Offline tests `scripts/test_enrol_websites.py` | Next |
-| Go: load `enrolled.json` beside `directory.json`, `key`/`evidence` fields, evidence link on sector pages | Next |
-| Go: bounded concurrent visits, one request per unique URL | Next |
-| `scripts/daily_membership.py`: `ukprn:` and `gss:` visit keys | Next |
-| `.github/workflows/enrolment.yml`: weekly refresh opening a PR | Next |
+| `scripts/enrol_websites.py`: fetch, truncation checks, ambiguity, refusals, opt-outs | Done |
+| First refresh, 13 December 2026: 991 enrolled websites | Done |
+| Offline tests `scripts/test_enrol_websites.py`, CI step and `--check` | Done |
+| Go: `enrolled.json` beside `directory.json`, `key`/`evidence` fields, evidence link on sector pages | Done |
+| Go: bounded concurrent visits (16), one request per unique URL | Done |
+| `scripts/daily_membership.py`: `ukprn:` and `gss:` visit keys | Done |
+| `.github/workflows/enrolment.yml`: weekly refresh opening a PR | Done |
+| Docs: `docs/website-enrolment.md`, method update | Done |
 | Small live pilot of the visit against a few enrolled sites | Next |
-| CI green, PR ready for review | Next |
+| CI green, PR marked ready, independent review | Next |
+| After merge: maintainer promotes a release so the daily scan visits the enrolled sites | Maintainer |
 
 ## Commands
 
@@ -78,24 +81,32 @@ python3 -B -m scripts.daily_membership fresh-site
 
 ## Coverage still missing
 
-From the source survey on 13 December 2026, before the first full run. The
-summary file holds the exact figures after each refresh.
+After the first refresh on 13 December 2026. "Daily measurement" counts
+full assessments plus website links (hand-reviewed and enrolled). The exact
+enrolment figures are in `data/enrolment/summary.json` after each refresh.
 
-| Sector | Members | Source | Expected enrolled | Gap |
-| --- | ---: | --- | ---: | --- |
-| Banks and building societies | 151 | Full assessment | n/a | none for assessment |
-| Central government | 46 | Full assessment | n/a | 12 awaiting assessment entries |
-| Health | 239 | Full assessment | n/a | 40 devolved bodies need assessment entries |
-| Local government | 382 | Planning Data, Wikidata GSS | about 379 | 3 councils without a GSS website |
-| Education | 474 | Wikidata UKPRN | about 310 | about 164 providers without a mapping |
-| Insurance | 272 | none | 0 | PRA numbers have no free machine-readable website source; FCA register API needs a key |
-| Energy and utilities | 347 | Wikidata company ID | about 11 | about 336 |
-| Manufacturing | 211,434 | Wikidata company ID | about 240 | over 211,000 |
-| Transport | 45,978 | Wikidata company ID | about 145 | over 45,800 |
-| Commodity trading, pharmaceuticals, professional services, retail, technology, telecommunications | 2 to 8 each | Wikidata company ID | 0 to 1 each | most members |
+| Sector | Members | Daily measurement | Source | Still missing |
+| --- | ---: | ---: | --- | ---: |
+| Banks and building societies | 151 | 151 assessed | Full assessment | 0 |
+| Central government | 46 | 34 assessed | Full assessment | 12 need assessment entries |
+| Health | 239 | 199 assessed | Full assessment | 40 devolved bodies need assessment entries |
+| Local government | 382 | 378 | Planning Data, Wikidata GSS | 4 (3 without a website, 1 ambiguous) |
+| Education | 474 | 286 | Wikidata UKPRN | 188 (154 without a mapping, 24 ambiguous, 10 local keys) |
+| Insurance | 272 | 2 | none for PRA numbers | 270: needs the FCA register API (free key) or another source |
+| Energy and utilities | 347 | 12 | Wikidata company ID | 335 (71 are licence records without a company number) |
+| Manufacturing | 211,434 | 242 | Wikidata company ID | 211,192 |
+| Transport | 45,978 | 144 | Wikidata company ID | 45,834 |
+| Telecommunications | 8 | 2 | Wikidata company ID | 6 |
+| Commodity trading | 5 | 1 | Wikidata company ID | 4 |
+| Pharmaceuticals, professional services, retail, technology | 2 each | 2 each | hand-reviewed | 0 of the verified members; thousands still pending eligibility review |
 
 Companies House publishes no website field, so company sectors depend on
-public identifier-to-website mappings. Closing that gap needs a new reviewed
-source (for example an opt-in registration, a regulator dataset with
-websites, or reviewed manual evidence). Domain guessing from names is out of
-scope because it risks visiting the wrong organisation.
+public identifier-to-website mappings. Ways to close the gap, best first:
+
+1. FCA register API for insurers (website field; needs a free API key).
+2. Opt-in registration of websites by organisations, reusing the reviewed
+   participant route from #206.
+3. Reviewed manual evidence for priority organisations.
+
+Guessing domains from company names is out of scope: it would attach readings
+to the wrong organisations.

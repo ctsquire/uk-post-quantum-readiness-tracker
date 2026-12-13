@@ -1,0 +1,74 @@
+name: Website enrolment refresh
+
+# Weekly: re-read Planning Data and Wikidata, rebuild the enrolled website list
+# for eligible members of the reviewed data/daily lists, and open a pull
+# request when it changes. The maintainer reviews, merges and releases; the
+# daily scan visits only websites in the promoted release.
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enrolment
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: automation/website-enrolment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Refresh enrolment from public sources
+        run: python3 -B -m scripts.enrol_websites
+      - name: Check the refreshed list offline
+        run: |
+          python3 -B -m scripts.enrol_websites --check
+          python3 -B -m unittest scripts.test_enrol_websites scripts.test_daily_membership
+          go test ./internal/dashboard/ ./cmd/pqtracker/
+      - name: Open or update the review pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- internal/dashboard/enrolled.json; then
+            echo "No change in enrolled websites."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add internal/dashboard/enrolled.json data/enrolment/summary.json
+          git commit -m "Refresh enrolled websites ($(date -u +%F))"
+          git push --force origin "$BRANCH"
+          body=$(python3 - <<'EOF'
+          import json
+          s = json.load(open("data/enrolment/summary.json"))
+          rows = "\n".join(f"| {k} | {v['members']:,} | {v['enrolled']:,} | {v['ambiguous']:,} | {v['method']} |"
+                           for k, v in s["sectors"].items())
+          print(f"Weekly refresh for #207 on {s['checked']}: {s['enrolled']:,} enrolled websites.\n\n"
+                "| Sector | Members | Enrolled | Ambiguous | Source |\n| --- | ---: | ---: | ---: | --- |\n"
+                f"{rows}\n\nReview added and removed hosts in `internal/dashboard/enrolled.json`. "
+                "CI does not start automatically for pull requests opened by this workflow: "
+                "close and reopen the pull request to run it. Merging does not change the daily scan "
+                "until the next release is promoted.")
+          EOF
+          )
+          if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BRANCH" --body "$body"
+          else
+            gh pr create --base main --head "$BRANCH" --title "Refresh enrolled websites" --body "$body"
+          fi
