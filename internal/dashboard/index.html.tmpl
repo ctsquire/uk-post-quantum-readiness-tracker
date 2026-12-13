@@ -231,15 +231,16 @@ We count each address where a public source shows the organisation or its corpor
 {{if .Groups}}
 <section id="affiliations" aria-labelledby="affiliations-title">
 <h3 id="affiliations-title">Reviewed group affiliations</h3>
-<p>These sources confirm group membership. A group website result covers only that page. It cannot establish UK entity readiness. We count each original visit once.</p>
+<p>These sources confirm the relationships shown, including partnerships and independent network members. A group website result covers only that page. It cannot establish UK entity readiness. We count each original visit once.</p>
 <ul class="company-list">{{range $g := .Groups}}
   <li class="group-card">
     <strong><a href="group/{{.GroupID}}.html">{{.Group}}</a></strong>
     <span class="small">Affiliations checked {{.Checked}}</span>
-    {{range .Members}}
-    <div data-affiliation data-sector="{{.Sector}}" data-name="{{$g.Group}} {{.Name}} {{.MemberID}}">
+    {{range .Entities}}
+    <div data-affiliation data-name="{{$g.Group}} {{.Name}} {{.MemberID}}">
       <p>{{.Name}} · {{.MemberID}}</p>
-      <a class="small" href="sector/{{.Sector}}.html#group-{{$g.GroupID}}">{{sector .Sector}}</a>
+      <div class="small">{{.Relationship}}</div>
+      {{range .Sectors}}<div data-member-sector="{{.}}"><a class="small" href="sector/{{.}}.html#group-{{$g.GroupID}}">{{sector .}}</a></div>{{end}}
     </div>{{end}}
     <p class="small">{{.WebsiteStatus}}</p>
     <a class="small" href="group/{{.GroupID}}.html#group-{{.GroupID}}">Group evidence and sources</a>
@@ -331,11 +332,18 @@ We count each address where a public source shows the organisation or its corpor
   const measured = root.querySelector("#measurements");
   const entries = Array.from(root.querySelectorAll("[data-name]"));
   function filter() {
-    const query = input.value.trim().toLowerCase();
+    const normalise = text => text.toLowerCase().replaceAll("’", "'");
+    const query = normalise(input.value.trim());
     let websites = 0, orgs = 0, affiliations = 0;
     for (const row of entries) {
-      row.hidden = (sector.value !== "" && row.dataset.sector !== sector.value) ||
-        !row.dataset.name.toLowerCase().includes(query);
+      let inSector = !sector.value || row.dataset.sector === sector.value;
+      if (row.hasAttribute("data-affiliation")) {
+        for (const link of row.querySelectorAll("[data-member-sector]")) {
+          link.hidden = !!sector.value && link.dataset.memberSector !== sector.value;
+          if (!link.hidden) inSector = true;
+        }
+      }
+      row.hidden = !inSector || !normalise(row.dataset.name).includes(query);
       if (!row.hidden) {
         if (row.hasAttribute("data-affiliation")) affiliations++;
         else if (row.tagName === "LI") websites++;

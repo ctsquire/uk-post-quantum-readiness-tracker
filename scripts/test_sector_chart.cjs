@@ -136,6 +136,31 @@ test("reviewed affiliations are searchable separately on desktop and mobile", as
       const matches = page.locator("#matches");
       const members = page.locator("[data-affiliation]:visible");
       const groups = page.locator(".group-card:visible");
+      const report = JSON.parse(fs.readFileSync(path.resolve(dir, "data/directory.json"), "utf8"));
+      for (const { id } of report.sectors) {
+        await sector.selectOption(id);
+        const expected = report.group_evidence.flatMap(g => g.members).filter(m => m.sector === id);
+        assert.ok(expected.length > 0, id);
+        assert.equal(await members.count(), expected.length, id);
+        assert.equal(await members.locator("[data-member-sector]:visible").count(), expected.length, id);
+      }
+      await sector.selectOption("");
+      await input.fill("01672070");
+      assert.equal(await members.count(), 1);
+      assert.equal(await members.locator("a:visible").count(), 2);
+      assert.match(await matches.innerText(), /Group affiliations: 1 ·/);
+      await sector.selectOption("transport");
+      assert.equal(await members.locator("a:visible").count(), 1);
+      assert.match(await members.locator("a:visible").getAttribute("href"), /sector\/transport.html/);
+      await sector.selectOption("central-government");
+      await input.fill("Law Officers' Departments");
+      assert.equal(await members.count(), 4);
+      await sector.selectOption("education");
+      await input.fill("10031982");
+      assert.match(await members.innerText(), /BPP University Limited/);
+      await sector.selectOption("telecommunications");
+      await input.fill("04780736");
+      assert.match(await members.innerText(), /Joint venture/);
       await sector.selectOption("commodity-trading");
       for (const [query, name] of [
         ["MERCURIA EUROPE TRADING LIMITED", "Mercuria Europe Trading Limited"],

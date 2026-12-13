@@ -25,10 +25,34 @@ type reviewedGroup struct {
 }
 
 type affiliation struct {
-	Sector   string `json:"sector"`
-	MemberID string `json:"member_id"`
-	Name     string `json:"name"`
-	Source   string `json:"source"`
+	Sector       string `json:"sector"`
+	MemberID     string `json:"member_id"`
+	Name         string `json:"name"`
+	Relationship string `json:"relationship"`
+	Source       string `json:"source"`
+}
+
+// A company can have several sector memberships. Keep every register
+// pair in JSON but display the same reviewed company once per group.
+type groupMember struct {
+	affiliation
+	Sectors []string
+}
+
+func (g groupEvidence) Entities() []groupMember {
+	var entities []groupMember
+	companies := map[string]int{}
+	for _, a := range g.Members {
+		if a.IsCompany() {
+			if i, ok := companies[a.MemberID]; ok {
+				entities[i].Sectors = append(entities[i].Sectors, a.Sector)
+				continue
+			}
+			companies[a.MemberID] = len(entities)
+		}
+		entities = append(entities, groupMember{a, []string{a.Sector}})
+	}
+	return entities
 }
 
 // Eight-digit education keys are provider numbers. Other non-company
@@ -90,10 +114,18 @@ func groupReviews(data []byte, d directoryExport) ([]groupEvidence, error) {
 			return nil, fmt.Errorf("invalid or duplicate group review %q", r.Group)
 		}
 		seen[id] = true
+		companies := map[string]affiliation{}
 		for _, a := range r.Members {
 			ids := members[a.Sector]
-			if ids == nil || ids[a.MemberID] || strings.TrimSpace(a.Name) == "" || result.WebsiteHostname(a.Source) == "" {
+			if ids == nil || ids[a.MemberID] || strings.TrimSpace(a.Name) == "" ||
+				strings.TrimSpace(a.Relationship) == "" || result.WebsiteHostname(a.Source) == "" {
 				return nil, fmt.Errorf("invalid or duplicate affiliation %q in %q", a.MemberID, a.Sector)
+			}
+			if a.IsCompany() {
+				if prior, ok := companies[a.MemberID]; ok && (prior.Name != a.Name || prior.Relationship != a.Relationship || prior.Source != a.Source) {
+					return nil, fmt.Errorf("inconsistent review for company %q", a.MemberID)
+				}
+				companies[a.MemberID] = a
 			}
 			ids[a.MemberID] = true
 		}

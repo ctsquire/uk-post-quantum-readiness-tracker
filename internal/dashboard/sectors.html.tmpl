@@ -30,17 +30,18 @@ nav { margin-bottom:24px; }
 
 {{if .Groups}}
 <h2>Reviewed group affiliations</h2>
-<p class="note">The sources confirm group membership. A website result covers only the linked group page. It cannot establish UK entity readiness. These affiliations add no visits, scores or coverage.</p>
+<p class="note">The sources confirm the relationships shown. Partnerships and professional networks can include independent organisations. A website result covers only the linked group page. It cannot establish UK entity readiness. These affiliations add no visits, scores or coverage.</p>
 {{range $group := .Groups}}
 <section id="group-{{.GroupID}}">
 <h3>{{if $.Sector}}<a href="../group/{{.GroupID}}.html">{{.Group}}</a>{{else}}{{.Group}}{{end}}</h3>
 <p class="small">Sources reviewed <time datetime="{{.Checked}}">{{.Checked}}</time></p>
-<ul>{{range .Members}}
+<ul>{{range .Entities}}
 <li><strong>{{.Name}}</strong> · {{if .IsCompany}}<a href="https://find-and-update.company-information.service.gov.uk/company/{{.MemberID}}">Companies House {{.MemberID}}</a>{{else}}Register ID {{.MemberID}}{{end}}
-{{if not $.Sector}} · <a href="../sector/{{.Sector}}.html#group-{{$group.GroupID}}">{{sector .Sector}}</a>{{end}}
+ · {{.Relationship}}
+{{if not $.Sector}}{{range .Sectors}} · <a href="../sector/{{.}}.html#group-{{$group.GroupID}}">{{sector .}}</a>{{end}}{{end}}
  · <a href="{{.Source}}">Affiliation source</a></li>
 {{end}}</ul>
-<p><a href="{{.Website}}">Group website</a> · <a href="{{.WebsiteSource}}">Website source</a></p>
+<p><a href="{{.Website}}">Group page</a>{{if ne .Website .WebsiteSource}} · <a href="{{.WebsiteSource}}">Website source</a>{{end}}</p>
 <p><strong>{{.WebsiteStatus}}</strong>
 {{with .Observation}} · <a href="../data/runs/{{.RunID}}.json">Run {{.RunID}}</a>{{end}}</p>
 {{if .DirectoryID}}<p class="small">This page is listed under {{.DirectoryName}} ({{.DirectoryID}}). Its <a href="../group/{{.GroupID}}.html#entries">visit history</a> is separate from the affiliations above.</p>{{end}}

@@ -32,13 +32,29 @@ func TestGroupMemberships(t *testing.T) {
 			t.Fatalf("affiliation added to collection: %+v", v)
 		}
 	}
+	want["00525037"], want["03634752"] = "Shell", "Shell"
+	covered := map[string]bool{}
 	for _, g := range reviews {
 		for _, m := range g.Members {
-			if m.Sector != "commodity-trading" || want[m.MemberID] != g.Group || !strings.EqualFold(m.Name, filings[m.MemberID].Name) {
+			covered[m.Sector] = true
+			if m.Sector != "commodity-trading" {
+				continue
+			}
+			if want[m.MemberID] != g.Group || !strings.EqualFold(m.Name, filings[m.MemberID].Name) {
 				t.Fatalf("unexpected group member: %+v", m)
 			}
 			delete(want, m.MemberID)
 		}
+	}
+	for _, g := range reviews {
+		if g.Group == "Jaguar Land Rover" {
+			if members := (groupEvidence{reviewedGroup: g}).Entities(); len(members) != 1 || len(members[0].Sectors) != 2 || members[0].MemberID != "01672070" {
+				t.Fatalf("lost or duplicated cross-sector affiliation: %+v", members)
+			}
+		}
+	}
+	if len(covered) != 15 {
+		t.Errorf("reviews cover only %d sectors", len(covered))
 	}
 	if len(want) > 0 {
 		t.Fatalf("missing reviews: %v", want)
@@ -58,7 +74,7 @@ func TestGroupReviewsInvalid(t *testing.T) {
 		{"commodity-trading", "unknown"}, {"08177676", "01170825"}, {"08177676", "8177676"},
 		{"04542769", "01788823"}, {"08177676", "04542769"}, {"Mercuria", "GLENCORE!"},
 		{"Mercuria", "Glencore"}, {"Mercuria", "..."}, {"2026-12-13", "2026-02-30"},
-		{"Mercuria Europe Trading Limited", " "}, {"https://mercuria.com/", "http://mercuria.com/"},
+		{"Jaguar Land Rover Limited", "Another company"}, {"Group company", " "}, {"Mercuria Europe Trading Limited", " "}, {"https://mercuria.com/", "http://mercuria.com/"},
 		{"https://mercuria.com/legal/", ""}, {"https://mercuria.com/legal/entities/", "javascript:void(0)"},
 		{"01170825", "00525037"}, {"group-entities", "other"}, {`"checked"`, `"level":2,"checked"`},
 	} {
@@ -99,7 +115,12 @@ func TestGroupObservationRequiresCurrentExactVisit(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		g := groups[1]
+		var g groupEvidence
+		for _, review := range groups {
+			if review.GroupID == "glencore" {
+				g = review
+			}
+		}
 		if tc.status == "" {
 			if g.Observation != nil || !strings.Contains(g.WebsiteStatus(), "in the latest run") {
 				t.Errorf("carried forward or borrowed observation: %+v", g)
@@ -125,7 +146,7 @@ func TestGroupEvidenceAcrossSectors(t *testing.T) {
 	}
 	g := reviewedGroup{Group: "Example", Website: "https://example.org/", WebsiteSource: "https://example.org/legal", Checked: "2026-12-13"}
 	for _, s := range sectors {
-		g.Members = append(g.Members, affiliation{s.ID, keys[s.ID], "Member of " + s.ID, "https://example.org/members"})
+		g.Members = append(g.Members, affiliation{s.ID, keys[s.ID], "Member of " + keys[s.ID], "Group company", "https://example.org/members"})
 	}
 	reviews, err := json.Marshal([]reviewedGroup{g})
 	if err != nil {
@@ -147,12 +168,12 @@ func TestGroupEvidenceAcrossSectors(t *testing.T) {
 		}
 		return string(b)
 	}
-	if strings.Count(read("group/example"), "Member of ") != 15 {
+	if strings.Count(read("group/example"), "Member of ") != 14 {
 		t.Fatal("incomplete group page")
 	}
 	for _, s := range sectors {
 		html := read("sector/" + s.ID)
-		if strings.Count(html, "Member of ") != 1 || !strings.Contains(html, "Member of "+s.ID) || !strings.Contains(html, "../group/example.html") {
+		if strings.Count(html, "Member of ") != 1 || !strings.Contains(html, "Member of "+keys[s.ID]) || !strings.Contains(html, "../group/example.html") {
 			t.Errorf("wrong membership in %s", s.ID)
 		}
 		if s.ID == "education" && strings.Contains(html, "Companies House "+keys[s.ID]) {

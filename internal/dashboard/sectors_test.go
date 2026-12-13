@@ -59,7 +59,7 @@ func TestDirectoryPages(t *testing.T) {
 		}
 		return
 	}()...) {
-		if page := read(path); strings.Contains(page, `/company/"`) || strings.Contains(page, "Companies House </a>") {
+		if page := read(path); strings.Contains(page, `company-information.service.gov.uk/company/"`) || strings.Contains(page, "Companies House </a>") {
 			t.Fatalf("%s links an empty Companies House identity", path)
 		}
 	}
@@ -101,11 +101,22 @@ func TestDirectoryPages(t *testing.T) {
 	if d.SchemaVersion != 1 || d.RawCommit != "pinned" || len(d.Entries) != len(entries) || len(d.Sectors) != len(sectors) {
 		t.Fatal("directory metadata or size changed")
 	}
-	if len(d.Groups) != 2 || d.Groups[0].GroupID != "mercuria" || d.Groups[0].Observation != nil ||
-		d.Groups[1].GroupID != "glencore" || d.Groups[1].DirectoryID != "01170825" || d.Groups[1].Scope != "group_website_only" {
+	groups := map[string]groupEvidence{}
+	for _, g := range d.Groups {
+		groups[g.GroupID] = g
+	}
+	if groups["mercuria"].GroupID == "" || groups["mercuria"].Observation != nil ||
+		groups["glencore"].DirectoryID != "01170825" || groups["glencore"].Scope != "group_website_only" {
 		t.Fatalf("unexpected group evidence: %+v", d.Groups)
 	}
-	if o := d.Groups[1].Observation; o == nil || o.Status != "hybrid" || !o.At.Equal(at) || o.RunID != runs[1].RunID {
+	// Even a matching visit to a company-specific page cannot supply group evidence.
+	if groups["shell"].Observation != nil || groups["octopus-energy"].Observation != nil || groups["bt"].Observation != nil {
+		t.Fatal("reused a company-specific page as a group observation")
+	}
+	if o := groups["edf"].Observation; o == nil || o.Status != "unknown" || groups["edf"].DirectoryID != "02228297" {
+		t.Fatal("did not preserve an inconclusive group-page result")
+	}
+	if o := groups["glencore"].Observation; o == nil || o.Status != "hybrid" || !o.At.Equal(at) || o.RunID != runs[1].RunID {
 		t.Fatalf("unexpected observation: %+v", o)
 	}
 	for i, c := range d.Entries {
