@@ -1,0 +1,200 @@
+{
+  "as_of": "2026-12-13",
+  "cohorts": {
+    "accountancy": {
+      "excluded": 3513,
+      "included": 2,
+      "pending": 59914
+    },
+    "consulting": {
+      "excluded": 22166,
+      "pending": 289583
+    },
+    "legal": {
+      "excluded": 1412,
+      "pending": 22229
+    }
+  },
+  "counts": {
+    "candidates": 389249,
+    "excluded": 26563,
+    "included": 2,
+    "pending": 362621,
+    "unresolved": 63
+  },
+  "distinct_practice_labels": 893,
+  "extracts_sha256": {
+    "companies.csv": "e36720b179dee716888520f5fe51af09a25b68dd8ce55c965e016d75c2f364a9",
+    "practices.csv": "8eb01084dd66d4b800a2966d2d6eb46a6e84f40229f2b9262952325b9d9ac637"
+  },
+  "included_links": {
+    "ch-OC303525": "frc-C001004062",
+    "ch-OC303675": "frc-C009201919"
+  },
+  "intersections": {
+    "accountancy": 55648,
+    "accountancy consulting": 7402,
+    "accountancy consulting legal": 112,
+    "accountancy legal": 267,
+    "consulting": 302495,
+    "consulting legal": 1740,
+    "legal": 21522,
+    "name only": 63
+  },
+  "limitations": "No UK denominator. Names can collide or change. Codes do not establish practice or authorisation. Unincorporated practices and individuals are outside the company count. Legal registers cover only selected schemes.",
+  "practice_links": {
+    "bsb-authorised": {
+      "lead": 109,
+      "repeat_rows": 0,
+      "unmatched": 49
+    },
+    "bsb-licensed": {
+      "lead": 11,
+      "repeat_rows": 0,
+      "unmatched": 7
+    },
+    "frc": {
+      "confirmed": 2,
+      "lead": 30,
+      "repeat_rows": 0,
+      "unmatched": 5
+    },
+    "slab-children": {
+      "lead": 36,
+      "repeat_rows": 0,
+      "unmatched": 157
+    },
+    "slab-civil": {
+      "lead": 90,
+      "repeat_rows": 0,
+      "unmatched": 336
+    },
+    "slab-criminal": {
+      "lead": 33,
+      "repeat_rows": 0,
+      "unmatched": 253
+    }
+  },
+  "schema_version": 1,
+  "scope": "Distinct Companies House numbers with selected legal, accountancy or management consultancy codes or exact practice-name leads, plus reviewed UK audit LLPs.",
+  "sector": "professional-services",
+  "sic": {
+    "69101": 871,
+    "69102": 12698,
+    "69109": 10774,
+    "69201": 45486,
+    "69202": 26084,
+    "69203": 13575,
+    "70221": 22930,
+    "70229": 294428
+  },
+  "sources": [
+    {
+      "effective": "2026-12-12",
+      "name": "Companies House – Basic Company Data",
+      "parts": [
+        {
+          "joined_lines": 1,
+          "rows": 849997,
+          "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 850000,
+          "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 850000,
+          "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 850000,
+          "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 850000,
+          "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 850000,
+          "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip"
+        },
+        {
+          "joined_lines": 0,
+          "rows": 596133,
+          "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c",
+          "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip"
+        }
+      ],
+      "rows": 5696130,
+      "url": "https://download.companieshouse.gov.uk/en_output.html"
+    },
+    {
+      "name": "Financial Reporting Council – PIE auditor firms",
+      "retrieved": "2026-12-13",
+      "rows": 37,
+      "sha256": "97e97eedb365d034613034958bf311c99785667c1db03c2f98a456b89bbc838f",
+      "url": "https://www.frc.org.uk/library/supervision/audit-firm-supervision/pie-auditor-register-firms-list/"
+    },
+    {
+      "name": "Bar Standards Board – entities",
+      "retrieved": "2026-12-13",
+      "rows": {
+        "authorised": 158,
+        "licensed": 18,
+        "previous": 73
+      },
+      "sha256": "1ef74658c5928dc38d3eec6c99b80cbef6fdf5e3bf18889b004ece9fee047fd8",
+      "url": "https://www.barstandardsboard.org.uk/for-the-public/search-a-barristers-record/the-entities-register.html"
+    },
+    {
+      "effective": "2026-10-01",
+      "name": "Scottish Legal Aid Board – Civil",
+      "retrieved": "2026-12-13",
+      "rows": 426,
+      "sha256": "a81a0070278fcdf95f3c008982c6473118efbbafa10fd25a25ade7112c967bb9",
+      "url": "https://www.slab.org.uk/app/uploads/Civil-Legal-Assistance-Register.pdf"
+    },
+    {
+      "effective": "2026-10-01",
+      "name": "Scottish Legal Aid Board – Criminal",
+      "retrieved": "2026-12-13",
+      "rows": 286,
+      "sha256": "b6c1948a520199fc3175e9ed9e784fdbcca800649637410d97b36c1e6ef1b372",
+      "url": "https://www.slab.org.uk/app/uploads/Criminal-Legal-Assistance-Register.pdf"
+    },
+    {
+      "effective": "2026-10-01",
+      "name": "Scottish Legal Aid Board – Children's",
+      "retrieved": "2026-12-13",
+      "rows": 193,
+      "sha256": "ac8ef03019591393672f2416480190dbcbec81c817750ac2ea0a4fe2d9be1449",
+      "url": "https://www.slab.org.uk/app/uploads/Childrens-Legal-Assistance-Register.pdf"
+    }
+  ],
+  "statuses": {
+    "Active": 362686,
+    "Active - Proposal to Strike off": 21833,
+    "In Administration": 94,
+    "In Administration/Administrative Receiver": 2,
+    "In Administration/Receiver Manager": 1,
+    "Liquidation": 4599,
+    "Live but Receiver Manager on at least one charge": 12,
+    "Voluntary Arrangement": 22
+  },
+  "warnings": [
+    "Over 45 days old – Scottish Legal Aid Board – Civil",
+    "Over 45 days old – Scottish Legal Aid Board – Criminal",
+    "Over 45 days old – Scottish Legal Aid Board – Children's"
+  ]
+}
