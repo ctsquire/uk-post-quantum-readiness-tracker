@@ -1,0 +1,8 @@
+{
+  "deployment": 8518140980,
+  "environment_succeeded_at": "2026-12-13T19:35:19Z",
+  "job": 151207562622,
+  "sha256": "a368f12f9cfe5d7e84695b2bfbd69d6b9f4f84bec27f7a6f48cee18d0118eddc",
+  "started_at": "2026-12-13T19:35:10Z",
+  "succeeded_at": "2026-12-13T19:35:17Z"
+}
