@@ -1,0 +1,66 @@
+role,name,id,index_name,basis
+s18,British Academy of Jewellery Limited,10038772,British Academy of Jewellery Limited,removed
+medr,Bangor University,10007857,Bangor University,provider
+medr,NPTC Group of Colleges,10009614,Grwp Colegau NPTC Group of Colleges,provider
+medr,Cardiff University,10007814,Cardiff University,provider
+medr,Swansea University,10007855,Swansea University,provider
+medr,Cardiff Metropolitan University,10007854,Cardiff Metropolitan University,provider
+medr,University of Wales Trinity Saint David,10007858,University of Wales Trinity Saint David,provider
+medr,Cardiff and the Vale College,10034450,Cardiff and Vale College,provider
+medr,Coleg Cambria,10041295,Coleg Cambria,provider
+medr,University of South Wales,10007793,University of South Wales,provider
+medr,Wrexham University,10007833,Wrexham University,provider
+medr,Aberystwyth University,10007856,Aberystwyth University,provider
+medr,Grŵp Llandrillo Menai,10007820,Grwp Llandrillo Menai,provider
+medr,Gower College Swansea,10030408,Gower College Swansea,provider
+sfc,"Aberdeen, University of",10007783,University of Aberdeen,provider
+sfc,Abertay University,10007849,Abertay University,provider
+sfc,"Dundee, University of",10007852,University of Dundee,provider
+sfc,Edinburgh Napier University,10007772,Edinburgh Napier University,provider
+sfc,"Edinburgh, University of",10007790,University of Edinburgh,provider
+sfc,Glasgow Caledonian University,10007762,Glasgow Caledonian University,provider
+sfc,Glasgow School of Art,10002681,Glasgow School of Art,provider
+sfc,"Glasgow, University of",10007794,University of Glasgow,provider
+sfc,Heriot-Watt University,10007764,Heriot-Watt University,provider
+sfc,"Highlands and Islands, University of the",10007114,University of the Highlands and Islands,provider
+sfc,Open University in Scotland,10007773,The Open University,provider
+sfc,"Queen Margaret University, Edinburgh",10005337,"Queen Margaret University, Edinburgh",provider
+sfc,Robert Gordon University,10005500,Robert Gordon University,provider
+sfc,Royal Conservatoire of Scotland,10005561,Royal Conservatoire of Scotland,provider
+sfc,SRUC,10005700,SRUC,provider
+sfc,"St Andrews, University of",10007803,University of St Andrews,provider
+sfc,"Stirling, University of",10007804,University of Stirling,provider
+sfc,"Strathclyde, University of",10007805,University of Strathclyde,provider
+sfc,"West of Scotland, University of the",10007800,University of the West of Scotland,provider
+ni-recognised,"Queen’s University, Belfast",10005343,Queen's University of Belfast,provider
+ni-recognised,Ulster University,10007807,University of Ulster,provider
+ni-recognised,Open University,10007773,The Open University,provider
+ni-recognised,"Presbyterian Theological Faculty, Ireland",ni-ptfi,,award
+ni-listed,Stranmillis University College,10008010,Stranmillis University College,provider
+ni-listed,St Mary’s University College,10008026,St Mary's University College,provider
+ni-listed,Belfast Metropolitan College,10020680,Belfast Metropolitan College,provider
+ni-listed,Northern Regional College,ni-nrc,,provider
+ni-listed,North West Regional College,10020634,North West Regional College,provider
+ni-listed,South Eastern Regional College,10020699,South Eastern Regional College,provider
+ni-listed,South West College,10020685,South West College,provider
+ni-listed,Southern Regional College,10020633,Southern Regional College,provider
+ni-listed,Agri-food and Biosciences Institute,ni-afbi,,provider
+ni-listed,Armagh Observatory and Planetarium,ni-armagh,,provider
+ni-listed,"College of Agriculture, Food and Rural Enterprise (CAFRE)",ni-cafre,,provider
+ni-listed,Belfast School of Theology,ni-bst,,provider
+ni-listed,Health & Social Care Leadership Centre,ni-leadership,,uncertain
+ni-listed,Irish Baptist College,ni-ibc,,provider
+ni-listed,Queen’s University Belfast International Study Centre,ni-qubisc,,uncertain
+ni-listed,Union Theological College,ni-union,,provider
+ni-listed,Wave Trauma Centre,ni-wave,,provider
+wales-recognised,Aberystwyth University (Prifysgol Aberystwyth),10007856,Aberystwyth University,award
+wales-recognised,Bangor University (Prifysgol Bangor),10007857,Bangor University,award
+wales-recognised,Cardiff Metropolitan University (Prifysgol Metropolitan Caerdydd),10007854,Cardiff Metropolitan University,award
+wales-recognised,Cardiff University (Prifysgol Caerdydd),10007814,Cardiff University,award
+wales-recognised,"Open University, The",10007773,The Open University,award
+wales-recognised,Royal College of Nursing,wa-rcn,,award
+wales-recognised,University of South Wales (Prifysgol De Cymru),10007793,University of South Wales,award
+wales-recognised,Swansea University (Prifysgol Abertawe),10007855,Swansea University,award
+wales-recognised,University of Wales (Prifysgol Cymru),wa-uw,,award
+wales-recognised,University of Wales Trinity Saint David (Prifysgol Cymru Y Drindod Dewi Sant),10007858,University of Wales Trinity Saint David,award
+wales-recognised,Wrexham University (Prifysgol Wrecsam),10007833,Wrexham University,award

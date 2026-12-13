@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "sector": "education",
+  "as_of": "2026-12-13",
+  "scope": "Distinct records across the OfS register and removals, Medr register, SFC university allocations, Northern Ireland recognised and listed bodies and Welsh recognised bodies. Included means represented in the website directory.",
+  "limitations": "The UK-wide denominator is unknown. National lists differ in scope and date. Scottish colleges, private provision and unlisted partners may be missing. Recognition alone does not establish provider registration. Some records have local review IDs only.",
+  "sources": [
+    {
+      "file": "eng.xlsx",
+      "name": "Office for Students — English register and removals",
+      "url": "https://register-api.officeforstudents.org.uk/api/Download/",
+      "page": "https://www.officeforstudents.org.uk/for-providers/regulatory-resources/the-ofs-register/",
+      "retrieved": "2026-12-13",
+      "sha256": "abbae85f90f9c1a4d3dfec9b57193dbec2e17803de241f4e0974e1083d821c88"
+    },
+    {
+      "file": "wal.xlsx",
+      "name": "Medr — Register of Higher Education Providers, 31 July 2026",
+      "url": "https://www.medr.cymru/wp-content/uploads/2026/07/Register-Medr-31Jul2026-English.xlsx",
+      "page": "https://www.medr.cymru/en/register-of-higher-education-providers/",
+      "retrieved": "2026-12-13",
+      "sha256": "01f015e28473358c43ccb76b1c909a598aca638f73070f9ce946774063183943"
+    },
+    {
+      "file": "sco.xlsx",
+      "name": "Scottish Funding Council — final university allocations 2026–27, Annex A",
+      "url": "https://www.sfc.ac.uk/wp-content/uploads/2026/05/University-final-funding-allocations-26-27_Annex-A.xlsx",
+      "page": "https://www.sfc.ac.uk/publications/university-final-funding-allocations-ay-2026-27/",
+      "retrieved": "2026-12-13",
+      "sha256": "59a16f4c91dd7e6b27cc81119072c3620ac5eb6c85139120f6f0a53125be8650"
+    },
+    {
+      "file": "ni",
+      "name": "Department for the Economy — Northern Ireland recognised and listed bodies, August 2026",
+      "url": "https://www.economy-ni.gov.uk/articles/higher-education-policy",
+      "retrieved": "2026-12-13",
+      "sha256": "584c5e11e24b76b5591f2b3cf11c51897290ecea0bcad23c7d55406f3c1481a2"
+    },
+    {
+      "file": "welsh",
+      "name": "GOV.UK — recognised bodies in Wales",
+      "url": "https://www.gov.uk/check-university-award-degree/recognised-bodies-wales",
+      "retrieved": "2026-12-13",
+      "sha256": "18c584ecd2d6cd1ca8631233e5b486bf1e9d18d23fe845c7c3862ea9bcb531d8"
+    },
+    {
+      "file": "ids.xlsx",
+      "retrieved": "2026-12-13",
+      "name": "Office for Students — 2026 National Student Survey teaching provider identifiers only",
+      "url": "https://blobofsproduks.blob.core.windows.net/files/NSS/2026-2CGo4z2AxMO1/NSS26_Summary_Taught_All_modes.xlsx",
+      "page": "https://www.officeforstudents.org.uk/data-and-analysis/national-student-survey-data/download-the-nss-data/",
+      "sha256": "da66c908b4e3d9190eeccb61973499a7f7cf9b6e61989a878ec0f91e6913ff8a"
+    }
+  ],
+  "counts": {
+    "candidates": 528,
+    "included": 2,
+    "pending": 470,
+    "excluded": 54,
+    "unresolved": 2
+  },
+  "memberships": {
+    "medr": 13,
+    "ni-listed": 17,
+    "ni-recognised": 4,
+    "ofs": 424,
+    "s18": 2,
+    "s22": 49,
+    "sfc": 19,
+    "wales-recognised": 11
+  },
+  "directory_sha256": "466c7552e01634cc079c9d7694331f90a0f54a68c51a71fb3fd454bc36b27e61",
+  "review_sha256": "c4bbd4d9d9f3cbad7370dbf1aab3c74f307a2e6f02a2a136f60f562e54d48a7e",
+  "evidence_sha256": "8586b0d6e4be8dab8cb488718de5bfe4e4505e926b83653f3c56eebf9b23411c"
+}
