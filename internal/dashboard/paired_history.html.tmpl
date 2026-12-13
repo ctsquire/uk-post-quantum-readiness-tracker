@@ -1,0 +1,67 @@
+{{define "pairedHistory"}}
+{{with .Latest}}
+<section id="sectors">
+<h2>Coverage by sector</h2>
+<p>Website and email counts include both positive and negative results. Each percentage uses everyone registered in that sector, including organisations without email in scope.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Latest coverage by sector">
+<table>
+<caption>Organisations in run {{.RunID}}</caption>
+<thead><tr><th scope="col">Sector</th><th scope="col">Registered</th><th scope="col">Conclusive pairs</th><th scope="col">Website</th><th scope="col">Email</th><th scope="col">No email in scope</th><th scope="col">Inconclusive pairs</th></tr></thead>
+<tbody>
+{{range .Sectors}}
+<tr><th scope="row">{{sectorName .ID}}</th>
+{{with .Comparison}}
+<td>{{.Total}}</td><td>{{template "pairedShare" .}}</td>
+<td>{{known .Website}}</td><td>{{known .Mail}}</td><td>{{.NoMail}}</td><td>{{.Inconclusive}}</td>
+{{end}}
+</tr>
+{{else}}<tr><td colspan="7">No assessed sectors in this run.</td></tr>{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}
+
+{{if .Report.Runs}}
+<section id="history">
+<h2>Coverage over time</h2>
+<p>Each run stands alone. A failed check can reduce coverage even when a service stays the same. We apply the current register and rules to all saved runs.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Recent coverage by run">
+<table class="trend">
+<caption>Conclusive results as a share of the full register, oldest first</caption>
+<thead><tr><th scope="col">Recent runs (UTC)</th><th scope="col">Pairs</th><th scope="col">Website</th><th scope="col">Email</th></tr></thead>
+<tbody>
+{{range recentCoverage .Report.Runs}}
+<tr><th scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
+{{with .Comparison}}
+<td>{{template "pairedShare" .}}</td>
+{{$web := known .Website}}{{$mail := known .Mail}}
+<td>{{$web}} ({{pct $web .Total}})<span class="track mail" aria-hidden="true"><span style="width:{{width $web .Total}}%"></span></span></td>
+<td>{{$mail}} ({{pct $mail .Total}})<span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Total}}%"></span></span></td>
+{{end}}
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+<details>
+<summary>Pairs and exclusions for every run</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Complete coverage history">
+<table>
+<caption>All runs, oldest first. Run links open the individual results in JSON.</caption>
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Registered</th><th scope="col">Conclusive pairs</th><th scope="col">No email in scope</th><th scope="col">Only website unknown</th><th scope="col">Only email unknown</th><th scope="col">Both unknown</th></tr></thead>
+<tbody>
+{{range .Report.Runs}}
+<tr><th scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
+<td>{{.Comparison.Total}}</td><td>{{template "pairedShare" .Comparison}}</td><td>{{.Comparison.NoMail}}</td>
+<td>{{.Gaps.WebsiteOnly}}</td><td>{{.Gaps.MailOnly}}</td><td>{{.Gaps.Both}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</details>
+</section>
+{{end}}
+{{end}}
+
+{{define "pairedShare"}}{{.Paired}} ({{pct .Paired .Total}})<span class="track" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span></span>{{end}}

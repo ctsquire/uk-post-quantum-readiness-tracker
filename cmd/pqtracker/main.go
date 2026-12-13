@@ -93,6 +93,9 @@ func cmdValidate(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if _, err := orgs.LoadMailEvidence(*dir, list); err != nil {
+		return err
+	}
 	counts := map[string]int{}
 	web, mail, references := 0, 0, 0
 	for _, o := range list {
@@ -190,6 +193,10 @@ func cmdBuild(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	evidence, err := orgs.LoadMailEvidence(*dir, list)
+	if err != nil {
+		return err
+	}
 	runs, err := scan.ReadAll(*raw)
 	if err != nil {
 		return err
@@ -201,8 +208,10 @@ func cmdBuild(args []string, stdout io.Writer) error {
 		records[r.Run.RunID] = r.Records
 	}
 	opt := dashboard.Options{
-		Records: records,
-		RepoURL: repoURL,
+		Records:      records,
+		Register:     list,
+		MailEvidence: evidence,
+		RepoURL:      repoURL,
 		Build: assess.BuildSource{
 			Release: version, BuildCommit: *buildCommit, OrgListCommit: *orgCommit, RawCommit: *rawCommit,
 		},

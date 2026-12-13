@@ -71,6 +71,19 @@ review outcome together, date the check, and run
 `go run ./cmd/pqtracker validate`. Validation rejects the shared
 `nhs.net` service for NHS trusts.
 
+## Shared contacts reviewed on 13 December 2026
+
+The [supplementary register](../data/organisations/evidence/mail.json) records
+one documented NHSmail relationship for each of the 108 trusts below.
+We used the 6 December findings for 106 trusts. For Blackpool (RXL),
+the [trust contact page](https://www.blackpoolteachinghospitals.nhs.uk/contact-us)
+confirms recruitment and media contacts. For Sussex Community (RDR),
+the trust’s [care home toolkit hosted by NHS Sussex](https://www.sussex.ics.nhs.uk/wp-content/uploads/sites/9/2025/09/Self-Care-Toolkit-SCFT-version-2.0-30.09.25.pdf#page=1)
+documents team contacts. These two checks supplement the earlier evidence
+below. The [coverage report](paired-coverage.md) counts one national service.
+Its use does not establish trust control, supply a measurement or change
+the exclusion of NHSmail from the trust-specific inventory.
+
 ## Trusts with an empty mail-domain list
 
 The rows record the 108 empty lists at the end of this pass. NHSmail

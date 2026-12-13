@@ -194,6 +194,11 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 		owned["coverage.html"] = true
 		owned["data/coverage.json"] = true
 	}
+	if bytes.Contains(index, []byte(`href="paired-coverage.html"`)) {
+		owned["paired-coverage.html"] = true
+		owned["data/paired-coverage.json"] = true
+		owned["data/paired-coverage.csv"] = true
+	}
 	if bytes.Contains(index, []byte(`href="research.html"`)) {
 		owned["research.html"] = true
 		owned["data/research.json"] = true

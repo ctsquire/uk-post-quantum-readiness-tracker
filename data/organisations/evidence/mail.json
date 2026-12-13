@@ -1,0 +1,1038 @@
+[
+  {
+    "org_id": "airedale-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.airedale-trust.nhs.uk/service/therapies/mobility-service/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s mobility service lists an NHSmail contact for wheelchair enquiries."
+  },
+  {
+    "org_id": "ashford-and-st-peters-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://ashfordstpeters.nhs.uk/main-hospital-contacts",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for patient advice and freedom of information requests."
+  },
+  {
+    "org_id": "avon-and-wiltshire-mental-health-partnership-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.awp.nhs.uk/contact-us/patient-advice-and-liaison-service-pals/compliments-and-complaints",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail contact for complaints alongside separate advocacy contacts."
+  },
+  {
+    "org_id": "barking-havering-and-redbridge-university-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.bhrhospitals.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for communications and requests for personal records."
+  },
+  {
+    "org_id": "barnsley-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.barnsleyhospital.nhs.uk/services/communications-team",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail address for its communications team."
+  },
+  {
+    "org_id": "barts-health-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.bartshealth.nhs.uk/pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Barts Health lists an NHSmail contact for patient advice at Newham Hospital."
+  },
+  {
+    "org_id": "beverley-building-society",
+    "category": "organisation_specific",
+    "source": "https://beverleybs.co.uk/contact-us-intermediaries/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Beverley Building Society publishes an email contact for intermediary enquiries."
+  },
+  {
+    "org_id": "birmingham-community-healthcare-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.bhamcommunity.nhs.uk/foi",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust directs freedom of information requests to an NHSmail address."
+  },
+  {
+    "org_id": "birmingham-womens-and-childrens-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://bwc.nhs.uk/genetics",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s clinical genetics service publishes an NHSmail contact."
+  },
+  {
+    "org_id": "blackpool-teaching-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.blackpoolteachinghospitals.nhs.uk/contact-us",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes NHSmail contacts for recruitment and media enquiries."
+  },
+  {
+    "org_id": "buckinghamshire-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.buckshealthcare.nhs.uk/get-in-touch/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail contact for communications."
+  },
+  {
+    "org_id": "cambridge-university-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.cambridge-ivf.nhs.uk/contact-us/how-to-find-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Cambridge IVF, the trust’s fertility unit, gives an NHSmail address for general enquiries."
+  },
+  {
+    "org_id": "central-and-north-west-london-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.cnwl.nhs.uk/about/freedom-information-foi",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail address for freedom of information requests."
+  },
+  {
+    "org_id": "central-london-community-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://clch.nhs.uk/about-us/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust directs media enquiries to an NHSmail address."
+  },
+  {
+    "org_id": "chelsea-and-westminster-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.chelwest.nhs.uk/contact/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for appointment enquiries."
+  },
+  {
+    "org_id": "cheshire-and-wirral-partnership-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.cwp.nhs.uk/our-services/cheshire-west-chester/cheshire-and-merseyside-adolescent-eating-disorder-service-cheds",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s adolescent eating disorder service directs patients to an NHSmail address."
+  },
+  {
+    "org_id": "chesterfield-royal-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.chesterfieldroyal.nhs.uk/patients-visitors-and-carers/advice-and-support/patient-advice-and-liaison-service-pals-text-and-form",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s patient advice service publishes an NHSmail address."
+  },
+  {
+    "org_id": "cornwall-partnership-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.cornwallft.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Cornwall Partnership lists an NHSmail contact for its communications team."
+  },
+  {
+    "org_id": "county-durham-and-darlington-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.cddft.nhs.uk/services/audiology",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s audiology service links to an NHSmail address."
+  },
+  {
+    "org_id": "croydon-health-services-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.croydonhealthservices.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "dartford-and-gravesham-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.dgt.nhs.uk/patients-and-visitors/patient-advice-and-liaison-service-pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Dartford and Gravesham lists an NHSmail contact for its own patient advice service."
+  },
+  {
+    "org_id": "derbyshire-community-health-services-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://dchs.nhs.uk/about-us/freedom-information",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail address for freedom of information requests."
+  },
+  {
+    "org_id": "derbyshire-healthcare-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.derbyshirehealthcareft.nhs.uk/contact-us/contacts",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail addresses for patient experience and freedom of information requests."
+  },
+  {
+    "org_id": "devon-partnership-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.dpt.nhs.uk/get-in-touch",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust gives an NHSmail contact for its patient experience team."
+  },
+  {
+    "org_id": "doncaster-and-bassetlaw-teaching-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.dbth.nhs.uk/contact/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "dorset-healthcare-university-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.dorsethealthcare.nhs.uk/patients-and-visitors/patient-experience",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Dorset HealthCare gives an NHSmail address for patient experience enquiries."
+  },
+  {
+    "org_id": "east-and-north-hertfordshire-teaching-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.enherts-tr.nhs.uk/wp-content/uploads/2019/10/Comments-compliments-concerns-complaints-V8.1-06.2025.pdf#page=3",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s contact leaflet lists NHSmail addresses for patient advice and complaints."
+  },
+  {
+    "org_id": "east-cheshire-nhs-trust",
+    "category": "shared_national",
+    "source": "https://trust.eastcheshire.nhs.uk/corporate-services/customer-care",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "East Cheshire gives an NHSmail contact for its customer care team."
+  },
+  {
+    "org_id": "east-kent-hospitals-university-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.ekhuft.nhs.uk/services/chaplaincy/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s chaplaincy service lists an NHSmail contact."
+  },
+  {
+    "org_id": "east-london-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.elft.nhs.uk/contact-us/feedback-compliments-complaints-and-pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "East London lists NHSmail addresses for patient advice and complaints."
+  },
+  {
+    "org_id": "east-sussex-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.esht.nhs.uk/about-us/contact-us/requests-for-copies-of-health-records/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "East Sussex lists an NHSmail address for records requests."
+  },
+  {
+    "org_id": "essex-partnership-university-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.eput.nhs.uk/contact/patient-advice-and-liaison-service/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Essex Partnership identifies its own patient advice contact on NHSmail."
+  },
+  {
+    "org_id": "frimley-health-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.fhft.nhs.uk/patients-and-visitors/contact-us/patient-advice-and-liaison-services-pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for patient advice at Frimley Park and Wexham Park."
+  },
+  {
+    "org_id": "gateshead-health-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.gatesheadhealth.nhs.uk/wp-content/uploads/2025/11/ER40v2-How-We-Use-and-Look-After-Your-Personal-Information.pdf#page=5",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s leaflet gives NHSmail contacts for patient advice and information governance."
+  },
+  {
+    "org_id": "gloucestershire-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.gloshospitals.nhs.uk/contact-us/feedback-and-complaints-pals/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail address for its complaints team."
+  },
+  {
+    "org_id": "great-western-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.gwh.nhs.uk/get-involved/members-and-governors/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for members and governors."
+  },
+  {
+    "org_id": "harpenden-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.harpendenbs.co.uk/harpenden/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Harpenden Building Society lists an email contact for its Harpenden branch."
+  },
+  {
+    "org_id": "harrogate-and-district-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.hdft.nhs.uk/media/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail contact for media enquiries."
+  },
+  {
+    "org_id": "herefordshire-and-worcestershire-health-and-care-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.hacw.nhs.uk/get-in-touch",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for its patient advice service."
+  },
+  {
+    "org_id": "hertfordshire-community-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.hct.nhs.uk/compliments-and-complaints",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s feedback page lists NHSmail contacts for patient experience and advice."
+  },
+  {
+    "org_id": "hertfordshire-partnership-university-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.hpft.nhs.uk/about-us/corporate-information-and-governance/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust directs requests for copies of reports to an NHSmail address."
+  },
+  {
+    "org_id": "homerton-healthcare-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.homerton.nhs.uk/pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Homerton’s patient advice service lists an NHSmail contact."
+  },
+  {
+    "org_id": "hull-university-teaching-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.hull.nhs.uk/contact/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Hull lists NHSmail contacts for patient advice and freedom of information requests."
+  },
+  {
+    "org_id": "humber-teaching-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.humber.nhs.uk/patients-carers/complaints/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust identifies its complaints team’s NHSmail address separately from the advocacy service."
+  },
+  {
+    "org_id": "isle-of-wight-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.iow.nhs.uk/contact-us/patient-advice-and-liaison-service",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "kent-and-medway-mental-health-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.kentmedwaymentalhealth.nhs.uk/about-us/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust gives an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "kent-community-health-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.kentcht.nhs.uk/about-us/access-to-information/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for freedom of information and data protection enquiries."
+  },
+  {
+    "org_id": "kettering-general-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.kgh.nhs.uk/patient-advice-and-liaison-service-pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Kettering gives an NHSmail address for its own patient advice service."
+  },
+  {
+    "org_id": "kings-college-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.kch.nhs.uk/about/corporate-information/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust directs freedom of information requests to an NHSmail address."
+  },
+  {
+    "org_id": "kingston-and-richmond-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.kingstonandrichmond.nhs.uk/patients-and-families/patient-records-and-privacy/freedom-information-and-access-records",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for freedom of information enquiries."
+  },
+  {
+    "org_id": "leeds-and-york-partnership-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.leedsandyorkpft.nhs.uk/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Leeds and York Partnership gives an NHSmail contact for communications."
+  },
+  {
+    "org_id": "leeds-community-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://leedscommunityhealthcare.nhs.uk/contact-us/press-and-media-enquiries/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s press office lists an NHSmail contact."
+  },
+  {
+    "org_id": "leeds-teaching-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.leedsth.nhs.uk/services/cardiology/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s cardiology service lists NHSmail contacts for the service and patient advice."
+  },
+  {
+    "org_id": "lewisham-and-greenwich-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.lewishamandgreenwich.nhs.uk/privacy-notice",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s privacy notice lists an NHSmail contact for information governance."
+  },
+  {
+    "org_id": "lincolnshire-community-health-services-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.lincolnshirecommunityhealthservices.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Lincolnshire Community Health Services lists an NHSmail address for communications."
+  },
+  {
+    "org_id": "london-ambulance-service-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.londonambulance.nhs.uk/contact-us/patient-experience/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The ambulance service’s patient experience team publishes an NHSmail address."
+  },
+  {
+    "org_id": "london-north-west-university-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.lnwh.nhs.uk/pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "maidstone-and-tunbridge-wells-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.mtw.nhs.uk/media-enquiries-and-press",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s press office gives an NHSmail address for media enquiries."
+  },
+  {
+    "org_id": "medway-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.medway.nhs.uk/contact-us/comments-about-your-care/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Medway lists an NHSmail contact for patient advice."
+  },
+  {
+    "org_id": "mid-and-south-essex-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.mse.nhs.uk/fair-processing-and-privacy-notice",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s privacy page gives an NHSmail address for information governance."
+  },
+  {
+    "org_id": "mid-yorkshire-teaching-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.midyorks.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for patient advice and communications."
+  },
+  {
+    "org_id": "monmouthshire-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.monbs.com/media/2ocbowjf/monbs-app-terms-and-conditions.pdf#page=5",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Monmouthshire Building Society provides an email contact in its app terms and conditions."
+  },
+  {
+    "org_id": "newbury-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.newbury.co.uk/contact/how-to-contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Newbury Building Society publishes a dedicated email contact for media enquiries."
+  },
+  {
+    "org_id": "north-cheshire-and-mersey-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.northcheshireandmersey.nhs.uk/privacy-notice/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "North Cheshire and Mersey gives an NHSmail address for data protection enquiries."
+  },
+  {
+    "org_id": "north-london-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.northlondonmentalhealth.nhs.uk/freedom-of-information",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "North London lists an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "north-tees-and-hartlepool-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.nth.nhs.uk/wp-content/uploads/2025/09/North-Tees-Hartlepool-NHS-FT-Annual-Report-and-Accounts-24-25-final.pdf#page=66",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s 2024–25 report gives an NHSmail address for its membership office."
+  },
+  {
+    "org_id": "north-west-anglia-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.nwangliaft.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "North West Anglia lists two NHSmail contacts for patient advice."
+  },
+  {
+    "org_id": "northampton-general-hospital-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.northamptongeneral.nhs.uk/Patients-and-Visitors/PatientAdviceandLiaisonService.aspx",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Northampton General lists an NHSmail contact for its own patient advice service."
+  },
+  {
+    "org_id": "northern-lincolnshire-and-goole-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.nlg.nhs.uk/wp-content/uploads/2021/10/INT-INS-302-Blood-Sciences-User-Guide-V6-2026.pdf#page=4",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s 2026 pathology guide gives an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "online-nhs-trust",
+    "category": "shared_national",
+    "source": "https://onlinetrust.nhs.uk/contact/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Online NHS Trust lists an NHSmail address for enquiries."
+  },
+  {
+    "org_id": "oxleas-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://oxleas.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Oxleas lists NHSmail contacts for information requests, complaints and communications."
+  },
+  {
+    "org_id": "pennine-care-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.penninecare.nhs.uk/contact",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Pennine Care lists NHSmail contacts for freedom of information requests and media enquiries."
+  },
+  {
+    "org_id": "penrith-building-society",
+    "category": "organisation_specific",
+    "source": "https://penrithbs.co.uk/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Penrith Building Society publishes a general email contact on its contact page."
+  },
+  {
+    "org_id": "portsmouth-hospitals-university-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.porthosp.nhs.uk/about-us/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s contact page lists an NHSmail address for its communications team."
+  },
+  {
+    "org_id": "queen-victoria-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.qvh.nhs.uk/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists NHSmail contacts for information requests, patient advice and referrals."
+  },
+  {
+    "org_id": "rotherham-doncaster-and-south-humber-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.rdash.nhs.uk/about-us/governance/information-governance/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for information governance and freedom of information requests."
+  },
+  {
+    "org_id": "royal-devon-university-healthcare-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.royaldevon.nhs.uk/patients-visitors/accessibility-support-learning-disability/communication-access/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Royal Devon lists NHSmail contacts for patient advice in its eastern and northern services."
+  },
+  {
+    "org_id": "royal-free-london-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.royalfree.nhs.uk/contact-us/contact-media-team",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Royal Free gives an NHSmail address for media enquiries."
+  },
+  {
+    "org_id": "royal-national-orthopaedic-hospital-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.rnoh.nhs.uk/research-and-innovation/meet-rd-team",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s research team lists an NHSmail address."
+  },
+  {
+    "org_id": "royal-surrey-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.royalsurrey.nhs.uk/patient-advice-and-liaison-service",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Royal Surrey lists an NHSmail contact for patient advice."
+  },
+  {
+    "org_id": "salisbury-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.salisbury.nhs.uk/wards-departments/departments/laser-clinic/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s laser clinic gives an NHSmail address for enquiries."
+  },
+  {
+    "org_id": "sandwell-and-west-birmingham-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.swbh.nhs.uk/our-trust/statutory-information/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust directs freedom of information requests to an NHSmail address."
+  },
+  {
+    "org_id": "scottish-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.scottishbs.co.uk/help-and-support/customer-service/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Scottish Building Society publishes an email contact for complaints to the society, separate from the Financial Ombudsman Service."
+  },
+  {
+    "org_id": "sheffield-childrens-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.sheffieldchildrens.nhs.uk/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail contact for complaints."
+  },
+  {
+    "org_id": "sheffield-teaching-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.sth.nhs.uk/privacy/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s privacy page gives an NHSmail contact for information governance."
+  },
+  {
+    "org_id": "sherwood-forest-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.sfh-tr.nhs.uk/about-us/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for bookings and patient experience."
+  },
+  {
+    "org_id": "shropshire-community-health-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.shropscommunityhealth.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists NHSmail contacts for customer services and communications."
+  },
+  {
+    "org_id": "south-tees-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.southtees.nhs.uk/wp-content/uploads/2025/08/Talking-Point-Summer-2025-web.pdf#page=10",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The 2025 magazine lists an NHSmail contact specifically for South Tees public relations."
+  },
+  {
+    "org_id": "south-tyneside-and-sunderland-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.stsft.nhs.uk/get-involved/share-your-feedback",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s feedback page gives an NHSmail contact for advice and complaints."
+  },
+  {
+    "org_id": "surrey-and-sussex-healthcare-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.surreyandsussex.nhs.uk/find-contact-us/share-your-feedback/pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "sussex-community-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.sussex.ics.nhs.uk/wp-content/uploads/sites/9/2025/09/Self-Care-Toolkit-SCFT-version-2.0-30.09.25.pdf#page=1",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s care home toolkit lists NHSmail contacts for its medicines teams."
+  },
+  {
+    "org_id": "swansea-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.swansea-bs.co.uk/swansea-building-society-contact-and-directions-head-office",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Swansea Building Society publishes an email contact for its mortgage department."
+  },
+  {
+    "org_id": "tees-esk-and-wear-valleys-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.tewv.nhs.uk/wp-content/uploads/2021/09/Service-users-or-carers-accessing-Liaison-and-Diversion-services.pdf#page=11",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s leaflet gives NHSmail addresses for patient advice and complaints."
+  },
+  {
+    "org_id": "the-christie-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.christie.nhs.uk/your-treatment-and-care/patient-advice-and-liaison-service-pals",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The Christie lists an NHSmail address for patient advice."
+  },
+  {
+    "org_id": "the-clatterbridge-cancer-centre-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.clatterbridgecc.nhs.uk/about-us/news/eye-proton-service",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s announcement about its eye proton service lists an NHSmail contact for communications."
+  },
+  {
+    "org_id": "the-dudley-group-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.dgft.nhs.uk/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists NHSmail contacts for communications and information requests."
+  },
+  {
+    "org_id": "the-hillingdon-hospitals-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://thh.nhs.uk/pals-patient-advice-and-liaison-service",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s patient advice service lists an NHSmail contact."
+  },
+  {
+    "org_id": "the-princess-alexandra-hospital-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.pah.nhs.uk/wp-content/uploads/2025/09/Buckle_fracture_PIL_v2.pdf#page=2",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s patient leaflet gives NHSmail contacts for patient advice, compliments and communications."
+  },
+  {
+    "org_id": "the-robert-jones-and-agnes-hunt-orthopaedic-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.rjah.nhs.uk/about-us/council-of-governors/meeting-dates/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s governors list an NHSmail contact for their meetings."
+  },
+  {
+    "org_id": "the-rotherham-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.therotherhamft.nhs.uk/contact/feedback-complaints",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust identifies its own NHSmail feedback address separately from the advocacy service."
+  },
+  {
+    "org_id": "the-royal-orthopaedic-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://roh.nhs.uk/contact",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists NHSmail contacts for appointments, information requests and communications."
+  },
+  {
+    "org_id": "the-royal-wolverhampton-nhs-trust",
+    "category": "shared_national",
+    "source": "https://royalwolverhampton.nhs.uk/about-our-trust/legal-information/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Wolverhampton lists an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "the-shrewsbury-and-telford-hospital-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.sath.nhs.uk/about-us/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists an NHSmail address for its communications team."
+  },
+  {
+    "org_id": "the-walton-centre-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.thewaltoncentre.nhs.uk/patient-and-family-experience/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The Walton Centre publishes an NHSmail address for its patient experience team."
+  },
+  {
+    "org_id": "torbay-and-south-devon-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.torbayandsouthdevon.nhs.uk/about-us/data-protection/freedom-of-information/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "united-lincolnshire-teaching-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://website.ulh.nhs.uk/ictelearning/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust gives an NHSmail contact for digital services support on its training page."
+  },
+  {
+    "org_id": "university-hospitals-of-derby-and-burton-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.uhdb.nhs.uk/freedom-of-information-foi",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust lists an NHSmail address for freedom of information requests."
+  },
+  {
+    "org_id": "university-hospitals-of-leicester-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.uhleicester.nhs.uk/contact/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust publishes an NHSmail address for its press office."
+  },
+  {
+    "org_id": "university-hospitals-plymouth-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.plymouthhospitals.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists an NHSmail contact for communications."
+  },
+  {
+    "org_id": "vernon-building-society",
+    "category": "organisation_specific",
+    "source": "https://www.thevernon.co.uk/contact-us/",
+    "reviewed": "2026-12-13",
+    "confidence": "documented",
+    "relationship": "Vernon Building Society lists email as a way to contact the society."
+  },
+  {
+    "org_id": "west-hertfordshire-teaching-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.westhertshospitals.nhs.uk/contact-us",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s directory lists an NHSmail contact for patient advice."
+  },
+  {
+    "org_id": "whittington-health-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.whittington.nhs.uk/default.asp?c=41425",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust gives an NHSmail address for volunteer enquiries."
+  },
+  {
+    "org_id": "wirral-community-health-and-care-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.wchc.nhs.uk/wp-content/uploads/2025/03/HowToMakeAComplaint_InfoLeaflet.pdf#page=2",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Wirral Community’s complaints leaflet lists an NHSmail contact for feedback."
+  },
+  {
+    "org_id": "wirral-university-teaching-hospital-nhs-foundation-trust",
+    "category": "shared_national",
+    "source": "https://www.wuth.nhs.uk/contact-us/freedom-of-information-request/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "Wirral University Teaching Hospital lists an NHSmail contact for freedom of information requests."
+  },
+  {
+    "org_id": "worcestershire-acute-hospitals-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.worcsacute.nhs.uk/~documents/documents/patient-information-leaflets-a-z/comments-compliments-concerns-complaints//?layout=file#page=3",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The trust’s patient advice leaflet lists an NHSmail address for the service."
+  },
+  {
+    "org_id": "yorkshire-ambulance-service-nhs-trust",
+    "category": "shared_national",
+    "source": "https://www.yas.nhs.uk/contact-us/contact-us/",
+    "reviewed": "2026-12-06",
+    "confidence": "documented",
+    "service": "NHSmail",
+    "relationship": "The ambulance service lists NHSmail contacts for freedom of information and patient relations."
+  }
+]

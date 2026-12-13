@@ -59,5 +59,36 @@ The PRA lists contain no ownership or endpoint assignments. The watch relies
 on maintainers finding and recording official announcements. An empty report
 therefore cannot rule out a transfer or an ownership change.
 
+## Reviewing email evidence
+
+The monthly comparison checks firms. Review email evidence separately when
+a firm changes name, transfers accounts, updates its contact details or comes
+up for review on the [paired coverage report](paired-coverage.md).
+
+1. Match the [registered firm](../data/organisations/banks-and-building-societies.json)
+   by legal name and FRN. Check [opt-outs](CORRECTIONS.md) and
+   [reference-only entries](../internal/orgs/reference_only.json) first.
+   Leave Monzo's reference-only mail entry in place. Only review additions
+   for firms with no listed or reference-only mail.
+2. Cite an official HTTPS page connecting an email contact to that firm
+   and its role. A broker's support address may serve only the broker.
+   Never infer a mail domain from the website or copy a parent's contact
+   to its subsidiaries. A contact alone cannot establish exclusive use,
+   control of encryption or measured protection.
+3. Record one primary relationship per firm in the
+   [evidence register](../data/organisations/evidence/mail.json).
+   Use `organisation_specific` for a documented firm-specific email domain.
+   Use `group` for group operation, `commercial` for an external hosting
+   provider or `shared_national` for a national platform only when the
+   source establishes that arrangement. Give the same service the same
+   name across firms. Mark direct evidence `documented`. For indirect
+   evidence use `unverified` and `indirect`, explaining the uncertainty.
+   Leave missing evidence unlisted.
+4. Record the organisation ID, source, actual review date and relationship
+   without personal addresses. Recheck the citation after a transfer and
+   remove unsupported claims. Run `make check` and ask an independent
+   reviewer to verify the firm, attribution and exclusions in the pull
+   request. Evidence review changes neither measurement scope nor scores.
+
 [pra]: https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate
 [fca]: https://register.fca.org.uk/

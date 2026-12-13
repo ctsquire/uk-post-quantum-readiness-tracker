@@ -71,6 +71,27 @@ test("research navigation, keyboard history, exports and empty state in both the
       await fits();
       await page.addStyleTag({ content: "body { font-family: monospace; font-size: 20px }" });
       await fits();
+      await page.locator('a[href="paired-coverage.html"]').first().press("Enter");
+      await page.waitForURL("**/paired-coverage.html");
+      const report = JSON.parse(fs.readFileSync(path.join(site, "data/paired-coverage.json"), "utf8"));
+      const latest = runs.at(-1).comparison;
+      assert.ok((await page.locator("#overview").innerText()).includes(latest.paired + " of " + latest.total));
+      for (const id of ["sectors", "history", "evidence", "infrastructure", "downloads"]) {
+        assert.ok(await page.locator("#" + id).isVisible(), id);
+      }
+      for (const ext of ["csv", "json"]) {
+        assert.ok(await page.locator('a[download][href="data/paired-coverage.' + ext + '"]').isVisible());
+      }
+      for (const summary of await page.locator("details > summary").all()) await summary.press("Enter");
+      assert.equal(await page.locator("#history details tbody tr").count(), runs.length);
+      assert.equal(await page.locator(".reviews tbody tr").count(), report.evidence.length);
+      await fits();
+      await page.addStyleTag({ content: "body { font-family: monospace; font-size: 20px }" });
+      await fits();
+      await page.goto(pathToFileURL(path.join(empty, "paired-coverage.html")).href);
+      assert.match(await page.locator("main").innerText(), /No scans have run yet/);
+      assert.equal(await page.locator("#history").count(), 0);
+      await fits();
       await page.goto(pathToFileURL(path.join(empty, "research.html")).href);
       assert.match(await page.locator("main").innerText(), /No scans have run yet/);
       assert.equal(await page.locator("#paired-history").count(), 0);

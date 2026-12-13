@@ -1,0 +1,68 @@
+package dashboard
+
+import (
+	_ "embed"
+	"html/template"
+	"path/filepath"
+
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/research"
+)
+
+//go:embed paired.html.tmpl
+var pairedTemplate string
+
+//go:embed paired_history.html.tmpl
+var pairedHistory string
+
+type pairedPage struct {
+	Report       research.CoverageReport
+	Latest       *research.CoverageRun
+	Opt          Options
+	CanonicalURL string
+	Names        map[string]string
+	Specific     int
+}
+
+func writePairedCoverage(outDir string, report research.CoverageReport, opt Options) error {
+	const name = "paired-coverage.html"
+	names := make(map[string]string, len(opt.Register))
+	for _, o := range opt.Register {
+		names[o.ID] = o.Name
+	}
+	opt.Register = nil
+	p := pairedPage{Report: report, Opt: opt, CanonicalURL: siteURL + name, Names: names}
+	for _, review := range report.Evidence {
+		if review.Category == "organisation_specific" && review.Confidence == "documented" {
+			p.Specific++
+		}
+	}
+	if n := len(report.Runs); n > 0 {
+		p.Latest = &report.Runs[n-1]
+	}
+	t, err := template.New("paired").Funcs(researchFuncs).Funcs(template.FuncMap{
+		"recentCoverage": func(runs []research.CoverageRun) []research.CoverageRun {
+			return runs[max(0, len(runs)-7):]
+		},
+		"gap":      func(target, count int) int { return max(0, target-count) },
+		"category": mailCategory,
+	}).Parse(withDashboardStyles(pairedTemplate) + pairedHistory)
+	if err != nil {
+		return err
+	}
+	return writeHTML(filepath.Join(outDir, name), t, p)
+}
+
+func mailCategory(category string) string {
+	switch category {
+	case "shared_national":
+		return "Shared national platform"
+	case "commercial":
+		return "Commercially hosted"
+	case "group":
+		return "Group-operated"
+	case "organisation_specific":
+		return "Organisation-specific"
+	default:
+		return "Unverified"
+	}
+}

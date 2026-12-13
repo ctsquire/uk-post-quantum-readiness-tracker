@@ -11,7 +11,7 @@ import (
 
 func TestResearchPublication(t *testing.T) {
 	dir := t.TempDir()
-	paths := []string{"research.html", "data/research.json", "data/research.csv"}
+	paths := []string{"research.html", "data/research.json", "data/research.csv", "paired-coverage.html", "data/paired-coverage.json", "data/paired-coverage.csv"}
 	// A dashboard built before Research may share its directory with the caller.
 	if err := os.Mkdir(filepath.Join(dir, "data"), 0o750); err != nil {
 		t.Fatal(err)
@@ -47,7 +47,7 @@ func TestResearchPublication(t *testing.T) {
 		}
 	}
 
-	// Upgrade in place, then clear history and check all three outputs refresh.
+	// Upgrade in place, then clear history and check all outputs refresh.
 	runs := []assess.RunSummary{{RunID: "2026-12-01T030000Z", Date: "2026-12-01"}}
 	if err := Build(dir, runs, Options{}); err != nil {
 		t.Fatal(err)

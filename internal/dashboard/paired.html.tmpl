@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="pqtracker">
+<title>Paired research coverage | UK post-quantum readiness tracker</title>
+<meta name="description" content="See how many organisations have conclusive website and incoming email results in the same run. Explore gaps, shared infrastructure and the evidence behind email attribution.">
+<link rel="canonical" href="{{.CanonicalURL}}">
+<link rel="alternate" type="application/json" href="data/paired-coverage.json">
+<style>
+/* DASHBOARD STYLES */
+:focus-visible { outline:3px solid var(--l3); outline-offset:3px }
+main { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+h1 { margin:12px 0 4px }
+nav { display:flex; flex-wrap:wrap; gap:0 20px; border-block:1px solid var(--rule); padding:4px 0 }
+nav a { padding:8px 0 }
+section { scroll-margin-top:16px; margin-top:28px }
+section + section { border-top:1px solid var(--rule); padding-top:26px }
+h2 { margin:0 0 10px; font-size:1.4rem }
+h3 { margin:18px 0 8px; font-size:1.06rem }
+p { margin:8px 0 14px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:16px }
+.grid > * { min-width:0 }
+.panel { background:var(--panel); border-radius:12px; padding:18px }
+.panel > :first-child { margin-top:0 }
+.panel > :last-child { margin-bottom:0 }
+.track { display:block; border-radius:3px; background:var(--rule); margin:6px 0; height:10px }
+.track > span { display:block; background:var(--l2); height:100%; border-radius:inherit }
+.track.mail > span { background:var(--ink-2) }
+.goal { position:relative; height:16px; margin:16px 0 }
+.goal i { position:absolute; top:-5px; bottom:-5px; width:3px; transform:translateX(-50%); background:var(--ink); box-shadow:0 0 0 2px var(--panel) }
+.rate { font-size:clamp(2rem,5vw,3.4rem); font-weight:650; line-height:1.15; color:var(--l3); margin-right:6px }
+.services { padding:8px 0 }
+.services h3:first-child { margin-top:0 }
+.services p { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px }
+.services strong { color:var(--l3) }
+.trend td { min-width:9rem }
+summary { padding:12px 0; font-weight:600; color:var(--l3) }
+.scroll { margin:10px 0; padding-bottom:4px }
+.scroll :focus-visible { outline-offset:-2px }
+table { overflow-wrap:normal }
+caption { font-weight:600; text-align:left; margin:4px 0 8px }
+th, td { text-align:right; padding:9px 8px }
+tr > :first-child { text-align:left }
+thead th { vertical-align:bottom }
+th[scope=row] { color:var(--ink); background:transparent }
+.reviews :is(th,td) { text-align:left }
+.reviews td:last-child { min-width:15rem; overflow-wrap:anywhere }
+.reviews time { white-space:nowrap }
+@media (max-width:34rem) {
+  main { padding:16px 14px 40px }
+  nav { gap:0 14px }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<a href="index.html">← UK readiness index</a> · <a href="research.html">Research findings</a>
+<h1>Paired research coverage</h1>
+<p class="sub">How many organisations have a clear answer for both their main website and incoming email in the same run? A confirmed yes or no counts towards coverage. The <a href="research.html#comparison">research results</a> show how many support post-quantum key exchange.</p>
+<nav aria-label="Coverage sections">
+{{if .Latest}}
+<a href="#overview">Latest run</a>
+<a href="#sectors">Sectors</a>
+<a href="#history">History</a>
+{{end}}
+<a href="#evidence">Email evidence</a>
+{{if .Latest}}<a href="#infrastructure">Shared infrastructure</a>{{end}}
+<a href="#downloads">Downloads</a>
+</nav>
+
+{{with .Latest}}
+<section id="overview">
+<h2>Latest run</h2>
+<p class="small"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a> · Assessed register only · Website-only directory excluded</p>
+{{with .Comparison}}
+{{$target := $.Report.Target}}
+<div class="grid">
+<div class="panel">
+<h3>Conclusive pairs</h3>
+<p><strong class="rate">{{pct .Paired .Total}}</strong> <b>{{.Paired}} of {{.Total}}</b> registered organisations</p>
+<span class="track goal" aria-hidden="true"><span style="width:{{width .Paired .Total}}%"></span>{{if and $target (le $target .Total)}}<i style="left:{{width $target .Total}}%"></i>{{end}}</span>
+{{if $target}}
+<p>Target <strong>{{$target}} pairs</strong>{{if ge .Total $target}} ({{pct $target .Total}} of the register){{end}} · {{if ge .Paired $target}}Target reached{{else}}<strong>{{gap $target .Paired}}</strong> more needed{{end}}</p>
+{{end}}
+</div>
+<div class="services">
+<h3>Main website</h3>
+<p><span>{{known .Website}} of {{.Total}} conclusive</span> <strong>{{pct (known .Website) .Total}}</strong></p>
+<span class="track" aria-hidden="true"><span style="width:{{width (known .Website) .Total}}%"></span></span>
+<h3>Incoming email</h3>
+<p><span>{{known .Mail}} of {{.Total}} conclusive</span> <strong>{{pct (known .Mail) .Total}}</strong></p>
+<span class="track" aria-hidden="true"><span style="width:{{width (known .Mail) .Total}}%"></span></span>
+</div>
+</div>
+<h3>Why comparisons are missing</h3>
+<p><strong>{{.NoMail}}</strong> had <a href="#evidence">no email service in scope</a>. Of the {{total .Mail}} with email in scope, <strong>{{.Inconclusive}}</strong> had inconclusive comparisons.</p>
+{{if gt $target (total .Mail)}}<p class="note">Even with conclusive results for every organisation currently in scope for email, the register would fall <strong>{{gap $target (total .Mail)}} short</strong> of the target.</p>{{end}}
+{{end}}
+{{if .Comparison.Inconclusive}}
+{{with .Gaps}}
+<details>
+<summary>What left {{$.Latest.Comparison.Inconclusive}} comparisons inconclusive?</summary>
+<p>Unknown results affected the website alone for <strong>{{.WebsiteOnly}}</strong>, email alone for <strong>{{.MailOnly}}</strong> and both services for <strong>{{.Both}}</strong>.</p>
+<p>Missing records affected {{.MissingRecords}} comparisons. In {{.PartialNegatives}}, at least one mail route had a negative result while another remained unknown. These groups can overlap.</p>
+<p>One positive on any checked mail server establishes support. A negative requires conclusive negatives across all listed mail services. We never fill a gap with another run’s results.</p>
+</details>
+{{end}}
+{{end}}
+</section>
+{{template "pairedHistory" $}}
+{{else}}
+<p class="note"><strong>No scans have run yet.</strong> Coverage will appear after the first saved run.</p>
+{{end}}
+
+<section id="evidence">
+<h2>Email evidence</h2>
+{{with .Report.Register}}
+<p>Each of the <strong>{{.Total}} registered organisations</strong> appears in one category. A published contact can document use of a service. It cannot establish exclusive use, control of encryption or protection on a connection.</p>
+<div class="grid">
+<table style="overflow-wrap:anywhere">
+<caption>Current register</caption>
+<thead><tr><th scope="col">Email status</th><th scope="col">Organisations</th></tr></thead>
+<tbody>
+<tr><th scope="row">In measurement scope</th><td>{{.InScope}}</td></tr>
+<tr><th scope="row">Documented use outside scope</th><td>{{.Documented}}</td></tr>
+<tr><th scope="row">Unverified use</th><td>{{.Unverified}}</td></tr>
+<tr><th scope="row">Reference only</th><td>{{.ReferenceOnly}}</td></tr>
+<tr><th scope="row">Missing email evidence</th><td>{{.Missing}}</td></tr>
+</tbody>
+</table>
+<div class="panel">
+<h3>Contact reviews outside scope</h3>
+{{if .OldestReview}}
+<p>Reviewed <time datetime="{{.OldestReview}}">{{.OldestReview}}</time>{{if ne .OldestReview .NewestReview}} to <time datetime="{{.NewestReview}}">{{.NewestReview}}</time>{{end}}. These dates describe the current evidence register. Sources can change after review.</p>
+{{with $.Specific}}
+<p><strong>Organisation-specific contacts</strong><br>{{.}} {{if eq . 1}}organisation{{else}}organisations{{end}} with a documented email contact.</p>
+{{end}}
+{{range .Services}}
+<p><strong>{{.Service}}</strong> · {{category .Category}}<br>{{.Organisations}} {{if eq .Organisations 1}}organisation{{else}}organisations{{end}} with documented use.</p>
+{{end}}
+<p class="small">Several organisations can depend on one service. These reviews add no measurements and leave readiness levels unchanged.</p>
+{{else}}
+<p>No supplementary contact reviews are available for this register.</p>
+{{end}}
+</div>
+</div>
+{{end}}
+<p>Reference-only addresses stay excluded from measurement. Unverified contacts need stronger evidence. A missing entry says nothing about whether an organisation uses email.</p>
+{{with .Report.Evidence}}
+<details>
+<summary>View {{len .}} contact reviews and sources</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Email contact evidence">
+<table class="reviews">
+<caption>Supplementary reviews by organisation. Each link opens the cited source.</caption>
+<thead><tr><th scope="col">Organisation</th><th scope="col">Reviewed</th><th scope="col">Service</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+{{range .}}
+<tr><th scope="row"><a href="{{.Source}}">{{or (index $.Names .OrgID) .OrgID}}</a></th><td><time datetime="{{.Reviewed}}">{{.Reviewed}}</time></td><td>{{category .Category}}{{if .Service}} · {{.Service}}{{end}}</td><td>{{if eq .Confidence "indirect"}}Indirect evidence · {{end}}{{.Relationship}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</details>
+{{end}}
+</section>
+
+{{with .Latest}}
+<section id="infrastructure">
+<h2>Shared infrastructure</h2>
+<p>We count each observed host name once per service, even when several organisations use it. Different names can point to the same infrastructure, so these counts cannot establish the number of independent deployments.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Observed infrastructure and dependence">
+<table>
+<caption>Distinct hosts and organisations in the latest run</caption>
+<thead><tr><th scope="col">Service</th><th scope="col">Distinct hosts</th><th scope="col">Conclusive hosts</th><th scope="col">Hosts with documented control</th><th scope="col">Shared hosts</th><th scope="col">Organisations using shared hosts</th><th scope="col">Organisations on the largest host</th></tr></thead>
+<tbody>
+{{range .Infrastructure}}
+<tr><th scope="row">{{serviceName .Protocol}}</th><td>{{total .Hosts}}</td><td>{{known .Hosts}}</td><td>{{if eq .Protocol "HTTPS"}}{{.ControlledHosts}}{{else}}Unassessed{{end}}</td><td>{{.SharedHosts}}</td><td>{{.SharedOrganisations}}</td><td>{{.LargestHost}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+<p class="small">We count unshared website hosts with evidence that the organisation or its corporate group controls encryption. The register cannot establish this for email. See <a href="research.html#providers">provider concentration</a> for the distribution of positive results.</p>
+</section>
+{{end}}
+<section id="downloads">
+<h2>Downloads and methods</h2>
+<p><a href="data/paired-coverage.json" download>Coverage and evidence (JSON)</a> · <a href="data/paired-coverage.csv" download>Coverage history (CSV)</a></p>
+<p>We apply the current register and research rules to each saved run separately. The results describe this sample and cannot estimate UK-wide adoption.</p>
+<p><a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/paired-coverage.md">Coverage methods and data guide</a> · <a href="coverage.html">Wider register coverage</a></p>
+</section>
+<p><a href="#top">Back to top</a> · <a href="index.html">UK readiness index</a></p>
+</main>
+</body>
+</html>
