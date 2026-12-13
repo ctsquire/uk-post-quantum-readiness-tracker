@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "sector": "transport",
+  "as_of": "2026-12-13",
+  "scope": "Union of CAA headings, ORR GB licence headings, valid GB corporate road licences, Translink subsidiaries and selected UK and NI company activity codes.",
+  "limitations": "No sector denominator. Activity codes are self-reported. NI coverage differs from GB. Unresolved licences or headings may overlap companies. Included means a matching directory entry only, with no assessment implied.",
+  "counts": {
+    "candidates": 56136,
+    "included": 1,
+    "pending": 53339,
+    "excluded": 726,
+    "unresolved": 2070
+  },
+  "included_ids": [
+    "ch-01777777"
+  ],
+  "outside_frame_directory_ids": [
+    "ch-03034606"
+  ],
+  "dvsa_licences": 68902,
+  "dvsa_selected": 53624,
+  "memberships": {
+    "CAA:Air transport": 1,
+    "CAA:Type A": 22,
+    "CAA:Type B": 64,
+    "CH:Active": 7599,
+    "CH:Active - Proposal to Strike off": 573,
+    "CH:In Administration": 3,
+    "CH:Liquidation": 144,
+    "CH:Voluntary Arrangement": 2,
+    "DVSA:O": 44933,
+    "DVSA:P": 3047,
+    "ORR:depot": 32,
+    "ORR:freight": 13,
+    "ORR:network": 17,
+    "ORR:non-passenger": 42,
+    "ORR:passenger": 47,
+    "ORR:station": 34,
+    "Review:name mismatch": 932,
+    "Review:status other than Active": 723,
+    "Review:unmatched number": 411,
+    "SIC:49100": 9,
+    "SIC:49200": 3,
+    "SIC:49311": 3,
+    "SIC:49319": 14,
+    "SIC:49390": 162,
+    "SIC:49410": 1399,
+    "SIC:50100": 1155,
+    "SIC:50200": 3742,
+    "SIC:52211": 142,
+    "SIC:52212": 97,
+    "SIC:52213": 492,
+    "SIC:52220": 1411,
+    "Translink": 7
+  },
+  "candidates_sha256": "8e805e152b28c5ed978618d13487d0ec16934e2e436ef034c4ad80f2e2621287",
+  "sources": [
+    {
+      "name": "CAA airline licence holders",
+      "url": "https://www.caa.co.uk/commercial-industry/airlines/licensing/licence-types/airline-licence-holders/",
+      "as_of": "2026-12-13",
+      "sha256": "4c5bc8cad9870b601449875bb1860e5e7d230e0f4a2d7fc09ce07edeeca4ee54"
+    },
+    {
+      "name": "ORR current licences a-e",
+      "url": "https://www.orr.gov.uk/rail/access-and-licences/operator-licences-and-exemptions/current-licences/a-e",
+      "as_of": "2026-12-13",
+      "sha256": "448d8c6e8424d4e565d42b3344e32dda45c9b73c719c78d69f0308b304a45af0",
+      "headings": 19
+    },
+    {
+      "name": "ORR current licences f-j",
+      "url": "https://www.orr.gov.uk/rail/access-and-licences/operator-licences-and-exemptions/current-licences/f-j",
+      "as_of": "2026-12-13",
+      "sha256": "f1a63666165fe5174deb4b3de39efed2e80a2404479248f8a40285a9b2305da4",
+      "headings": 19
+    },
+    {
+      "name": "ORR current licences k-r",
+      "url": "https://www.orr.gov.uk/rail/access-and-licences/operator-licences-and-exemptions/current-licences/k-r",
+      "as_of": "2026-12-13",
+      "sha256": "7b6d929366059edb0c8fd11ca618a002ee4a5ae09a76a7f911817c6a7d7de581",
+      "headings": 17
+    },
+    {
+      "name": "ORR current licences s-z",
+      "url": "https://www.orr.gov.uk/rail/access-and-licences/operator-licences-and-exemptions/current-licences/s-z",
+      "as_of": "2026-12-13",
+      "sha256": "f5d15d1a6acb9c179948975a728734e2c2ee67de7cef01155d47e84ca9aaa7fe",
+      "headings": 21
+    },
+    {
+      "name": "Translink legal information",
+      "url": "https://www.translink.co.uk/legal-information",
+      "as_of": "2026-12-13",
+      "sha256": "39f0c9040cff17961b228ee319cfbeff566e6375f7c90688d6a1cca039a2fa08"
+    },
+    {
+      "name": "DVSA East of England",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_East%20of%20England.csv",
+      "as_of": "2026-12-13",
+      "sha256": "6c6fbe1df33909bb34f2c98169781d360826f08d6a8e16f4eec9652ec82253c4",
+      "rows": 33280
+    },
+    {
+      "name": "DVSA London and the South East of England",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_London%20and%20the%20South%20East%20of%20England.csv",
+      "as_of": "2026-12-13",
+      "sha256": "4d0bcc1e206de8f5c5eecc46d40a06c60d64a4d3bbedb3ddca0e20b37ec5f1c4",
+      "rows": 19949
+    },
+    {
+      "name": "DVSA North East of England",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_North%20East%20of%20England.csv",
+      "as_of": "2026-12-13",
+      "sha256": "8b4a3b8d83ca19260fc2e1173a84500b6a0ce940474dd435eff44ef8a52b977d",
+      "rows": 26990
+    },
+    {
+      "name": "DVSA North West of England",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_North%20West%20of%20England.csv",
+      "as_of": "2026-12-13",
+      "sha256": "abe10e05c5363c61b893ee2f2df59b053c09f5f61667ab813f808f532e284d8d",
+      "rows": 25036
+    },
+    {
+      "name": "DVSA Scotland",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_Scotland.csv",
+      "as_of": "2026-12-13",
+      "sha256": "618a0f296877281e577a255a7bbe5f7e74e80c9eab1c16dff42aa54a1df33a75",
+      "rows": 15750
+    },
+    {
+      "name": "DVSA Wales",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_Wales.csv",
+      "as_of": "2026-12-13",
+      "sha256": "eb1cfbeee53c44780e96bfacee8c523aedf7eb0a1629568981cbad7539f01347",
+      "rows": 11608
+    },
+    {
+      "name": "DVSA West Midlands",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_West%20Midlands.csv",
+      "as_of": "2026-12-13",
+      "sha256": "a9cd7d9a081ace1723d9f625a11ab88347702d59ba3e263301aa041ab153ef40",
+      "rows": 20657
+    },
+    {
+      "name": "DVSA West of England",
+      "url": "https://content.mgmt.dvsacloud.uk/olcs.app.prod.dvsa.aws/data-gov-uk-export/OLBSLicenceReport_West%20of%20England.csv",
+      "as_of": "2026-12-13",
+      "sha256": "a32495760779fcf7e0ccb5f8f22a981d277cc068efaed7c0e1277ebf1216a372",
+      "rows": 26373
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part1_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3",
+      "rows": 849997,
+      "joined_lines": 1
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part2_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72",
+      "rows": 850000,
+      "joined_lines": 0
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part3_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d",
+      "rows": 850000,
+      "joined_lines": 0
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part4_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69",
+      "rows": 850000,
+      "joined_lines": 0
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part5_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910",
+      "rows": 850000,
+      "joined_lines": 0
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part6_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27",
+      "rows": 850000,
+      "joined_lines": 0
+    },
+    {
+      "name": "Companies House BasicCompanyData-2026-12-12-part7_7",
+      "url": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+      "as_of": "2026-12-12",
+      "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c",
+      "rows": 596133,
+      "joined_lines": 0
+    }
+  ]
+}
