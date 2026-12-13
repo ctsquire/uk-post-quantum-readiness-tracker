@@ -1,0 +1,51 @@
+{{define "expanded"}}
+{{with .Expanded}}
+<section id="expanded">
+<h2>Expanded coverage</h2>
+<p>Each extra pair needs separate approval to include the organisation’s email service and conclusive website and email observations for that organisation in the same run. A shared service cannot supply a missing observation for another user.</p>
+<div class="grid">
+<div class="panel">
+<h3>Baseline and additional pairs</h3>
+<p><strong class="rate">{{pct .Comparison.Paired .Comparison.Total}}</strong> <b>{{.Comparison.Paired}} of {{.Comparison.Total}}</b> registered organisations</p>
+<p>{{$.Latest.Comparison.Paired}} baseline pairs · <strong>{{.Added}} additional</strong></p>
+<p>Target of {{$.Report.Target}} · {{if .Gap}}<strong>{{.Gap}}</strong> more needed{{else}}Reached{{end}}<br>
+Stretch target of {{$.Report.StretchTarget}} · {{if .StretchGap}}<strong>{{.StretchGap}}</strong> more needed{{else}}Reached{{end}}</p>
+</div>
+<div class="services">
+<h3>Supplementary evidence</h3>
+<p><span>Documented contacts</span><strong>{{$.Report.Register.Documented}}</strong></p>
+<p><span>Organisations approved for this run</span><strong>{{.Authorised}}</strong></p>
+<p><span>With a matching observation</span><strong>{{.Observed}}</strong></p>
+<p><span>With a conclusive pair</span><strong>{{.Added}}</strong></p>
+<p class="small">Run {{.RunID}} · A recorded observation can be inconclusive.</p>
+</div>
+</div>
+{{if .Authorised}}
+<p>We observed <strong>{{.ObservedServices}} of {{.Services}}</strong> distinct approved supplementary services. {{.SharedPairs}} of the {{.Added}} additional pairs used a service approved for several organisations. Sharing a service does not establish who controls encryption.</p>
+{{else}}
+<p>No supplementary approvals applied to this run. Expanded coverage matches the baseline.</p>
+{{end}}
+<details>
+<summary>Expanded results by sector</summary>
+<p>Each sector keeps its full register. Service counts include conclusive positive and negative results.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Expanded coverage by sector">
+{{template "pairedSectors" .}}
+</div>
+</details>
+<details>
+<summary>Expanded coverage over time</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Expanded coverage history">
+<table>
+<caption>Supplementary approvals and results by run. Expanded pairs include the baseline.</caption>
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Approved organisations</th><th scope="col">With observations</th><th scope="col">Additional pairs</th><th scope="col">Of these, on shared services</th><th scope="col">Expanded pairs</th><th scope="col">Gap to {{$.Report.Target}}</th><th scope="col">Gap to {{$.Report.StretchTarget}}</th></tr></thead>
+<tbody>
+{{range $.Report.Expanded}}
+<tr><th scope="row">{{.RunID}}</th><td>{{.Authorised}}</td><td>{{.Observed}}</td><td>{{.Added}}</td><td>{{.SharedPairs}}</td><td>{{template "pairedShare" .Comparison}}</td><td>{{.Gap}}</td><td>{{.StretchGap}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</details>
+</section>
+{{end}}
+{{end}}

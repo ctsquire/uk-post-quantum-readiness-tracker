@@ -17,7 +17,9 @@ We use the [assessment register](INDEX.md#scope-and-inclusion-review) for banks 
 
 The separate website totals cover the whole register. Mail totals cover organisations with mail in scope. Compare the two services on the paired sample to keep the denominator the same. If no pairs qualify, the paired percentages are undefined.
 
-The [paired coverage report](paired-coverage.md) explains missing comparisons by run and separates evidence of email use from observations of a public connection.
+The [paired coverage report](paired-coverage.md) separates published contacts from measured protection. The [review of the 37 inconclusive comparisons](mail-inconclusive.md) explains why the example above stays at 88 pairs.
+
+The [expanded comparison](paired-coverage.md#expanded-comparison) leaves this baseline and the collection scope unchanged. Each additional pair requires separate authorisation covering the whole run and evidence linking the mail service to the organisation. Both services must have conclusive saved results for that organisation in the same run. We count a shared service once even when several organisations use it.
 
 ## What counts as support?
 

@@ -61,7 +61,8 @@ th[scope=row] { color:var(--ink); background:transparent }
 <p class="sub">How many organisations have a clear answer for both their main website and incoming email in the same run? A confirmed yes or no counts towards coverage. The <a href="research.html#comparison">research results</a> show how many support post-quantum key exchange.</p>
 <nav aria-label="Coverage sections">
 {{if .Latest}}
-<a href="#overview">Latest run</a>
+<a href="#overview">Baseline</a>
+{{if .Expanded}}<a href="#expanded">Expanded coverage</a>{{end}}
 <a href="#sectors">Sectors</a>
 <a href="#history">History</a>
 {{end}}
@@ -72,8 +73,9 @@ th[scope=row] { color:var(--ink); background:transparent }
 
 {{with .Latest}}
 <section id="overview">
-<h2>Latest run</h2>
+<h2>Latest run · Baseline coverage</h2>
 <p class="small"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a> · Assessed register only · Website-only directory excluded</p>
+<p>The baseline uses the email services in the assessment register.{{if $.Expanded}} <a href="#expanded">Expanded coverage</a> also considers separately approved services.{{end}}</p>
 {{with .Comparison}}
 {{$target := $.Report.Target}}
 <div class="grid">
@@ -96,7 +98,7 @@ th[scope=row] { color:var(--ink); background:transparent }
 </div>
 <h3>Why comparisons are missing</h3>
 <p><strong>{{.NoMail}}</strong> had <a href="#evidence">no email service in scope</a>. Of the {{total .Mail}} with email in scope, <strong>{{.Inconclusive}}</strong> had inconclusive comparisons.</p>
-{{if gt $target (total .Mail)}}<p class="note">Even with conclusive results for every organisation currently in scope for email, the register would fall <strong>{{gap $target (total .Mail)}} short</strong> of the target.</p>{{end}}
+{{if gt $target (total .Mail)}}<p class="note">The baseline can cover at most {{total .Mail}} pairs, <strong>{{gap $target (total .Mail)}} short</strong> of the target.</p>{{end}}
 {{end}}
 {{if .Comparison.Inconclusive}}
 {{with .Gaps}}
@@ -108,7 +110,9 @@ th[scope=row] { color:var(--ink); background:transparent }
 </details>
 {{end}}
 {{end}}
+{{template "diagnostics" $}}
 </section>
+{{template "expanded" $}}
 {{template "pairedHistory" $}}
 {{else}}
 <p class="note"><strong>No scans have run yet.</strong> Coverage will appear after the first saved run.</p>
@@ -120,18 +124,18 @@ th[scope=row] { color:var(--ink); background:transparent }
 <p>Each of the <strong>{{.Total}} registered organisations</strong> appears in one category. A published contact can document use of a service. It cannot establish exclusive use, control of encryption or protection on a connection.</p>
 <div class="grid">
 <table style="overflow-wrap:anywhere">
-<caption>Current register</caption>
+<caption>Current register · Baseline scope</caption>
 <thead><tr><th scope="col">Email status</th><th scope="col">Organisations</th></tr></thead>
 <tbody>
-<tr><th scope="row">In measurement scope</th><td>{{.InScope}}</td></tr>
-<tr><th scope="row">Documented use outside scope</th><td>{{.Documented}}</td></tr>
+<tr><th scope="row">In baseline scope</th><td>{{.InScope}}</td></tr>
+<tr><th scope="row">Documented use outside baseline</th><td>{{.Documented}}</td></tr>
 <tr><th scope="row">Unverified use</th><td>{{.Unverified}}</td></tr>
 <tr><th scope="row">Reference only</th><td>{{.ReferenceOnly}}</td></tr>
 <tr><th scope="row">Missing email evidence</th><td>{{.Missing}}</td></tr>
 </tbody>
 </table>
 <div class="panel">
-<h3>Contact reviews outside scope</h3>
+<h3>Supplementary contact reviews</h3>
 {{if .OldestReview}}
 <p>Reviewed <time datetime="{{.OldestReview}}">{{.OldestReview}}</time>{{if ne .OldestReview .NewestReview}} to <time datetime="{{.NewestReview}}">{{.NewestReview}}</time>{{end}}. These dates describe the current evidence register. Sources can change after review.</p>
 {{with $.Specific}}
@@ -174,19 +178,31 @@ th[scope=row] { color:var(--ink); background:transparent }
 <section id="infrastructure">
 <h2>Shared infrastructure</h2>
 <p>We count each observed host name once per service, even when several organisations use it. Different names can point to the same infrastructure, so these counts cannot establish the number of independent deployments.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Observed infrastructure and dependence">
+<h3 id="baseline-hosts">Baseline</h3>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="baseline-hosts">
+{{template "pairedHosts" .Infrastructure}}
+</div>
+{{with $.Expanded}}{{if .Observed}}
+<h3 id="expanded-hosts">Expanded coverage</h3>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="expanded-hosts">
+{{template "pairedHosts" .Infrastructure}}
+</div>
+{{else}}
+<p class="small">No supplementary observations changed the host counts for this run.</p>
+{{end}}{{end}}
+<p class="small">We count unshared website hosts with evidence that the organisation or its corporate group controls encryption. The register cannot establish this for email. See <a href="research.html#providers">provider concentration</a> for the distribution of positive results.</p>
+</section>
+{{end}}
+{{define "pairedHosts"}}
 <table>
 <caption>Distinct hosts and organisations in the latest run</caption>
 <thead><tr><th scope="col">Service</th><th scope="col">Distinct hosts</th><th scope="col">Conclusive hosts</th><th scope="col">Hosts with documented control</th><th scope="col">Shared hosts</th><th scope="col">Organisations using shared hosts</th><th scope="col">Organisations on the largest host</th></tr></thead>
 <tbody>
-{{range .Infrastructure}}
+{{range .}}
 <tr><th scope="row">{{serviceName .Protocol}}</th><td>{{total .Hosts}}</td><td>{{known .Hosts}}</td><td>{{if eq .Protocol "HTTPS"}}{{.ControlledHosts}}{{else}}Unassessed{{end}}</td><td>{{.SharedHosts}}</td><td>{{.SharedOrganisations}}</td><td>{{.LargestHost}}</td></tr>
 {{end}}
 </tbody>
 </table>
-</div>
-<p class="small">We count unshared website hosts with evidence that the organisation or its corporate group controls encryption. The register cannot establish this for email. See <a href="research.html#providers">provider concentration</a> for the distribution of positive results.</p>
-</section>
 {{end}}
 <section id="downloads">
 <h2>Downloads and methods</h2>

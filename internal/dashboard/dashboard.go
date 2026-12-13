@@ -68,8 +68,9 @@ type Options struct {
 	// Builds from summaries alone report these observations as unknown.
 	Records map[string][]result.Record
 	// Register and MailEvidence describe the current review even without a scan.
-	Register     []orgs.Organisation
-	MailEvidence []orgs.MailEvidence
+	Register           []orgs.Organisation
+	MailEvidence       []orgs.MailEvidence
+	MailAuthorisations []orgs.MailAuthorisation
 }
 
 type segment struct {
@@ -133,9 +134,9 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	study := research.Build(runs, opt.Build, opt.Records)
-	coverage := research.BuildCoverage(runs, opt.Build, opt.Register, opt.MailEvidence)
+	coverage := research.BuildCoverage(runs, opt.Build, opt.Register, opt.MailEvidence, opt.MailAuthorisations, opt.Records)
 	// Keep raw observations and source inventories out of page templates.
-	opt.Records, opt.MailEvidence = nil, nil
+	opt.Records, opt.MailEvidence, opt.MailAuthorisations = nil, nil, nil
 	if err := writePairedCoverage(outDir, coverage, opt); err != nil {
 		return err
 	}

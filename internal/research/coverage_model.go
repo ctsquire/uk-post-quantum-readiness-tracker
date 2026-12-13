@@ -11,6 +11,8 @@ type CoverageReport struct {
 	MethodVersion string              `json:"method_version"`
 	Build         assess.BuildSource  `json:"build"`
 	Target        int                 `json:"target"`
+	StretchTarget int                 `json:"stretch_target"`
+	Expanded      []ExpandedRun       `json:"expanded"`
 	Register      RegisterSummary     `json:"register"`
 	Evidence      []orgs.MailEvidence `json:"evidence"`
 	Runs          []CoverageRun       `json:"runs"`
@@ -42,6 +44,7 @@ type CoverageRun struct {
 	Date           string       `json:"date"`
 	Comparison     Comparison   `json:"comparison"`
 	Sectors        []Sector     `json:"sectors"`
+	Causes         Causes       `json:"causes"`
 	Gaps           Gaps         `json:"gaps"`
 	Infrastructure []Dependency `json:"infrastructure"`
 }

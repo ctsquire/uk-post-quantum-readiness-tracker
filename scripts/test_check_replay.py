@@ -1,3 +1,4 @@
+import csv
 import gzip
 import json
 import subprocess
@@ -5,7 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_replay import check, check_paired, comparison, research_rows
+from scripts.check_replay import (authorised_services, check, check_expanded, check_paired,
+                                  comparison, mail_approvals, research_rows)
 
 
 class CandidateReplay(unittest.TestCase):
@@ -37,6 +39,73 @@ class CandidateReplay(unittest.TestCase):
             (site / "paired-coverage.html").touch()
             with self.assertRaisesRegex(ValueError, "incomplete paired coverage"):
                 check_paired(site, {}, [], site, [])
+
+    def test_approval_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            register = Path(directory)
+            self.assertEqual(mail_approvals(register, [], []), [])
+            path = register / "evidence/mail-authorisations.csv"
+            path.parent.mkdir()
+            path.write_text("org_id,register_id,service_id,valid_from,valid_until\n"
+                            "example,123,shared,2026-12-01,2026-12-02\n")
+            members = [dict(id="example", register=dict(identifier="123"))]
+            with self.assertRaisesRegex(ValueError, "approval"):
+                mail_approvals(register, members, [])
+            reviews = [dict(org_id="example", confidence="documented")]
+            approvals = mail_approvals(register, members, reviews)
+            study = dict(run_id="2026-12-01T135419Z", date="2026-12-01", finished_at="2026-12-03T00:59:59.123456789+01:00")
+            self.assertEqual(authorised_services(study, approvals), {"example": "shared"})
+            for change in (dict(finished_at="2026-12-03T00:00:00Z"), dict(finished_at=""),
+                           dict(finished_at="2026-12-01T13:54:18Z"), dict(run_id="invalid"),
+                           dict(run_id="2026-11-30T235959Z"), dict(date="2026-12-02")):
+                self.assertEqual(authorised_services(study | change, approvals), {})
+
+    def test_expanded_pairs(self):
+        def summary(*states):
+            orgs = [dict(coverage=dict(website_pq="no", has_mail_listed=bool(state)),
+                         endpoints=[dict(role="mail", pq=state)]) for state in states]
+            counts, _ = comparison(orgs)
+            hosts = int("no" in states)
+            smtp = dict(protocol="SMTP", hosts=dict(yes=0, no=hosts, unknown=0), largest_host=hosts,
+                        shared_hosts=0, shared_organisations=0, controlled_hosts=None)
+            return dict(run_id="example", comparison=counts, sectors=[dict(id="sector", comparison=counts)],
+                        infrastructure=[dict(protocol="HTTPS"), smtp])
+
+        run = summary("", "")
+        run["causes"] = dict(missing=0, dns=0, smtp=0, ambiguous=0, timeout=0, mixed=0, collector=0, other=0)
+        doc = dict(target=300, stretch_target=340, register=dict(documented=2))
+        services = {"first": "shared", "second": "shared"}
+        sectors = dict.fromkeys(services, "sector")
+        expanded = dict(summary("no", "unknown"), authorised=2, observed=1, added=1, services=1,
+                        observed_services=1, shared_pairs=1, gap=299, stretch_gap=339)
+        check_expanded(run, expanded, doc, services, sectors)
+        expanded["comparison"]["website"].update(no=1, unknown=1)
+        check_expanded(run, expanded, doc, services, sectors)
+        for change in (dict(observed=0), dict(services=2), dict(added=True), dict(observed_services=2),
+                       dict(shared_pairs=0), dict(shared_pairs=2), dict(added=-1), dict(gap=300), dict(stretch_gap=340)):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "expansion"):
+                check_expanded(run, expanded | change, doc, services, sectors)
+        with self.assertRaisesRegex(ValueError, "expansion"):
+            check_expanded(run, expanded, doc, {}, sectors)
+        with self.assertRaisesRegex(ValueError, "expansion"):
+            check_expanded(run, dict(expanded, services=2), doc, dict(services, second="different"), sectors)
+        with self.assertRaisesRegex(ValueError, "sector"):
+            check_expanded(run, expanded, doc, services, dict(sectors, second="other"))
+        for outcome in ("both", "website_only", "mail_only"):
+            invalid = dict(expanded["comparison"], neither=0, **{outcome: 1})
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "impossible"):
+                check_expanded(run, dict(expanded, comparison=invalid, sectors=[dict(id="sector", comparison=invalid)]),
+                               doc, services, sectors)
+        web, smtp = expanded["infrastructure"]
+        for deps in ([], run["infrastructure"], [{}, smtp], [web, dict(smtp, largest_host=2)], [web, dict(smtp, shared_hosts=1)],
+                     [web, dict(smtp, controlled_hosts=1)], [web, dict(smtp, shared_organisations=3)]):
+            with self.subTest(deps=deps), self.assertRaisesRegex(ValueError, "infrastructure|SMTP"):
+                check_expanded(run, dict(expanded, infrastructure=deps), doc, services, sectors)
+        missing = dict(summary("unknown", "unknown"), authorised=2, observed=0, added=0, services=1,
+                       observed_services=0, shared_pairs=0, gap=300, stretch_gap=340)
+        check_expanded(run, missing, doc, services, sectors)
+        with self.assertRaisesRegex(ValueError, "infrastructure"):
+            check_expanded(run, dict(missing, infrastructure=[web, smtp]), doc, services, sectors)
 
     def test_candidate_reads_mixed_history(self):
         fixture = Path("cmd/pqtracker/testdata/raw/2026")
@@ -76,6 +145,12 @@ class CandidateReplay(unittest.TestCase):
             saved = coverage.read_bytes()
             for change, message in (
                 (lambda d: d.update(target=1), "metadata"),
+                (lambda d: d.update(stretch_target=1), "metadata"),
+                (lambda d: d["expanded"].pop(), "metadata"),
+                (lambda d: d["expanded"].reverse(), "expansion"),
+                (lambda d: d["expanded"][0].update(authorised=1), "expansion"),
+                (lambda d: d["expanded"][0]["infrastructure"].clear(), "changed without authorisation"),
+                (lambda d: d["runs"][0]["causes"].update(other=-1), "causes"),
                 (lambda d: d["register"].update(missing=-1), "register"),
                 (lambda d: d["register"].update(oldest_review="2000-01-01"), "service or review date"),
                 (lambda d: d["register"]["services"].append(
@@ -98,6 +173,23 @@ class CandidateReplay(unittest.TestCase):
             table.write_bytes(saved.replace(b",all,", b",wrong,"))
             with self.assertRaisesRegex(ValueError, "paired coverage CSV mismatch"):
                 check(raw, site)
+            table.write_bytes(saved)
+            # Reproduce the previous paired schema, with its shorter CSV and no expanded series.
+            current = coverage.read_bytes()
+            legacy = json.loads(current)
+            legacy["schema_version"] = 1
+            del legacy["stretch_target"], legacy["expanded"]
+            for row in legacy["runs"]:
+                del row["causes"]
+            coverage.write_text(json.dumps(legacy))
+            rows = list(csv.reader(saved.decode().splitlines()))
+            with table.open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(rows[0][:-4])
+                for row in rows[1:]:
+                    writer.writerow(["1", *row[1:-4]])
+            check(raw, site)
+            coverage.write_bytes(current)
             table.write_bytes(saved)
             report = site / "data/research.json"
             saved = report.read_bytes()

@@ -7,6 +7,7 @@ import json
 import math
 import re
 from collections import Counter
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 
@@ -198,6 +199,134 @@ def csv_text(value):
     return "'" + text if re.match(r"^[\s\x00-\x1f\x7f-\x9f\ufeff]*[=+@-]", text) else text
 
 
+def counts_valid(row, keys):
+    return all(type(row.get(k)) is int and row[k] >= 0 for k in keys)
+
+
+def mail_approvals(register, members, reviews):
+    path = register / "evidence/mail-authorisations.csv"
+    if not path.is_file():
+        return []
+    documented = {r["org_id"] for r in reviews if r["confidence"] == "documented"}
+    identities = {o["id"]: o["register"]["identifier"] for o in members}
+    with path.open(newline="", encoding="utf-8") as stream:
+        approvals = list(csv.DictReader(stream))
+    for row in approvals:
+        if row["org_id"] not in documented or identities.get(row["org_id"]) != row["register_id"]:
+            raise ValueError("paired coverage approval differs from register")
+    return approvals
+
+
+def authorised_services(study, approvals):
+    """A dated approval must cover the entire run in UTC, including its last day."""
+    if not approvals or not study.get("finished_at"):
+        return {}
+    try:
+        start = datetime.strptime(study["run_id"], "%Y-%m-%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        # Discard sub-second precision for Python 3.10. Run IDs have whole seconds.
+        finish = datetime.fromisoformat(re.sub(r"\.\d+", "", study["finished_at"]).replace("Z", "+00:00"))
+    except ValueError:
+        return {}
+    if (start.strftime("%Y-%m-%dT%H%M%SZ") != study["run_id"] or start.date().isoformat() != study["date"]
+            or finish.tzinfo is None or finish < start):
+        return {}
+    end = finish.astimezone(timezone.utc).date()
+    return {r["org_id"]: r["service_id"] for r in approvals
+            if date.fromisoformat(r["valid_from"]) <= start.date() and end <= date.fromisoformat(r["valid_until"])}
+
+
+def check_expanded_hosts(run, expanded):
+    # Existing host names remain in scope. Conflicting observations can
+    # change a known result to unknown, but cannot resolve an unknown.
+    before, after = run["infrastructure"], expanded["infrastructure"]
+    observed = expanded["observed"]
+    if (len(after) != 2 or after[0] != before[0] or (not observed and after != before)):
+        raise ValueError("paired coverage expanded infrastructure mismatch")
+    old, new = before[1], after[1]
+    fields = ("largest_host", "shared_hosts", "shared_organisations")
+    if (new["protocol"] != "SMTP" or new["controlled_hosts"] is not None
+            or not counts_valid(new, fields) or any(new[k] < old[k] for k in fields)
+            or new["hosts"].keys() != old["hosts"].keys() or not counts_valid(new["hosts"], old["hosts"])):
+        raise ValueError("paired coverage expanded SMTP mismatch")
+    hosts = sum(new["hosts"].values())
+    largest, shared, users = (new[k] for k in fields)
+    in_scope = run["comparison"]["total"] - run["comparison"]["no_mail"] + observed
+    if ((expanded["added"] and not hosts) or hosts < sum(old["hosts"].values())
+            or new["hosts"]["unknown"] < old["hosts"]["unknown"]
+            or not old["shared_hosts"] <= shared <= hosts or bool(hosts) != bool(largest)
+            or largest > min(in_scope, old["largest_host"] + observed)
+            or bool(shared) != (largest > 1) or bool(users) != bool(shared)
+            or not (largest if shared else 0) <= users <= min(in_scope, largest * shared)):
+        raise ValueError("paired coverage expanded SMTP counts inconsistent")
+
+
+def check_expanded(run, expanded, doc, authorised, sector_ids):
+    """Only previously unlisted mail can add outcomes. Existing pairs stay intact."""
+    ident = run["run_id"]
+    base = run["comparison"]
+    causes = run.get("causes", {})
+    labels = {"missing", "dns", "smtp", "ambiguous", "timeout", "mixed", "collector", "other"}
+    if (not isinstance(causes, dict) or causes.keys() != labels or not counts_valid(causes, labels)
+            or sum(causes.values()) != base["inconclusive"]):
+        raise ValueError(f"paired coverage causes differ for {ident}")
+    counts = ("authorised", "observed", "added", "services", "observed_services", "shared_pairs", "gap", "stretch_gap")
+    c = expanded["comparison"]
+    users = Counter(authorised.values())
+    single = sum(n == 1 for n in users.values())
+    if (expanded.get("run_id") != ident or not counts_valid(expanded, counts)
+            or expanded["authorised"] != len(authorised) or expanded["services"] != len(users)
+            or not expanded["added"] <= expanded["observed"] <= expanded["authorised"] <= doc["register"]["documented"]
+            or expanded["services"] > expanded["authorised"]
+            or expanded["observed_services"] > min(expanded["services"], expanded["observed"])
+            or bool(expanded["observed_services"]) != bool(expanded["observed"])
+            or not expanded["added"] - single <= expanded["shared_pairs"] <= min(expanded["added"], len(authorised) - single)
+            or expanded["authorised"] != base["no_mail"] - c["no_mail"]
+            or expanded["added"] != c["paired"] - base["paired"]
+            or expanded["gap"] != max(0, doc["target"] - c["paired"])
+            or expanded["stretch_gap"] != max(0, doc["stretch_target"] - c["paired"])):
+        raise ValueError(f"paired coverage expansion mismatch for {ident}")
+    if not authorised and any(expanded[k] != run[k] for k in ("comparison", "sectors", "infrastructure")):
+        raise ValueError(f"paired coverage changed without authorisation for {ident}")
+    check_expanded_hosts(run, expanded)
+
+    by_sector = Counter(sector_ids[org_id] for org_id in authorised)
+    totals = Counter()
+    mail = Counter()
+    website = Counter()
+    outcomes = ("both", "website_only", "mail_only", "neither")
+    fields = (*outcomes, "both_all_mail", "paired", "inconclusive")
+    for old, new in zip(run["sectors"], expanded["sectors"], strict=True):
+        a, b = old["comparison"], new["comparison"]
+        # A new pair requires an independently verifiable same-run website.
+        # This can demote an unverified result to unknown, never the reverse.
+        if (old["id"] != new["id"] or a["total"] != b["total"]
+                or a["no_mail"] - b["no_mail"] != by_sector[old["id"]]
+                or not counts_valid(b["website"], a["website"]) or sum(b["website"].values()) != b["total"]
+                or any(b["website"][k] > a["website"][k] for k in ("yes", "no"))
+                or b["website"]["unknown"] - a["website"]["unknown"] > a["no_mail"] - b["no_mail"]
+                or not counts_valid(b, (*fields, "total", "no_mail")) or any(b[k] < a[k] for k in fields)
+                or not counts_valid(b["mail"], a["mail"]) or any(b["mail"][k] < a["mail"][k] for k in a["mail"])
+                or b["both_all_mail"] > b["both"] or sum(b[k] for k in outcomes) != b["paired"]
+                or b["paired"] + b["inconclusive"] != b["total"] - b["no_mail"]
+                or sum(b["mail"].values()) != b["total"] - b["no_mail"]):
+            raise ValueError(f"paired coverage expanded sector mismatch for {ident}")
+        delta = {k: b[k] - a[k] for k in fields}
+        if (delta["both"] + delta["mail_only"] > b["mail"]["yes"] - a["mail"]["yes"]
+                or delta["website_only"] + delta["neither"] > b["mail"]["no"] - a["mail"]["no"]
+                or b["both"] + b["website_only"] > b["website"]["yes"]
+                or b["neither"] + b["mail_only"] > b["website"]["no"]
+                or delta["both_all_mail"] > delta["both"]):
+            raise ValueError(f"paired coverage impossible expanded outcomes for {ident}")
+        totals.update({k: b[k] for k in (*fields, "total", "no_mail")})
+        mail.update(b["mail"])
+        website.update(b["website"])
+    if (c["website"] != dict(website) or not counts_valid(c["website"], website) or not counts_valid(c, totals)
+            or any(c[k] != n for k, n in totals.items()) or not counts_valid(c["mail"], mail)
+            or not expanded["added"] <= sum(mail[k] - base["mail"][k] for k in ("yes", "no")) <= expanded["observed"]
+            or c["mail"] != dict(mail)):
+        raise ValueError(f"paired coverage expanded totals differ for {ident}")
+
+
 def check_paired(site, build, research, register, members):
     """Reconcile supplementary reviews and paired exports only on releases carrying them."""
     page = site / "paired-coverage.html"
@@ -209,7 +338,11 @@ def check_paired(site, build, research, register, members):
     if not linked or research is None or not all(p.is_file() for p in (page, report, table)):
         raise ValueError("incomplete paired coverage publication")
     doc = json.loads(report.read_bytes())
-    if doc["schema_version"] != 1 or doc["method_version"] != "1" or doc["build"] != build or doc["target"] != 300:
+    version = doc["schema_version"]
+    if (type(version) is not int or version not in (1, 2) or doc["method_version"] != "1"
+            or doc["build"] != build or doc["target"] != 300
+            or version == 2 and (doc.get("stretch_target") != 340 or not isinstance(doc.get("expanded"), list)
+                                 or len(doc["expanded"]) != len(doc["runs"]))):
         raise ValueError("paired coverage metadata mismatch")
     source = register / "evidence/mail.json"
     reviews = json.loads(source.read_bytes()) if source.is_file() else []
@@ -239,7 +372,11 @@ def check_paired(site, build, research, register, members):
 
     rows = [["schema_version", "method_version", "run_id", "date", *BUILD_FIELDS, "sector", "total",
              "website_conclusive", "mail_conclusive", "paired", "no_mail", "inconclusive", "target", "gap"]]
-    for run, (study, _) in zip(doc["runs"], research, strict=True):
+    if version == 2:
+        rows[0].extend(["expanded_paired", "added", "expanded_gap", "stretch_gap"])
+        approvals = mail_approvals(register, members, reviews)
+        sector_ids = {o["id"]: o["sector"] for o in members}
+    for i, (run, (study, _)) in enumerate(zip(doc["runs"], research, strict=True)):
         gaps = run["gaps"]
         if (any(run[k] != study[k] for k in ("run_id", "date", "comparison", "sectors"))
                 or summary["in_scope"] != total - run["comparison"]["no_mail"]
@@ -250,12 +387,21 @@ def check_paired(site, build, research, register, members):
             if (dep["protocol"], dep["hosts"], dep["shared_hosts"]) != (
                     service["protocol"], service["hosts"], service["shared"]):
                 raise ValueError(f"paired coverage host counts differ for {run['run_id']}")
+        if version == 2:
+            expanded = doc["expanded"][i]
+            check_expanded(run, expanded, doc, authorised_services(study, approvals), sector_ids)
+            pairs = {s["id"]: s["comparison"]["paired"] for s in expanded["sectors"]}
+            pairs["all"] = expanded["comparison"]["paired"]
         for group in [dict(id="all", comparison=run["comparison"]), *run["sectors"]]:
             c = group["comparison"]
             goal = [doc["target"], max(0, doc["target"] - c["paired"])] if group["id"] == "all" else ["", ""]
-            values = [1, "1", run["run_id"], run["date"], *(build.get(k, "") for k in BUILD_FIELDS),
+            values = [version, "1", run["run_id"], run["date"], *(build.get(k, "") for k in BUILD_FIELDS),
                       group["id"], c["total"], c["website"]["yes"] + c["website"]["no"],
                       c["mail"]["yes"] + c["mail"]["no"], c["paired"], c["no_mail"], c["inconclusive"], *goal]
+            if version == 2:
+                n = pairs[group["id"]]
+                goals = [expanded["gap"], expanded["stretch_gap"]] if group["id"] == "all" else ["", ""]
+                values.extend([n, n - c["paired"], *goals])
             rows.append([csv_text(v) for v in values])
     with table.open(newline="", encoding="utf-8") as stream:
         if list(csv.reader(stream)) != rows:
@@ -345,7 +491,10 @@ def check(raw, site, empty=False, register=Path("data/organisations")):
         raise ValueError(f"missing raw directory: {raw}")
 
     expected = []
-    members = [org for path in register.glob("*.json") for org in json.loads(path.read_bytes())["organisations"]]
+    members = []
+    for path in register.glob("*.json"):
+        sector = json.loads(path.read_bytes())
+        members.extend(dict(o, sector=sector["sector"]) for o in sector["organisations"])
     organisations = Counter(org["id"] for org in members)
     if not organisations:
         raise ValueError(f"missing or empty assessment register: {register}")
