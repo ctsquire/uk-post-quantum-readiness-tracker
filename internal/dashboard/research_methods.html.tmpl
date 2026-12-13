@@ -1,0 +1,21 @@
+{{define "methods"}}
+<section id="methods">
+<h2>How this compares with the Newcastle study</h2>
+<p>Konstantinos Loizou and Essam Ghadafi of Newcastle University compared website and email protection in
+<cite><a href="https://arxiv.org/abs/2608.02147">Measuring Post-Quantum TLS Deployment Across UK Internet Sectors</a></cite>
+(<a href="https://arxiv.org/pdf/2608.02147">PDF, sections 3.2 and 4.2</a>).</p>
+<div class="grid">
+<div class="panel">
+<h3>Study snapshot · 30 June 2026</h3>
+<p>The authors sampled 4,665 organisations across ten sectors. They selected the highest-priority incoming mail server and compared organisations reachable on both services. They tested four key exchange groups, including the purely post-quantum MLKEM1024.</p>
+</div>
+<div class="panel">
+<h3>Tracker · daily observations</h3>
+<p>We compare conclusive results in the assessed register. We test three hybrid groups and check up to five mail servers per listed domain. Saved records cannot reliably identify the highest-priority server, so we distinguish support on any server from support on all checked servers.</p>
+</div>
+</div>
+<p>These samples cannot establish a UK adoption rate or a trend between the two studies. We apply the current register and rules to each saved run. Coverage can change, and one shared service can affect many organisations. A public connection alone cannot tell us who chose the settings or how internal systems are protected.</p>
+<p><a href="{{.Opt.RepoURL}}/blob/{{or .Opt.Build.BuildCommit "main"}}/docs/RESEARCH.md">Read the research methods, limitations and reproduction guide</a></p>
+<p class="small">This tracker is independent. It has no affiliation with or endorsement from Newcastle University or the authors.</p>
+</section>
+{{end}}

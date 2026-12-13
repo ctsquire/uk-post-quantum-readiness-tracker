@@ -119,6 +119,15 @@ func HybridKeyExchange(name string) bool {
 	return name == "X25519MLKEM768" || name == "SecP256r1MLKEM768" || name == "SecP384r1MLKEM1024"
 }
 
+// HybridProbe interprets a single hybrid-only offer. A successful baseline
+// helps interpret a closed connection but never replaces the targeted result.
+func HybridProbe(p *result.Probe, baselineOK bool) (tri.State, string) {
+	if p != nil && p.Outcome == result.OutcomeRejected && p.Alert == "unexpected_message" {
+		return tri.Unknown, "The server reported a TLS message it did not expect (unexpected_message), so we could not tell whether it supports the offered hybrid key exchange."
+	}
+	return definite(p, baselineOK), ""
+}
+
 // hybridPQ combines the baseline and the three hybrid-only offers.
 func hybridPQ(r result.Record, base *result.Probe, baseOK bool) (tri.State, string) {
 	if baseOK && HybridKeyExchange(base.KeyExchange) {
@@ -127,13 +136,11 @@ func hybridPQ(r result.Record, base *result.Probe, baseOK bool) (tri.State, stri
 	pq := tri.No
 	var why string
 	for _, name := range []string{result.ProbePQOnly, result.ProbePQP256, result.ProbePQP384} {
-		p := r.ProbeByName(name)
-		if p != nil && p.Outcome == result.OutcomeRejected && p.Alert == "unexpected_message" {
-			pq = tri.Unknown
-			why = "The server reported a TLS message it did not expect (unexpected_message), so we could not tell whether it supports the offered hybrid key exchange."
-			continue
+		state, reason := HybridProbe(r.ProbeByName(name), baseOK)
+		if reason != "" {
+			why = reason
 		}
-		pq = tri.Or(pq, definite(p, baseOK))
+		pq = tri.Or(pq, state)
 		if pq == tri.Yes {
 			return tri.Yes, ""
 		}

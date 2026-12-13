@@ -1,0 +1,74 @@
+{{define "providers"}}
+<section id="providers">
+<h2>Provider concentration</h2>
+<p>How much support comes through a few providers? We count each recorded host name once per service across the assessed register, even when several organisations share it.</p>
+<p>Provider shares use <strong>all hosts with confirmed support</strong>. We infer service names from network clues and keep distinct services from the same company separate. A content delivery network (CDN) can protect the public connection while the connection beyond it remains unobserved.</p>
+<div class="grid">
+{{range $s := .Latest.Services}}
+<div class="panel">
+<h3>{{serviceName .Protocol}} ({{.Protocol}})</h3>
+{{if total .Hosts}}
+<p>{{total .Hosts}} distinct {{if eq (total .Hosts) 1}}host{{else}}hosts{{end}}, including {{.Shared}} shared by several organisations. <strong>{{.Hosts.Yes}} supported hybrid exchange</strong>, {{.Hosts.No}} did not and {{.Hosts.Unknown}} had inconclusive results.</p>
+{{if .Hosts.Yes}}
+<p class="small">Of the {{.Hosts.Yes}} with support, {{.PositiveCDN}} used a CDN, {{.PositiveHosted}} used another recognised hosted service, {{.PositiveOwn}} had documented organisational control and {{.PositiveUnattributed}} had neither a recognised provider nor documented organisational control.</p>
+{{if .Attributed}}
+{{$leader := index .Providers 0}}
+<p><strong>{{$leader.Name}}</strong> · {{.TopOne}} of {{.Hosts.Yes}} ({{pct .TopOne .Hosts.Yes}})
+<span class="track{{if eq .Protocol "SMTP"}} mail{{end}}" aria-hidden="true"><span style="width:{{width .TopOne .Hosts.Yes}}%"></span></span></p>
+<p><strong>Top three combined</strong> · {{.TopThree}} of {{.Hosts.Yes}} ({{pct .TopThree .Hosts.Yes}})
+<span class="track{{if eq .Protocol "SMTP"}} mail{{end}}" aria-hidden="true"><span style="width:{{width .TopThree .Hosts.Yes}}%"></span></span></p>
+<p><strong>HHI {{hhi .HHI}}</strong> across {{.Attributed}} supporting {{if eq .Attributed 1}}host{{else}}hosts{{end}} with a recognised provider.</p>
+<p>Among hosts with conclusive results, {{.Hosts.Yes}} of {{known .Hosts}} ({{pct .Hosts.Yes (known .Hosts)}}) showed support. Excluding all hosts attributed to {{$leader.Name}}, {{if known .WithoutLeader}}{{.WithoutLeader.Yes}} of {{known .WithoutLeader}} ({{pct .WithoutLeader.Yes (known .WithoutLeader)}}) showed support.{{else}}no conclusive results remain.{{end}}</p>
+{{else}}
+<p>No supporting host had a recognised provider. Shares and HHI are unavailable.</p>
+{{end}}
+{{else}}
+<p>No confirmed support to attribute. Shares and HHI are unavailable.</p>
+{{end}}
+{{with .Providers}}
+<details>
+<summary>All recognised providers for {{$s.Protocol}}</summary>
+<p class="small">Host counts show support for any tested hybrid. Organisations count once per provider with confirmed support and may appear under several providers.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="{{$s.Protocol}} provider breakdown">
+<table>
+<caption>{{$s.Protocol}} hosts and organisations by inferred provider</caption>
+<thead><tr><th scope="col">Provider</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Unknown</th><th scope="col">Share of all yes</th><th scope="col">Organisations with support</th></tr></thead>
+<tbody>{{range .}}
+<tr><th scope="row">{{.Name}}</th><td>{{.Hosts.Yes}}</td><td>{{.Hosts.No}}</td><td>{{.Hosts.Unknown}}</td><td>{{pct .Hosts.Yes $s.Hosts.Yes}}</td><td>{{.PositiveOrgs}}</td></tr>
+{{end}}</tbody>
+</table>
+</div>
+</details>
+{{end}}
+{{else}}
+<p>No host names recorded for this service.</p>
+{{end}}
+</div>
+{{end}}
+</div>
+<p class="small">The Herfindahl–Hirschman Index (HHI) sums squared percentage shares among supporting hosts with a recognised provider. A single provider scores 10,000. Missing attributions can distort the index. These figures cannot estimate UK market shares. Ties are ordered by name. The top three include up to three providers with confirmed support.</p>
+</section>
+
+<section id="algorithms">
+<h2>Hybrid key exchange</h2>
+<p>A hybrid group combines a traditional method with a post-quantum one. A <strong>targeted test</strong> offers just one group. A host can accept several. The <strong>ordinary connection</strong> shows the one group our client negotiated when the record identifies it. Other clients may agree on a different group.</p>
+{{range .Latest.Services}}
+<h3>{{serviceName .Protocol}} ({{.Protocol}})</h3>
+{{if total .Hosts}}
+<div class="scroll" tabindex="0" role="region" aria-label="{{.Protocol}} hybrid group results">
+<table>
+<caption>Results across {{total .Hosts}} distinct {{.Protocol}} {{if eq (total .Hosts) 1}}host{{else}}hosts{{end}}</caption>
+<thead><tr><th scope="col">Hybrid group</th><th scope="col">Targeted yes</th><th scope="col">Targeted no</th><th scope="col">Targeted unknown</th><th scope="col">Negotiated on ordinary connection</th></tr></thead>
+<tbody>{{range .Algorithms}}
+<tr><th scope="row">{{.Group}}</th><td>{{.Targeted.Yes}}</td><td>{{.Targeted.No}}</td><td>{{.Targeted.Unknown}}</td><td>{{.Negotiated}}</td></tr>
+{{end}}</tbody>
+</table>
+</div>
+<p class="small">On ordinary connections, {{.BaselineOther}} {{if eq .BaselineOther 1}}host{{else}}hosts{{end}} used another group and {{.BaselineUnknown}} had no conclusive group recorded.</p>
+{{else}}
+<p>No host names recorded for this service.</p>
+{{end}}
+{{end}}
+<p class="small">Missing tests count as unknown, including groups omitted from older scans. Support can be confirmed by either type of connection. These counts cover key exchange alone. <a href="quantum.html">Explore certificate key research</a>.</p>
+</section>
+{{end}}

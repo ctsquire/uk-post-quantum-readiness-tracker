@@ -84,13 +84,23 @@ jobs:
           python3 -B -m scripts.daily_membership empty-site
           grep -q 'No scans have run yet' empty-site/index.html
           jq -e '. == []' empty-site/data/history.json
-      - name: Check the sector disclosure and hover tooltips in Chrome
+      - name: Verify research downloads and replay both dashboard builds
+        run: |
+          for dir in site empty-site; do
+            test -s "$dir/research.html"
+            test -s "$dir/data/research.json"
+            test -s "$dir/data/research.csv"
+          done
+          python3 -B scripts/check_replay.py cmd/pqtracker/testdata/raw site
+          python3 -B scripts/check_replay.py absent-raw-history empty-site --empty
+      - name: Check dashboard pages and research in Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/chart-test" --ignore-scripts --no-audit --no-fund playwright-core@1.65.2
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_sector_chart.cjs site empty-site
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_compare.cjs site empty-site
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_coverage.cjs site
           NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_registers.cjs site
+          NODE_PATH="$RUNNER_TEMP/chart-test/node_modules" node scripts/test_research.cjs site empty-site
       - name: Check rendered level-2 chart contrast in both themes
         run: |
           go run ./internal/dashboard/testdata/level2 "$RUNNER_TEMP/level2"

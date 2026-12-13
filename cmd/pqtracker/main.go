@@ -31,6 +31,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/nhsimport"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/orgs"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/probe"
+	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/scan"
 )
 
@@ -194,10 +195,13 @@ func cmdBuild(args []string, stdout io.Writer) error {
 		return err
 	}
 	sums := make([]assess.RunSummary, 0, len(runs))
+	records := make(map[string][]result.Record, len(runs))
 	for _, r := range runs {
 		sums = append(sums, assess.Summarise(list, r.Run, r.Records))
+		records[r.Run.RunID] = r.Records
 	}
 	opt := dashboard.Options{
+		Records: records,
 		RepoURL: repoURL,
 		Build: assess.BuildSource{
 			Release: version, BuildCommit: *buildCommit, OrgListCommit: *orgCommit, RawCommit: *rawCommit,

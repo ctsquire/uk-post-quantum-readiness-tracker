@@ -1,0 +1,90 @@
+{{define "history"}}
+<section id="history">
+<h2>Support over time</h2>
+<p>Each row compares website and email support for the same group of organisations. The group can change between runs as evidence becomes available or checks fail. We apply the current register and rules throughout.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Recent paired support">
+<table class="trend">
+<caption>Recent runs, oldest first. Bars show the share of conclusive pairs with support on each service.</caption>
+<thead><tr><th scope="col">Run</th><th scope="col">Pairs in register</th><th scope="col">Website</th><th scope="col">Email</th></tr></thead>
+<tbody>
+{{range recent .Report.Runs}}
+<tr><th scope="row">{{.RunID}}</th>
+{{with .Comparison}}
+<td>{{.Paired}} of {{.Total}}</td>
+{{if .Paired}}
+{{$web := add .Both .WebsiteOnly}}{{$mail := add .Both .MailOnly}}
+<td>{{$web}} ({{pct $web .Paired}})<span class="track" aria-hidden="true"><span style="width:{{width $web .Paired}}%"></span></span></td>
+<td>{{$mail}} ({{pct $mail .Paired}})<span class="track mail" aria-hidden="true"><span style="width:{{width $mail .Paired}}%"></span></span></td>
+{{else}}<td colspan="2">No conclusive comparisons</td>{{end}}
+{{end}}</tr>
+{{end}}
+</tbody></table></div>
+<details id="paired-history">
+<summary>Paired outcomes and exclusions for every run</summary>
+<p>Each run links to the assessed results in JSON. The last column counts a subset of those with support on both services.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Paired history by run">
+<table>
+<caption>Organisations by run, oldest first</caption>
+<thead><tr><th scope="col">Run</th><th scope="col">Register</th><th scope="col">Pairs</th><th scope="col">Both</th><th scope="col">Website only</th><th scope="col">Email only</th><th scope="col">Neither</th><th scope="col">No listed email</th><th scope="col">Inconclusive</th><th scope="col">Both with all mail servers</th></tr></thead>
+<tbody>
+{{range .Report.Runs}}
+<tr><th scope="row"><a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></th>
+{{with .Comparison}}<td>{{.Total}}</td><td>{{.Paired}}</td><td>{{.Both}}</td><td>{{.WebsiteOnly}}</td><td>{{.MailOnly}}</td><td>{{.Neither}}</td><td>{{.NoMail}}</td><td>{{.Inconclusive}}</td><td>{{.BothAllMail}}</td>{{end}}</tr>
+{{end}}
+</tbody></table></div>
+</details>
+
+<h3>Gains and regressions</h3>
+{{if .Latest.PreviousRunID}}
+<p>We compare each organisation’s links to the same hosts and services in consecutive runs. A gain means support changed from a confirmed no to a confirmed yes. A regression means the reverse. Either change could be temporary.</p>
+<p class="small">{{.Latest.PreviousRunID}} to {{.Latest.RunID}}</p>
+<div class="grid">
+{{range .Latest.Changes}}
+<div class="panel">
+<h4>{{serviceName .Protocol}}</h4>
+{{if .Matched}}
+<p><strong>Gains {{.Gains}} · Regressions {{.Losses}}</strong><br>Matched links {{.Matched}}</p>
+<p class="small">Distinct hosts with gains {{.GainHosts}} · With regressions {{.LossHosts}}</p>
+{{else}}<p>No links had conclusive results in both runs.</p>{{end}}
+</div>
+{{end}}
+</div>
+<details>
+<summary>Matched results, provider changes and coverage for every interval</summary>
+<p>One shared host can affect several links. We count a provider change when we identify different providers in the two runs for a matched link. This can reflect a change in the available evidence and can overlap any outcome.</p>
+<p>We exclude links observed only in the later run (entered), only in the earlier run (left), or with inconclusive evidence in either run.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Matched changes by service">
+<table>
+<caption>Organisation and host links, with distinct hosts in brackets for changes in support</caption>
+<thead><tr><th scope="col">Interval</th><th scope="col">Service</th><th scope="col">Matched</th><th scope="col">Gains</th><th scope="col">Regressions</th><th scope="col">Stayed yes</th><th scope="col">Stayed no</th><th scope="col">Provider changed</th><th scope="col">Entered</th><th scope="col">Left</th><th scope="col">Inconclusive</th></tr></thead>
+<tbody>
+{{range $run := .Report.Runs}}{{range .Changes}}
+<tr><th scope="row">{{$run.PreviousRunID}} to {{$run.RunID}}</th><td>{{.Protocol}}</td><td>{{.Matched}}</td><td>{{.Gains}} ({{.GainHosts}})</td><td>{{.Losses}} ({{.LossHosts}})</td><td>{{.StableYes}}</td><td>{{.StableNo}}</td><td>{{.ProviderSwitches}}</td><td>{{.Entered}}</td><td>{{.Left}}</td><td>{{.Inconclusive}}</td></tr>
+{{end}}{{end}}
+</tbody></table></div>
+</details>
+{{else}}<p>Comparing changes requires at least two runs.</p>{{end}}
+</section>
+
+<section id="sectors">
+<h2>Assessed sectors</h2>
+<p>Website and email counts use each service’s conclusive results. The last column uses only organisations with a conclusive pair. A dash means there were no conclusive results for that comparison.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Latest sector comparisons">
+<table>
+<caption>Organisations with support in the latest run ({{.Latest.RunID}})</caption>
+<thead><tr><th scope="col">Sector</th><th scope="col">Register</th><th scope="col">Website</th><th scope="col">Email</th><th scope="col">No listed email</th><th scope="col">Inconclusive pairs</th><th scope="col">Both among pairs</th></tr></thead>
+<tbody>
+{{range .Latest.Sectors}}
+<tr><th scope="row">{{sectorName .ID}}</th>
+{{with .Comparison}}<td>{{.Total}}</td>
+<td>{{template "serviceCount" .Website}}</td>
+<td>{{template "serviceCount" .Mail}}</td>
+<td>{{.NoMail}}</td><td>{{.Inconclusive}}</td>
+<td>{{if .Paired}}{{.Both}} of {{.Paired}}{{else}}—{{end}}</td>{{end}}</tr>
+{{end}}
+</tbody></table></div>
+<p class="small">Shared providers and differences in listed services can drive apparent sector differences. These samples cannot rank industries. <a href="coverage.html">Check coverage and gaps</a>.</p>
+</section>
+{{end}}
+
+{{define "serviceCount"}}{{if known .}}{{.Yes}} of {{known .}}{{else}}—{{end}}{{end}}
