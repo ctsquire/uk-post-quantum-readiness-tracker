@@ -129,33 +129,6 @@ writer-only production updates. The workflow only writes to the three
 disposable refs. Production migration and scheduled refresh have separate
 evidence in step 7.
 
-## Automatic enrolment releases
-
-The weekly [website enrolment refresh](website-enrolment.md#refreshing)
-merges its own change and then releases and promotes it, but only when the
-files changed since the active production revision are enrolment or
-register data, or documentation. Code, workflow, script and embedded data
-changes always wait for a maintainer release. The automatic path uses the
-same Release workflow, resolver evidence and promotion recorder as a manual
-release, so rollback works the same way.
-
-One-time setup:
-
-1. Create a GitHub App for release tags with repository **Contents: read and
-   write**, installed on this repository only. Keep it separate from the two
-   writer Apps.
-2. Create the environment `release-tagger`, restricted to deployments from
-   `main`. Add the App's client ID as the environment variable
-   `RELEASE_APP_CLIENT_ID` and its private key as the environment secret
-   `RELEASE_APP_PRIVATE_KEY`.
-3. Add the App as the only extra bypass actor on the **Restrict version tag
-   creation** ruleset. Leave **Preserve published version tags** with no
-   bypass, so the App can create tags but never move or delete them.
-4. Turn on **Allow GitHub Actions to create and approve pull requests**.
-
-Until this is done, an enrolment merge still lands on `main`, and the run
-reports that it was not released.
-
 ## Publish, refresh and roll back
 
 1. For a new release, choose a reviewed commit on `main`, make a new

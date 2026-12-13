@@ -86,21 +86,7 @@ A failure leaves `main` unchanged and opens or updates one issue titled
 owner. The next successful run closes it. A newer refresh closes any
 proposal an earlier failed run left open. Opening pull requests needs the
 repository setting **Allow GitHub Actions to create and approve pull
-requests**.
-
-The daily scan uses the list embedded in the promoted release, so after an
-automatic merge the workflow also releases and promotes it, without review,
-when every file changed since the active production revision is enrolment
-or register data, or documentation
-([`scripts/auto_release.py`](../scripts/auto_release.py)). It tags the merge
-commit as the next patch version, waits for **Release** to pass, runs
-**Publish dashboard** with that tag and then checks that the production pin
-and the live `data/build.json` both name the new tag and commit. If `main`
-also holds unreleased code, workflow or script changes, it stops after the
-merge and reports this in the tracking issue: the daily scan keeps the
-current release until the maintainer tags one. See
-[automatic enrolment releases](RELEASES.md#automatic-enrolment-releases) for
-the one-time setup.
+requests**. The daily scan uses the list in the promoted release.
 
 `--check` rebuilds the enrolment offline, using the committed entries as the
 only source, and requires the same entries and summary. A hand edit that

@@ -65,7 +65,7 @@ jobs:
       - name: Check the refreshed list offline
         run: |
           python3 -B -m scripts.enrol_websites --check
-          python3 -B -m unittest scripts.test_enrol_websites scripts.test_enrolment_guard scripts.test_auto_release scripts.test_daily_membership scripts.test_visits
+          python3 -B -m unittest scripts.test_enrol_websites scripts.test_enrolment_guard scripts.test_daily_membership scripts.test_visits
           go test ./internal/dashboard/ ./cmd/pqtracker/
       - name: Limit removed and changed websites
         run: |
@@ -113,8 +113,6 @@ jobs:
       pull-requests: write
       actions: write # start CI on the proposed commit, or a fresh refresh
       checks: read
-    outputs:
-      commit: ${{ steps.land.outputs.commit }}
     env:
       GH_TOKEN: ${{ github.token }}
       BRANCH: automation/website-enrolment-${{ github.run_id }}-${{ github.run_attempt }}
@@ -194,7 +192,6 @@ jobs:
       # changed an input, merging them could leave main failing --check, so
       # close this proposal and start a fresh refresh from the new main.
       - name: Merge, or refresh again if main changed an input
-        id: land
         env:
           SHA: ${{ steps.propose.outputs.sha }}
         run: |
@@ -209,125 +206,10 @@ jobs:
             exit 0
           fi
           gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$SHA"
-          commit=$(gh pr view "$BRANCH" --json mergeCommit --jq '.mergeCommit.oid')
-          [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "Could not read the merge commit"; exit 1; }
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "Merged $SHA into main as $commit." >> "$GITHUB_STEP_SUMMARY"
-
-  # The scanner embeds the enrolled list, so the merge reaches the daily scan
-  # only through a promoted release. Release and promote automatically only
-  # when everything that changed since the active production revision is
-  # enrolment or register data (scripts/auto_release.py). The tag is pushed by
-  # the release App, the only automation allowed to create v* tags, so the
-  # Release workflow runs exactly as for a maintainer tag. Promotion uses the
-  # unchanged Publish dashboard workflow and its recorder, and is confirmed
-  # against the production pin and the live build.json.
-  release:
-    needs: merge
-    if: needs.merge.outputs.commit != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    environment: release-tagger
-    permissions:
-      contents: read
-      actions: write # dispatch Publish dashboard
-    env:
-      GH_TOKEN: ${{ github.token }}
-      COMMIT: ${{ needs.merge.outputs.commit }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: main
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Check the release scope against production
-        id: plan
-        env:
-          APP_CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
-        run: |
-          [[ -n $APP_CLIENT_ID ]] || { echo "The release-tagger environment has no RELEASE_APP_CLIENT_ID. Enrolment is merged but not released." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main +refs/heads/production-state:refs/remotes/origin/production-state
-          git merge-base --is-ancestor "$COMMIT" origin/main || { echo "Merge commit is not on main"; exit 1; }
-          read -r active active_revision _ < <(git show origin/production-state:release)
-          [[ $active_revision =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid production pin"; exit 1; }
-          git merge-base --is-ancestor "$active_revision" "$COMMIT" || { echo "Production $active is not an ancestor of $COMMIT"; exit 1; }
-          echo "Production runs $active ($active_revision)." >> "$GITHUB_STEP_SUMMARY"
-          if ! git diff --name-only "$active_revision" "$COMMIT" | python3 -B -m scripts.auto_release scope 2> scope.txt; then
-            { echo "Automatic release refused. Enrolment is merged into main but the daily scan keeps $active until a maintainer release:"
-              echo '```'; cat scope.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 200 --json tagName --jq '.[].tagName' |
-                python3 -B -m scripts.auto_release next)
-          git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null && { echo "$tag already exists"; exit 1; }
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: Mint the release tagger token
-        id: tagger
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-      - name: Tag the merge commit
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
-          TAGGER_TOKEN: ${{ steps.tagger.outputs.token }}
-        run: |
-          git config user.name "Website enrolment release"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" "$COMMIT" -m "Release $TAG: website enrolment refresh"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TAGGER_TOKEN" | base64 -w0)" \
-            push origin "refs/tags/$TAG"
-          echo "Tagged $COMMIT as $TAG." >> "$GITHUB_STEP_SUMMARY"
-      - name: Wait for the Release workflow
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
-        run: |
-          run=
-          for _ in $(seq 40); do
-            sleep 15
-            run=$(gh run list --workflow release.yml --event push --limit 20 --json databaseId,headBranch,headSha \
-              --jq "[.[] | select(.headBranch == \"$TAG\" and .headSha == \"$COMMIT\")][0].databaseId // empty")
-            [[ -n $run ]] && break
-          done
-          [[ -n $run ]] || { echo "Release did not start for $TAG within ten minutes"; exit 1; }
-          echo "Release run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" | tee -a "$GITHUB_STEP_SUMMARY"
-          gh run watch "$run" --exit-status --interval 30 > /dev/null
-          [[ $(gh release download "$TAG" --pattern production-revision.txt --output -) == "$COMMIT" ]] ||
-            { echo "Release revision does not match $COMMIT"; exit 1; }
-      - name: Promote and verify production
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
-        run: |
-          since=$(date -u +%FT%TZ)
-          gh workflow run pages.yml --ref main -f tag="$TAG"
-          run=
-          for _ in $(seq 40); do
-            sleep 15
-            run=$(gh run list --workflow pages.yml --event workflow_dispatch --branch main --limit 20 \
-              --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$since\")] | sort_by(.createdAt) | .[0].databaseId // empty")
-            [[ -n $run ]] && break
-          done
-          [[ -n $run ]] || { echo "Publish dashboard did not start within ten minutes"; exit 1; }
-          echo "Publish run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" | tee -a "$GITHUB_STEP_SUMMARY"
-          gh run watch "$run" --exit-status --interval 60 > /dev/null
-          git fetch --no-tags origin refs/heads/production-state
-          pin=$(git show FETCH_HEAD:release)
-          [[ $pin == "$TAG $COMMIT" ]] || { echo "Production pin is '$pin', expected '$TAG $COMMIT'"; exit 1; }
-          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
-          for _ in $(seq 20); do
-            build=$(curl -fsS -m 30 "${site}data/build.json?run=$run" || true)
-            got=$(jq -r '.release + " " + .build_commit' <<< "$build" 2>/dev/null || true)
-            if [[ $got == "$TAG $COMMIT" ]]; then
-              echo "Production now runs $TAG ($COMMIT); the live build.json confirms it." | tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 30
-          done
-          echo "The live build.json does not show $TAG $COMMIT after ten minutes"; exit 1
+          echo "Merged $SHA into main." >> "$GITHUB_STEP_SUMMARY"
 
   notify:
-    needs: [refresh, merge, release]
+    needs: [refresh, merge]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -339,24 +221,22 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       REFRESH: ${{ needs.refresh.result }}
       MERGE: ${{ needs.merge.result }}
-      RELEASE: ${{ needs.release.result }}
     steps:
       - name: Open, update or close the tracking issue
         run: |
           issue=$(gh issue list --state open --limit 100 --json number,title \
             --jq "[.[] | select(.title == \"$TRACKING_TITLE\")][0].number // empty")
-          results="refresh **$REFRESH**, merge **$MERGE**, release **$RELEASE**"
-          if [[ $REFRESH == success && $MERGE =~ ^(success|skipped)$ && $RELEASE =~ ^(success|skipped)$ ]]; then
+          if [[ $REFRESH == success && ( $MERGE == success || $MERGE == skipped ) ]]; then
             if [[ -n $issue ]]; then
-              gh issue close "$issue" --comment "Resolved: $RUN_URL completed ($results)."
+              gh issue close "$issue" --comment "Resolved: $RUN_URL completed (refresh $REFRESH, merge $MERGE)."
             fi
             exit 0
           fi
-          msg="The weekly website enrolment refresh did not complete: $results. See $RUN_URL. A failed refresh or merge leaves main unchanged; a failed release leaves production on its current release."
+          msg="The weekly website enrolment refresh did not complete: refresh **$REFRESH**, merge **$MERGE**. Main was left unchanged. See $RUN_URL."
           if [[ -n $issue ]]; then
             gh issue comment "$issue" --body "$msg"
           else
             gh issue create --title "$TRACKING_TITLE" --body "$msg
 
-          The run summary says which step stopped and why: removed and changed websites for the change limit, or the files outside enrolment data for a refused release (tag a maintainer release to clear it). Fix the cause, then re-run **Website enrolment refresh**. The next successful run closes this issue." --assignee "$GITHUB_REPOSITORY_OWNER"
+          The run summary lists removed and changed websites when the change limit stopped it. Fix the source or the opt-out file, then re-run **Website enrolment refresh**. The next successful run closes this issue." --assignee "$GITHUB_REPOSITORY_OWNER"
           fi
