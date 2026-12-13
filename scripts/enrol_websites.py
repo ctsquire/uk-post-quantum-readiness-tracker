@@ -513,7 +513,9 @@ def keep_dates(entries, report, old_entries, old_report):
     before = {link(e): e["checked"] for e in old_entries}
     entries = [dict(e, checked=before.get(link(e), e["checked"])) for e in entries]
     if old_report.get("checked") and figures(report) == figures(old_report):
-        report = dict(report, checked=old_report["checked"])
+        # Keep the committed document as it is, key order included, so a
+        # quiet week leaves the file byte-for-byte unchanged.
+        report = old_report
     return entries, report
 
 
