@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "sector": "nhs-trusts",
+  "as_of": "2026-12-13",
+  "scope": "Active RO197 trust records in England and Wales, the Scottish health directory with two removed entries, Welsh boards, trusts and related bodies, and Northern Ireland HSC trusts. Each identity counts once.",
+  "limitations": "Limited to the eight reviewed lists. Individual sites, general practices and other commissioning bodies are outside scope. Directory matches require manual review of legal form and successors. Scottish hosted availability remains open in #186.",
+  "sources": [
+    {
+      "name": "NHS Organisation Data Service",
+      "url": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?PrimaryRoleId=RO197&Status=Active&Limit=1000",
+      "sha256": "4c1f93a2b865650f35a90462b78da260f33d978377fe0d8e34909b6dbb636d6d"
+    },
+    {
+      "name": "Scottish Government",
+      "url": "https://www.gov.scot/publications/national-public-bodies-directory/pages/health-bodies/",
+      "sha256": "90c5fd82f815362b492dfbceb4c924977aa4c85aa71b2c04bf40f887a486bed4"
+    },
+    {
+      "name": "Welsh Government",
+      "url": "https://www.gov.wales/nhs-wales-health-boards-and-trusts",
+      "sha256": "c04ef75e9522a183bfc7863c716cbc6f354c6e9a3c0f86127d9b67d502fa759f"
+    },
+    {
+      "name": "nidirect",
+      "url": "https://www.nidirect.gov.uk/contacts/health-and-social-care-trusts",
+      "sha256": "1d7e176073bcf7ff0f8c42cc82561bcca4305d20f019dd85a7c901e41cd7234a"
+    }
+  ],
+  "review_sha256": "db2d4f609720d061e6249cc3b65d43bea12cfa688bad9531b9d9f493cb66c1de",
+  "counts": {
+    "candidates": 287,
+    "included": 199,
+    "pending": 40,
+    "excluded": 48,
+    "unresolved": 0
+  }
+}
