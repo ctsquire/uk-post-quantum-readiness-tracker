@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "sector": "banks-and-building-societies",
+  "as_of": "2026-12-01",
+  "review_sha256": "d4510d8ffb48b6fb5cb3cb6ebce040f6a1313a494851036c5b4e2a728f08589a",
+  "scope": "All UK-incorporated banks and building societies in the two PRA tables, counted once by firm reference number. Include every society and banks with evidence of an ordinary personal current or savings account, including existing and intermediary accounts.",
+  "limitations": "The PRA lists authorisations. They cannot establish account availability, transfers or ownership. The 6 December 2026 eligibility review may miss offers. Foreign-incorporated branches and services, credit unions and non-bank payment firms fall outside this population.",
+  "sources": [
+    {
+      "name": "Bank of England, Prudential Regulation Authority (PRA) banks",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2612.csv",
+      "sha256": "8aedd86f235524329431af1c5bfe9ed0a845d49d8520f855cebafbddb56231f7",
+      "firm_count": 145
+    },
+    {
+      "name": "Bank of England, Prudential Regulation Authority (PRA) building societies",
+      "url": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2612.csv",
+      "sha256": "169f5528c6f9f692664c7f563a6a149fcf572b5e40203556e37bb94839460c6f",
+      "firm_count": 42
+    }
+  ],
+  "counts": {
+    "candidates": 187,
+    "included": 151,
+    "pending": 0,
+    "excluded": 36,
+    "unresolved": 0
+  },
+  "outside_frame": {
+    "overseas_branch": 120,
+    "gibraltar": 6,
+    "eea_run_off": 6
+  }
+}
