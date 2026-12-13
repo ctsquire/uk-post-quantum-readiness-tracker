@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_replay import check, comparison, research_rows
+from scripts.check_replay import check, check_paired, comparison, research_rows
 
 
 class CandidateReplay(unittest.TestCase):
@@ -33,6 +33,10 @@ class CandidateReplay(unittest.TestCase):
             (site / "research.html").touch()
             with self.assertRaisesRegex(ValueError, "incomplete research"):
                 research_rows(site, {}, [])
+            check_paired(site, {}, [], site, [])
+            (site / "paired-coverage.html").touch()
+            with self.assertRaisesRegex(ValueError, "incomplete paired coverage"):
+                check_paired(site, {}, [], site, [])
 
     def test_candidate_reads_mixed_history(self):
         fixture = Path("cmd/pqtracker/testdata/raw/2026")
@@ -68,6 +72,33 @@ class CandidateReplay(unittest.TestCase):
                 (year / name).write_bytes(data)
             subprocess.run(["go", "run", "./cmd/pqtracker", "build", "-raw", raw, "-out", site], check=True)
             check(raw, site)
+            coverage = site / "data/paired-coverage.json"
+            saved = coverage.read_bytes()
+            for change, message in (
+                (lambda d: d.update(target=1), "metadata"),
+                (lambda d: d["register"].update(missing=-1), "register"),
+                (lambda d: d["register"].update(oldest_review="2000-01-01"), "service or review date"),
+                (lambda d: d["register"]["services"].append(
+                    dict(category="group", service="Example", organisations=2)), "service or review date"),
+                (lambda d: d["evidence"].append({}), "register or evidence"),
+                (lambda d: d["runs"].reverse(), "outcomes"),
+                (lambda d: d["runs"][0]["comparison"].update(paired=100), "outcomes"),
+                (lambda d: d["runs"][1]["gaps"].update(both_unknown=999), "outcomes"),
+                (lambda d: d["runs"][0]["infrastructure"][0].update(shared_hosts=999), "host counts"),
+            ):
+                with self.subTest(coverage=message):
+                    doc = json.loads(saved)
+                    change(doc)
+                    coverage.write_text(json.dumps(doc))
+                    with self.assertRaisesRegex(ValueError, "paired coverage " + message):
+                        check(raw, site)
+            coverage.write_bytes(saved)
+            table = site / "data/paired-coverage.csv"
+            saved = table.read_bytes()
+            table.write_bytes(saved.replace(b",all,", b",wrong,"))
+            with self.assertRaisesRegex(ValueError, "paired coverage CSV mismatch"):
+                check(raw, site)
+            table.write_bytes(saved)
             report = site / "data/research.json"
             saved = report.read_bytes()
             for change, message in (

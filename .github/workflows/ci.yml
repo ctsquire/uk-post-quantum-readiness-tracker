@@ -90,6 +90,9 @@ jobs:
             test -s "$dir/research.html"
             test -s "$dir/data/research.json"
             test -s "$dir/data/research.csv"
+            test -s "$dir/paired-coverage.html"
+            test -s "$dir/data/paired-coverage.json"
+            test -s "$dir/data/paired-coverage.csv"
           done
           python3 -B scripts/check_replay.py cmd/pqtracker/testdata/raw site
           python3 -B scripts/check_replay.py absent-raw-history empty-site --empty

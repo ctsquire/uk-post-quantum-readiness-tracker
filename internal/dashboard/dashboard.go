@@ -67,6 +67,9 @@ type Options struct {
 	// Records supplies per-run probe evidence for the algorithm breakdown.
 	// Builds from summaries alone report these observations as unknown.
 	Records map[string][]result.Record
+	// Register and MailEvidence describe the current review even without a scan.
+	Register     []orgs.Organisation
+	MailEvidence []orgs.MailEvidence
 }
 
 type segment struct {
@@ -130,7 +133,23 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	study := research.Build(runs, opt.Build, opt.Records)
-	opt.Records = nil // Keep raw observations out of page templates.
+	coverage := research.BuildCoverage(runs, opt.Build, opt.Register, opt.MailEvidence)
+	// Keep raw observations and source inventories out of page templates.
+	opt.Records, opt.MailEvidence = nil, nil
+	if err := writePairedCoverage(outDir, coverage, opt); err != nil {
+		return err
+	}
+	opt.Register = nil
+	if err := writeJSON(filepath.Join(outDir, "data", "paired-coverage.json"), coverage); err != nil {
+		return err
+	}
+	var pairedCSV bytes.Buffer
+	if err := writePairedCSV(&pairedCSV, coverage); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(outDir, "data", "paired-coverage.csv"), pairedCSV.Bytes(), 0o644); err != nil { //nolint:gosec // public aggregate data
+		return err
+	}
 	if err := writeResearch(outDir, study, opt); err != nil {
 		return err
 	}
@@ -244,7 +263,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	urls := append([]sitemapURL{{siteURL}, {quantumURL}}, orgURLs...)
-	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"}, sitemapURL{siteURL + "registers.html"}, sitemapURL{siteURL + "research.html"})
+	urls = append(urls, sitemapURL{siteURL + "compare.html"}, sitemapURL{siteURL + "coverage.html"}, sitemapURL{siteURL + "registers.html"}, sitemapURL{siteURL + "research.html"}, sitemapURL{siteURL + "paired-coverage.html"})
 	for _, sector := range p.Sectors {
 		urls = append(urls, sitemapURL{siteURL + "sector/" + sector.ID + ".html"})
 	}

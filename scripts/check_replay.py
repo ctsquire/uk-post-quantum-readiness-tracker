@@ -189,14 +189,80 @@ def check_research(run, build, previous, row, csv_row):
         else:
             fields[key] = value
     for key in RESEARCH_FIELDS:
-        value = str(fields.get(key, ""))
-        if re.match(r"^[\s\x00-\x1f\x7f-\x9f\ufeff]*[=+@-]", value):
-            value = "'" + value  # Spreadsheet formula protection in the export.
-        if csv_row[key] != value:
+        if csv_row[key] != csv_text(fields.get(key, "")):
             raise ValueError(f"research CSV mismatch for {ident} in {key}")
 
 
-def check_index(site, run_ids):
+def csv_text(value):
+    text = str(value)
+    return "'" + text if re.match(r"^[\s\x00-\x1f\x7f-\x9f\ufeff]*[=+@-]", text) else text
+
+
+def check_paired(site, build, research, register, members):
+    """Reconcile supplementary reviews and paired exports only on releases carrying them."""
+    page = site / "paired-coverage.html"
+    report = site / "data/paired-coverage.json"
+    table = site / "data/paired-coverage.csv"
+    linked = 'href="paired-coverage.html"' in (site / "index.html").read_text(encoding="utf-8")
+    if not linked and not any(p.exists() for p in (page, report, table)):
+        return
+    if not linked or research is None or not all(p.is_file() for p in (page, report, table)):
+        raise ValueError("incomplete paired coverage publication")
+    doc = json.loads(report.read_bytes())
+    if doc["schema_version"] != 1 or doc["method_version"] != "1" or doc["build"] != build or doc["target"] != 300:
+        raise ValueError("paired coverage metadata mismatch")
+    source = register / "evidence/mail.json"
+    reviews = json.loads(source.read_bytes()) if source.is_file() else []
+    for review in reviews:
+        for key in ("service", "identity_source", "register_id"):
+            if review.get(key) == "":
+                del review[key]  # Optional empty values are omitted on export.
+    summary = doc["register"]
+    dates = [r["reviewed"] for r in reviews]
+    services = Counter((r["category"], r["service"].lower()) for r in reviews
+                       if r["confidence"] == "documented" and r.get("service"))
+    published = {(s["category"], s["service"].lower()): s["organisations"] for s in summary["services"]}
+    if (published != dict(services) or len(published) != len(summary["services"])
+            or summary.get("oldest_review") != min(dates, default=None)
+            or summary.get("newest_review") != max(dates, default=None)):
+        raise ValueError("paired coverage service or review date mismatch")
+    categories = ("in_scope", "reference_only", "missing", "documented", "unverified")
+    total = len(members)
+    unlisted = {o["id"] for o in members if not o.get("mail_domains")}
+    reviewed = {r["org_id"] for r in reviews}
+    if (doc["evidence"] != reviews or summary["total"] != total
+            or len(reviewed) != len(reviews) or not reviewed <= unlisted or summary["missing"] != len(unlisted - reviewed)
+            or sum(summary[k] for k in categories) != total or min(summary[k] for k in categories) < 0
+            or summary["documented"] != sum(r["confidence"] == "documented" for r in reviews)
+            or summary["documented"] + summary["unverified"] != len(reviews)):
+        raise ValueError("paired coverage register or evidence mismatch")
+
+    rows = [["schema_version", "method_version", "run_id", "date", *BUILD_FIELDS, "sector", "total",
+             "website_conclusive", "mail_conclusive", "paired", "no_mail", "inconclusive", "target", "gap"]]
+    for run, (study, _) in zip(doc["runs"], research, strict=True):
+        gaps = run["gaps"]
+        if (any(run[k] != study[k] for k in ("run_id", "date", "comparison", "sectors"))
+                or summary["in_scope"] != total - run["comparison"]["no_mail"]
+                or sum(gaps[k] for k in ("website_only_unknown", "mail_only_unknown", "both_unknown"))
+                != run["comparison"]["inconclusive"]):
+            raise ValueError(f"paired coverage outcomes differ for {run['run_id']}")
+        for dep, service in zip(run["infrastructure"], study["services"], strict=True):
+            if (dep["protocol"], dep["hosts"], dep["shared_hosts"]) != (
+                    service["protocol"], service["hosts"], service["shared"]):
+                raise ValueError(f"paired coverage host counts differ for {run['run_id']}")
+        for group in [dict(id="all", comparison=run["comparison"]), *run["sectors"]]:
+            c = group["comparison"]
+            goal = [doc["target"], max(0, doc["target"] - c["paired"])] if group["id"] == "all" else ["", ""]
+            values = [1, "1", run["run_id"], run["date"], *(build.get(k, "") for k in BUILD_FIELDS),
+                      group["id"], c["total"], c["website"]["yes"] + c["website"]["no"],
+                      c["mail"]["yes"] + c["mail"]["no"], c["paired"], c["no_mail"], c["inconclusive"], *goal]
+            rows.append([csv_text(v) for v in values])
+    with table.open(newline="", encoding="utf-8") as stream:
+        if list(csv.reader(stream)) != rows:
+            raise ValueError("paired coverage CSV mismatch")
+
+
+def check_index(site, run_ids, register, inventory):
     """Reconcile the public time series against individual assessments and visits."""
     data = site / "data"
     build = json.loads((data / "build.json").read_bytes())
@@ -267,7 +333,7 @@ def check_index(site, run_ids):
                 or visits + counts["missing"] != len(sample) or sum(counts.values()) != len(sample)):
             raise ValueError(f"index totals differ from observations for {row['run_id']}")
 
-
+    check_paired(site, build, research, register, inventory)
     check_pages(site, directory["entries"])
 
 
@@ -279,8 +345,8 @@ def check(raw, site, empty=False, register=Path("data/organisations")):
         raise ValueError(f"missing raw directory: {raw}")
 
     expected = []
-    organisations = Counter(org["id"] for path in register.glob("*.json")
-                            for org in json.loads(path.read_bytes())["organisations"])
+    members = [org for path in register.glob("*.json") for org in json.loads(path.read_bytes())["organisations"]]
+    organisations = Counter(org["id"] for org in members)
     if not organisations:
         raise ValueError(f"missing or empty assessment register: {register}")
     paired = set()
@@ -309,7 +375,7 @@ def check(raw, site, empty=False, register=Path("data/organisations")):
         summary = site / "data/runs" / (exported[-1] + ".json")
         if json.loads(latest.read_bytes()) != json.loads(summary.read_bytes()):
             raise ValueError(f"{latest}: differs from {summary}")
-    check_index(site, exported)
+    check_index(site, exported, register, members)
     print(f"Verified candidate output for {len(expected)} stored runs")
 
 

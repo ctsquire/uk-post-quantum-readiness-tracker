@@ -17,6 +17,8 @@ We use the [assessment register](INDEX.md#scope-and-inclusion-review) for banks 
 
 The separate website totals cover the whole register. Mail totals cover organisations with mail in scope. Compare the two services on the paired sample to keep the denominator the same. If no pairs qualify, the paired percentages are undefined.
 
+The [paired coverage report](paired-coverage.md) explains missing comparisons by run and separates evidence of email use from observations of a public connection.
+
 ## What counts as support?
 
 Key exchange sets up a shared secret for a connection. Each tested hybrid group combines a conventional method with the post-quantum method ML-KEM. We ask two questions about each group.
