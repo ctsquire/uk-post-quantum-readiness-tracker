@@ -1,0 +1,122 @@
+{
+  "companies_house": {
+    "snapshot": "2026-12-12",
+    "inputs": [
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part1_7.zip",
+        "rows": 849997,
+        "joined_lines": 1,
+        "sha256": "6ade18ef23cfc1a3cc81fc9f8a92cd2219209c38f7bad20f6f43baf79c2e81d3"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part2_7.zip",
+        "rows": 850000,
+        "joined_lines": 0,
+        "sha256": "5d37d8a94266fafce059faf6d07b979501359eaa428677be00ff89082b377b72"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part3_7.zip",
+        "rows": 850000,
+        "joined_lines": 0,
+        "sha256": "1410b40abc778aa971450b4fb9712564b73fd6ac36d648638962db766dfa238d"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part4_7.zip",
+        "rows": 850000,
+        "joined_lines": 0,
+        "sha256": "9113fd155ada8579b9f2ea917c7f875157ae43db75facedec2f977df90608d69"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part5_7.zip",
+        "rows": 850000,
+        "joined_lines": 0,
+        "sha256": "ef875d5cc086a43ff45046f7c93324dc79342d1ffc2326b4133ee710550df910"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part6_7.zip",
+        "rows": 850000,
+        "joined_lines": 0,
+        "sha256": "7b5b361a80a53782e2cdd2bd2cc2453094aa4a6800afa0172cfc72faaa4e5f27"
+      },
+      {
+        "source": "https://download.companieshouse.gov.uk/BasicCompanyData-2026-12-12-part7_7.zip",
+        "rows": 596133,
+        "joined_lines": 0,
+        "sha256": "78264658fc23298a152cf5ee9e22e7ec7070c571b871905ce7da3fb42d33331c"
+      }
+    ],
+    "source_rows": 5696130,
+    "selection": "CompanyStatus exactly Active and one or more of four declared SIC fields matches a selected code",
+    "matched_status_counts": {
+      "Active - Proposal to Strike off": 2030,
+      "Active": 19321,
+      "Liquidation": 385,
+      "In Administration": 29,
+      "Voluntary Arrangement": 1,
+      "In Administration/Administrative Receiver": 2,
+      "Live but Receiver Manager on at least one charge": 1
+    },
+    "unique_candidates": 19321,
+    "sic": {
+      "35140": {
+        "description": "Trade of electricity",
+        "count": 2753
+      },
+      "35230": {
+        "description": "Trade of gas through mains",
+        "count": 686
+      },
+      "46110": {
+        "description": "Agents selling agricultural raw materials, livestock, textile raw materials and semi-finished goods",
+        "count": 1476
+      },
+      "46120": {
+        "description": "Agents involved in the sale of fuels, ores, metals and industrial chemicals",
+        "count": 2025
+      },
+      "46210": {
+        "description": "Wholesale of grain, unmanufactured tobacco, seeds and animal feeds",
+        "count": 1208
+      },
+      "46240": {
+        "description": "Wholesale of hides, skins and leather",
+        "count": 269
+      },
+      "46360": {
+        "description": "Wholesale of sugar and chocolate and sugar confectionery",
+        "count": 1533
+      },
+      "46370": {
+        "description": "Wholesale of coffee, tea, cocoa and spices",
+        "count": 4170
+      },
+      "46711": {
+        "description": "Wholesale of petroleum and petroleum products",
+        "count": 927
+      },
+      "46719": {
+        "description": "Wholesale of other fuels and related products",
+        "count": 1123
+      },
+      "46720": {
+        "description": "Wholesale of metals and metal ores",
+        "count": 2259
+      },
+      "66120": {
+        "description": "Security and commodity contracts dealing activities",
+        "count": 2253
+      }
+    }
+  },
+  "gb_remit": {
+    "source": "https://www.ofgem.gov.uk/data/public-version-gb-remit-registration-database",
+    "published": "2026-11-11",
+    "sha256": "d777ed884053f6a75f18e6b569f8dfc7ba403cafd40824c3dd93d12fe1b5d456",
+    "registrations": 1626,
+    "uk_resident": 1467,
+    "types": {
+      "legal person": 1621,
+      "natural person": 5
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "sector": "commodity-trading",
+  "as_of": "2026-12-13",
+  "scope": "Active Companies House numbers in 12 SIC codes and all GB REMIT codes, counted as distinct source records. Inclusion requires a verified trading, management or intermediation role and representation by company number in the sector directory.",
+  "limitations": "UK trader denominator unknown. Activity codes mix businesses and omit others. Ofgem supplies no common company key or trading role. Source records can overlap. No assessment inferred.",
+  "sources": [
+    {
+      "name": "Companies House basic company data",
+      "url": "https://download.companieshouse.gov.uk/en_output.html",
+      "snapshot": "2026-12-12"
+    },
+    {
+      "name": "Ofgem public GB REMIT register",
+      "url": "https://www.ofgem.gov.uk/data/public-version-gb-remit-registration-database",
+      "published": "2026-11-11",
+      "sha256": "d777ed884053f6a75f18e6b569f8dfc7ba403cafd40824c3dd93d12fe1b5d456"
+    },
+    {
+      "name": "Companies House accounts (filings in reviews.json)",
+      "url": "https://find-and-update.company-information.service.gov.uk/"
+    }
+  ],
+  "counts": {
+    "candidates": 20947,
+    "included": 1,
+    "pending": 4,
+    "excluded": 163,
+    "unresolved": 20779
+  },
+  "denominator": null,
+  "age_days": {
+    "companies_house": 1,
+    "gb_remit": 32
+  },
+  "stale": [],
+  "reasons": {
+    "activity-unverified": 19313,
+    "commodity-dealer": 3,
+    "holding-and-support": 2,
+    "individual": 5,
+    "market-intermediation": 1,
+    "overseas": 155,
+    "residence-unknown": 2,
+    "securities-only": 1,
+    "trading-manager": 1,
+    "uk-wholesale-registration": 1464
+  },
+  "sic_66120": 2253,
+  "multiple_selected_codes": 1233,
+  "registrations_with_name_leads": 82,
+  "directory": {
+    "00525037": "included",
+    "01170825": "excluded"
+  },
+  "reviews_outside_screen": [],
+  "sources_digest": "b87788f9df3d0c688173019536c7e68637a1cbba0b319215fa5f13675154541d",
+  "reviews_digest": "8a287ae8eb7b6552f4ba1b07199444e1e5bbeee2e9bc5fdead33d63077290d6b",
+  "ledger_digest": "9f81c48833dff9a6d09ab0cb90082cccc64bdc50c0b5020f8347e978e3763d88"
+}
