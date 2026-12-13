@@ -39,8 +39,8 @@ by hand in the reviewed directory are counted as reviewed links and not
 enrolled again.
 
 Wikidata is community-edited. A wrong association produces a visit to the
-wrong site, never a readiness level, and the weekly review shows every added or
-removed host. Correct the source, or add the member key to the opt-out file
+wrong site, never a readiness level, and each weekly pull request lists every
+added, removed and changed host. Correct the source, or add the member key to the opt-out file
 until it is fixed.
 
 ## What the visit does
@@ -54,7 +54,7 @@ links to this repository.
 
 Add a host or a member key to [`data/enrolment/opt-out.txt`](../data/enrolment/opt-out.txt)
 by pull request, or ask through the [private reporting route](../SECURITY.md).
-The opt-out applies from the next refresh, merge and release. Until then, and
+The opt-out applies from the next refresh (merged automatically) and release. Until then, and
 after a rollback to an older release, that release's list is still visited. Both the refresh
 and offline check recognise a UK Provider Reference Number with or without
 the `ukprn:` prefix. A bare eight-digit number also blocks an identical company
@@ -67,18 +67,33 @@ An opt-out here does not remove a previously released link. See
 ## Refreshing
 
 The [weekly workflow](../.github/workflows/enrolment.yml) re-reads the sources
-every Monday and opens a draft pull request on a new branch when the list or
+every Monday and opens a pull request on a new branch when the list or
 summary changes. It starts CI on that commit itself, because pull requests
-opened with the workflow token do not trigger it, and it leaves an open
-proposal untouched until the maintainer merges or closes it. The daily scan
-uses the list in the promoted release.
+opened with the workflow token do not trigger it, waits for CI and merges the
+pull request without manual approval. Before merging it requires:
+
+- the offline `--check` rebuild and the enrolment tests;
+- no more removed or changed websites than the larger of 25 entries or 10% of
+  the committed list ([`scripts/enrolment_guard.py`](../scripts/enrolment_guard.py)).
+  Additions are not limited, because each needs its own public evidence;
+- the required CI check passing on the exact commit merged;
+- no change on `main`, since the refresh started, to the member lists, the
+  opt-out file, the reviewed directory or the enrolment code. Otherwise it
+  closes the proposal and starts a fresh refresh from the new `main`.
+
+A failure leaves `main` unchanged and opens or updates one issue titled
+*Website enrolment automation needs attention*, assigned to the repository
+owner. The next successful run closes it. A newer refresh closes any
+proposal an earlier failed run left open. Opening pull requests needs the
+repository setting **Allow GitHub Actions to create and approve pull
+requests**. The daily scan uses the list in the promoted release.
 
 `--check` rebuilds the enrolment offline, using the committed entries as the
 only source, and requires the same entries and summary. A hand edit that
 breaks a rule fails it: wrong sector, a key already linked through the
 reviewed directory, foreign evidence, a duplicate, an opt-out or inflated
-counts. A changed URL with matching evidence cannot be detected offline, so
-review added and removed hosts in the proposal's diff.
+counts. A changed URL with matching evidence cannot be detected offline: the
+change limit and the pull request's change list cover it.
 
 ### FCA register credentials
 
@@ -144,5 +159,5 @@ Insurers are enrolled only once a refresh runs with the FCA secrets. Until
 then only the two hand-linked insurers are visited. Firms that publish no
 website, or more than one, on the register stay unmeasured. The register is
 maintained by the FCA from firms' own notifications, so a listed site can be
-out of date: review added hosts in the weekly pull request and opt out any that
-are not the member's own.
+out of date: added hosts are listed in each weekly pull request, and any that
+are not the member's own can be opted out.
