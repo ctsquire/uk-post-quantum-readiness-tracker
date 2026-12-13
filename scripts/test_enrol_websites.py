@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import AbstractHTTPHandler
 from urllib.response import addinfourl
 
+from scripts import daily_membership
 from scripts import enrol_websites as ew
 
 
@@ -137,7 +138,8 @@ class BuildTests(unittest.TestCase):
                         result, summary = ew.build(lists, sources, set(), blocked, "2026-12-13")
                         self.assertEqual(result, [])
                         self.assertEqual(summary["education"]["opted_out"], 1)
-                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url, sector="education")]),
+                        entries.write_text(json.dumps([dict(key="ukprn:10000001", source=url, sector="education", name="College",
+                                                           evidence="https://www.wikidata.org/wiki/Q1")]),
                                            encoding="utf8")
                         with patch.object(ew, "ENROLMENT", folder), patch.object(ew, "ENROLLED", entries), \
                                 patch.object(ew, "members", return_value=lists), \
@@ -429,6 +431,25 @@ class FcaBuildTests(unittest.TestCase):
         entries, summary = ew.build(self.lists, sources, set(), (set(), {"pra-1"}), "2026-12-13")
         self.assertEqual((entries, summary["insurance"]["opted_out"]), ([], 1))
 
+    def test_offline_rebuild_checks_insurer_evidence_and_skip_status(self):
+        opted = (set(), set())
+        previous = [dict(sector="insurance", key="pra-1", name="One", source="https://one.example/",
+                         evidence=self.evidence.format(1), checked="2026-12-06")]
+        for skipped in ({}, {"fca": "no FCA credentials"}):
+            with self.subTest(skipped=skipped):
+                entries, summary = ew.build(self.lists, {("fca", "1"): self.rows("1", "https://one.example")},
+                                            set(), opted, "2026-12-13", skipped, previous)
+                status = summary["insurance"].get("status", ew.FCA)
+                report = dict(sectors=summary, sources={"fca-register": status}, **ew.totals(entries, summary))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ew.check(self.lists, opted, entries, report)
+                for wrong in (self.evidence.format(2), "https://www.wikidata.org/wiki/Q1"):
+                    with self.assertRaisesRegex(SystemExit, "invalid"):
+                        ew.check(self.lists, opted, [dict(entries[0], evidence=wrong)], report)
+                report["sources"]["fca-register"] = ew.FCA if skipped else "skipped: unavailable"
+                with self.assertRaisesRegex(SystemExit, "summary"):
+                    ew.check(self.lists, opted, entries, report)
+
     def test_skipped_source_keeps_previous_entries(self):
         previous = [{"sector": "insurance", "key": "pra-1", "name": "One", "source": "https://www.one.example/",
                      "evidence": self.evidence.format(1), "checked": "2026-12-06"},
@@ -440,6 +461,10 @@ class FcaBuildTests(unittest.TestCase):
         entries, summary = ew.build(self.lists, {}, set(), ({"opted.example"}, set()), "2026-12-13",
                                     {"fca": "no FCA credentials"}, previous)
         self.assertEqual(entries, previous[:1])
+        report = dict(sectors=summary, sources={"fca-register": "skipped: no FCA credentials"},
+                      **ew.totals(entries, summary))
+        with contextlib.redirect_stdout(io.StringIO()):
+            ew.check(self.lists, ({"opted.example"}, set()), entries, report)
         s = summary["insurance"]
         self.assertEqual(s["status"], "skipped: no FCA credentials")
         self.assertEqual((s["enrolled_memberships"], s["reviewed_links"], s["opted_out"], s["not_checked"], s["no_source"]),
@@ -499,6 +524,64 @@ class SummaryTotalsTests(unittest.TestCase):
                 (folder / "opt-out.txt").write_text("", encoding="utf8")
                 with patch.object(ew, "ENROLMENT", folder), self.assertRaisesRegex(SystemExit, "totals"):
                     ew.main(["--check"])
+
+
+class CheckRebuildTests(unittest.TestCase):
+    """Hand edits the reviewer showed slipping past the old --check."""
+
+    def tamper(self, change_entries=None, change_summary=None):
+        entries = json.loads(ew.ENROLLED.read_bytes())
+        report = json.loads((ew.ENROLMENT / "summary.json").read_bytes())
+        if change_entries:
+            change_entries(entries)
+        if change_summary:
+            change_summary(report)
+        ew.check(ew.members(), ew.opt_outs(), entries, report)
+
+    def test_committed_outputs_pass(self):
+        self.tamper()
+
+    def test_rejects_hand_edits(self):
+        def inflate(r):
+            r["sectors"]["education"]["enrolled_memberships"] += 100
+            r["enrolled_memberships"] += 100
+        def held_back(r):
+            r["sectors"]["education"]["ambiguous"] += 5
+        def evidence(e):
+            e[0]["evidence"] = "https://example.org/anything"
+        def visit_key(e):
+            (sector, key), _ = next(iter(sorted(daily_membership.VISIT_KEYS.items())))
+            e.append(dict(e[0], sector=sector, key=ew.lookup(sector, key)[2]))
+        def wrong_sector(e):
+            e[0]["sector"] = "transport" if e[0]["sector"] != "transport" else "manufacturing"
+        def duplicate(e):
+            e.append(dict(e[0]))
+        def refused_host(e):
+            e[0]["source"] = f"https://example.{ew.REFUSED[0]}/"
+        for name, kwargs in (("inflated memberships", dict(change_summary=inflate)),
+                             ("held-back counts", dict(change_summary=held_back)),
+                             ("foreign evidence", dict(change_entries=evidence)),
+                             ("VISIT_KEYS overlap", dict(change_entries=visit_key)),
+                             ("wrong sector", dict(change_entries=wrong_sector)),
+                             ("duplicate entry", dict(change_entries=duplicate)),
+                             ("refused platform host", dict(change_entries=refused_host))):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                self.tamper(**kwargs)
+
+
+class KeepDatesTests(unittest.TestCase):
+    def test_unchanged_links_and_figures_keep_their_dates(self):
+        old = [dict(sector="education", key="ukprn:10000001", source="https://a.example/",
+                    evidence="https://www.wikidata.org/wiki/Q1", checked="2026-12-13", name="A")]
+        old_report = {"checked": "2026-12-13", "entries": 1, "sectors": {}}
+        new = [dict(old[0], checked="2026-12-20", name="A renamed"),
+               dict(old[0], key="ukprn:10000002", checked="2026-12-20")]
+        entries, report = ew.keep_dates(new, dict(old_report, checked="2026-12-20"), old, old_report)
+        self.assertEqual([e["checked"] for e in entries], ["2026-12-13", "2026-12-20"])
+        self.assertEqual(report["checked"], "2026-12-13")
+        moved = [dict(old[0], source="https://b.example/", checked="2026-12-20")]
+        entries, report = ew.keep_dates(moved, dict(old_report, entries=2, checked="2026-12-20"), old, old_report)
+        self.assertEqual((entries[0]["checked"], report["checked"]), ("2026-12-20", "2026-12-20"))
 
 
 if __name__ == "__main__":

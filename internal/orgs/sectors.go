@@ -24,7 +24,7 @@ func Sectors() []Sector {
 		{"manufacturing", "Manufacturing", "UK producers of industrial and consumer goods outside pharmaceuticals.", false},
 		{"education", "Education", "Registered higher education providers, with separate registers for each UK nation.", false},
 		{"professional-services", "Professional services", "UK law, accountancy and consulting firms.", false},
-		{"local-government", "Local government", "All 36 English metropolitan district councils. Other council types and UK nations are outside this sample.", false},
+		{"local-government", "Local government", "UK local authorities. The 36 English metropolitan district councils are hand-reviewed; other councils are enrolled automatically from Planning Data and Wikidata identifier records.", false},
 	}
 }
 

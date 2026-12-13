@@ -497,6 +497,26 @@ def fetch(lists, env=None):
     return sources, skipped
 
 
+def keep_dates(entries, report, old_entries, old_report):
+    """Keep earlier dates where nothing else changed, so an unchanged week
+    produces no diff and a proposal shows only real link changes.
+
+    An entry's checked date is when its current link and evidence were first
+    found; the summary's is when its figures last changed.
+    """
+    def link(e):
+        return e["sector"], e["key"], e["source"], e["evidence"]
+
+    def figures(r):
+        return {k: v for k, v in r.items() if k != "checked"}
+
+    before = {link(e): e["checked"] for e in old_entries}
+    entries = [dict(e, checked=before.get(link(e), e["checked"])) for e in entries]
+    if old_report.get("checked") and figures(report) == figures(old_report):
+        report = dict(report, checked=old_report["checked"])
+    return entries, report
+
+
 def totals(entries, sectors):
     """Three different units. Never present one as another, or any as observed visits.
 
@@ -512,6 +532,84 @@ def dump(doc):
     return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
 
+EVIDENCE = re.compile(r"https://www\.wikidata\.org/wiki/Q[1-9][0-9]*|https://www\.planning\.data\.gov\.uk/entity/[1-9][0-9]*")
+HELD_BACK = ("ambiguous", "refused", "opted_out", "no_source")
+
+
+def valid_evidence(rule, evidence):
+    scheme, value = rule
+    if scheme == "fca":
+        return evidence == FCA_REGISTER.format(frn=value)
+    return bool(EVIDENCE.fullmatch(evidence))
+
+
+def check(lists, opted, entries=None, report=None):
+    """Offline: rebuild the enrolment from the committed entries as the only
+    source, and require the same entries and summary.
+
+    The rebuild applies every rule the refresh applies (membership, primary
+    sector, reviewed and VISIT_KEYS exclusions, opt-outs, refused hosts), so a
+    hand edit that breaks one fails here. Counts that depend on what the
+    sources held (ambiguous, refused, opted out by host, no website) cannot be
+    recomputed offline; their total must still match, and every sector's
+    counts must add up to its members.
+    """
+    entries = json.loads(ENROLLED.read_bytes()) if entries is None else entries
+    report = json.loads((ENROLMENT / "summary.json").read_bytes()) if report is None else report
+    rules = {}
+    for sector in lists:
+        for key in lists[sector]:
+            rule = lookup(sector, key)
+            if rule:
+                rules[rule[2]] = rule[:2]
+    sources = defaultdict(list)
+    for e in entries:
+        if (e["key"] not in rules or origin(e["source"]) != e["source"]
+                or not valid_evidence(rules[e["key"]], e.get("evidence", ""))):
+            raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
+        if key_opted_out(e["key"], opted[1]) or bare(e["source"]) in opted[0]:
+            raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
+        sources[rules[e["key"]]].append({"url": e["source"], "name": e["name"], "evidence": e["evidence"]})
+    skipped = {}
+    if "insurance" in lists:
+        source = report.get("sources", {}).get("fca-register")
+        if not source:
+            raise SystemExit("missing FCA source in insurance summary")
+        if source.startswith("skipped: "):
+            skipped["fca"] = source.removeprefix("skipped: ")
+    rebuilt, summary = build(lists, sources, reviewed_keys(), opted, "", skipped, entries)
+    fields = ("sector", "key", "source", "evidence", "shared")
+    if [{f: e.get(f) for f in fields} for e in rebuilt] != [{f: e.get(f) for f in fields} for e in entries]:
+        raise SystemExit("enrolled.json differs from a rebuild under the enrolment rules "
+                         "(sector, reviewed or VISIT_KEYS overlap, duplicate, opt-out or order)")
+    sectors = report.get("sectors", {})
+    if set(sectors) != set(lists):
+        raise SystemExit("enrolment summary does not match the member lists")
+    for sector, got in sectors.items():
+        want = summary[sector]
+        if "status" in want:
+            # Removed hosts are absent from the offline input. Their members
+            # rebuild as not_checked, while key withdrawals remain visible.
+            unchecked = got.get("not_checked")
+            if opted[0] and type(unchecked) is int and 0 <= unchecked <= want["not_checked"]:
+                removed = want["not_checked"] - unchecked
+                want = dict(want, opted_out=want["opted_out"] + removed, not_checked=unchecked)
+            if got != want:
+                raise SystemExit(f"skipped {sector} summary does not match the retained entries")
+        elif "status" in got or "not_checked" in got:
+            raise SystemExit(f"{sector} summary disagrees with source status")
+        exact = ("members", "method", "enrolled_memberships", "primary_entries", "reviewed_links", "no_source_rule")
+        if (any(got.get(k) != want[k] for k in exact)
+                or sum(got.get(k, 0) for k in HELD_BACK) != sum(want[k] for k in HELD_BACK)
+                or any(not isinstance(got.get(k), int) or got[k] < 0 for k in HELD_BACK)):
+            raise SystemExit(f"enrolment summary for {sector} does not match enrolled.json")
+    expected = totals(entries, summary)
+    if {k: report.get(k) for k in expected} != expected:
+        raise SystemExit("enrolment summary totals do not match enrolled.json")
+    print(f"ok: {expected['entries']} enrolled entries, {expected['distinct_urls']} distinct URLs, "
+          f"{expected['enrolled_memberships']} sector memberships (no visits are implied)")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="offline: verify outputs match the member lists")
@@ -519,53 +617,25 @@ def main(argv=None):
     hosts_out, keys_out = opt_outs()
     lists = members()
     if args.check:
-        entries = json.loads(ENROLLED.read_bytes())
-        summary = json.loads((ENROLMENT / "summary.json").read_bytes())
-        allowed = {lookup(s, k)[2]: s for s in lists for k in lists[s] if lookup(s, k)}
-        for e in entries:
-            if allowed.get(e["key"]) is None or origin(e["source"]) != e["source"]:
-                raise SystemExit(f"enrolled entry outside membership or invalid: {e['key']}")
-            if key_opted_out(e["key"], keys_out) or bare(e["source"]) in hosts_out:
-                raise SystemExit(f"opted-out entry still enrolled: {e['key']}")
-        if set(summary["sectors"]) != set(lists) or any(
-                summary["sectors"][s]["members"] != len(lists[s]) for s in lists):
-            raise SystemExit("enrolment summary does not match the member lists")
-        if "insurance" in lists:
-            insurance = summary["sectors"]["insurance"]
-            source = summary["sources"].get("fca-register")
-            if not source or insurance.get("method") != "fca":
-                raise SystemExit("missing FCA source in insurance summary")
-            if source.startswith("skipped: "):
-                _, expected = build({"insurance": lists["insurance"]}, {}, reviewed_keys(),
-                                    (hosts_out, keys_out), summary["checked"],
-                                    {"fca": source.removeprefix("skipped: ")}, entries)
-                if insurance != expected["insurance"]:
-                    raise SystemExit("skipped insurance summary does not match the retained entries")
-            elif "status" in insurance or "not_checked" in insurance:
-                raise SystemExit("insurance summary disagrees with FCA source status")
-        primary = Counter(e["sector"] for e in entries)
-        expected = totals(entries, summary["sectors"])
-        if ({k: summary.get(k) for k in expected} != expected
-                or any(v["primary_entries"] != primary[s] or v["enrolled_memberships"] < primary[s]
-                       for s, v in summary["sectors"].items())):
-            raise SystemExit("enrolment summary totals do not match enrolled.json")
-        print(f"ok: {expected['entries']} enrolled entries, {expected['distinct_urls']} distinct URLs, "
-              f"{expected['enrolled_memberships']} sector memberships (no visits are implied)")
+        check(lists, (hosts_out, keys_out))
         return
     checked = date.today().isoformat()
     previous = json.loads(ENROLLED.read_bytes()) if ENROLLED.exists() else []
     sources, skipped = fetch(lists)
     entries, summary = build(lists, sources, reviewed_keys(), (hosts_out, keys_out), checked, skipped, previous)
     wikidata_names(entries)
-    ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
-    ENROLMENT.mkdir(exist_ok=True)
     report = {"checked": checked, "sources": {
         "planning-data": PLANNING,
         "wikidata": {scheme: f"{WIKIDATA} ({prop} with P856)" for scheme, prop in PROPERTIES.items()},
         "fca-register": (f"skipped: {skipped['fca']}" if "fca" in skipped else
                          f"{FCA}/Firm/{{FRN}}/Address (Website Address, principal place of business)"),
     }, **totals(entries, summary), "sectors": summary}
-    (ENROLMENT / "summary.json").write_text(dump(report), encoding="utf8", newline="\n")
+    summary_path = ENROLMENT / "summary.json"
+    entries, report = keep_dates(entries, report, previous,
+                                 json.loads(summary_path.read_bytes()) if summary_path.exists() else {})
+    ENROLLED.write_text(dump(entries), encoding="utf8", newline="\n")
+    ENROLMENT.mkdir(exist_ok=True)
+    summary_path.write_text(dump(report), encoding="utf8", newline="\n")
     t = report
     print(f"{t['entries']} entries, {t['distinct_urls']} distinct URLs, {t['enrolled_memberships']} memberships")
     for sector, s in summary.items():

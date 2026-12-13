@@ -4,6 +4,14 @@ Branch `issue-207-website-enrolment`, PR #208 against `main`. PR #206 is merged 
 FCA enrolment for insurers: issue #209, PR #210 against this branch (merge #208 first).
 Do not merge to main or cut a release from this branch. Only the maintainer merges.
 
+Review fixes (13 December 2026): the scan and seven-day proof verify visits
+against the release's `enrolled.json` as well as `directory.json`; opt-outs
+are mandatory and alias-safe; summary units are separated; the weekly refresh
+is read-only apart from a small propose job; `--check` rebuilds the enrolment
+offline; unchanged links keep their dates; sector pages name each enrolled key
+in its own register. Cutting and promoting a release is still the
+maintainer's step, and no enrolled website is visited until then.
+
 ## Goal
 
 Automatic enrolment and genuine daily measurements of eligible organisations
@@ -39,6 +47,8 @@ Approved scope is recorded in [issue #207](https://github.com/ctsquire/uk-post-q
   insurers (firm reference number, from the FCA register; issue #209).
 - `source` is the exact URL visited: always `https://<host>/`.
 - `evidence` is the public page linking the identifier to the website.
+- `checked` is when the current link and evidence were first found. A refresh
+  that finds the same link keeps the date.
 - `shared` (optional) marks an origin used by more than one enrolled entry.
 - No `group`, `number` or `planningID`: those belong to hand-reviewed
   `directory.json` entries only.

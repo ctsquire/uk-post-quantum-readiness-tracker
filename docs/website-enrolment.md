@@ -67,9 +67,18 @@ An opt-out here does not remove a previously released link. See
 ## Refreshing
 
 The [weekly workflow](../.github/workflows/enrolment.yml) re-reads the sources
-every Monday and opens a pull request when the list changes. Pull requests
-opened by a workflow do not start CI automatically: close and reopen it to run
-the checks. The daily scan uses the list in the promoted release.
+every Monday and opens a draft pull request on a new branch when the list or
+summary changes. It starts CI on that commit itself, because pull requests
+opened with the workflow token do not trigger it, and it leaves an open
+proposal untouched until the maintainer merges or closes it. The daily scan
+uses the list in the promoted release.
+
+`--check` rebuilds the enrolment offline, using the committed entries as the
+only source, and requires the same entries and summary. A hand edit that
+breaks a rule fails it: wrong sector, a key already linked through the
+reviewed directory, foreign evidence, a duplicate, an opt-out or inflated
+counts. A changed URL with matching evidence cannot be detected offline, so
+review added and removed hosts in the proposal's diff.
 
 ### FCA register credentials
 
