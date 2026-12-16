@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-13",
+ "checked": "2026-12-15",
  "sources": {
   "planning-data": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500",
   "wikidata": {
@@ -9,9 +9,9 @@
   },
   "fca-register": "skipped: no FCA credentials"
  },
- "entries": 991,
- "distinct_urls": 989,
- "enrolled_memberships": 1016,
+ "entries": 992,
+ "distinct_urls": 990,
+ "enrolled_memberships": 1017,
  "sectors": {
   "banks-and-building-societies": {
    "members": 151,
@@ -186,14 +186,14 @@
   "transport": {
    "members": 45978,
    "method": "company",
-   "enrolled_memberships": 141,
+   "enrolled_memberships": 142,
    "reviewed_links": 3,
    "ambiguous": 6,
    "refused": 0,
    "opted_out": 0,
-   "no_source": 45800,
+   "no_source": 45799,
    "no_source_rule": 28,
-   "primary_entries": 116
+   "primary_entries": 117
   }
  }
 }

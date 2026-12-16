@@ -7612,6 +7612,14 @@
  },
  {
   "sector": "transport",
+  "key": "04661194",
+  "name": "Great Western Railway",
+  "source": "https://www.gwr.com/",
+  "evidence": "https://www.wikidata.org/wiki/Q139915898",
+  "checked": "2026-12-15"
+ },
+ {
+  "sector": "transport",
   "key": "04717201",
   "name": "04717201",
   "source": "https://corybrothers.com/",
