@@ -6,6 +6,8 @@ promotion updates the active release. A daily scan or blank-tag refresh reads
 the active pin from `production-state:release` (tag and full source commit).
 Register updates still come from reviewed `main`.
 
+After promotion, [check public search metadata and link previews](discoverability.md).
+
 ## What each selection verifies
 
 The resolver checks the stable published release's `production-revision.txt`,

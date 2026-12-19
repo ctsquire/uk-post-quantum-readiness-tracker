@@ -1,3 +1,6 @@
+.q-head .mobile-scan{display:none}
+@media(min-width:761px){.q-head>div{flex:1;min-width:0}}
+@media(max-width:760px){.q-head .mobile-scan{display:block;font-size:12px;margin-top:6px}}
 .q-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .q-kpi{position:relative;padding:21px 22px 18px}
 .q-kpi .q-chip{position:absolute;top:19px;right:20px}

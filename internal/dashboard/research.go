@@ -26,10 +26,17 @@ type researchPage struct {
 	Latest       *research.Run
 	Opt          Options
 	CanonicalURL string
+	HasBrief     bool
 }
 
 func writeResearch(outDir string, report research.Report, opt Options) error {
 	p := researchPage{Report: report, Opt: opt, CanonicalURL: siteURL + "research.html"}
+	for _, run := range report.Runs {
+		if run.RunID == briefRun {
+			p.HasBrief = true
+			break
+		}
+	}
 	if n := len(report.Runs); n > 0 {
 		p.Latest = &report.Runs[n-1]
 	}

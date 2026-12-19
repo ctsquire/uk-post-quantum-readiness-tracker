@@ -1,6 +1,8 @@
-# UK post-quantum readiness tracker
+# UK Post-Quantum Readiness Tracker
 
-The **UK post-quantum readiness index** brings together daily assessments of public connections for banks, government departments and NHS trusts, plus website observations for twelve more sectors.
+[Track post-quantum TLS adoption in the UK](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/) with daily checks of public websites and incoming email where listed. The tracker assesses three sectors and records separate, unscored website visits in twelve more.
+
+[UK banks and building societies](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/sector/banks-and-building-societies.html) · [NHS trusts](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/sector/nhs-trusts.html) · [Central government](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/sector/central-government.html)
 
 [Compare organisations](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/compare.html) · [National time series](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/index.json) · [Sector data](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/data/directory.json) · [Methodology review and data guide](docs/INDEX.md)
 

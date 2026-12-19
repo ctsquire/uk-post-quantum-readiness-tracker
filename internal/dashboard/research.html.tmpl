@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
-<title>Post-quantum adoption research | UK post-quantum readiness tracker</title>
+<title>UK post-quantum TLS adoption | Websites and incoming email</title>
 <meta name="description" content="Compare post-quantum key exchange on public websites and incoming email across the tracker’s assessed register. Explore shared providers, hybrid algorithms and changes over time.">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <link rel="alternate" type="application/json" href="data/research.json">
@@ -185,9 +185,13 @@ Email support
 </nav>
 
 <div id="pair-rules" class="q-card snapshot">
-<h2>Websites and incoming email</h2>
+<h2 id="dataset">Websites and incoming email</h2>
+{{if $.HasBrief}}<p><a href="web-email-2026-12-19.html">Read the 19 December 2026 research brief on 92 UK organisations</a></p>{{end}}
 <p class="small">Latest run · <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a>{{if not .FinishedAt.IsZero}} · Completed <time datetime="{{.FinishedAt.UTC.Format "2006-01-02T15:04:05Z"}}">{{.FinishedAt.UTC.Format "2 January 2006 at 15:04 UTC"}}</time>{{else}} · {{.Date}} · Completion time unavailable{{end}}</p>
 {{with .Comparison}}
+{{if .Paired}}
+<p>In this scan, {{add .Both .WebsiteOnly}} of {{.Paired}} organisations supported post-quantum key exchange on their main website and {{add .Both .MailOnly}} of the same {{.Paired}} supported it on at least one incoming mail server. This comparison covers only organisations with clear results for both services.</p>
+{{end}}
 <p>A pair needs conclusive results for both services in the same run. We could compare <strong>{{.Paired}} of {{.Total}} {{if eq .Total 1}}organisation{{else}}organisations{{end}}</strong>.
 The register listed no in-scope email service for {{.NoMail}}. Another {{.Inconclusive}} had inconclusive results.</p>
 {{if .Paired}}

@@ -15,7 +15,7 @@ var ui embed.FS
 var navigation = template.Must(template.ParseFS(ui, "ui/navigation.html"))
 
 func writeUI(out string) error {
-	for _, name := range uiAssetNames {
+	for _, name := range append([]string{"preview.png"}, uiAssetNames...) {
 		data, err := ui.ReadFile("ui/" + name)
 		if err != nil {
 			return err
@@ -36,6 +36,8 @@ func writeDashboardPage(path string, content []byte, name string, data any) erro
 		if name == "directory" {
 			nav.Page = "sector"
 		}
+	case "brief":
+		nav.Page = "research"
 	case "paired":
 		nav.Page = "paired-coverage"
 	case "index":
@@ -69,6 +71,9 @@ func writeDashboardPage(path string, content []byte, name string, data any) erro
 	}
 	var doc bytes.Buffer
 	doc.Write(before)
+	if err := writeDiscovery(&doc, before, name, data); err != nil {
+		return err
+	}
 	doc.Write(assets.Bytes())
 	doc.WriteString("</head>")
 	doc.Write(head)

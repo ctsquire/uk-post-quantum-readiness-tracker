@@ -1,9 +1,12 @@
 package dashboard
 
 import (
+	"crypto/sha256"
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
+	"os"
 	"path/filepath"
 	"slices"
 
@@ -17,13 +20,14 @@ var compareTmpl string
 // Keep one short label per run for each selectable entry. The browser can
 // display any selection offline without loading all the endpoint records.
 type comparison struct {
-	Latest       *assess.RunSummary
-	Directory    []directoryEntry
-	Filings      []filingMatch
-	Sectors      []sectorOption
-	CanonicalURL string
-	Scans        []string
-	History      map[string][]string
+	Latest         *assess.RunSummary
+	Directory      []directoryEntry
+	Filings        []filingMatch
+	Sectors        []sectorOption
+	CanonicalURL   string
+	HistoryVersion string
+	Scans          []string
+	History        map[string][]string
 }
 
 func comparisonLevel(o assess.Org) string {
@@ -85,6 +89,21 @@ func comparisonData(entries []directoryEntry, runs []assess.RunSummary) comparis
 }
 
 func writeComparison(outDir string, c comparison) error {
+	// A sibling classic script also works on file://, where fetch may be
+	// blocked. Version it by content to keep cached history and labels in sync.
+	if c.Latest != nil {
+		payload, err := json.Marshal(c.History)
+		if err != nil {
+			return err
+		}
+		c.HistoryVersion = fmt.Sprintf("%x", sha256.Sum256(payload))
+		script := []byte(fmt.Sprintf("const comparisonVersion = %q;\nconst comparisonHistory = ", c.HistoryVersion))
+		script = append(script, payload...)
+		script = append(script, ';', '\n')
+		if err := os.WriteFile(filepath.Join(outDir, "comparison-history.js"), script, 0o644); err != nil { //nolint:gosec // public history
+			return err
+		}
+	}
 	t, err := template.New("compare").Funcs(funcs).Funcs(template.FuncMap{
 		"comparisonLevel": comparisonLevel,
 		"visitID":         directoryEntry.identity,

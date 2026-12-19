@@ -28,6 +28,7 @@ func TestUIAssetOwnership(t *testing.T) {
 	}{
 		{"", false},
 		{`<meta name="pqtracker-ui" content="1">`, true},
+		{`<meta name="pqtracker-ui" content="2">`, true},
 		{`<meta name="pqtracker-ui" content="10">`, false},
 	} {
 		index := `<meta name="generator" content="pqtracker">` + tc.marker
@@ -37,6 +38,9 @@ func TestUIAssetOwnership(t *testing.T) {
 		owned, err := previousOutputs(root)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if owned["preview.png"] != (tc.marker == `<meta name="pqtracker-ui" content="2">`) {
+			t.Errorf("wrong preview ownership for %q", tc.marker)
 		}
 		for _, name := range uiAssetNames {
 			if owned[name] != tc.owned {
