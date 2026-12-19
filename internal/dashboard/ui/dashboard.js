@@ -96,3 +96,19 @@
     setInterval(update, 60000);
   }
 })();
+
+// Keep local files, mirrors and other GitHub Pages projects offline.
+(() => {
+  if (location.origin !== "https://ctsquire.github.io" ||
+      !location.pathname.startsWith("/uk-post-quantum-readiness-tracker/") ||
+      navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return;
+  const beacon = document.createElement("script");
+  beacon.type = "module";
+  beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  beacon.referrerPolicy = "origin";
+  beacon.dataset.cfBeacon = JSON.stringify({
+    token: "c7f83745365b4ae19705b6d13b6e21b6",
+    spa: false
+  });
+  document.head.append(beacon);
+})();

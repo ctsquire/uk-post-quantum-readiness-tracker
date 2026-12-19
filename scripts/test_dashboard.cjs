@@ -5,6 +5,37 @@ const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
 
+test("analytics only runs on the published tracker and respects privacy signals", async t => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const dashboard = fs.readFileSync(path.join(process.argv[2], "dashboard.js"), "utf8");
+  const origin = "https://ctsquire.github.io";
+  const base = "/uk-post-quantum-readiness-tracker/";
+  for (const [url, signal, expected] of [
+    [origin + base, "", 1], [origin + base + "sector/report.html", "", 1],
+    [origin + "/other/", "", 0], ["https://example.org" + base, "", 0],
+    [origin + base, "globalPrivacyControl", 0], [origin + base, "doNotTrack", 0]
+  ]) {
+    const p = await browser.newPage();
+    await p.addInitScript(key => {
+      Object.defineProperty(navigator, "globalPrivacyControl", {value:key === "globalPrivacyControl"});
+      Object.defineProperty(navigator, "doNotTrack", {value:key === "doNotTrack" ? "1" : "0"});
+    }, signal);
+    let calls = 0;
+    await p.route("**/*", route => {
+      const target = route.request().url();
+      if (target === url) return route.fulfill({path:path.join(process.argv[2], "index.html"), contentType:"text/html"});
+      if (target.endsWith("/dashboard.js")) return route.fulfill({body:dashboard, contentType:"application/javascript"});
+      if (target === "https://static.cloudflareinsights.com/beacon.min.js") calls++;
+      return route.fulfill({body:"", contentType:"application/javascript"});
+    });
+    await p.goto(url);
+    assert.equal(calls, expected, url + signal);
+    assert.equal(await p.locator("script[data-cf-beacon]").count(), expected);
+    await p.close();
+  }
+});
+
 test("overview navigation, quick search, trends and downloads work offline", async t => {
   const site = path.resolve(process.argv[2]);
   const { runs } = JSON.parse(fs.readFileSync(path.join(site, "data/index.json"), "utf8"));
@@ -70,6 +101,7 @@ test("overview navigation, quick search, trends and downloads work offline", asy
   await page.keyboard.press("Escape");
   assert.ok(await downloads.locator("a[download]").first().isHidden());
   await page.goto(pathToFileURL(path.resolve(process.argv[3], "index.html")).href);
+  assert.equal(await page.locator("script[data-cf-beacon]").count(), 0);
   assert.equal(await page.locator('#trend-lines, .q-export a[href="data/latest.csv"]').count(), 0);
   assert.match(await page.locator("main").innerText(), /No scans have run yet/);
   assert.deepEqual(errors, []);
