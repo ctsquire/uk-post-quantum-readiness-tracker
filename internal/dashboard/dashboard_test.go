@@ -132,6 +132,14 @@ func TestBuildSearchMetadata(t *testing.T) {
 			for _, page := range staticPages {
 				checkHead(page.file, base+page.path, page.title, page.description)
 			}
+			head, _, _ := strings.Cut(string(read("index.html")), "</head>")
+			for _, name := range []string{"google-site-verification", "msvalidate.01"} {
+				prefix := `<meta name="` + name + `" content="`
+				_, rest, found := strings.Cut(head, prefix)
+				if !found || strings.HasPrefix(rest, `"`) || strings.Contains(rest, prefix) {
+					t.Errorf("expected one nonempty %s verification tag in the homepage head", name)
+				}
+			}
 			if len(tc.runs) > 0 {
 				const prefix = "See post-quantum encryption results and scan history for the public endpoints checked for "
 				checkHead("org/example.html", base+"org/example.html", "Example &#34;A&#34; &amp; Trust | Post-quantum TLS readiness", prefix+`Example &#34;A&#34; &amp; Trust.">`)
