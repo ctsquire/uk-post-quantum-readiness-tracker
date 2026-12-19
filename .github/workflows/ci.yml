@@ -52,7 +52,7 @@ jobs:
       - name: Validate the organisation list
         run: go run ./cmd/pqtracker validate
       - name: Test the collector inventory with a local fixture
-        run: python3 -B -m unittest scripts.test_scan_inventory scripts.test_visits
+        run: python3 -B -m unittest scripts.test_scan_inventory scripts.test_visits scripts.test_schedule_guard
       - name: Test the bank review issue lifecycle with local fixtures
         run: node --test .github/scripts/bank-review-issue.test.cjs
       - name: Check NHS discovery decisions and exercise the agent handoff
