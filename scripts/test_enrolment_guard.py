@@ -49,6 +49,20 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("31 removed", text)
 
+    def test_github_output_only_marks_a_confirmed_limit_breach(self):
+        old = [entry(i) for i in range(26)]
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d, "output")
+            output.write_text("existing=value\n")
+            args = ("--github-output", str(output))
+            with self.assertRaises(SystemExit):
+                self.run_guard(old, [entry(1), entry(1)], *args)
+            self.assertEqual(output.read_text(), "existing=value\n")
+            self.assertEqual(self.run_guard(old, old[25:], *args)[0], 0)
+            self.assertEqual(output.read_text(), "existing=value\n")
+            self.assertEqual(self.run_guard(old, [], *args)[0], 1)
+            self.assertEqual(output.read_text(), "existing=value\nlimit_exceeded=true\n")
+
     def test_removed_and_changed_count_together(self):
         old = [entry(i) for i in range(300)]
         new = old[16:] + [entry(i, f"https://moved{i}.example/") for i in range(15)]

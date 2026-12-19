@@ -9,8 +9,7 @@ name: Website enrolment refresh
 # directory exclusions, evidence rules, retained entries for an unavailable
 # source), the enrolment tests, a limit on removed or changed websites
 # (scripts/enrolment_guard.py) and full CI on the exact commit merged. Any
-# failure leaves main unchanged and opens or updates one tracking issue; the
-# next successful run closes it.
+# failure opens or updates one tracking issue. The next successful run closes it.
 #
 # The FCA register needs the FCA_API_EMAIL and FCA_API_KEY repository secrets.
 # Only the refresh step sees them. Without them the FCA source is skipped and
@@ -46,6 +45,8 @@ jobs:
       contents: read
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
+      limit_exceeded: ${{ steps.guard.outputs.limit_exceeded }}
+      job_id: ${{ job.check_run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -68,10 +69,15 @@ jobs:
           python3 -B -m unittest scripts.test_enrol_websites scripts.test_enrolment_guard scripts.test_daily_membership scripts.test_visits
           go test ./internal/dashboard/ ./cmd/pqtracker/
       - name: Limit removed and changed websites
+        id: guard
         run: |
+          status=0
           python3 -B -m scripts.enrolment_guard "$RUNNER_TEMP/committed.json" internal/dashboard/enrolled.json \
-            --report "$RUNNER_TEMP/changes.md" || { cat "$RUNNER_TEMP/changes.md" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
-          cat "$RUNNER_TEMP/changes.md" >> "$GITHUB_STEP_SUMMARY"
+            --report "$RUNNER_TEMP/changes.md" --github-output "$GITHUB_OUTPUT" || status=$?
+          if [[ $status == 0 || -f "$RUNNER_TEMP/changes.md" ]]; then
+            cat "$RUNNER_TEMP/changes.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
       - name: Detect a change to either generated file, and nothing else
         id: diff
         run: |
@@ -108,6 +114,8 @@ jobs:
     if: needs.refresh.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      job_id: ${{ job.check_run_id }}
     permissions:
       contents: write
       pull-requests: write
@@ -232,6 +240,9 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       REFRESH: ${{ needs.refresh.result }}
       MERGE: ${{ needs.merge.result }}
+      REFRESH_ID: ${{ needs.refresh.outputs.job_id }}
+      MERGE_ID: ${{ needs.merge.outputs.job_id }}
+      LIMIT_EXCEEDED: ${{ needs.refresh.outputs.limit_exceeded }}
     steps:
       - name: Open, update or close the tracking issue
         run: |
@@ -243,11 +254,30 @@ jobs:
             fi
             exit 0
           fi
-          msg="The weekly website enrolment refresh did not complete: refresh **$REFRESH**, merge **$MERGE**. Main was left unchanged. See $RUN_URL."
+          job_id=
+          advice="Check the workflow run to see where it stopped before retrying."
+          if [[ $REFRESH == success && $MERGE == failure ]]; then
+            job_id=$MERGE_ID
+            advice="Inspect the failed step in the merge job. If a pull request was opened, review its required checks, approvals and the branch rules for **main**. Resolve the blocker, then start a fresh **Website enrolment refresh** on **main**."
+          elif [[ $REFRESH == failure ]]; then
+            job_id=$REFRESH_ID
+            if [[ $LIMIT_EXCEEDED == true ]]; then
+              advice="The website change limit was exceeded. Review removed and changed websites in the [run summary]($RUN_URL). Correct the source or opt-out file if needed, then run **Website enrolment refresh** again."
+            else
+              advice="Inspect the failed refresh step and its logs. Resolve the error before running **Website enrolment refresh** again."
+            fi
+          fi
+          link="[Workflow run]($RUN_URL)"
+          if [[ $job_id =~ ^[1-9][0-9]*$ ]]; then
+            link="[Failed job]($RUN_URL/job/$job_id)"
+          fi
+          msg="The weekly website enrolment refresh did not complete: refresh **$REFRESH**, merge **$MERGE**. $link
+
+          $advice
+
+          The next successful run closes this issue."
           if [[ -n $issue ]]; then
             gh issue comment "$issue" --body "$msg"
           else
-            gh issue create --title "$TRACKING_TITLE" --body "$msg
-
-          The run summary lists removed and changed websites when the change limit stopped it. Fix the source or the opt-out file, then re-run **Website enrolment refresh**. The next successful run closes this issue." --assignee "$GITHUB_REPOSITORY_OWNER"
+            gh issue create --title "$TRACKING_TITLE" --body "$msg" --assignee "$GITHUB_REPOSITORY_OWNER"
           fi

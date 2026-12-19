@@ -81,9 +81,18 @@ pull request without manual approval. Before merging it requires:
   opt-out file, the reviewed directory or the enrolment code. Otherwise it
   closes the proposal and starts a fresh refresh from the new `main`.
 
-A failure leaves `main` unchanged and opens or updates one issue titled
+A failure opens or updates one issue titled
 *Website enrolment automation needs attention*, assigned to the repository
-owner. The next successful run closes it. A newer refresh closes any
+owner. Follow the link to the failed job or, if unavailable, the workflow run.
+
+- If `merge` failed, inspect the failed step. If a pull request was opened,
+  review its required checks, approvals and the branch rules for `main`.
+  Resolve the blocker, then start a fresh **Website enrolment refresh** on `main`.
+- If the change limit stopped the refresh, review the removed and changed
+  websites in the run summary. Correct the source or opt-out file if needed.
+- For other failures, check the log for the step that stopped the run.
+
+The next successful run closes the issue. The next merge job closes any
 proposal an earlier failed run left open. Opening pull requests needs the
 repository setting **Allow GitHub Actions to create and approve pull
 requests**. The daily scan uses the list in the promoted release.
