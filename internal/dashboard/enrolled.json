@@ -5637,7 +5637,7 @@
  {
   "sector": "manufacturing",
   "key": "02793780",
-  "name": "Victrex",
+  "name": "02793780",
   "source": "https://www.victrex.com/",
   "evidence": "https://www.wikidata.org/wiki/Q7927590",
   "checked": "2026-12-13"
@@ -6745,6 +6745,14 @@
   "source": "https://modular.solar/",
   "evidence": "https://www.wikidata.org/wiki/Q140520146",
   "checked": "2026-12-13"
+ },
+ {
+  "sector": "manufacturing",
+  "key": "13978430",
+  "name": "Woodchurch Wine Estate",
+  "source": "https://woodchurchwine.co.uk/",
+  "evidence": "https://www.wikidata.org/wiki/Q142639139",
+  "checked": "2026-12-19"
  },
  {
   "sector": "manufacturing",
