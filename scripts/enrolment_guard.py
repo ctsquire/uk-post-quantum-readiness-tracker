@@ -77,6 +77,7 @@ def main(argv=None):
     parser.add_argument("old", type=Path, help="committed enrolled.json")
     parser.add_argument("new", type=Path, help="refreshed enrolled.json")
     parser.add_argument("--report", type=Path, help="write a Markdown change report here")
+    parser.add_argument("--github-output", type=Path, help="append a step output if the change limit is exceeded")
     parser.add_argument("--max-fraction", type=float, default=MAX_FRACTION)
     parser.add_argument("--min-allowance", type=int, default=MIN_ALLOWANCE)
     args = parser.parse_args(argv)
@@ -91,6 +92,9 @@ def main(argv=None):
         args.report.write_text(text + "\n", encoding="utf8", newline="\n")
     print(text.splitlines()[0])
     if len(removed) + len(changed) > limit:
+        if args.github_output:
+            with args.github_output.open("a", encoding="utf8", newline="\n") as output:
+                print("limit_exceeded=true", file=output)
         print(f"Refusing an automatic merge: {len(removed) + len(changed):,} removed or changed "
               f"entries exceed the allowance of {limit:,}.", file=sys.stderr)
         return 1
