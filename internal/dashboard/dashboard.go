@@ -28,8 +28,18 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/registers"
 )
 
+//go:embed brief.html
+var briefPage []byte
+
+const briefPath = "web-email-2026-12-19.html"
+const briefRun = "2026-12-19T100646Z"
+
 //go:embed index.html.tmpl
 var indexTmpl string
+
+// Remove source indentation before template expansion. The directory alone
+// repeats these lines thousands of times. Keep line breaks in embedded scripts.
+var compactIndex = regexp.MustCompile(`(?m)^[ \t]+`).ReplaceAllString(indexTmpl, "")
 
 //go:embed attribution.html.tmpl
 var attributionTmpl string
@@ -113,6 +123,7 @@ type page struct {
 	Levels       []string
 	OrgCount     int
 	HistoryBars  []historyBar
+	HasBrief     bool
 }
 
 type historyBar struct {
@@ -205,6 +216,12 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		}
 	}
 	for _, r := range runs {
+		if r.RunID == briefRun {
+			p.HasBrief = true
+			if err := writeDashboardPage(filepath.Join(outDir, briefPath), briefPage, "brief", nil); err != nil {
+				return err
+			}
+		}
 		r.BuildSource = opt.Build
 		for _, b := range bars(r) {
 			if b.Name == SectorNames["all"] {
@@ -259,7 +276,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		p.Latest.Orgs = slices.Clone(p.Latest.Orgs)
 		sortByName(p.Latest.Orgs, func(o assess.Org) string { return o.Name })
 	}
-	t, err := template.New("index").Funcs(funcs).Parse(indexTmpl + attributionTmpl + filingsTemplate)
+	t, err := template.New("index").Funcs(funcs).Parse(compactIndex + attributionTmpl + filingsTemplate)
 	if err != nil {
 		return err
 	}
@@ -273,6 +290,9 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 	}
 	for _, id := range p.GroupIDs {
 		urls = append(urls, sitemapURL{siteURL + "group/" + id + ".html"})
+	}
+	if p.HasBrief {
+		urls = append(urls, sitemapURL{siteURL + briefPath})
 	}
 	return writeSitemap(filepath.Join(outDir, "sitemap.xml"), urls)
 }
@@ -360,6 +380,7 @@ func writeJSON(path string, v any) error {
 }
 
 var funcs = template.FuncMap{
+	"lower":       strings.ToLower,
 	"formatCount": formatCount,
 	"percentage":  percentage,
 	"filingID":    filingID,

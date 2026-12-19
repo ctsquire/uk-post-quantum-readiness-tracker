@@ -15,7 +15,7 @@ import (
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/result"
 )
 
-// Version 1 of the UI marker claims exactly these root files, even when
+// Version 2 adds preview.png to this list. Version 1 claims exactly these files, even when
 // there are no runs. Use a new marker before claiming additional paths.
 var uiAssetNames = []string{
 	"dashboard.css", "overview.css", "search.css", "quantum.css",
@@ -179,7 +179,11 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	// Older dashboards predate the generator marker and sitemap.
 	if bytes.Contains(index, []byte(`<meta name="generator" content="pqtracker">`)) {
 		owned["sitemap.xml"] = true
-		if bytes.Contains(index, []byte(`<meta name="pqtracker-ui" content="1">`)) {
+		v2 := bytes.Contains(index, []byte(`<meta name="pqtracker-ui" content="2">`))
+		if v2 {
+			owned["preview.png"] = true
+		}
+		if v2 || bytes.Contains(index, []byte(`<meta name="pqtracker-ui" content="1">`)) {
 			for _, name := range uiAssetNames {
 				owned[name] = true
 			}
@@ -198,6 +202,9 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	}
 	for _, path := range []string{"index.html", "quantum.html", "data/build.json", "data/history.json"} {
 		owned[path] = true
+	}
+	if bytes.Contains(index, []byte(`href="`+briefPath+`"`)) {
+		owned[briefPath] = true
 	}
 	if bytes.Contains(index, []byte(`href="registers.html"`)) {
 		owned["registers.html"] = true
@@ -264,6 +271,9 @@ func previousOutputs(site *os.Root) (map[string]bool, error) {
 	// A dashboard may predate comparisons. Leave any unrelated file alone.
 	if data, err := read("compare.html"); err == nil {
 		owned["compare.html"] = bytes.Contains(data, []byte(`<meta name="generator" content="pqtracker-compare">`))
+		if owned["compare.html"] && bytes.Contains(data, []byte(`<script src="comparison-history.js?`)) {
+			owned["comparison-history.js"] = true
+		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}

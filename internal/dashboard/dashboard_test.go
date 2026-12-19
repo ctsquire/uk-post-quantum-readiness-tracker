@@ -82,7 +82,7 @@ func TestBuildSearchMetadata(t *testing.T) {
 	staticPages := []struct {
 		file, path, title, description string
 	}{
-		{"index.html", "", "UK post-quantum readiness index | Daily tracker", "Daily measurements of post-quantum TLS on public web and inbound mail endpoints"},
+		{"index.html", "", "UK Post-Quantum Readiness Tracker | Banks, NHS and Government", "Track post-quantum TLS on public websites and incoming email for UK banks, building societies, NHS trusts and government departments"},
 		{"quantum.html", "quantum.html", "Quantum resources and TLS certificate keys", "Compare estimates of the quantum computing resources"},
 	}
 	for _, tc := range []struct {

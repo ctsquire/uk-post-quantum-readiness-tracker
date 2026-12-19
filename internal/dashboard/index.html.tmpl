@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta name="pqtracker-ui" content="1">
+<meta name="pqtracker-ui" content="2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
-<title>UK post-quantum readiness index | Daily tracker</title>
-<meta name="description" content="Daily measurements of post-quantum TLS on public web and inbound mail endpoints in three sectors, with separate website observations across twelve more UK sectors.">
+<title>UK Post-Quantum Readiness Tracker | Banks, NHS and Government</title>
+<meta name="description" content="Track post-quantum TLS on public websites and incoming email for UK banks, building societies, NHS trusts and government departments. Compare daily results and download the data.">
 <link rel="alternate" type="application/json" href="data/index.json">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
@@ -89,8 +89,9 @@ a { color: var(--l3); }
 <body>
 <main>
 <div class="q-head">
-  <div><h1 id="overview-title">Readiness overview</h1>
-    <p>Post-quantum protection across {{len .Sectors}} UK sectors</p>
+  <div><h1 id="overview-title">UK Post-Quantum Readiness Tracker</h1>
+    <p>Daily checks of public websites for UK banks, building societies, NHS trusts and government departments, plus incoming email where listed.</p>
+    {{with .Latest}}{{if not .FinishedAt.IsZero}}<p class="mobile-scan">Last scan · {{.FinishedAt.UTC.Format "2 Jan 2006, 15:04 UTC"}}</p>{{end}}{{end}}
   </div>
   <details class="q-export">
     <summary class="q-action"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Export data</summary>
@@ -171,6 +172,8 @@ a { color: var(--l3); }
 </section>
 {{end}}
 <p class="small q-scope">Minimum levels are grouped by the lowest confirmed level. Shared providers can protect a connection. These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
+<p class="small q-scope">A rise in the count can reflect wider coverage as the register grows. <a href="coverage.html">Check register coverage</a> or <a href="research.html">explore website and email adoption</a>.</p>
+{{if $.HasBrief}}<p class="small q-scope">Research brief · 19 December 2026 · <a href="web-email-2026-12-19.html">How website and email protection differed across 92 UK organisations</a></p>{{end}}
 <details id="trends"><summary>View trends and download data</summary>
 <p class="small">Latest scan: {{$.Latest.Date}} · {{$.OrgCount}} organisations · scanned from {{$.Latest.Vantage}}{{if $.Latest.Port25.Checked}} · mail checks {{if $.Latest.Port25.Open}}ran{{else}}could not run (port 25 blocked where the scan ran), so every mail result is Unknown{{end}}{{end}}</p>
 
@@ -475,7 +478,9 @@ We count each address where a public source shows the organisation or its corpor
 {{end}}
 
 <section class="q-card q-depth q-about">
-<h2>About this data</h2>
+<h2 id="dataset">About this data</h2>
+<p>These checks measure post-quantum cryptography (PQC) on public connections. A provider can handle the connection on an organisation’s behalf. We cannot see internal systems or the onward connection from a provider.</p>
+<p><a href="research.html">Compare website and email adoption</a> · <a href="coverage.html">Check UK coverage</a> · {{if .Latest}}<a href="data/latest.json">Latest assessments (JSON)</a>{{else}}<a href="registers.html">Sector registers</a>{{end}}</p>
 <p><a href="data/directory.json">Download sector counts and website visit histories (JSON)</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/workflows/reliability.yml">Daily publication checks</a></p>
 <dl class="small" style="overflow-wrap: anywhere">
   {{with .Latest}}

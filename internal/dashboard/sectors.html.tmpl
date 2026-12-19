@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="pqtracker">
-<title>{{.Name}} | UK post-quantum readiness tracker</title>
-<meta name="description" content="{{if and .Sector .Sector.Assessed}}Readiness levels and scan history for {{.Name}}.{{else}}Group affiliations and website evidence for {{.Name}}.{{end}}">
+<title>{{if and .Sector .Sector.Assessed}}{{.Name}} | UK post-quantum TLS adoption{{else}}{{.Name}} | UK post-quantum readiness tracker{{end}}</title>
+<meta name="description" content="{{if and .Sector .Sector.Assessed}}Compare post-quantum TLS adoption across {{.Name}}. See daily results, evidence for individual organisations and gaps in public service coverage.{{else if .Sector}}Explore UK {{.Name}} website visits and post-quantum key exchange observations. These entries have no organisation score.{{else}}See UK entities linked to {{.Name}}, their public websites and the evidence for each affiliation.{{end}}">
 <link rel="canonical" href="{{.CanonicalURL}}">
 <style>
 main{overflow-wrap:anywhere;--space:22px;--gap:18px;font-variant-numeric:tabular-nums}
@@ -137,6 +137,13 @@ main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-wei
 <span class="q-chip violet"><svg class="q-icon" aria-hidden="true"><use href="#q-info"/></svg></span>
 </div>
 </div>
+{{if .Bar.Total}}
+<section class="q-card s-pad">
+<h2>How many {{if eq $.Sector.ID "nhs-trusts"}}NHS trusts{{else}}{{lower $.Name}}{{end}} reached level 2 or higher?</h2>
+<p>In the <a href="../data/runs/{{.RunID}}.json">{{.Date}} scan</a>, <strong>{{.LevelTwo}} of {{.Bar.Total}}</strong> reached level 2 or higher. This requires modern TLS across the listed web addresses and post-quantum key exchange on the main website. {{.Unassigned}} had insufficient evidence for a level.</p>
+<p class="small">{{if eq $.Sector.ID "central-government"}}Departments can share GOV.UK, so one platform can account for many results. {{end}}The result covers the public connection. A provider may handle it for the organisation. <a href="../index.html#levels">How the levels work</a> · <a href="../coverage.html">See coverage gaps</a></p>
+</section>
+{{end}}
 <div class="s-analysis">
 <div class="q-card s-pad">
 <div class="s-row"><h2>Readiness over time</h2><a href="#scans">View scan table</a></div>
@@ -272,7 +279,7 @@ main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-wei
 <div class="scroll" tabindex="0" role="region" aria-label="Visit history for {{.Name}}">
 <table class="history">
 <thead><tr><th scope="col">Scan</th><th scope="col">Visit time</th><th scope="col">Result</th><th scope="col">Key exchange</th></tr></thead>
-<tbody>{{range .History}}<tr><th scope="row">{{template "scan" .}}</th><td>{{template "visitTime" .}}</td><td>{{.Outcome}}</td><td>{{if and .Visit .Visit.Connected .Visit.KeyExchange}}{{.Visit.KeyExchange}}{{else}}—{{end}}</td></tr>{{end}}</tbody>
+<tbody>{{range .History}}<tr><th scope="row"><a href="../data/runs/{{.RunID}}.json">{{.RunID}}</a></th><td>{{template "visitTime" .}}</td><td>{{.Outcome}}</td><td>{{if and .Visit .Visit.Connected .Visit.KeyExchange}}{{.Visit.KeyExchange}}{{else}}—{{end}}</td></tr>{{end}}</tbody>
 </table></div></details>
 {{else}}<p>No visits recorded yet.</p>{{end}}
 </section>

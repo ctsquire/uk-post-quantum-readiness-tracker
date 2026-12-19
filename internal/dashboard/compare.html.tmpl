@@ -101,6 +101,7 @@ article .trading { margin-top:12px; }
 <a href="index.html#directory">Search the directory and reviewed filings</a>.</p>
 {{else}}
 <noscript><p class="note">Enable JavaScript to compare selections or <a href="index.html#directory">browse the directory</a> without it.</p></noscript>
+<p id="history-error" class="note" hidden>The matching comparison history could not be loaded. Reload this page or <a href="index.html#directory">browse the organisation directory</a>.</p>
 <div id="tool" hidden>
 <div id="search" role="search" class="q-card" aria-labelledby="add-title">
   <div class="compare-head">
@@ -213,10 +214,15 @@ article .trading { margin-top:12px; }
 </article>
 {{end}}
 </template>
+<script src="comparison-history.js?v={{.HistoryVersion}}"></script>
 <script>
 (() => {
   const scans = {{.Scans}};
-  const labels = {{.History}};
+  if (typeof comparisonVersion === "undefined" || comparisonVersion !== {{.HistoryVersion}}) {
+    document.getElementById("history-error").hidden = false;
+    return;
+  }
+  const labels = comparisonHistory;
   const byId = id => document.getElementById(id);
   const input = byId("lookup");
   const sectorFilter = byId("sector");
