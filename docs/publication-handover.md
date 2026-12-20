@@ -1,6 +1,13 @@
 # Dashboard publication handover
 
-The [daily scan workflow](../.github/workflows/scan.yml) is scheduled for 04:17 UTC. It stores a full run on the `scan-results` branch in `data/raw/<year>/` and then calls the [Pages workflow](../.github/workflows/pages.yml). A run consists of a `.run.json` metadata file and a `.jsonl.gz` or older `.jsonl` observations file with the same run ID. Pages checks the build revision, reads the stored history and deploys the resulting static site. A single-organisation diagnostic scan skips saving and publishing.
+The [daily scan workflow](../.github/workflows/scan.yml) is scheduled for 00:17 UTC. It stores a full run on the `scan-results` branch in `data/raw/<year>/` and then calls the [Pages workflow](../.github/workflows/pages.yml). A run consists of a `.run.json` metadata file and a `.jsonl.gz` or older `.jsonl` observations file with the same run ID. Pages checks the build revision, reads the stored history and deploys the resulting static site. A single-organisation diagnostic scan skips saving and publishing.
+
+The earlier slot gives GitHub four additional hours to deliver a delayed event.
+GitHub can [delay or drop scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The workflow checks the UTC creation date before collection. A second scheduled
+run on that date, a retry, or a run held across midnight stops before collecting.
+A missing or incomplete Actions run list also stops collection. Manual runs are
+separate and never qualify as scheduled evidence.
 
 ## What to monitor
 

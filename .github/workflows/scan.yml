@@ -2,7 +2,8 @@ name: Daily scan
 
 on:
   schedule:
-    - cron: "17 4 * * *"
+    # Leave room for delayed delivery before the next UTC date.
+    - cron: "17 0 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -25,6 +26,7 @@ jobs:
       actions: read
       contents: read
     outputs:
+      schedule_day: ${{ steps.schedule.outputs.day }}
       tag: ${{ steps.production.outputs.tag }}
       revision: ${{ steps.production.outputs.revision }}
       inventory: ${{ steps.snapshot.outputs.inventory }}
@@ -32,6 +34,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check the first scheduled run for this UTC day
+        id: schedule
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B -m scripts.schedule_guard
       - name: Resolve promoted scanner
         id: production
         env:
@@ -70,6 +78,16 @@ jobs:
         run: go run ./cmd/pqtracker validate -orgs ../data/organisations
       - name: Prepare inventory for collection
         run: python3 scripts/prepare_scan_inventory.py data/organisations "$RUNNER_TEMP/scan-orgs"
+      # A runner can wait across midnight or retry just this job.
+      - name: Reject a stale or repeated scheduled attempt before collection
+        if: github.event_name == 'schedule'
+        env:
+          SCHEDULE_DAY: ${{ needs.select.outputs.schedule_day }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 || "$SCHEDULE_DAY" != "$(date -u +%F)" ]]; then
+            echo "::error::Scheduled collection blocked. Expected the original attempt on $SCHEDULE_DAY UTC."
+            exit 1
+          fi
       - name: Scan
         working-directory: source
         env:
