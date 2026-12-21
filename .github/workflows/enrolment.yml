@@ -22,15 +22,13 @@ name: Website enrolment refresh
 # repository setting "Allow GitHub Actions to create and approve pull requests".
 
 on:
-  schedule:
-    - cron: "23 6 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: enrolment
+  group: rehearsal-enrolment-50847184627
   cancel-in-progress: false
 
 env:
@@ -39,7 +37,7 @@ env:
 
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/rehearsal/enrolment-50847184627' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -52,6 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -59,11 +58,10 @@ jobs:
       - name: Keep the committed list for comparison
         run: cp internal/dashboard/enrolled.json "$RUNNER_TEMP/committed.json"
       # Unchanged links keep their dates, so a quiet week leaves no diff.
-      - name: Refresh enrolment from public sources
-        env:
-          FCA_API_EMAIL: ${{ secrets.FCA_API_EMAIL }}
-          FCA_API_KEY: ${{ secrets.FCA_API_KEY }}
-        run: python3 -B -m scripts.enrol_websites
+      - name: Replay the two reviewed files from the parent commit on this disposable branch
+        run: |
+          test "$(git rev-parse HEAD^)" = 773602d089e20a96f38dd809155cb204e10f74c1
+          git restore --source=HEAD^ -- $GENERATED
       - name: Check the refreshed list offline
         run: |
           python3 -B -m scripts.enrol_websites --check
@@ -125,21 +123,12 @@ jobs:
       checks: read
     env:
       GH_TOKEN: ${{ github.token }}
-      BRANCH: automation/website-enrolment-${{ github.run_id }}-${{ github.run_attempt }}
+      BRANCH: rehearsal/proposal-${{ github.run_id }}-${{ github.run_attempt }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
-      # A proposal left open means an earlier run failed and was reported.
-      # This refresh starts from a newer main, so it replaces it.
-      - name: Close superseded proposals
-        run: |
-          gh pr list --state open --base main --limit 200 --json number,headRefName \
-            --jq '.[] | select(.headRefName | startswith("automation/website-enrolment-")) | .number' |
-          while read -r pr; do
-            gh pr close "$pr" --delete-branch --comment "Superseded by the refresh in $RUN_URL."
-          done
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: enrolment-${{ github.run_id }}-${{ github.run_attempt }}
@@ -192,7 +181,7 @@ jobs:
                 "Merging does not change the daily scan until the next release is promoted.")
           EOF
           )
-          GH_TOKEN="$PR_TOKEN" gh pr create --base main --head "$BRANCH" --title "Refresh enrolled websites ($(date -u +%F))" --body "$body"
+          GH_TOKEN="$PR_TOKEN" gh pr create --base rehearsal/enrolment-50847184627 --head "$BRANCH" --title "Rehearsal only – replay the Volex enrolment update on an isolated branch" --body "Automated test of the enrolment App and CI on a disposable branch. No changes to main. $RUN_URL"
       - name: Run CI on the proposed commit and wait for it
         env:
           SHA: ${{ steps.propose.outputs.sha }}
@@ -247,18 +236,12 @@ jobs:
         env:
           SHA: ${{ steps.propose.outputs.sha }}
         run: |
-          git fetch --no-tags origin refs/heads/main
+          git fetch --no-tags origin refs/heads/rehearsal/enrolment-50847184627
           main=$(git rev-parse FETCH_HEAD)
-          inputs=(data/daily data/enrolment/opt-out.txt scripts/enrol_websites.py scripts/daily_membership.py
-                  internal/dashboard/directory.json $GENERATED)
-          if [[ $main != "$GITHUB_SHA" ]] && ! git diff --quiet "$GITHUB_SHA" "$main" -- "${inputs[@]}"; then
-            gh pr close "$BRANCH" --delete-branch --comment "Main changed an enrolment input after $GITHUB_SHA. A fresh refresh has been started."
-            gh workflow run enrolment.yml --ref main
-            echo "Main changed an enrolment input; started a fresh refresh." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          test "$main" = "$GITHUB_SHA"
+          test "$(gh pr view "$BRANCH" --json baseRefName --jq .baseRefName)" = rehearsal/enrolment-50847184627
           gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$SHA"
-          echo "Merged $SHA into main." >> "$GITHUB_STEP_SUMMARY"
+          echo "Merged $SHA into the temporary rehearsal branch." >> "$GITHUB_STEP_SUMMARY"
 
   notify:
     needs: [refresh, merge]

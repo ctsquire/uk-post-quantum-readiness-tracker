@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-21",
+ "checked": "2026-12-19",
  "sources": {
   "planning-data": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500",
   "wikidata": {
@@ -9,9 +9,9 @@
   },
   "fca-register": "skipped: no FCA credentials"
  },
- "entries": 994,
- "distinct_urls": 992,
- "enrolled_memberships": 1019,
+ "entries": 993,
+ "distinct_urls": 991,
+ "enrolled_memberships": 1018,
  "sectors": {
   "banks-and-building-societies": {
    "members": 151,
@@ -102,14 +102,14 @@
   "manufacturing": {
    "members": 211434,
    "method": "company",
-   "enrolled_memberships": 241,
+   "enrolled_memberships": 240,
    "reviewed_links": 3,
    "ambiguous": 7,
    "refused": 0,
    "opted_out": 0,
-   "no_source": 211173,
+   "no_source": 211174,
    "no_source_rule": 10,
-   "primary_entries": 241
+   "primary_entries": 240
   },
   "nhs-trusts": {
    "members": 239,
