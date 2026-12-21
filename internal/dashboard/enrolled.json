@@ -5140,6 +5140,14 @@
  },
  {
   "sector": "manufacturing",
+  "key": "00158956",
+  "name": "00158956",
+  "source": "https://www.volex.com/",
+  "evidence": "https://www.wikidata.org/wiki/Q40549130",
+  "checked": "2026-12-21"
+ },
+ {
+  "sector": "manufacturing",
   "key": "00235446",
   "name": "Ford of Britain",
   "source": "https://www.ford.co.uk/",
