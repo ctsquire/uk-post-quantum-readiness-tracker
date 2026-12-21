@@ -2,8 +2,8 @@ name: CI
 
 on:
   pull_request:
-  # The enrolment refresh starts CI on the commit it proposes: pull requests
-  # opened with the workflow token do not trigger pull_request runs.
+  # Enrolment also checks the exact proposed commit independently of PR CI,
+  # which tests the merge result and may be awaiting workflow approval.
   workflow_dispatch:
   workflow_call:
     inputs:

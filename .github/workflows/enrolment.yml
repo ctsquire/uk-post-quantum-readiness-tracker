@@ -2,8 +2,9 @@ name: Website enrolment refresh
 
 # Weekly: re-read Planning Data, Wikidata and the FCA register, rebuild the
 # enrolled website list for eligible members of the reviewed data/daily lists,
-# and merge the change into main without manual approval once every check
-# passes. The daily scan visits only websites in the promoted release.
+# and merge the change into main once every check passes. For unattended
+# PR runs, configure the GitHub App described in docs/website-enrolment.md.
+# The daily scan visits only websites in the promoted release.
 #
 # Checks before an automatic merge: the offline rebuild (opt-outs, reviewed
 # directory exclusions, evidence rules, retained entries for an unavailable
@@ -116,6 +117,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       job_id: ${{ job.check_run_id }}
+      approval_needed: ${{ steps.checks.outputs.approval_needed }}
     permissions:
       contents: write
       pull-requests: write
@@ -146,8 +148,20 @@ jobs:
         with:
           name: enrolment-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/report
+      # Use the App only for PR creation. Push and merge retain the workflow token.
+      - name: Mint a token for opening the enrolment pull request
+        if: vars.ENROLMENT_APP_CLIENT_ID != ''
+        id: opener
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.ENROLMENT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ENROLMENT_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
       - name: Commit only the generated files to a new branch and open a pull request
         id: propose
+        env:
+          PR_TOKEN: ${{ steps.opener.outputs.token || github.token }}
         run: |
           unexpected=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vxF -e internal/dashboard/enrolled.json -e data/enrolment/summary.json || true)
           if [[ -n $unexpected ]]; then
@@ -173,11 +187,12 @@ jobs:
                 f"{s['enrolled_memberships']:,} sector memberships. These are links, not observed visits.\n\n{note}"
                 f"{changes}\n"
                 "| Sector | Members | Entries | Memberships | Ambiguous | Source |\n| --- | ---: | ---: | ---: | ---: | --- |\n"
-                f"{rows}\n\nThe refresh workflow merges this pull request itself once CI passes on this commit. "
+                f"{rows}\n\nIf GitHub requests workflow approval, review the changes and approve the runs here. "
+                "The refresh workflow waits up to 30 minutes after dispatched CI passes for PR checks. "
                 "Merging does not change the daily scan until the next release is promoted.")
           EOF
           )
-          gh pr create --base main --head "$BRANCH" --title "Refresh enrolled websites ($(date -u +%F))" --body "$body"
+          GH_TOKEN="$PR_TOKEN" gh pr create --base main --head "$BRANCH" --title "Refresh enrolled websites ($(date -u +%F))" --body "$body"
       - name: Run CI on the proposed commit and wait for it
         env:
           SHA: ${{ steps.propose.outputs.sha }}
@@ -193,20 +208,38 @@ jobs:
           [[ -n $run ]] || { echo "CI did not start on $SHA within ten minutes"; exit 1; }
           echo "CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
           gh run watch "$run" --exit-status --interval 30 > /dev/null
-          # The pull request can also start its own CI run. GitHub judges the
-          # required check on every run of it for this commit, so wait for all.
+      - name: Wait for pull request CI and all required checks
+        id: checks
+        env:
+          SHA: ${{ steps.propose.outputs.sha }}
+        run: |
+          # A held workflow has no jobs yet, so check-runs alone can show
+          # only the successful dispatch. Query the PR workflow separately.
+          set -o pipefail
+          approval_notice=
           for _ in $(seq 60); do
+            pr=$(gh run list --workflow ci.yml --branch "$BRANCH" --event pull_request --commit "$SHA" \
+              --json status,conclusion --jq '.[] | if .status == "completed" then .conclusion else "pending" end' | sort -u)
             states=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=Lint,%20test,%20validate" --paginate \
               --jq '.check_runs[] | if .status == "completed" then .conclusion else "pending" end' | sort -u)
-            [[ $states == *pending* ]] || break
+            if [[ $pr == success && $states == success ]]; then
+              exit 0
+            fi
+            if [[ "$pr $states" == *action_required* ]]; then
+              if [[ $approval_notice == '' ]]; then
+                echo "::notice::Review the enrolment pull request and approve the waiting workflows on GitHub."
+                approval_notice=notified
+              fi
+            elif [[ "$pr $states" != *pending* && -n $pr && -n $states ]]; then
+              break
+            fi
             sleep 30
           done
-          case "$states" in
-            success) ;;
-            *action_required*)
-              echo "GitHub is holding this pull request's CI for approval: the repository's Actions setting asks first-time contributors for approval, and github-actions[bot] has no merged pull request yet. Approve the held runs on the pull request once; later runs will not need it."; exit 1 ;;
-            *) echo "Required check 'Lint, test, validate' has not passed on every run for $SHA: $(echo $states)"; exit 1 ;;
-          esac
+          if [[ "$pr $states" == *action_required* ]]; then
+            echo "approval_needed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "CI did not pass for $SHA. Pull request CI: ${pr:-missing}. Lint, test, validate: ${states:-missing}."
+          exit 1
       # The refreshed files were built from github.sha. If main has since
       # changed an input, merging them could leave main failing --check, so
       # close this proposal and start a fresh refresh from the new main.
@@ -242,6 +275,7 @@ jobs:
       MERGE: ${{ needs.merge.result }}
       REFRESH_ID: ${{ needs.refresh.outputs.job_id }}
       MERGE_ID: ${{ needs.merge.outputs.job_id }}
+      APPROVAL_NEEDED: ${{ needs.merge.outputs.approval_needed }}
       LIMIT_EXCEEDED: ${{ needs.refresh.outputs.limit_exceeded }}
     steps:
       - name: Open, update or close the tracking issue
@@ -259,6 +293,9 @@ jobs:
           if [[ $REFRESH == success && $MERGE == failure ]]; then
             job_id=$MERGE_ID
             advice="Inspect the failed step in the merge job. If a pull request was opened, review its required checks, approvals and the branch rules for **main**. Resolve the blocker, then start a fresh **Website enrolment refresh** on **main**."
+            if [[ $APPROVAL_NEEDED == true ]]; then
+              advice="GitHub is waiting for workflow approval on the enrolment pull request. Review the changes and approve its workflows. After the checks pass, merge the reviewed proposal if still current, then start a fresh **Website enrolment refresh** on **main**. For unattended runs see docs/website-enrolment.md."
+            fi
           elif [[ $REFRESH == failure ]]; then
             job_id=$REFRESH_ID
             if [[ $LIMIT_EXCEEDED == true ]]; then

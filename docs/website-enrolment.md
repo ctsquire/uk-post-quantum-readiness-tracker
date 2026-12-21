@@ -68,9 +68,8 @@ An opt-out here does not remove a previously released link. See
 
 The [weekly workflow](../.github/workflows/enrolment.yml) re-reads the sources
 every Monday and opens a pull request on a new branch when the list or
-summary changes. It starts CI on that commit itself, because pull requests
-opened with the workflow token do not trigger it, waits for CI and merges the
-pull request without manual approval. Before merging it requires:
+summary changes. It runs CI on the proposed commit, then waits up to 30
+minutes for pull request CI and the required checks. Before merging it requires
 
 - the offline `--check` rebuild and the enrolment tests;
 - no more removed or changed websites than the larger of 25 entries or 10% of
@@ -80,6 +79,21 @@ pull request without manual approval. Before merging it requires:
 - no change on `main`, since the refresh started, to the member lists, the
   opt-out file, the reviewed directory or the enrolment code. Otherwise it
   closes the proposal and starts a fresh refresh from the new `main`.
+
+GitHub [requires approval for workflow runs](https://docs.github.com/en/actions/concepts/security/github_token)
+on pull requests opened with `GITHUB_TOKEN`. Review the proposed files and
+select **Approve workflows to run** on the pull request when prompted.
+The refresh can then finish the merge while it is still waiting. If the wait
+has expired, check that the enrolment inputs listed above are still current
+and that all checks passed before merging. Start a fresh refresh on `main`
+afterwards. If the inputs changed, start that refresh without merging.
+
+For unattended runs, install a dedicated GitHub App only on this repository.
+Grant **Contents** read access and **Pull requests** read and write access.
+Set the Actions variable `ENROLMENT_APP_CLIENT_ID` to its client ID and the
+Actions secret `ENROLMENT_APP_PRIVATE_KEY` to its private key. The workflow
+uses the App token only to open the pull request. Keep branch rules in place.
+Leaving the client ID unset selects the approval process above.
 
 A failure opens or updates one issue titled
 *Website enrolment automation needs attention*, assigned to the repository
