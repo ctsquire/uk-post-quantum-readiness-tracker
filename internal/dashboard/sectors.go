@@ -51,6 +51,9 @@ type sectorRun struct {
 	Minimums *[5]int      `json:"level_at_least_counts,omitempty"`
 	Visits   *visitCounts `json:"visit_counts,omitempty"`
 	Bar      sectorBar    `json:"-"`
+	// Used by the page tables. The run export has both facts.
+	Scanned   int  `json:"-"`
+	Collected bool `json:"-"`
 }
 
 type visitCounts struct {
@@ -118,11 +121,16 @@ func makeDirectory(runs []assess.RunSummary, entries []directoryEntry, p *page) 
 	for i, r := range runs {
 		key := scanKey{r.RunID, r.Date}
 		for _, s := range d.Sectors {
-			h := sectorRun{scanKey: key}
+			h := sectorRun{scanKey: key, Collected: len(r.WebsiteVisits) > 0}
 			if s.Assessed {
 				counts, minimums := r.Counts[s.ID], r.AtLeastCounts[s.ID]
 				h.Counts, h.Minimums = &counts, &minimums
 				h.Bar = readinessBar(s.ID, counts, minimums)
+				for _, o := range r.Orgs {
+					if o.Sector == s.ID && !o.NoAddressRecords {
+						h.Scanned++
+					}
+				}
 			} else {
 				h.Visits = &visitCounts{}
 			}
@@ -151,6 +159,7 @@ type directoryPage struct {
 	Latest             *sectorRun
 	Entries            []directoryRecord
 	Orgs               []assess.Org
+	Growth             *growth
 	Groups             []groupEvidence
 }
 
@@ -206,6 +215,9 @@ func writeDirectoryPages(out string, runs []assess.RunSummary, entries []directo
 		data := directoryPage{Name: s.Name, Sector: &s}
 		if n := len(runs); n > 0 {
 			data.Latest = &s.History[n-1]
+			if s.Assessed {
+				data.Growth = scanGrowth(runs, s.ID)
+			}
 			for _, org := range runs[n-1].Orgs {
 				if s.Assessed && org.Sector == s.ID {
 					data.Orgs = append(data.Orgs, org)

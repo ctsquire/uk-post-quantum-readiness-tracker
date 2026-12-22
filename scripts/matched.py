@@ -127,7 +127,7 @@ def main():
     parser.add_argument("site", type=Path)
     args = parser.parse_args()
     result = build(args.raw, args.site)
-    (args.site / "data/matched.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (args.site / "data/matched.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -475,6 +475,9 @@ def check_index(site, run_ids, register, inventory):
                         level_2_or_higher=confirmed, sample=len(sample), visits=visits,
                         hybrid=counts["hybrid"], other=counts["non_hybrid"],
                         inconclusive=counts["unknown"], date=run["date"])
+        # Releases before this field did not separate organisations added later.
+        if "not_scanned" in row:
+            expected["not_scanned"] = sum(o.get("no_address_records", False) for o in orgs)
         if (any(row[k] != v for k, v in expected.items()) or exact + minimum + unknown != len(orgs)
                 or visits + counts["missing"] != len(sample) or sum(counts.values()) != len(sample)):
             raise ValueError(f"index totals differ from observations for {row['run_id']}")

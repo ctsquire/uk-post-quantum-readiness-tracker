@@ -124,6 +124,7 @@ type page struct {
 	OrgCount     int
 	HistoryBars  []historyBar
 	HasBrief     bool
+	Growth       *growth
 }
 
 type historyBar struct {
@@ -192,6 +193,7 @@ func render(outDir string, runs []assess.RunSummary, opt Options) error {
 		return err
 	}
 	p.Index = nationalIndex(runs, p)
+	p.Growth = scanGrowth(runs, "")
 	if err := writeJSON(filepath.Join(outDir, "data", "index.json"), p.Index); err != nil {
 		return err
 	}

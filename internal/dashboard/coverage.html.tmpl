@@ -96,7 +96,7 @@ main .coverage-stats[hidden],.coverage-tools form[hidden],.coverage-grid article
 </form>
 <details><summary>How to read these lists</summary>
 <p>Each card covers a register or named sample. Organisations may appear in several jurisdictions, so adding the cards together would double count them. A list with an unknown number of eligible organisations cannot count as fully covered.</p>
-<p>Included organisations have an assessment record or a website entry. An assessment can have an unknown outcome. A website visit carries no readiness score. Pending entries contribute no results. The sector registers separate eligibility reviews from entries waiting to join the directory.</p>
+<p>Included organisations have an assessment record or a website entry. An assessment can have an unknown outcome. A website visit carries no readiness score. Pending entries are left out of the counts on these cards. Some already have a daily website visit, which appears under <a href="registers.html#daily">daily register matches</a>. The sector registers separate eligibility reviews from entries waiting to join the directory.</p>
 {{if .RunID}}<p>Results come from <a href="data/runs/{{.RunID}}.json">run {{.RunID}}</a>. Each list has its own review date. We flag lists for review after 90 days.</p>{{else}}<p>No scan results available.</p>{{end}}
 <p><a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/main/docs">Review methods</a> · <a href="https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/main/docs/bank-source-gaps.md">Bank decisions by firm reference number</a></p>
 </details>
@@ -135,6 +135,7 @@ main .coverage-stats[hidden],.coverage-tools form[hidden],.coverage-grid article
 {{if .Websites}}<p class="run-results">{{if not $.Collected}}Visits not collected{{else if .Visits}}{{.Visits}} of {{.Websites}} visits recorded · {{.Conclusive}} conclusive{{else}}No matching visits recorded{{end}}</p>{{end}}{{end}}
 {{end}}
 <p>{{.Note}}</p>
+{{if .Pending}}<p class="small"><a href="registers.html#{{.Sector}}">Daily evidence for this sector, including pending entries</a></p>{{end}}
 <p class="source small"><span><a href="{{.Source}}">Source</a> · {{.AsOf}}</span><span data-review="{{.ReviewBy}}">Review by {{.ReviewBy}}</span></p>
 <details><summary>View {{len .Members}} decisions</summary><ul>{{range .Members}}
 <li>{{if and $.RunID (eq .Status "assessed")}}<a href="org/{{.TrackerID}}.html">{{.Name}}</a>{{else}}{{.Name}}{{end}}<span>{{.ID}} · <strong>{{.Status}}</strong>{{if .Reason}} · {{.Reason}}{{end}}</span></li>{{end}}</ul></details>
