@@ -4,6 +4,7 @@ from datetime import date
 import json
 import unittest
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 from scripts import coverage_review as cr
 
@@ -42,6 +43,46 @@ class Registers(unittest.TestCase):
         self.assertEqual(compare("<html>temporary error</html>")["status"], "unavailable")
         rows = cr.review([cohort()], TODAY, Mock(side_effect=TimeoutError))["rows"]
         self.assertEqual(rows["Scottish councils"]["status"], "unavailable")
+
+    def fetch(self, status, headers=None, body=b""):
+        """Run the real download against a stubbed response from the approved source."""
+        response = Mock(status=status, headers=headers or {})
+        response.read.return_value = body
+        opener = Mock()
+        opener.open.return_value.__enter__ = Mock(return_value=response)
+        opener.open.return_value.__exit__ = Mock(return_value=False)
+        if status >= 300:
+            opener.open.side_effect = HTTPError("https://example.test", status, "private text", headers or {}, None)
+        with patch.object(cr, "build_opener", return_value=opener):
+            report = cr.review([cohort()], TODAY)
+        self.assertEqual(opener.open.call_count, 1)  # A refusal is never retried.
+        return report
+
+    def test_unavailable_response_is_explained_without_content(self):
+        for status, headers, body, error, detail in (
+            (202, {"x-amzn-waf-action": "challenge"}, b"", "Unavailable",
+             "HTTP 202, 0 bytes, site asked for a browser check"),
+            (202, {}, b"<b>secret</b>", "Unavailable", "HTTP 202, 13 bytes"),
+            (200, {}, b"", "Unavailable", "HTTP 200, 0 bytes"),
+            (200, {}, b"<b>secret</b>", "ValueError", "13 characters read, not recognised as the register"),
+            (405, {"x-amzn-waf-action": "captcha"}, b"", "HTTPError", "HTTP 405, site asked for a browser check"),
+            (403, {"x-amzn-waf-action": "<script>"}, b"", "HTTPError", "HTTP 403"),
+        ):
+            with self.subTest(status=status, headers=headers, body=body):
+                report = self.fetch(status, headers, body)
+                row = report["rows"]["Scottish councils"]
+                self.assertEqual((row["status"], row["error"], row["detail"]), ("unavailable", error, detail))
+                self.assertEqual(cr.reasons(report), ["- Scottish councils · " + detail])
+                self.assertNotIn("secret", json.dumps(report))
+                self.assertNotIn("private", json.dumps(report))
+
+    def test_reason_does_not_change_the_issue_finding(self):
+        first = self.fetch(202, {"x-amzn-waf-action": "challenge"})
+        later = self.fetch(503)
+        self.assertNotEqual(cr.reasons(first), cr.reasons(later))
+        self.assertEqual(cr.issue_change(first, [], "run"), cr.issue_change(later, [], "run"))
+        page = '<option data-id="x">Example Council</option>'
+        self.assertEqual(cr.reasons(cr.review([cohort()], TODAY, lambda url: page)), [])
 
     def test_pra_uses_listing_and_compares_month(self):
         c = [cohort("Insurers"), cohort("Banks and building societies")]
