@@ -261,7 +261,7 @@ def list_link(info, commit):
     if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
         return ""
     return (f'<p><a href="{SOURCE}{commit}/{escape(info["list"])}">Approved identifiers for this release</a>. '
-            'An identifier on this list with no entry in the daily matches has no tracker record.</p>')
+            'An identifier on this list with no entry in the daily matches has no linked assessment or website.</p>')
 
 
 def fill_panels(page, panels):

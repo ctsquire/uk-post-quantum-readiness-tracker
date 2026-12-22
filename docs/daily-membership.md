@@ -64,8 +64,9 @@ The [index](../data/daily/index.json) records counts, dates and SHA-256 of each
 uncompressed ID list with LF endings. The lists contain no network addresses.
 Each sector in `daily.json` names its file under `list`, and the published
 sector panel links to that file at the release commit. To find every member
-without a tracker record, take the IDs on the list that have no entry in
-`links`. Entries in `links` can still show a `missing` visit.
+counted under `without_tracker_record`, take the IDs on the list with no entry
+in `links`, then add the entries that have no `level` and either no visit
+status or a `missing` one.
 
 | Sector | Members | Rule for matching |
 | --- | ---: | --- |
@@ -95,13 +96,15 @@ No matching uses company names, common brands or parent ownership.
 
 A digest and a matching count cannot reveal one ID swapped for another. Run
 `python3 -B -m scripts.membership_evidence` to compare the IDs themselves with
-the reviewed decisions stored in `registers` and `data/coverage`. CI runs it
+the reviewed decisions stored in `registers` and `data/coverage`. A website in
+the pilot sample is not evidence of eligibility and is not used. CI runs it
 for every change. It stops on a reviewed ID missing from a list and on a listed
 ID without a reviewed decision.
 
 The check covers every ID in 13 sectors. Manufacturing and transport come from
 bulk Companies House and licensing files that are not kept in Git, so only the
-separately reviewed members are checked there (2 and 158 IDs). The digest still
+separately reviewed members are checked there (2 and 158 IDs), and easyJet
+Airline is rejected as outside the transport register. The digest still
 pins the rest. Replay those two with the sector's `refresh.py` and the pinned
 source files before accepting a change to either list.
 

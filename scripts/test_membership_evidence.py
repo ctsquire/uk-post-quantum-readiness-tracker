@@ -68,6 +68,28 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no reviewed evidence"):
             me.compare("transport", ["00000001"], set())
 
+    def test_pilot_website_is_not_eligibility(self):
+        """Glencore UK is in the pilot sample and excluded by the trading register."""
+        original = dm.load
+
+        def add_pilot(path):
+            doc = original(path)
+            if path.name == "samples.json":
+                cohort, = (c for c in doc["cohorts"] if c["sector"] == "retail")
+                cohort["members"].append(dict(id="ch-01170825", name="Glencore UK Ltd.", status="website"))
+            return doc
+
+        before = me.expected()
+        self.assertNotIn("01170825", before["commodity-trading"])
+        with patch.object(dm, "load", add_pilot):
+            self.assertEqual(me.expected(), before)
+
+    def test_known_ineligible_transport_company_is_rejected(self):
+        barred = me.ineligible()["transport"]
+        self.assertEqual(barred, {"03034606"})
+        with self.assertRaisesRegex(ValueError, "transport: listed IDs reviewed as ineligible.*03034606"):
+            me.compare("transport", ["01777777", "03034606"], {"01777777"}, barred)
+
     def test_list_link_needs_a_pinned_commit(self):
         info = {"list": "data/daily/retail.txt"}
         self.assertIn("/blob/" + "a" * 40 + "/data/daily/retail.txt", dm.list_link(info, "a" * 40))

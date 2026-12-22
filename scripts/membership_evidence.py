@@ -15,6 +15,15 @@ from scripts import daily_membership as dm
 PARTIAL = {"manufacturing", "transport"}
 
 
+def manifest(sector):
+    return dm.load(dm.ROOT / "registers" / sector / "manifest.json")
+
+
+def decided(links):
+    """Company links reviewed in a sector register. A pilot website alone is not eligibility."""
+    return [key for key, link in links.items() if link["decision"] == "included"]
+
+
 def rows(sector, name):
     with (dm.ROOT / "registers" / sector / name).open(encoding="utf8", newline="") as source:
         return list(csv.DictReader(source))
@@ -51,7 +60,7 @@ def expected():
         "insurance": cohorts("regulated", "insurance"),
         "local-government": [r["id"] for r in rows("local-government", "councils.csv")
                              if r["status"] in eligible],
-        "manufacturing": cohorts("samples", "manufacturing"),
+        "manufacturing": [key for key, link in manifest("manufacturing")["pilot"].items() if link[0] == "included"],
         "nhs-trusts": cohorts("health", "nhs-trusts"),
         "pharmaceuticals": [r["id"] for r in rows("pharmaceuticals", "review.csv")
                             if r["decision"] == "included"],
@@ -63,17 +72,25 @@ def expected():
         + [m["id"] for m in dm.load(dm.ROOT / "data/coverage/airlines.json")["cohorts"][0]["members"]
            if m["status"] != "excluded"],
     }
-    for sector in ("professional-services", "retail", "technology"):
-        found[sector] = cohorts("samples", sector)
+    found["professional-services"] = list(manifest("professional-services")["included_links"])
+    found["retail"] = decided(dm.load(dm.ROOT / "registers/retail/evidence.json")["directory"])
+    found["technology"] = decided(manifest("technology")["directory"])
     return {sector: {company(i) for i in ids} for sector, ids in found.items()}
 
 
-def compare(sector, listed, reviewed):
+def ineligible():
+    """Transport website entries that the register places outside its population."""
+    return {"transport": {company(i) for i in manifest("transport")["outside_frame_directory_ids"]}}
+
+
+def compare(sector, listed, reviewed, barred=frozenset()):
     """Stop on any reviewed ID missing from the list, or any listed ID without evidence."""
     listed = set(listed)
     dm.require(reviewed, f"{sector}: no reviewed evidence")
     missing = sorted(reviewed - listed)
     dm.require(not missing, f"{sector}: reviewed IDs missing from the list: {missing[:5]}")
+    wrong = sorted(listed & barred)
+    dm.require(not wrong, f"{sector}: listed IDs reviewed as ineligible: {wrong[:5]}")
     extra = sorted(listed - reviewed)
     if sector not in PARTIAL:
         dm.require(not extra, f"{sector}: listed IDs without reviewed evidence: {extra[:5]}")
@@ -83,13 +100,12 @@ def compare(sector, listed, reviewed):
 def check(folder=None):
     folder = folder or dm.ROOT / "data/daily"
     index = dm.load(folder / "index.json")
-    evidence = expected()
+    evidence, barred = expected(), ineligible()
     dm.require(set(evidence) == set(index) == dm.SECTORS, "sector set mismatch")
     result = {}
     for sector, metadata in sorted(index.items()):
-        register = dm.load(dm.ROOT / "registers" / sector / "manifest.json")
-        listed = dm.membership(folder, sector, metadata, register)
-        result[sector] = compare(sector, listed, evidence[sector])
+        listed = dm.membership(folder, sector, metadata, manifest(sector))
+        result[sector] = compare(sector, listed, evidence[sector], barred.get(sector, set()))
     return result
 
 
