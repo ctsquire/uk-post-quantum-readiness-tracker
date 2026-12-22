@@ -54,6 +54,18 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(link["level"], 2)
         self.assertEqual(sectors["commodity-trading"]["assessed"], 0)
 
+    def test_documented_recipe_lists_every_member_without_a_record(self):
+        """docs/daily-membership.md says how to find the members behind the count."""
+        for sector, info in self.report()["sectors"].items():
+            path = self.inventory.parent / info["list"]
+            register = dm.load(dm.ROOT / "registers" / sector / "manifest.json")
+            ids = dm.membership(path.parent, sector, info, register)
+            links = {row["id"]: row for row in info["links"]}
+            absent = [i for i in ids if i not in links or ("level" not in links[i] and
+                      links[i].get("visit_status", "missing") == "missing")]
+            with self.subTest(sector=sector):
+                self.assertEqual(len(absent), info["without_tracker_record"])
+
     def test_shared_visit_and_no_carry_forward(self):
         for state in ("hybrid", "unknown", "non_hybrid"):
             self.record.update(status=state, visit={"connected": state != "unknown"})
