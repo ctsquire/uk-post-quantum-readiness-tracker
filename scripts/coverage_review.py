@@ -216,7 +216,10 @@ def review(cohorts, today, fetch=download):
                 row["detail"] = describe(error.code, error.headers)
             elif isinstance(error, Unavailable):
                 row["detail"] = str(error)
-            elif url in cache:
+            elif url not in cache or isinstance(error, (OSError, HTTPException)):
+                # Includes a later page of a list whose first page loaded.
+                row["detail"] = f"no complete response ({type(error).__name__})"
+            else:
                 row["detail"] = f"{len(cache[url])} characters read, not recognised as the register"
     return dict(checked=today.isoformat(), rows=rows, skipped=sum(map(len, grouped.values())))
 

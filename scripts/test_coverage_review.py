@@ -1,6 +1,7 @@
 """Offline tests only. No source downloads or issue writes."""
 
 from datetime import date
+from http.client import IncompleteRead
 import json
 import unittest
 from unittest.mock import Mock, patch
@@ -75,6 +76,19 @@ class Registers(unittest.TestCase):
                 self.assertEqual(cr.reasons(report), ["- Scottish councils · " + detail])
                 self.assertNotIn("secret", json.dumps(report))
                 self.assertNotIn("private", json.dumps(report))
+
+    def test_connection_failures_are_not_called_layout_changes(self):
+        first = json.dumps(dict(current_page=1, pages=2, total=2, results=[]))
+        for error in (TimeoutError, ConnectionResetError, IncompleteRead(b"private")):
+            name = getattr(error, "__name__", type(error).__name__)
+            with self.subTest(error=name):
+                rows = cr.review([cohort()], TODAY, Mock(side_effect=error))["rows"]
+                self.assertEqual(rows["Scottish councils"]["detail"], f"no complete response ({name})")
+                # The second GOV.UK page fails after the first has loaded.
+                rows = cr.review([dict(cohort("Governments"), scope="Departments")], TODAY, Mock(side_effect=[first, error]))["rows"]
+                self.assertEqual(rows["Governments"]["detail"], f"no complete response ({name})")
+        report = self.fetch(200, body=b"\xff")
+        self.assertEqual(cr.reasons(report), ["- Scottish councils · no complete response (UnicodeDecodeError)"])
 
     def test_reason_does_not_change_the_issue_finding(self):
         first = self.fetch(202, {"x-amzn-waf-action": "challenge"})

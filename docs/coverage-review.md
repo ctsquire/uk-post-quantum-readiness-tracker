@@ -8,9 +8,8 @@ Download `coverage-review.json` from the workflow for the evidence. Compare adde
 
 ## When a source is unavailable
 
-The report and job summary give a `detail` for each unavailable source. It holds
-the HTTP status, the size of the response and whether the site asked for a
-browser check. It never includes page content.
+The report and job summary give a `detail` for each source that could not be
+read or recognised. It describes the response and never includes page content.
 
 - **Site asked for a browser check** means the site's firewall refused the
   automated request. [Amazon's firewall](https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-how-it-works.html)
@@ -19,8 +18,12 @@ browser check. It never includes page content.
   source by hand, or ask the publisher for access or an open data release.
 - **Not recognised as the register** means a page arrived without the expected
   list. Open the source and check whether its layout changed.
-- **An HTTP status of 400 or more** is a refusal or a fault at the site. Check
-  again another day before changing anything.
+- **An HTTP status of 300 to 399** is a redirect, which the script does not
+  follow. Confirm the new official address before updating the approved list.
+- **Any other HTTP status**, including an empty page, is a refusal or a fault at
+  the site. Check again another day before changing anything.
+- **No complete response** means the connection failed, timed out or returned
+  text that could not be decoded.
 
 The first hosted review on 12 December 2026 could not read the two Scottish
 sources, while the same script worked from a home connection. It recorded
