@@ -153,6 +153,7 @@ main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-wei
 <div class="s-row small">{{with index $recent 0}}<span>{{.ShortDate}}</span>{{end}}{{if gt (len $recent) 1}}<span>{{.ShortDate}}</span>{{end}}</div>
 <div class="s-key small">{{range .Bar.Segments}}{{if not .AtLeast}}<span><i class="s-dot" style="--c:var({{if eq .Level 5}}--lu{{else}}--l{{.Level}}{{end}})"></i>{{if eq .Level 5}}No level{{else}}Level {{.Level}}{{end}}</span>{{end}}{{end}}</div>
 <p class="small">Stripes show the minimum level an organisation reached.</p>
+{{with $.Growth}}<p class="small" data-growth>{{.Text}}</p>{{end}}
 </div>
 <div class="q-card s-pad">
 <div class="s-row"><h2>Latest assessment</h2><a href="../index.html#levels">Level guide</a></div>
@@ -168,12 +169,13 @@ main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-wei
 <summary>Readiness by scan</summary>
 <div class="scroll" tabindex="0" role="region" aria-label="Readiness by scan">
 <table class="history">
-<thead><tr><th scope="col">Scan</th><th scope="col">Distribution</th>{{range .Bar.Segments}}<th scope="col">{{.Heading}}</th>{{end}}<th scope="col">Total</th></tr></thead>
+<thead><tr><th scope="col">Scan</th><th scope="col">Distribution</th>{{range .Bar.Segments}}<th scope="col">{{.Heading}}</th>{{end}}<th scope="col">Total</th>{{if $.Growth}}<th scope="col">Scanned</th>{{end}}</tr></thead>
 <tbody>{{range $.Sector.History}}
 <tr><th scope="row">{{template "scan" .}}</th>
 <td>{{template "distribution" .}}</td>
-{{range .Bar.Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Bar.Total}}</td></tr>
+{{range .Bar.Segments}}<td class="num">{{.Count}}</td>{{end}}<td class="num">{{.Bar.Total}}</td>{{if $.Growth}}<td class="num">{{.Scanned}}</td>{{end}}</tr>
 {{end}}</tbody></table></div>
+{{if $.Growth}}<p class="small s-pad">The total is today's list. An organisation that was not scanned counts as having no level.</p>{{end}}
 </details>
 
 {{else}}<p class="q-card s-pad">No scans have run yet.</p>{{end}}
@@ -218,7 +220,7 @@ main thead th{background:var(--panel);font-size:12px;color:var(--ink-2);font-wei
 <thead><tr><th scope="col">Scan</th><th scope="col">Hybrid observed</th><th scope="col">Hybrid not observed</th><th scope="col">Unknown</th><th scope="col">No visit recorded</th></tr></thead>
 <tbody>{{range $.Sector.History}}
 <tr><th scope="row">{{template "scan" .}}</th>
-<td class="num">{{.Visits.Hybrid}}</td><td class="num">{{.Visits.NonHybrid}}</td><td class="num">{{.Visits.Unknown}}</td><td class="num">{{.Visits.Missing}}</td></tr>
+{{if .Collected}}<td class="num">{{.Visits.Hybrid}}</td><td class="num">{{.Visits.NonHybrid}}</td><td class="num">{{.Visits.Unknown}}</td><td class="num">{{.Visits.Missing}}</td>{{else}}<td colspan="4">Visits not collected</td>{{end}}</tr>
 {{end}}</tbody></table></div>
 </details>
 {{else}}<p class="q-card s-pad">No scans have run yet.</p>{{end}}

@@ -88,7 +88,7 @@ test("overview navigation, quick search, trends and downloads work offline", asy
   const text = await tip.innerText();
   assert.ok(text.includes(latest.date));
   assert.ok(text.includes(latest.level_2_or_higher + " at level 2 or higher"));
-  assert.ok(text.includes(latest.unknown + " with no level assigned"));
+  assert.ok(text.includes(latest.unknown - latest.not_scanned + " with no level assigned"));
   await plot.press("Escape");
   assert.ok(await tip.isHidden());
 

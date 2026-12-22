@@ -141,8 +141,9 @@ a { color: var(--l3); }
         <option value="0">All scans</option><option value="7">Last 7 scans</option><option value="30">Last 30 scans</option>
       </select>
     </div>
-    <div class="q-key"><div><i class="q-dot" style="--c:var(--blue)"></i>Level 2 or higher</div><div><i class="q-dot" style="--c:var(--unassigned)"></i>No level assigned</div></div>
+    <div class="q-key"><div><i class="q-dot" style="--c:var(--blue)"></i>Level 2 or higher</div><div><i class="q-dot" style="--c:var(--unassigned)"></i>No level assigned</div>{{if $.Growth}}<div><i class="q-dot" style="--c:var(--purple)"></i>Not scanned</div>{{end}}</div>
     <div id="trend-lines"></div>
+    {{with $.Growth}}<p class="small" data-growth>{{.Text}} <a href="coverage.html">Check register coverage</a></p>{{end}}
     <script type="application/json" id="trend-data">{{$.Index.Runs}}</script>
     <noscript><a href="#trends">View counts for each scan</a></noscript>
   </section>
@@ -174,7 +175,7 @@ a { color: var(--l3); }
 </section>
 {{end}}
 <p class="small q-scope">Minimum levels are grouped by the lowest confirmed level. Shared providers can protect a connection. These figures describe the register and sample. They do not estimate UK-wide adoption.</p>
-<p class="small q-scope">A rise in the count can reflect wider coverage as the register grows. <a href="coverage.html">Check register coverage</a> or <a href="research.html">explore website and email adoption</a>.</p>
+<p class="small q-scope"><a href="coverage.html">Check register coverage</a> or <a href="research.html">explore website and email adoption</a>.</p>
 {{if $.HasBrief}}<p class="small q-scope">Research brief · 19 December 2026 · <a href="web-email-2026-12-19.html">How website and email protection differed across 92 UK organisations</a></p>{{end}}
 <details id="trends"><summary>View trends and download data</summary>
 <p class="small">Latest scan: {{$.Latest.Date}} · {{$.OrgCount}} organisations · scanned from {{$.Latest.Vantage}}{{if $.Latest.Port25.Checked}} · mail checks {{if $.Latest.Port25.Open}}ran{{else}}could not run (port 25 blocked where the scan ran), so every mail result is Unknown{{end}}{{end}}</p>
@@ -183,13 +184,13 @@ a { color: var(--l3); }
 {{with $.Latest}}{{if not .FinishedAt.IsZero}}
 <p class="small">Latest published scan completed at <time id="scan-finished" datetime="{{.FinishedAt.Format "2006-01-02T15:04:05.000Z"}}">{{.FinishedAt.Format "2 January 2006 at 15:04:05 UTC"}}</time>. <a href="data/runs/{{.RunID}}.json">{{.RunID}}</a></p>
 {{end}}{{end}}
-<p>{{.Exact}} exact levels, {{.Minimum}} minimum levels and {{.Unknown}} without enough evidence to assign a level.</p>
+<p>{{.Exact}} exact levels, {{.Minimum}} minimum levels and {{.NoLevel}} without enough evidence to assign a level.{{with .NotScanned}} {{.}} not scanned.{{end}}</p>
 <p>{{if .Collected}}<b>{{.Visits}}</b> of {{.Sample}} visits recorded.{{else}}<b>Visits not collected.</b>{{end}}
 {{if .Visits}}{{.Hybrid}} used hybrid key exchange, {{.Other}} used another method and {{.Inconclusive}} were inconclusive.{{else if .Collected}}No visits matched the current links.{{else}}Earlier runs predate website collection.{{end}} The {{$.Index.WebsiteSectors}} sample sectors are unscored.</p>
 <div class="scroll">
 <table aria-label="National coverage by run">
-<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Level 2 or higher</th><th scope="col">No level</th><th scope="col">Visits recorded</th><th scope="col">Hybrid on visit</th></tr></thead>
-<tbody>{{range $.Index.Runs}}<tr><th scope="row">{{.RunID}}</th><td>{{.Level2OrHigher}} of {{.Organisations}}</td><td>{{.Unknown}}</td><td>{{if .Collected}}{{.Visits}} of {{.Sample}}{{else}}Not collected{{end}}</td><td>{{if .Visits}}{{.Hybrid}}{{else}}No visit data{{end}}</td></tr>{{end}}</tbody>
+<thead><tr><th scope="col">Run (UTC)</th><th scope="col">Level 2 or higher</th><th scope="col">No level</th><th scope="col">Not scanned</th><th scope="col">Visits recorded</th><th scope="col">Hybrid on visit</th></tr></thead>
+<tbody>{{range $.Index.Runs}}<tr><th scope="row">{{.RunID}}</th><td>{{.Level2OrHigher}} of {{.Scanned}} scanned</td><td>{{.NoLevel}}</td><td>{{.NotScanned}}</td><td>{{if .Collected}}{{.Visits}} of {{.Sample}}{{else}}Not collected{{end}}</td><td>{{if .Visits}}{{.Hybrid}}{{else}}No visit data{{end}}</td></tr>{{end}}</tbody>
 </table>
 </div>
 <p><a href="data/index.json">National index (JSON)</a> · <a href="data/directory.json">Sectors and groups (JSON)</a> · <a href="data/latest.csv">Assessments (CSV)</a> · <a href="{{$.Opt.RepoURL}}/blob/{{or $.Opt.Build.BuildCommit "main"}}/docs/INDEX.md">Data guide and methodology review</a></p>

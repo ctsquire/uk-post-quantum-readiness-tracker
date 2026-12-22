@@ -181,7 +181,7 @@ def reconcile(folder, day):
         cohorts.append({
             "sector": "local-government", "nation": nation, "scope": SCOPES[nation],
             "as_of": day, "source": SOURCES[nation], "complete": True,
-            "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+            "note": "Pending councils await an assessment review. Some already have daily website visits. No readiness conclusion follows from a council listing.",
             "members": sorted(members, key=lambda member: member["id"]),
         })
     return {"schema_version": 1, "cohorts": cohorts}

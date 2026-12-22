@@ -21,6 +21,7 @@ type indexRow struct {
 	Exact          int    `json:"exact"`
 	Minimum        int    `json:"minimum"`
 	Unknown        int    `json:"unknown"`
+	NotScanned     int    `json:"not_scanned"` // subset of Unknown with no records in this run
 	Level2OrHigher int    `json:"level_2_or_higher"`
 	Collected      bool   `json:"visits_collected"`
 	Sample         int    `json:"sample"`
@@ -29,6 +30,12 @@ type indexRow struct {
 	Other          int    `json:"other"`
 	Inconclusive   int    `json:"inconclusive"`
 }
+
+// Scanned counts the listed organisations with records in this run.
+func (r indexRow) Scanned() int { return r.Organisations - r.NotScanned }
+
+// NoLevel counts scanned organisations without enough evidence for a level.
+func (r indexRow) NoLevel() int { return r.Unknown - r.NotScanned }
 
 func (idx publicIndex) Latest() *indexRow {
 	if len(idx.Runs) == 0 {
@@ -52,6 +59,9 @@ func nationalIndex(runs []assess.RunSummary, p page) publicIndex {
 		for _, o := range run.Orgs {
 			if o.Level == nil {
 				row.Unknown++
+				if o.NoAddressRecords {
+					row.NotScanned++
+				}
 				continue
 			}
 			if o.AtLeast {

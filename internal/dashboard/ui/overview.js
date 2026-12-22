@@ -4,6 +4,7 @@
   const range = document.getElementById("trend-range");
   if (!chart || !data || !range) return;
   const scans = JSON.parse(data.textContent);
+  for (const run of scans ?? []) run.no_level = run.unknown - run.not_scanned;
   if (!scans?.length) {
     range.disabled = true;
     return;
@@ -52,7 +53,10 @@
       line.style.bottom = i * 25 + "%";
       add(line, "span").textContent = i * step;
     }
-    for (const [field, color] of [["level_2_or_higher", "blue"], ["unknown", "unassigned"]]) {
+    const series = [["level_2_or_higher", "blue"], ["no_level", "unassigned"]];
+    // Keep register growth visible instead of drawing it as missing evidence.
+    if (scans.some(run => run.not_scanned)) series.push(["not_scanned", "purple"]);
+    for (const [field, color] of series) {
       const ink = "var(--" + color + ")";
       const points = rows.map((run, i) => [x(i), 100 - 25 * run[field] / step]);
       if (last) {
@@ -97,7 +101,8 @@
     selected = Math.max(0, Math.min(index, last));
     const run = rows[selected];
     const stamp = run.date + " " + clock(run) + " UTC";
-    const counts = [run.level_2_or_higher + " at level 2 or higher", run.unknown + " with no level assigned"];
+    const counts = [run.level_2_or_higher + " at level 2 or higher", run.no_level + " with no level assigned"];
+    if (run.not_scanned) counts.push(run.not_scanned + " not scanned");
     if (last) plot.setAttribute("aria-valuenow", selected + 1);
     plot.setAttribute(last ? "aria-valuetext" : "aria-label", [stamp, ...counts].join(", "));
     cursor.hidden = tip.hidden = false;
