@@ -12,6 +12,8 @@
 
 The [paired coverage report](docs/paired-coverage.md) tracks how many organisations have conclusive results for both services. The [expanded comparison](docs/paired-coverage.md#expanded-comparison) requires separate authorisation and matching records from the same run to add a pair. It leaves the baseline and collection scope unchanged. See [why 37 comparisons were inconclusive on 13 December 2026](docs/mail-inconclusive.md).
 
+**How long does UK data need protecting?** This tracker checks which public connections are already quantum-safe. A sister project, [Quantum Reality Checks](https://github.com/ctsquire/quantum-reality-checks/blob/main/experiments/uk-quantum-safe/README.md), estimates when different kinds of UK records need protecting, from how long they are kept and when experts think a code-breaking quantum computer could arrive.
+
 [Explore 15 sectors](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#sectors) or [search by organisation, group or registration number](https://ctsquire.github.io/uk-post-quantum-readiness-tracker/#directory). Three sectors have organisation-level assessments. The separate daily website sample covers [36 English metropolitan district councils](docs/councils.md) and two examples in each of eleven other sectors. These connection results appear separately from readiness scores and totals.
 
 The results describe the public connection. For example, a successful handshake at a content delivery network tells us how the connection to that provider is protected. The onward connection to the organisation’s own systems is outside the measurement.
