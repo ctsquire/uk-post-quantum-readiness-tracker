@@ -15,6 +15,7 @@ from scripts import check_coverage, participant_reports
 
 TRADING = "commodity-trading"
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = "https://github.com/ctsquire/uk-post-quantum-readiness-tracker/blob/"
 MEMBER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9:_-]{0,99}")
 SECTORS = {p.parent.name for p in (ROOT / "registers").glob("*/manifest.json")}
 # These exceptions require explicit identity evidence in docs/daily-membership.md.
@@ -50,11 +51,16 @@ def unique(rows, key="id"):
     return result
 
 
-def membership(folder, sector, metadata, register):
+def roster(folder, sector):
     files = list(folder.glob(sector + ".txt*"))
     require(len(files) == 1 and files[0].suffix in (".gz", ".txt"), f"{sector}: file mismatch")
-    data = files[0].read_bytes()
-    if files[0].suffix == ".gz":
+    return files[0]
+
+
+def membership(folder, sector, metadata, register):
+    path = roster(folder, sector)
+    data = path.read_bytes()
+    if path.suffix == ".gz":
         data = gzip.decompress(data)
     data = data.replace(b"\r\n", b"\n")
     require(hashlib.sha256(data).hexdigest() == metadata["sha256"], f"{sector}: digest mismatch")
@@ -194,7 +200,7 @@ def reconcile(site, inventory, online=False, folder=ROOT / "data/daily"):
             if "level" not in row and row.get("visit_status", "missing") == "missing":
                 counts["without_tracker_record"] += 1
         summaries[sector] = {
-            **index[sector], "links": links,
+            **index[sector], "list": "data/daily/" + roster(folder, sector).name, "links": links,
             **{k: counts[k] for k in ("assessed", "unknown_levels", "visit_links", "visits",
                                        "inconclusive_visits", "without_tracker_record")},
         }
@@ -250,6 +256,14 @@ def trading_summary(info, day):
     return text
 
 
+def list_link(info, commit):
+    """Link the exact IDs behind the counts. Local builds without a pinned commit have no link."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
+        return ""
+    return (f'<p><a href="{SOURCE}{commit}/{escape(info["list"])}">Approved identifiers for this release</a>. '
+            'An identifier on this list with no entry in the daily matches has no linked assessment or website.</p>')
+
+
 def fill_panels(page, panels):
     html = page.read_text(encoding="utf8")
     for name, content in panels.items():
@@ -297,6 +311,7 @@ def render(site, report):
         panels[sector] = (
             f'<div class="daily"><h3>Daily evidence · {day}</h3>'
             + (summary + sample if sector == TRADING else evidence)
+            + list_link(info, report.get("build_commit"))
             + f'<p>Participant reports received {supplied:,} · unavailable {len(reports)-supplied:,}</p>'
             + (f'<p>Registrations skipped because the ID is outside this list · {skipped:,}</p>' if skipped else '')
             + '</div>')
