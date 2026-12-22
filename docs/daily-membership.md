@@ -62,6 +62,10 @@ rules, gaps and refresh procedures. The starting snapshot is
 [revision a1b67e5](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/tree/a1b67e55e41570168c977a0789544d0ac62faa45/registers).
 The [index](../data/daily/index.json) records counts, dates and SHA-256 of each
 uncompressed ID list with LF endings. The lists contain no network addresses.
+Each sector in `daily.json` names its file under `list`, and the published
+sector panel links to that file at the release commit. To find every member
+without a tracker record, take the IDs on the list that have no entry in
+`links`. Entries in `links` can still show a `missing` visit.
 
 | Sector | Members | Rule for matching |
 | --- | ---: | --- |
@@ -87,6 +91,20 @@ insurance FRN links in [regulated coverage](../data/coverage/regulated.json).
 Glencore UK and easyJet Airline are not substitutes for eligible affiliates.
 No matching uses company names, common brands or parent ownership.
 
+## Checking the lists against the evidence
+
+A digest and a matching count cannot reveal one ID swapped for another. Run
+`python3 -B -m scripts.membership_evidence` to compare the IDs themselves with
+the reviewed decisions stored in `registers` and `data/coverage`. CI runs it
+for every change. It stops on a reviewed ID missing from a list and on a listed
+ID without a reviewed decision.
+
+The check covers every ID in 13 sectors. Manufacturing and transport come from
+bulk Companies House and licensing files that are not kept in Git, so only the
+separately reviewed members are checked there (2 and 158 IDs). The digest still
+pins the rest. Replay those two with the sector's `refresh.py` and the pinned
+source files before accepting a change to either list.
+
 ## Updating the lists
 
 1. Refresh and review the sector evidence. Keep only the approved matching keys
@@ -102,7 +120,8 @@ No matching uses company names, common brands or parent ownership.
    directory. The default command makes no network requests.
 
 ```sh
-python3 -B -m unittest scripts.test_daily_membership scripts.test_participant_reports scripts.test_daily_publication
+python3 -B -m unittest scripts.test_daily_membership scripts.test_participant_reports scripts.test_daily_publication scripts.test_membership_evidence
+python3 -B -m scripts.membership_evidence
 go run ./cmd/pqtracker build -raw cmd/pqtracker/testdata/raw -out fresh-site
 python3 -B -m scripts.daily_membership fresh-site
 python3 -B scripts/check_registers.py fresh-site
