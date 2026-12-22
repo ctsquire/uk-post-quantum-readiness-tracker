@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.error import HTTPError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 PRA = "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate"
@@ -47,6 +48,22 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class Unavailable(ValueError):
+    """A response that is not the register, described without any page content."""
+
+
+def describe(status, headers, size=None):
+    """Record only the status, body size and a recognised AWS WAF action."""
+    text = f"HTTP {int(status)}"
+    if size is not None:
+        text += f", {size} bytes"
+    # Amazon's web firewall answers suspected bots with this header. A challenge
+    # is HTTP 202, so it opens like a page. See docs/coverage-review.md.
+    if (headers.get("x-amzn-waf-action") or "").lower() in ("challenge", "captcha"):
+        text += ", site asked for a browser check"
+    return text
+
+
 def download(url):
     if (url not in {*SOURCES.values(), OFGEM}
             and not re.fullmatch(re.escape(GOV) + r"\?page=[1-9][0-9]?", url)):
@@ -55,7 +72,7 @@ def download(url):
     with build_opener(NoRedirect).open(request, timeout=18) as response:
         data = response.read(4_000_001)
         if response.status != 200 or not data or len(data) > 4_000_000:
-            raise ValueError("missing or oversized register")
+            raise Unavailable(describe(response.status, response.headers, len(data)))
         return data.decode("utf-8-sig")
 
 
@@ -195,6 +212,15 @@ def review(cohorts, today, fetch=download):
             row.update(compare(name, groups, cache[url], fetch, today, members))
         except (ValueError, KeyError, TypeError, IndexError, HTTPException, OSError) as error:
             row["error"] = type(error).__name__
+            if isinstance(error, HTTPError):
+                row["detail"] = describe(error.code, error.headers)
+            elif isinstance(error, Unavailable):
+                row["detail"] = str(error)
+            elif url not in cache or isinstance(error, (OSError, HTTPException)):
+                # Includes a later page of a list whose first page loaded.
+                row["detail"] = f"no complete response ({type(error).__name__})"
+            else:
+                row["detail"] = f"{len(cache[url])} characters read, not recognised as the register"
     return dict(checked=today.isoformat(), rows=rows, skipped=sum(map(len, grouped.values())))
 
 
@@ -211,6 +237,11 @@ def summary(report):
             stale = " (over 90 days old)" if row["stale"] else ""
             lines.append(f"- {name} · {dates or 'no snapshot'} · {row['status']}{stale}")
     return lines
+
+
+def reasons(report):
+    """Explain unavailable sources in the job summary. The issue keeps the finding alone."""
+    return [f"- {name} · {row['detail']}" for name, row in report["rows"].items() if row.get("detail")]
 
 
 def issue_change(report, issues, run):
@@ -261,8 +292,10 @@ if __name__ == "__main__":
                    for c in json.loads(p.read_bytes())["cohorts"]]
         result = review(cohorts, datetime.now(timezone.utc).date())
         REPORT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
+        details = reasons(result)
         lines = ["## Monthly coverage comparison", "",
                  *(summary(result) or ["No outstanding findings."]), "",
+                 *(["Responses from unavailable sources", "", *details, ""] if details else []),
                  f"{result['skipped']} cohorts outside the approved feeds were skipped."]
         print("\n".join(lines))
         if "GITHUB_STEP_SUMMARY" in os.environ:
