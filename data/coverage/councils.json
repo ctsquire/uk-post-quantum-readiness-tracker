@@ -8,7 +8,7 @@
       "as_of": "2026-12-12",
       "source": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&period=all&limit=500",
       "complete": true,
-      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "note": "Pending councils await an assessment review. Some already have daily website visits. No readiness conclusion follows from a council listing.",
       "members": [
         {
           "id": "planning:100",
@@ -2012,7 +2012,7 @@
       "as_of": "2026-12-12",
       "source": "https://www.mygov.scot/contact-local-council",
       "complete": true,
-      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "note": "Pending councils await an assessment review. Some already have daily website visits. No readiness conclusion follows from a council listing.",
       "members": [
         {
           "id": "gss:S12000005",
@@ -2183,7 +2183,7 @@
       "as_of": "2026-12-12",
       "source": "https://www.gov.wales/local-authority-council-tax-contacts",
       "complete": true,
-      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "note": "Pending councils await an assessment review. Some already have daily website visits. No readiness conclusion follows from a council listing.",
       "members": [
         {
           "id": "gss:W06000001",
@@ -2304,7 +2304,7 @@
       "as_of": "2026-12-12",
       "source": "https://www.nidirect.gov.uk/contacts/local-councils-in-northern-ireland",
       "complete": true,
-      "note": "Pending councils await service review. No readiness conclusion follows from a council listing.",
+      "note": "Pending councils await an assessment review. Some already have daily website visits. No readiness conclusion follows from a council listing.",
       "members": [
         {
           "id": "gss:N09000001",

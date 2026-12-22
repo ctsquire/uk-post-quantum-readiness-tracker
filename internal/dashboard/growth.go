@@ -2,17 +2,21 @@ package dashboard
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/ctsquire/uk-post-quantum-readiness-tracker/internal/assess"
 )
 
-// growth separates new register entries from changes among the organisations
-// present in every scan. Past scans are assessed against today's list, so an
-// organisation added later has no level in an earlier scan.
+// growth separates changes in who was scanned from changes among the
+// organisations present in every scan. Past scans are assessed against today's
+// list, so an organisation the scan did not cover has no level.
 type growth struct {
-	First, Latest     int // organisations with records in the first and latest scan
-	Fixed             int // organisations with records in every scan
-	FixedOld, FixedAt int // of those, at level 2 or higher in the first and latest scan
+	Since, Until           string // dates of the first and latest scan
+	Listed                 int    // organisations listed now
+	First, Latest          int    // organisations with records in the first and latest scan
+	Fixed                  int    // organisations with records in every scan
+	ReadyOld, ReadyNow     int    // of those, at level 2 or higher in the first and latest scan
+	NoLevelOld, NoLevelNow int    // of those, without enough evidence for a level
 }
 
 // scanGrowth returns nil when every scan covered every listed organisation.
@@ -41,31 +45,52 @@ func scanGrowth(runs []assess.RunSummary, sector string) *growth {
 	if complete || len(runs) < 2 {
 		return nil
 	}
-	g := &growth{First: covered[0], Latest: covered[len(runs)-1]}
+	first, latest := runs[0], runs[len(runs)-1]
+	g := &growth{Since: first.Date, Until: latest.Date, Listed: listed, First: covered[0], Latest: covered[len(runs)-1]}
 	for _, n := range seen {
 		if n == len(runs) {
 			g.Fixed++
 		}
 	}
-	ready := func(run assess.RunSummary) (n int) {
+	fixed := func(run assess.RunSummary) (ready, noLevel int) {
 		for _, o := range run.Orgs {
-			if (sector == "" || o.Sector == sector) && seen[o.ID] == len(runs) && o.Level != nil && *o.Level >= 2 {
-				n++
+			switch {
+			case sector != "" && o.Sector != sector, seen[o.ID] != len(runs):
+			case o.Level == nil:
+				noLevel++
+			case *o.Level >= 2:
+				ready++
 			}
 		}
-		return n
+		return ready, noLevel
 	}
-	g.FixedOld, g.FixedAt = ready(runs[0]), ready(runs[len(runs)-1])
+	g.ReadyOld, g.NoLevelOld = fixed(first)
+	g.ReadyNow, g.NoLevelNow = fixed(latest)
 	return g
 }
 
-// Text explains the comparison in the units shown beside each chart.
+// Text gives the like-for-like figures shown beside each chart. It names both
+// dates because a chart may leave out older scans.
 func (g growth) Text() string {
-	s := fmt.Sprintf("The first scan covered %d of the organisations listed now and the latest covered %d. "+
-		"A change in the totals can come from adding organisations.", g.First, g.Latest)
+	since, until := longDate(g.Since), longDate(g.Until)
+	s := fmt.Sprintf("The %s scan covered %d of the %d organisations listed now. The %s scan covered %d. "+
+		"Totals can change when organisations join the list or a scan misses them.", since, g.First, g.Listed, until, g.Latest)
 	if g.Fixed == 0 {
 		return s + " None appears in every scan, so there is no like-for-like comparison."
 	}
-	return s + fmt.Sprintf(" Among the %d in every scan, the number at level 2 or higher was %d in the first and %d in the latest.",
-		g.Fixed, g.FixedOld, g.FixedAt)
+	s += fmt.Sprintf(" Of the %d in every scan, %d were at level 2 or higher on %s and %d on %s.",
+		g.Fixed, g.ReadyOld, since, g.ReadyNow, until)
+	if g.NoLevelOld+g.NoLevelNow == 0 {
+		return s
+	}
+	return s + fmt.Sprintf(" The number without enough evidence for a level was %d, then %d. "+
+		"Better evidence alone can change these figures.", g.NoLevelOld, g.NoLevelNow)
+}
+
+func longDate(date string) string {
+	t, err := time.Parse(time.DateOnly, date)
+	if err != nil {
+		return date
+	}
+	return t.Format("2 January 2006")
 }

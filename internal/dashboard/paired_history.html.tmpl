@@ -56,6 +56,7 @@
 </div>
 <details>
 <summary>Pairs and exclusions for every run</summary>
+<p>Every run uses the current list. If a run did not scan an organisation with a listed email service, both services count as unknown.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Complete coverage history">
 <table>
 <caption>All runs, oldest first. Run links open the individual results in JSON.</caption>
@@ -79,7 +80,7 @@
 {{define "diagnostics"}}
 <details id="diagnostics">
 <summary>Inconclusive results by recorded problem and run</summary>
-<p>Each inconclusive baseline comparison appears once below. Multiple kinds of failure count as mixed. The recorded symptoms alone cannot establish why a check failed.</p>
+<p>Each inconclusive baseline comparison appears once below. Multiple kinds of failure count as mixed. An organisation with a listed email service that a run did not scan counts as a missing record. The recorded symptoms alone cannot establish why a check failed.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Inconclusive baseline results by diagnostic">
 <table>
 <caption>Organisations by recorded problem, oldest run first</caption>

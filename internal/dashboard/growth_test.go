@@ -33,22 +33,29 @@ func growthRuns() []assess.RunSummary {
 
 func TestScanGrowthSeparatesNewEntriesFromProgress(t *testing.T) {
 	runs := growthRuns()
-	if g := scanGrowth(runs, ""); g == nil || *g != (growth{First: 2, Latest: 4, Fixed: 2}) {
+	if g := scanGrowth(runs, ""); g == nil || *g != (growth{Since: "2026-01-01", Until: "2026-01-02", Listed: 4, First: 2, Latest: 4, Fixed: 2, NoLevelOld: 1, NoLevelNow: 1}) {
 		t.Fatalf("national growth %+v", g)
 	}
-	if g := scanGrowth(runs, "nhs-trusts"); g == nil || *g != (growth{Latest: 1}) || !strings.Contains(g.Text(), "None appears in every scan") {
+	if g := scanGrowth(runs, "nhs-trusts"); g == nil || *g != (growth{Since: "2026-01-01", Until: "2026-01-02", Listed: 1, Latest: 1}) || !strings.Contains(g.Text(), "None appears in every scan") {
 		t.Fatalf("sector without a fixed group %+v", g)
 	}
 	// A real change within the fixed group is still reported.
 	two := 2
 	runs[1].Orgs[0].Level = &two
-	if g := scanGrowth(runs, ""); g.FixedOld != 0 || g.FixedAt != 1 {
+	if g := scanGrowth(runs, ""); g.ReadyOld != 0 || g.ReadyNow != 1 {
 		t.Fatalf("fixed group change %+v", g)
+	}
+	// A level can appear because evidence improved, so the fall is shown too.
+	evidence := growthRuns()
+	evidence[1].Orgs[1].Level = &two
+	if g := scanGrowth(evidence, ""); g.ReadyNow != 1 || g.NoLevelOld != 1 || g.NoLevelNow != 0 ||
+		!strings.Contains(g.Text(), "The number without enough evidence for a level was 1, then 0. Better evidence alone can change these figures.") {
+		t.Fatalf("evidence change %+v", g)
 	}
 	// An organisation missing only from a middle scan leaves the fixed group.
 	middle := growthRuns()[1]
 	middle.Orgs[0].NoAddressRecords, middle.Orgs[0].Level = true, nil
-	if g := scanGrowth([]assess.RunSummary{runs[1], middle, runs[1]}, ""); g == nil || *g != (growth{First: 4, Latest: 4, Fixed: 3, FixedOld: 2, FixedAt: 2}) {
+	if g := scanGrowth([]assess.RunSummary{runs[1], middle, runs[1]}, ""); g == nil || *g != (growth{Since: "2026-01-02", Until: "2026-01-02", Listed: 4, First: 4, Latest: 4, Fixed: 3, ReadyOld: 2, ReadyNow: 2, NoLevelOld: 1, NoLevelNow: 1}) {
 		t.Fatalf("gap in a middle scan %+v", g)
 	}
 	for _, complete := range [][]assess.RunSummary{nil, runs[:1], runs[1:], {runs[1], runs[1]}} {
@@ -83,8 +90,8 @@ func TestPagesDoNotPresentGrowthAsReadiness(t *testing.T) {
 	}
 	home := read("index.html")
 	for _, want := range []string{
-		"The first scan covered 2 of the organisations listed now and the latest covered 4.",
-		"Among the 2 in every scan, the number at level 2 or higher was 0 in the first and 0 in the latest.",
+		"The 1 January 2026 scan covered 2 of the 4 organisations listed now. The 2 January 2026 scan covered 4.",
+		"Of the 2 in every scan, 0 were at level 2 or higher on 1 January 2026 and 0 on 2 January 2026.",
 		"<td>0 of 2 scanned</td><td>1</td><td>2</td>",
 	} {
 		if !strings.Contains(home, want) {
@@ -92,7 +99,7 @@ func TestPagesDoNotPresentGrowthAsReadiness(t *testing.T) {
 		}
 	}
 	bank := read("sector/banks-and-building-societies.html")
-	if !strings.Contains(bank, "Among the 2 in every scan") || !strings.Contains(bank, `<td class="num">3</td><td class="num">2</td></tr>`) {
+	if !strings.Contains(bank, "Of the 2 in every scan") || !strings.Contains(bank, `<td class="num">3</td><td class="num">2</td></tr>`) {
 		t.Error("bank page hides how many organisations were scanned")
 	}
 	// No website visit was collected, which differs from a missing visit.
