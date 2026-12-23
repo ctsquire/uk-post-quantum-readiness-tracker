@@ -180,6 +180,8 @@ for row in sorted(queue):
 
 For each address we derive: reachable, post-quantum, TLS 1.3, retired TLS accepted, no-forward-secrecy accepted, encrypted (mail only: STARTTLS offered), certificate key, post-quantum certificate seen, certificate valid. Each is yes, no or unknown.
 
+For web addresses, TLS 1.3 is **yes** if the `baseline` connection agrees TLS 1.3, or if `tls13_classical` or any hybrid-only probe completes. It is **no** only when `tls13_classical` counts as no and the post-quantum result is also no. If the post-quantum result is unknown, TLS 1.3 stays **unknown** too, because the server might support TLS 1.3 with hybrid key exchange only.
+
 Levels then climb in order. A definite **no** stops the climb. An **unknown** stops it too and marks the result "at least" (≥).
 
 | To reach | Test |
