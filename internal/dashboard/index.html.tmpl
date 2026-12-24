@@ -98,7 +98,14 @@ a { color: var(--l3); }
   <details class="q-export">
     <summary class="q-action"><svg class="q-icon" aria-hidden="true"><use href="#q-download"/></svg>Export data</summary>
     <div>
-      {{if .Latest}}<a href="data/latest.csv" download>Assessments <span>CSV</span></a>{{end}}
+      {{with .Latest}}
+      <a href="data/latest.csv" download>Assessments <span>CSV</span></a>
+      <p class="small">This CSV changes after each refresh.<br>
+        <strong>Suggested citation</strong><br>
+        UK Post-Quantum Readiness Tracker ({{or .Date (slice .RunID 0 10)}} UTC). <cite>Organisation assessments</cite>.
+        <a href="data/runs/{{.RunID}}.json">Run {{.RunID}} (JSON)</a>
+      </p>
+      {{end}}
       <a href="data/paired-coverage.csv" download>Web &amp; email <span>CSV</span></a>
       <a href="data/research.csv" download>Research <span>CSV</span></a>
       <a href="data/index.json" download>National index <span>JSON</span></a>
