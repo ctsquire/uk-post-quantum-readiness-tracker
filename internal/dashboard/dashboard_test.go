@@ -30,6 +30,51 @@ func TestBuildEmpty(t *testing.T) {
 	if !strings.Contains(string(b), "No scans have run yet") {
 		t.Fatal("empty state missing")
 	}
+	if strings.Contains(string(b), "Suggested citation") || strings.Contains(string(b), "data/latest.csv") {
+		t.Fatal("empty dashboard offers an assessment citation or CSV")
+	}
+}
+
+func TestAssessmentCitationFollowsLatestCSV(t *testing.T) {
+	dir := t.TempDir()
+	runs := []assess.RunSummary{
+		{RunID: "2026-01-01T235959Z", Date: "2026-01-01"},
+		{RunID: "2026-01-02T000001Z", Date: "2026-01-02"},
+	}
+	for i, run := range runs {
+		runs[i].Orgs = []assess.Org{{ID: "example", Name: "Example", Sector: "nhs-trusts"}}
+		if err := Build(dir, runs[:i+1], Options{}); err != nil {
+			t.Fatal(err)
+		}
+		export, err := os.ReadFile(filepath.Join(dir, "data", "latest.csv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows, err := csv.NewReader(strings.NewReader(string(export))).ReadAll()
+		if err != nil || len(rows) != 2 || len(rows[1]) < 2 || rows[1][0] != run.RunID || rows[1][1] != run.Date {
+			t.Fatalf("unexpected export for %s: %v (%v)", run.RunID, rows, err)
+		}
+		html, err := os.ReadFile(filepath.Join(dir, "index.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, after, ok := strings.Cut(string(html), `href="data/latest.csv" download`)
+		citation, _, next := strings.Cut(after, "</p>")
+		archive := "data/runs/" + run.RunID + ".json"
+		if !ok || !next || !strings.Contains(citation, "changes after each refresh") ||
+			!strings.Contains(citation, "Suggested citation") || !strings.Contains(citation, run.Date+" UTC") ||
+			!strings.Contains(citation, `href="`+archive+`"`) || strings.Count(citation, "data/runs/") != 1 {
+			t.Fatalf("incorrect citation for %s: %s", run.RunID, citation)
+		}
+		data, err := os.ReadFile(filepath.Join(dir, archive))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var saved assess.RunSummary
+		if err := json.Unmarshal(data, &saved); err != nil || saved.RunID != run.RunID {
+			t.Fatalf("incorrect archive for %s: %s (%v)", run.RunID, saved.RunID, err)
+		}
+	}
 }
 
 func TestDocumentedControlHeadline(t *testing.T) {
