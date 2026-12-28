@@ -6852,6 +6852,14 @@
  },
  {
   "sector": "manufacturing",
+  "key": "17122229",
+  "name": "Supply Energetics UK Limited",
+  "source": "https://www.supplyenergetics.co.uk/",
+  "evidence": "https://www.wikidata.org/wiki/Q142978664",
+  "checked": "2026-12-28"
+ },
+ {
+  "sector": "manufacturing",
   "key": "17160570",
   "name": "BidSkim",
   "source": "https://bidskim.com/",
