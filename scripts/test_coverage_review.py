@@ -1,6 +1,6 @@
 """Offline tests only. No source downloads or issue writes."""
 
-from datetime import date
+from datetime import date, datetime, timezone
 from http.client import IncompleteRead
 import json
 import unittest
@@ -65,6 +65,8 @@ class Registers(unittest.TestCase):
              "HTTP 202, 0 bytes, site asked for a browser check"),
             (202, {}, b"<b>secret</b>", "Unavailable", "HTTP 202, 13 bytes"),
             (200, {}, b"", "Unavailable", "HTTP 200, 0 bytes"),
+            (200, {"x-amzn-waf-action": "challenge"}, b'<option data-id="x">Example Council</option>',
+             "Unavailable", "HTTP 200, 44 bytes, site asked for a browser check"),
             (200, {}, b"<b>secret</b>", "ValueError", "13 characters read, not recognised as the register"),
             (405, {"x-amzn-waf-action": "captcha"}, b"", "HTTPError", "HTTP 405, site asked for a browser check"),
             (403, {"x-amzn-waf-action": "<script>"}, b"", "HTTPError", "HTTP 403"),
@@ -98,6 +100,54 @@ class Registers(unittest.TestCase):
         page = '<option data-id="x">Example Council</option>'
         self.assertEqual(cr.reasons(cr.review([cohort()], TODAY, lambda url: page)), [])
 
+    def test_scottish_supplement_is_separate_and_restricted(self):
+        source = cohort("Scottish health")
+        source["members"][0]["name"] = "Example Health Board"
+        sources = [cohort(), source, cohort("Governments")]
+        fetch = Mock(side_effect=['<option data-id="x">Example Council</option>',
+                                  '<h3>Example Health Board</h3>'])
+        checked = datetime(2026, 12, 12, 13, tzinfo=timezone.utc)
+        report = cr.scottish_review(sources, checked, fetch)
+        self.assertEqual(report["checked_at"], "2026-12-12T13:00:00+00:00")
+        self.assertEqual(report["kind"], "supplementary-scottish-register-review")
+        self.assertEqual(set(report["rows"]), set(cr.SCOTTISH))
+        self.assertNotIn("skipped", report)
+        self.assertEqual([call.args[0] for call in fetch.call_args_list],
+                         [cr.SOURCES[name] for name in cr.SCOTTISH])
+        for name in cr.SCOTTISH:
+            row = report["rows"][name]
+            self.assertEqual((row["status"], row["observed_count"], row["snapshot_count"]),
+                             ("matched", 1, 1))
+            self.assertEqual(row["source"], cr.SOURCES[name])
+            self.assertEqual(row["dates"], ["2026-12-12"])
+            self.assertTrue(row["digest"])
+        with self.assertRaises(ValueError):
+            cr.summary(report)
+        with patch.object(cr.subprocess, "check_output") as query, self.assertRaises(ValueError):
+            cr.sync(report)
+        query.assert_not_called()
+        with self.assertRaises(ValueError):
+            cr.review(sources, TODAY, fetch, names=("unapproved",))
+        with self.assertRaises(ValueError):
+            cr.scottish_review(sources, datetime(2026, 12, 12), fetch)
+
+    def test_scottish_supplement_does_not_hide_refusals_or_changes(self):
+        source = cohort("Scottish health", as_of="2026-09-12")
+        source["members"][0]["name"] = "Example Health Board"
+        fetch = Mock(side_effect=[cr.Unavailable("HTTP 202, 0 bytes, site asked for a browser check"),
+                                  '<h3>Example Health Board</h3><h3>New Health Board</h3>'])
+        report = cr.scottish_review([cohort(), source], datetime(2026, 12, 12, tzinfo=timezone.utc), fetch)
+        unavailable = report["rows"]["Scottish councils"]
+        self.assertEqual(unavailable["status"], "unavailable")
+        self.assertNotIn("observed_count", unavailable)
+        self.assertNotIn("digest", unavailable)
+        changed = report["rows"]["Scottish health"]
+        self.assertEqual((changed["status"], changed["added"], changed["removed"], changed["observed_count"]),
+                         ("changed", ["New Health Board"], [], 2))
+        self.assertTrue(changed["stale"])
+        self.assertEqual(changed["dates"], ["2026-09-12"])
+        self.assertEqual(fetch.call_count, 2)
+
     def test_pra_uses_listing_and_compares_month(self):
         c = [cohort("Insurers"), cohort("Banks and building societies")]
         fake = Mock(return_value="/banks-list-2612.csv /building-societies-list-2612.csv "
@@ -106,6 +156,19 @@ class Registers(unittest.TestCase):
         fake.assert_called_once_with(cr.PRA)
         self.assertEqual(rows["Insurers"]["added"], ["insurers-2701"])
         self.assertEqual(rows["Banks and building societies"]["status"], "matched")
+
+    def test_unchanged_ofgem_listing_cannot_renew_effective_date(self):
+        source = cohort("GB electricity", as_of="2026-09-30")
+        link = cr.SOURCES["GB electricity"].removeprefix("https://www.ofgem.gov.uk")
+        page = f'<time datetime="{cr.OFGEM_UPDATE}T00:00:00Z"></time><a href="{link}">PDF</a>'
+        fetch = Mock(return_value=page)
+        report = cr.review([source], date(2027, 1, 1), fetch)
+        row = report["rows"]["GB electricity"]
+        self.assertEqual((row["status"], row["stale"], row["dates"]),
+                         ("matched", True, ["2026-09-30"]))
+        fetch.assert_called_once_with(cr.OFGEM)
+        self.assertTrue(any("GB electricity" in line and "over 90 days old" in line
+                            for line in cr.summary(report)))
 
     def test_licence_class_and_separate_sample(self):
         source = cohort("Airlines")
