@@ -39,6 +39,8 @@ LISTINGS = {"Insurers": PRA, "GB electricity": OFGEM}
 NI_SUPPLIERS = "d72e51aeaa7c07359dc36993dcd1ee9be2453914ed0e12fb51c4c3800a4d1621"
 OFGEM_UPDATE = "2026-10-08"
 REPORT = Path("coverage-review.json")
+SCOTTISH_REPORT = Path("work/coverage-review-scotland.json")
+SCOTTISH = ("Scottish councils", "Scottish health")
 MARKER = "<!-- pqtracker:coverage:v1 -->"
 END = "<!-- pqtracker:coverage:end -->"
 
@@ -52,6 +54,10 @@ class Unavailable(ValueError):
     """A response that is not the register, described without any page content."""
 
 
+def browser_check(headers):
+    return (headers.get("x-amzn-waf-action") or "").lower() in ("challenge", "captcha")
+
+
 def describe(status, headers, size=None):
     """Record only the status, body size and a recognised AWS WAF action."""
     text = f"HTTP {int(status)}"
@@ -59,7 +65,7 @@ def describe(status, headers, size=None):
         text += f", {size} bytes"
     # Amazon's web firewall answers suspected bots with this header. A challenge
     # is HTTP 202, so it opens like a page. See docs/coverage-review.md.
-    if (headers.get("x-amzn-waf-action") or "").lower() in ("challenge", "captcha"):
+    if browser_check(headers):
         text += ", site asked for a browser check"
     return text
 
@@ -71,7 +77,8 @@ def download(url):
     request = Request(url, headers={"User-Agent": "UK-readiness-register-review/1.0"})
     with build_opener(NoRedirect).open(request, timeout=18) as response:
         data = response.read(4_000_001)
-        if response.status != 200 or not data or len(data) > 4_000_000:
+        if (response.status != 200 or browser_check(response.headers)
+                or not data or len(data) > 4_000_000):
             raise Unavailable(describe(response.status, response.headers, len(data)))
         return data.decode("utf-8-sig")
 
@@ -191,14 +198,20 @@ def compare(name, cohorts, text, fetch, today, all_members):
                 added=added, removed=removed)
 
 
-def review(cohorts, today, fetch=download):
+def review(cohorts, today, fetch=download, *, names=None):
+    # The separate local comparison can request a subset of the exact approved
+    # sources; the scheduled report still always visits every source.
+    requested = tuple(SOURCES) if names is None else tuple(names)
+    if not requested or len(set(requested)) != len(requested) or not set(requested) <= set(SOURCES):
+        raise ValueError("invalid register scope")
     grouped = defaultdict(list)
     for cohort in cohorts:
         grouped[cohort["source"]].append(cohort)
     members = [m for c in cohorts for m in c["members"]]
     rows = {}
     cache = {}
-    for name, source in SOURCES.items():
+    for name in requested:
+        source = SOURCES[name]
         groups = grouped.pop(source, [])
         dates = sorted({c["as_of"] for c in groups})
         age = (today - date.fromisoformat(dates[0])).days if dates else None
@@ -224,8 +237,28 @@ def review(cohorts, today, fetch=download):
     return dict(checked=today.isoformat(), rows=rows, skipped=sum(map(len, grouped.values())))
 
 
+def scottish_review(cohorts, checked_at, fetch=download):
+    """Supplementary direct evidence, never a complete hosted review or issue input."""
+    if checked_at.tzinfo is None:
+        raise ValueError("missing timezone")
+    checked_at = checked_at.astimezone(timezone.utc)
+    report = review(cohorts, checked_at.date(), fetch, names=SCOTTISH)
+    del report["skipped"]  # Not a measure of coverage; only two sources were requested.
+    report["kind"] = "supplementary-scottish-register-review"
+    report["checked_at"] = checked_at.isoformat()
+    for name in SCOTTISH:
+        row = report["rows"][name]
+        row["source"] = SOURCES[name]
+        row["snapshot_count"] = sum(
+            m["status"] != "excluded" for c in cohorts if c["source"] == SOURCES[name]
+            for m in c["members"])
+        if row["status"] != "unavailable":
+            row["observed_count"] = row["snapshot_count"] + len(row["added"]) - len(row["removed"])
+    return report
+
+
 def summary(report):
-    if set(report["rows"]) != set(SOURCES):
+    if report.get("kind") == "supplementary-scottish-register-review" or set(report["rows"]) != set(SOURCES):
         raise ValueError("incomplete report")
     lines = []
     for name in SOURCES:
@@ -272,6 +305,7 @@ def issue_change(report, issues, run):
 
 
 def sync(report):
+    summary(report)  # Reject incomplete or supplementary reports before any GitHub call.
     repo = os.environ["GITHUB_REPOSITORY"]
     run = f"https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}/attempts/{os.environ['GITHUB_RUN_ATTEMPT']}"
     path = f"repos/{repo}/issues"
@@ -287,6 +321,20 @@ def sync(report):
 if __name__ == "__main__":
     if sys.argv[1:] == ["sync"]:
         sync(json.loads(REPORT.read_bytes()))
+    elif sys.argv[1:] == ["check-scottish"]:
+        if os.environ.get("GITHUB_ACTIONS"):
+            sys.exit("Supplementary comparison is for manual local review, not hosted jobs.")
+        cohorts = [c for p in sorted(Path("data/coverage").glob("*.json"))
+                   for c in json.loads(p.read_bytes())["cohorts"]]
+        result = scottish_review(cohorts, datetime.now(timezone.utc))
+        SCOTTISH_REPORT.parent.mkdir(exist_ok=True)
+        SCOTTISH_REPORT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
+        print("Supplementary Scottish register review (not hosted evidence)")
+        for name, row in result["rows"].items():
+            print(f"- {name}: {row['status']}", row.get("observed_count", "unavailable"),
+                  row.get("digest", row.get("detail", "")))
+        print(SCOTTISH_REPORT)
+        sys.exit(int(any(row["status"] != "matched" or row["stale"] for row in result["rows"].values())))
     elif sys.argv[1:] == ["check"]:
         cohorts = [c for p in sorted(Path("data/coverage").glob("*.json"))
                    for c in json.loads(p.read_bytes())["cohorts"]]
@@ -303,4 +351,4 @@ if __name__ == "__main__":
                 out.write("\n".join(lines) + "\n")
         sys.exit(int(any(row["status"] == "unavailable" for row in result["rows"].values())))
     else:
-        sys.exit("Expected check or sync")
+        sys.exit("Expected check, check-scottish or sync")

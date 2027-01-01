@@ -32,6 +32,28 @@ Both sites use Amazon's content network, so a browser check aimed at cloud
 servers is the likely cause. That run kept no status, so this is unconfirmed
 until a later hosted report includes the detail.
 
+For the Scottish-only follow-up, run `python3 -B scripts/coverage_review.py
+check-scottish` from an ordinary local connection that is allowed to read the
+official lists. This requests only those two approved URLs once, using the same
+parser and refusal handling. It writes `work/coverage-review-scotland.json`
+with the UTC observation time, source URLs, original snapshot dates and counts,
+normalised digests, additions/removals, and explicit unavailable or stale
+states. The command returns failure for any unavailable, changed or stale
+comparison. Review the official register manually if the local request is
+refused; do not attempt to circumvent a refusal.
+
+The supplementary report cannot be passed to the issue synchroniser and does
+not update evidence dates or close a hosted finding. The monthly hosted job
+still compares all approved sources and fails on unavailable evidence. Use a
+new hosted run of the current workflow (not a rerun of the old commit) to
+verify access and review the downloaded comparison before completing issue
+[#186](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/issues/186).
+If either source still refuses hosted access, request publisher-approved access
+or an equivalent official open data release; do not simply replace it with a
+list of different scope. Keep the local result and the hosted availability
+finding separate.
+
+
 | Source | What changes the report |
 | --- | --- |
 | Planning Data | Entity number, name or eligibility at the comparison date. Both English tiers count. |
