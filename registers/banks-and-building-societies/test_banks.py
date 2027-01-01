@@ -47,11 +47,47 @@ class Review(unittest.TestCase):
         self.assertEqual(banks.reconcile(firms, self.manifest), self.rows)
         self.assertEqual(banks.render(self.rows), (banks.HERE / "review.csv").read_text(encoding="utf-8"))
         self.assertEqual(Counter((r["kind"], r["decision"]) for r in self.rows.values()), {
-            ("bank", "included"): 109, ("bank", "excluded"): 36, ("society", "included"): 42})
-        self.assertEqual(len({r["tracker_id"] for r in self.rows.values() if r["tracker_id"]}), 151)
+            ("bank", "included"): 108, ("bank", "excluded"): 37, ("society", "included"): 42})
+        self.assertEqual(len({r["tracker_id"] for r in self.rows.values() if r["tracker_id"]}), 150)
         self.assertEqual(banks.compare(self.rows, firms)[0], self.rows)
         self.assertEqual(self.rows["121873"]["decision"], "excluded")
         self.assertNotEqual(self.rows["114216"]["tracker_id"], self.rows["765112"]["tracker_id"])
+
+    def test_customer_transfer_not_technical_operator(self):
+        # January decision against the unchanged December PRA source snapshot.
+        self.assertEqual(self.manifest["as_of"], "2026-12-01")
+        self.assertEqual(self.rows["121885"]["decision"], "excluded")
+        self.assertEqual(self.rows["121885"]["tracker_id"], "")
+        self.assertEqual(self.rows["150892"]["tracker_id"], "coventry-building-society")
+        organisations = banks.read_json(banks.ROOT / "data/organisations" /
+                                        f"{banks.SECTOR}.json")["organisations"]
+        self.assertFalse(any(o["id"] == "co-operative-bank" for o in organisations))
+        coventry, = [o for o in organisations if o["id"] == "coventry-building-society"]
+        endpoints = {e["host"]: e for e in coventry["endpoints"]}
+        self.assertEqual({e["host"] for e in endpoints.values() if e["role"] == "website"},
+                         {"www.coventrybuildingsociety.co.uk"})
+        for host, source in (
+            ("bank.co-operativebank.co.uk", "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"),
+            ("bank.smile.co.uk", "https://www.smile.co.uk/"),
+        ):
+            e = endpoints[host]
+            self.assertEqual((e["role"], e["source"]), ("login", source))
+            self.assertNotIn("operator", e)
+            self.assertNotIn("own_operator_source", e)
+            self.assertIn("1 January 2027", e["note"])
+        self.assertIn("https://www.co-operativebank.co.uk/", coventry["notes"])
+        self.assertIn("https://www.smile.co.uk/", coventry["notes"])
+        self.assertIn("https://www.co-operativebank.co.uk/coventry-transfer/", coventry["notes"])
+        roster = (banks.ROOT / "data/daily" / f"{banks.SECTOR}.txt").read_text().splitlines()
+        self.assertEqual(len(roster), 150)
+        self.assertNotIn("121885", roster)
+        self.assertIn("150892", roster)
+        evidence = banks.read_json(banks.ROOT / "data/organisations/evidence/mail.json")
+        self.assertFalse(any(e["org_id"] == "co-operative-bank" for e in evidence))
+        self.assertEqual([e["register_id"] for e in evidence
+                          if e["org_id"] == "coventry-building-society"], ["FRN 150892"])
+        watch = banks.read_json(banks.ROOT / "data/bank-transfer-watch.json")
+        self.assertFalse(any("121885" in row["frns"] for row in watch))
 
     def test_conflicting_evidence(self):
         self.rows["121873"]["kind"] = "society"

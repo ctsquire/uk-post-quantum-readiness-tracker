@@ -157,6 +157,30 @@ An inventory correction can appear at the next refresh without a software
 release. Keep register changes compatible with the active software. A scan
 already running during a promotion can finish with the previous scanner.
 
+### Reviewed January 2027 inventory transition
+
+The Co-operative Bank customer provider transferred to Coventry on 1 January
+2027. Source revision 80c7038af55c2c365ac30a684fc9c282a389110b is the last
+reviewed pre-transfer inventory. Older releases that still contain the former
+FRN cannot publish using a new inventory that removes that identity because
+their dated coverage lists are frozen. The collector continues to select and
+record current main, not the historical snapshot.
+
+For this one reviewed retirement the trusted Pages workflow uses the explicit
+pre-transfer inventory with an older compatible release. It records both
+selected and current commit identities in the deployment and labels every
+generated HTML page and the machine-readable inventory-transition.json with
+the retirement. The old assessment cannot assert a separate current provider.
+It never transfers fresh observations to the old ID. Other missing or changed
+released identities are errors, not an automatic fallback.
+
+After a tested release containing the new roster is promoted, the same
+workflow selects current main again and the notice disappears. Verify the
+live build/register provenance and both transferred login endpoints, including
+absence of the former ID. Remove this explicit compatibility bridge only when
+rollback to releases containing the former identity is no longer supported.
+Never change raw observations or reuse a tag.
+
 Run metadata and observations live under `data/raw/<year>/` on
 `scan-results`. Older observations retain their original format, scanner
 identity and register information. Every build assesses all saved runs with

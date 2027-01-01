@@ -20,7 +20,7 @@ These counts overlap. Never add them together. An organisation at level 2 met th
 
 | Assessment sector | Inclusion boundary at launch |
 | --- | --- |
-| Banks and building societies | 151 firms. Building societies and UK-incorporated banks offering qualifying personal accounts, reviewed against the PRA register. See the [bank review](bank-review.md). |
+| Banks and building societies | 151 firms at launch. The 1 January 2027 transfer reduced the current scope to 150 distinct customer providers. Building societies and UK-incorporated banks offering qualifying personal accounts, reviewed against the PRA register. See the [bank review](bank-review.md). |
 | Central government | 34 ministerial and non-ministerial departments in the reviewed GOV.UK register. Several use the same public site. |
 | NHS trusts | 199 English trusts and foundation trusts in the reviewed Organisation Data Service list. Records with a legal end date are excluded. |
 

@@ -118,8 +118,9 @@ Evidence can relate to one product, branch or purpose, such as complaints,
 privacy rights or savings enquiries. We matched trading names and distinguished
 the firmâ€™s own instructions from complaints referred to the Financial Ombudsman
 Service. We kept separately authorised firms distinct, including Barclays Bank
-PLC and Barclays Bank UK PLC. The [transfer watch](../data/bank-transfer-watch.json)
-remains in effect for the Co-operative Bank and Coventry Building Society.
+PLC and Barclays Bank UK PLC. The [transfer watch](../data/bank-transfer-watch.json) then remained in
+effect for the Co-operative Bank and Coventry Building Society. The separate
+customer-provider review was resolved on 1 January 2027 as documented below.
 
 Some official publications were available to a reviewer only as indexed text.
 These included the FCA entry for Barclays Bank UK, the Information Commissioner's
@@ -132,8 +133,22 @@ a published contact when its surrounding text explicitly offers email.
 The supplementary records omit mailbox addresses and give no authority to collect new observations.
 
 These 150 reviews supply zero observations. The [paired coverage
-report](paired-coverage.md) keeps all 151 banking organisations in the
+report](paired-coverage.md) then kept all 151 banking organisations in the
 denominator, including the reference-only case.
+
+### Transfer review on 1 January 2027
+
+The [completed customer transfer](https://www.co-operativebank.co.uk/coventry-transfer/) means Coventry
+now provides the accounts formerly held under the Co-operative Bank and smile.
+Retire the former firm's separate customer assessment and its current
+complaints-contact evidence (FRN 121885); retain the existing Coventry
+contact review, without inferring mail-domain or encryption ownership from
+the transfer. The current banking denominator is 150 firms. The prior
+contact review is preserved in its dated revision, and prior raw results
+remain unchanged. Both branded login hosts now belong to Coventry for
+customer attribution only. See [transfer evidence](bank-source-gaps.md#co-operative-bank-and-smile-transfer-1-january-2027).
+The next PRA comparison still needs to check the former FRN; removing the
+resolved watch entry is not a claim that the firm lost its permissions.
 
 [pra]: https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate
 [fca]: https://register.fca.org.uk/

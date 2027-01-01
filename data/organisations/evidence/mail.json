@@ -481,16 +481,6 @@
     "relationship": "Close Brothers Savings, a trading style of Close Brothers Limited, gives an email contact for questions about its privacy policy or personal data."
   },
   {
-    "org_id": "co-operative-bank",
-    "register_id": "FRN 121885",
-    "category": "organisation_specific",
-    "source": "https://www.co-operativebank.co.uk/help-and-support/feedback/",
-    "identity_source": "https://www.co-operativebank.co.uk/about-us/press-release/2026/court-approves-transfer-of-the-co-operative-bank-business-to-coventry-building-society/",
-    "reviewed": "2026-12-13",
-    "confidence": "documented",
-    "relationship": "The Co-operative Bank p.l.c. publishes an email contact for customers to submit completed complaints forms."
-  },
-  {
     "org_id": "cornwall-partnership-nhs-foundation-trust",
     "category": "shared_national",
     "source": "https://www.cornwallft.nhs.uk/contact-us",

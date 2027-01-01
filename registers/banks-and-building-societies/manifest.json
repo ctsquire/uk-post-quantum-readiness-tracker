@@ -2,9 +2,9 @@
   "schema_version": 1,
   "sector": "banks-and-building-societies",
   "as_of": "2026-12-01",
-  "review_sha256": "d4510d8ffb48b6fb5cb3cb6ebce040f6a1313a494851036c5b4e2a728f08589a",
+  "review_sha256": "fa4a4c14c57c8f1b04b24affe89eb682afd7c575e013fb7d14460fe72daac8df",
   "scope": "All UK-incorporated banks and building societies in the two PRA tables, counted once by firm reference number. Include every society and banks with evidence of an ordinary personal current or savings account, including existing and intermediary accounts.",
-  "limitations": "The PRA lists authorisations. They cannot establish account availability, transfers or ownership. The 6 December 2026 eligibility review may miss offers. Foreign-incorporated branches and services, credit unions and non-bank payment firms fall outside this population.",
+  "limitations": "The PRA lists authorisations. They cannot establish account availability, transfers or ownership. The 6 December 2026 eligibility review may miss offers. The 1 January 2027 transfer decision for the Co-operative Bank uses official customer notices, not a new PRA publication. Foreign-incorporated branches and services, credit unions and non-bank payment firms fall outside this population.",
   "sources": [
     {
       "name": "Bank of England, Prudential Regulation Authority (PRA) banks",
@@ -21,9 +21,9 @@
   ],
   "counts": {
     "candidates": 187,
-    "included": 151,
+    "included": 150,
     "pending": 0,
-    "excluded": 36,
+    "excluded": 37,
     "unresolved": 0
   },
   "outside_frame": {

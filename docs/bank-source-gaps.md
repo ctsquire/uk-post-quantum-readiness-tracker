@@ -3,8 +3,11 @@
 On 6 December 2026 the tracker listed **109 of the 145 UK-incorporated banks** in the
 1 December PRA list and **all 42 building societies**. The [organisation data](../data/organisations/banks-and-building-societies.json)
 identifies each included firm by its firm reference number (FRN). The table below
-accounts for the other 36 bank FRNs. Both lists use the bank that legally takes the
-deposit. [PRA banks CSV](https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2612.csv) · [PRA building societies CSV](https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2612.csv)
+originally accounted for the other 36 bank FRNs. On 1 January 2027 the
+Co-operative Bank's customer accounts transferred to Coventry Building Society,
+so the current review of the same 1 December PRA tables has 108 eligible banks,
+42 building societies and 37 excluded banks. The next PRA publication still
+needs checking. Both lists use the bank that legally takes the deposit. [PRA banks CSV](https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2612.csv) · [PRA building societies CSV](https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2612.csv)
 
 ## How a bank qualifies
 
@@ -35,6 +38,23 @@ and marks hosts used by multiple tracked firms as shared.
 | Philippine National Bank (Europe) | The UK company's accounts distinguish limited savings deposits on its books from opening peso accounts with its Philippine parent. Note 13 records £397,000 in on-demand customer accounts at year-end 2025. The published video application includes Philippine remittance instructions. The booking entity for that application and a UK deposit-servicing login remain unverified. [UK accounts](https://find-and-update.company-information.service.gov.uk/company/02939223/filing-history/MzUyNjIwMTYzNWFkaXF6a2N4/document) · [Group opening instructions](https://www.pnb.com.ph/card/pnb-europe-video-conference) |
 | HBL UK, NBE UK, Brown Shipley and Morgan Stanley Bank International | The organisation notes identify the products distributed via Raisin. HBL and NBE UK also link their direct banking services. Aviva Save lists deposits from Brown Shipley and Morgan Stanley, serviced through MyAviva. [HBL digital banking](https://hblbankuk.com/new-feature/) · [NBE UK](https://www.nbeuk.com/personal-online-banking/) · [Raisin and Morgan Stanley](https://www.raisin.com/en-gb/newsroom/morgan-stanley-enters-uk-savings-market-through-partnership-with-raisin/) · [Aviva Save](https://www.aviva.co.uk/help-and-support/investments/aviva-save/) |
 
+## Co-operative Bank and smile transfer, 1 January 2027
+
+The [completion notice](https://www.co-operativebank.co.uk/coventry-transfer/) confirms transfer of the
+customer business on 1 January 2027. Both names remain Coventry trading names;
+[this notice](https://www.coventrybuildingsociety.co.uk/member/important-update.html)
+and the [High Court order](https://www.co-operativebank.co.uk/pdfs/coventry-transfer/the-final-court-order.pdf)
+corroborate the transaction. The Co-operative Bank's [online banking page](https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/)
+links to `bank.co-operativebank.co.uk`; [smile](https://www.smile.co.uk/) links to
+`bank.smile.co.uk` and identifies Coventry as the account provider. The
+[Co-operative Bank website](https://www.co-operativebank.co.uk/) and smile homepage remain
+brand references. The register keeps Coventry's main website as its single
+website endpoint and both branded logins under Coventry FRN 150892. This is a
+customer-provider assignment, not proof of technical TLS control. Existing
+observations under the former organisation ID remain in raw history and dated
+archives; they are not reassigned to Coventry. The 1 December 2026 PRA files
+precede the transfer; the monthly review can check the next publication.
+
 ## UK-incorporated banks outside the selection
 
 These decisions concern the public products evidenced on the review date.
@@ -53,6 +73,7 @@ retail offer or an intermediary names it on an individual savings product.
 | 122093 | C. HOARE & CO. | [Private client admission expectations](https://www.hoaresbank.co.uk/advisers) |
 | 204451 | CAF BANK LIMITED | [Charitable organisations; personal giving is irrevocable](https://www.cafonline.org/home/caf-bank/savings-account) |
 | 121873 | Clydesdale Bank Limited | [Personal deposits legally transferred to Nationwide on 2 April 2026](https://www.nationwide.co.uk/about-us/fairer-share/terms-and-conditions) |
+| 121885 | THE CO-OPERATIVE BANK P.L.C. | [Customer accounts transferred to Coventry Building Society on 1 January 2027](https://www.co-operativebank.co.uk/coventry-transfer/) |
 | 122287 | Coutts & Company | [Private relationship financial threshold](https://www.coutts.com/join-us/form.html) |
 | 124269 | Credit Suisse (UK) Limited | [Wealth-management residual book in wind-down](https://find-and-update.company-information.service.gov.uk/company/02009520/filing-history/MzUxNzE0OTI3NGFkaXF6a2N4/document#page=4) |
 | 204456 | Crown Agents Bank Limited | [Wholesale institutional banking](https://www.crownagentsbank.com/crown-agents-bank-provides-chinas-yeepay-with-wholesale-fx-solutions/) |

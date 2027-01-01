@@ -1,9 +1,9 @@
 {
   "banks-and-building-societies": {
     "as_of": "2026-12-01",
-    "members": 151,
+    "members": 150,
     "pending_review": 0,
-    "sha256": "3fd5402bde9f8dca12a74a013920f85b52a35ff37f03a4fb84b9e4451d77314b"
+    "sha256": "8363e5dc20a9d8ea2d989061a75862472184545340def626559047b20befb960"
   },
   "central-government": {
     "as_of": "2026-12-13",
