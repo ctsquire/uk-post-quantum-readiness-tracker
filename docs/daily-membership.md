@@ -70,7 +70,7 @@ status or a `missing` one.
 
 | Sector | Members | Rule for matching |
 | --- | ---: | --- |
-| Banks and building societies | 151 | Eligible PRA firm reference numbers |
+| Banks and building societies | 150 | Eligible PRA firm reference numbers, reflecting the 1 January 2027 Co-operative Bank transfer decision |
 | Central government | 46 | Current department or government content IDs, including the 12 awaiting assessment |
 | Health | 239 | Eligible health register keys, including the 40 devolved bodies |
 | Commodity trading | 5 | Positive individual filing decisions, including four awaiting a directory entry |

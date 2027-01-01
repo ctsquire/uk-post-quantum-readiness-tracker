@@ -8,7 +8,7 @@
       "as_of": "2026-12-01",
       "source": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
       "complete": true,
-      "note": "All 42 building societies and 109 of 145 UK-incorporated banks. Count the authorised firm once across brands. Direct, intermediary and existing personal accounts qualify. Exclude private wealth, invitation-only and wholesale-only relationships.",
+      "note": "All 42 building societies and 108 of 145 UK-incorporated banks from the 1 December 2026 PRA tables, with the 1 January 2027 Co-operative Bank transfer decision applied. Count the authorised firm once across brands. Direct, intermediary and existing personal accounts qualify. Exclude private wealth, invitation-only and wholesale-only relationships.",
       "members": [
         {
           "id": "FRN 149025",
@@ -225,12 +225,6 @@
           "name": "Close Brothers Limited",
           "status": "assessed",
           "tracker_id": "close-brothers"
-        },
-        {
-          "id": "FRN 121885",
-          "name": "The Co-operative Bank p.l.c.",
-          "status": "assessed",
-          "tracker_id": "co-operative-bank"
         },
         {
           "id": "FRN 150892",
@@ -963,6 +957,12 @@
           "name": "Clydesdale Bank Limited",
           "status": "excluded",
           "reason": "No qualifying ordinary personal deposit offer evidenced in the 6 December review. See bank-source-gaps.md by FRN."
+        },
+        {
+          "id": "FRN 121885",
+          "name": "THE CO-OPERATIVE BANK P.L.C.",
+          "status": "excluded",
+          "reason": "Personal accounts transferred to Coventry Building Society on 1 January 2027; no separate qualifying customer deposit provider. See bank-source-gaps.md by FRN."
         },
         {
           "id": "FRN 122287",

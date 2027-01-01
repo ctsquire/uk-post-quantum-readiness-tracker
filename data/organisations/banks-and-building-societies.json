@@ -951,36 +951,6 @@
       "notes": "Close Brothers Savings is a trading style of Close Brothers Limited."
     },
     {
-      "id": "co-operative-bank",
-      "name": "The Co-operative Bank p.l.c.",
-      "register": {
-        "name": "PRA list of banks (Bank of England); FCA register",
-        "url": "https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate",
-        "identifier": "FRN 121885",
-        "checked": "2026-12-03"
-      },
-      "endpoints": [
-        {
-          "host": "www.co-operativebank.co.uk",
-          "role": "website",
-          "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"
-        },
-        {
-          "host": "bank.co-operativebank.co.uk",
-          "role": "login",
-          "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"
-        },
-        {
-          "host": "bank.smile.co.uk",
-          "role": "login",
-          "source": "https://www.smile.co.uk",
-          "note": "smile online banking. smile is a brand of The Co-operative Bank."
-        }
-      ],
-      "mail_domains": [],
-      "notes": "Brands: The Co-operative Bank and smile (www.smile.co.uk)."
-    },
-    {
       "id": "coventry-building-society",
       "name": "Coventry Building Society",
       "register": {
@@ -999,9 +969,22 @@
           "host": "secure.coventrybuildingsociety.co.uk",
           "role": "login",
           "source": "https://www.coventrybuildingsociety.co.uk/"
+        },
+        {
+          "host": "bank.co-operativebank.co.uk",
+          "role": "login",
+          "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/",
+          "note": "The Co-operative Bank personal banking. Account provider Coventry Building Society from 1 January 2027 (https://www.co-operativebank.co.uk/coventry-transfer/). TLS operator is not established by the transfer."
+        },
+        {
+          "host": "bank.smile.co.uk",
+          "role": "login",
+          "source": "https://www.smile.co.uk/",
+          "note": "smile personal banking. Account provider Coventry Building Society from 1 January 2027 (https://www.co-operativebank.co.uk/coventry-transfer/). TLS operator is not established by the transfer."
         }
       ],
-      "mail_domains": []
+      "mail_domains": [],
+      "notes": "Brands: Coventry Building Society and, since 1 January 2027, The Co-operative Bank (https://www.co-operativebank.co.uk/) and smile (https://www.smile.co.uk/). The account-provider transfer is documented at https://www.co-operativebank.co.uk/coventry-transfer/. The branded websites are retained as references; Coventry's main website remains the website endpoint."
     },
     {
       "id": "cumberland-building-society",

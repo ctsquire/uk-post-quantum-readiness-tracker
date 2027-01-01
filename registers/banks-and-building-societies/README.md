@@ -2,15 +2,18 @@
 
 The [Prudential Regulation Authority (PRA) lists](https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate)
 dated **1 December 2026** contain 187 distinct UK firms in the two selected tables.
-The tracker represents all 151 firms selected in the 6 December review.
+The tracker currently represents 150 of the firms in these tables. The 6
+December review selected 151; the [Co-operative Bank transfer decision](../../docs/bank-source-gaps.md#co-operative-bank-and-smile-transfer-1-january-2027)
+on 1 January 2027 excluded FRN 121885 as a separate customer provider. The
+source table dates and hashes remain unchanged until the next PRA review.
 [Download the decisions](review.csv) or see the [source URLs, counts and SHA-256 hashes](manifest.json).
 We retrieved both Bank of England files on 13 December.
 
 | PRA table | Candidates | Included | Pending | Excluded | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| UK-incorporated banks | 145 | 109 | 0 | 36 | 0 |
+| UK-incorporated banks | 145 | 108 | 0 | 37 | 0 |
 | UK building societies | 42 | 42 | 0 | 0 | 0 |
-| Total | 187 | 151 | 0 | 36 | 0 |
+| Total | 187 | 150 | 0 | 37 | 0 |
 
 ## Who qualifies
 
@@ -28,8 +31,9 @@ products and accounts at the same firm's overseas branches. Existing accounts
 can qualify while applications are paused. A product minimum is allowed.
 Wholesale, charity-only, invitation-only and private wealth relationships alone
 do not qualify. Clydesdale's personal deposits transferred to Nationwide, so
-Clydesdale remains a candidate but is excluded. See the
-[product evidence and 36 exclusions by FRN](../../docs/bank-source-gaps.md).
+Clydesdale remains a candidate but is excluded. The Co-operative Bank's
+customer business similarly transferred to Coventry on 1 January 2027. See the
+[product evidence and 37 exclusions by FRN](../../docs/bank-source-gaps.md).
 
 We counted three more tables in the bank file separately. The 120 UK branches
 of overseas-incorporated banks, six Gibraltar branch or service entries and
