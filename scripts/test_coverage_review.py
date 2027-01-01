@@ -216,3 +216,31 @@ class Registers(unittest.TestCase):
         del report["rows"]["NHS trusts"]
         with self.assertRaises(ValueError):
             cr.issue_change(report, [issue], "run")
+
+
+# Temporary branch-only diagnostic. Never used by main/PR/scheduled runs.
+# This deliberately exercises the exact approved downloader from the same
+# GitHub-hosted context, without any report/sync or issue-write permissions.
+import os
+from pathlib import Path
+
+
+@unittest.skipUnless(
+    os.environ.get("GITHUB_ACTIONS") == "true"
+    and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    and os.environ.get("GITHUB_REF") == "refs/heads/probe-186-hosted-scotland-20270101",
+    "manual temporary branch hosted probe only",
+)
+class HostedScottishProbe(unittest.TestCase):
+    def test_original_approved_sources(self):
+        cohorts = [c for p in sorted(Path("data/coverage").glob("*.json"))
+                   for c in json.loads(p.read_bytes())["cohorts"]]
+        checked_at = datetime.now(timezone.utc)
+        report = cr.scottish_review(cohorts, checked_at)
+        print("HOSTED_SCOTTISH_READ_ONLY", json.dumps(report, sort_keys=True), flush=True)
+        for name in cr.SCOTTISH:
+            with self.subTest(name=name):
+                row = report["rows"][name]
+                self.assertEqual(row["status"], "matched")
+                self.assertFalse(row["stale"])
+                self.assertEqual(row["snapshot_count"], row["observed_count"])
