@@ -101,12 +101,26 @@ the pilot sample is not evidence of eligibility and is not used. CI runs it
 for every change. It stops on a reviewed ID missing from a list and on a listed
 ID without a reviewed decision.
 
-The check covers every ID in 13 sectors. Manufacturing and transport come from
-bulk Companies House and licensing files that are not kept in Git, so only the
-separately reviewed members are checked there (2 and 158 IDs), and easyJet
-Airline is rejected as outside the transport register. The digest still
-pins the rest. Replay those two with the sector's `refresh.py` and the pinned
-source files before accepting a change to either list.
+The default check covers every ID in 13 sectors. Manufacturing and transport
+come from bulk Companies House and licensing files that are not kept in Git,
+so only the separately reviewed members are checked there (2 and 158 IDs),
+and easyJet Airline is rejected as outside the transport register. The digest
+still pins the rest. Replay those two with the sector's `refresh.py` and the
+pinned source files before accepting a change to either list. Then supply both
+local candidate extracts to verify every identifier across all 15 sectors:
+
+```sh
+python3 -B -m scripts.membership_evidence \
+  --manufacturing-extract work/manufacturing/candidates.csv \
+  --transport-extract work/transport/candidates.json
+```
+
+This offline check verifies each extract's fingerprint and decision counts
+against its reviewed manifest before matching exact IDs. Transport includes
+only reviewed CAA, ORR or corporate DVSA licence-linked companies, not the
+wider activity-screen candidates. Both extracts are required for a full
+check. Do not commit bulk source files or extracts; if they are unavailable,
+report the partial evidence check rather than claiming full verification.
 
 ## Updating the lists
 

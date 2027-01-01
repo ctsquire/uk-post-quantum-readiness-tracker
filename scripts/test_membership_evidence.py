@@ -68,6 +68,50 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no reviewed evidence"):
             me.compare("transport", ["00000001"], set())
 
+    def test_complete_bulk_comparison_rejects_unreviewed_extra(self):
+        with self.assertRaisesRegex(ValueError, "transport: listed IDs without reviewed evidence.*00000001"):
+            me.compare("transport", ["01777777", "00000001"], {"01777777"}, complete=True)
+        with self.assertRaisesRegex(ValueError, "provide both bulk candidate extracts"):
+            me.check(bulk={"transport": Path("missing.json")})
+
+    def test_manufacturing_extract_fingerprint_and_duplicate_validation(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "candidates.csv"
+        header = b"company_number,decision,sic_1,sic_2,sic_3,sic_4\n"
+        rows = b"00000001,included,30920,,,\nR0000002,pending,29100,,,\n00000003,excluded,21100,,,\n"
+        path.write_bytes(header + rows)
+        register = {"counts": {"included": 1, "pending": 1, "excluded": 1, "unresolved": 0, "candidates": 3},
+                    "candidates_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        self.assertEqual(me.manufacturing_members(path, register), {"00000001", "R0000002"})
+        path.write_bytes(header + rows.replace(b"R0000002", b"00000001"))
+        with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
+            me.manufacturing_members(path, register)
+        register["candidates_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "invalid or duplicate candidate"):
+            me.manufacturing_members(path, register)
+
+    def test_transport_extract_excludes_unlicensed_and_unresolved(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "candidates.json"
+        rows = {"ch-00000001": ["included", ["CAA:Type A"]],
+                "ch-00000002": ["pending", ["CH:Active", "SIC:50100"]],
+                "ch-sc000003": ["pending", ["ORR:passenger", "DVSA:P"]],
+                "ch-00000004": ["excluded", ["CAA:Air transport"]],
+                "orr-unresolved": ["unresolved", ["ORR:passenger"]]}
+        register = {"counts": {"included": 1, "pending": 2, "excluded": 1, "unresolved": 1, "candidates": 5},
+                    "candidates_sha256": hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+        path.write_text(json.dumps(rows, indent=2), encoding="utf8")
+        self.assertEqual(me.transport_members(path, register), {"00000001", "SC000003"})
+        rows["ch-00000002"][1].append("DVSA:O")
+        path.write_text(json.dumps(rows), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
+            me.transport_members(path, register)
+        path.write_text('{"ch-00000001": ["included", []], "ch-00000001": ["pending", []]}', encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "duplicate candidate field"):
+            me.transport_members(path, register)
+
     def test_pilot_website_is_not_eligibility(self):
         """Glencore UK is in the pilot sample and excluded by the trading register."""
         original = dm.load
