@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28",
+ "checked": "2027-01-01",
  "sources": {
   "planning-data": "https://www.planning.data.gov.uk/entity.json?dataset=local-authority&limit=500",
   "wikidata": {
@@ -14,7 +14,7 @@
  "enrolled_memberships": 1020,
  "sectors": {
   "banks-and-building-societies": {
-   "members": 151,
+   "members": 150,
    "method": "none",
    "enrolled_memberships": 0,
    "reviewed_links": 0,
@@ -22,7 +22,7 @@
    "refused": 0,
    "opted_out": 0,
    "no_source": 0,
-   "no_source_rule": 151,
+   "no_source_rule": 150,
    "primary_entries": 0
   },
   "central-government": {
