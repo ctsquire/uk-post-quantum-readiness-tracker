@@ -21,13 +21,20 @@ class InventoryTests(unittest.TestCase):
                 {"host": "bank.co-operativebank.co.uk", "role": "login"},
                 {"host": "bank.smile.co.uk", "role": "login"},
             ]},
-            bridge.NEW_ID: {"register": {"identifier": bridge.NEW[1]}, "endpoints": []},
+            bridge.NEW_ID: {"register": {"identifier": bridge.NEW[1]}, "endpoints": [
+                {"host": "www.coventrybuildingsociety.co.uk", "role": "website"},
+                {"host": "secure.coventrybuildingsociety.co.uk", "role": "login"},
+            ]},
         }
         self.retired = {bridge.NEW_ID: {
             "register": {"identifier": bridge.NEW[1]},
             "notes": "https://www.co-operativebank.co.uk/ " + bridge.SOURCE,
-            "endpoints": [{"host": host, "role": "login", "note": bridge.SOURCE}
-                          for host in ("bank.co-operativebank.co.uk", "bank.smile.co.uk")],
+            "endpoints": self.transfer[bridge.NEW_ID]["endpoints"] + [
+                {"host": "bank.co-operativebank.co.uk", "role": "login", "note": bridge.SOURCE,
+                 "source": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/"},
+                {"host": "bank.smile.co.uk", "role": "login", "note": bridge.SOURCE,
+                 "source": "https://www.smile.co.uk/"},
+            ],
         }}
 
     def select(self):
@@ -60,15 +67,41 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected missing"):
             self.select()
 
+    def test_older_release_cannot_hide_other_changes_since_prior_inventory(self):
+        # An organisation introduced after this selected release still must
+        # not disappear or be relabelled silently during the one-ID bridge.
+        self.released.pop("other")
+        self.current.pop("other")
+        with self.assertRaisesRegex(ValueError, "unrelated identity change"):
+            self.select()
+        self.current["other"] = ("nhs-trusts", "ODS CHANGED")
+        with self.assertRaisesRegex(ValueError, "unrelated identity change"):
+            self.select()
+        self.current["other"] = self.other
+        self.current["addition"] = ("banks-and-building-societies", "FRN 999999")
+        with self.assertRaisesRegex(ValueError, "unrelated identity change"):
+            self.select()
+        self.current.pop("addition")
+        self.assertEqual(self.select(), "prior")
+
+    def test_existing_coventry_endpoints_and_verified_login_sources_required(self):
+        self.retired[bridge.NEW_ID]["endpoints"] = self.retired[bridge.NEW_ID]["endpoints"][1:]
+        with self.assertRaisesRegex(ValueError, "existing endpoints"):
+            self.select()
+        self.retired[bridge.NEW_ID]["endpoints"].insert(0, self.transfer[bridge.NEW_ID]["endpoints"][0])
+        self.retired[bridge.NEW_ID]["endpoints"][2]["source"] = "https://example.test"
+        with self.assertRaisesRegex(ValueError, "unreviewed transfer assignment"):
+            self.select()
+
     def test_incompatible_pin_or_transfer_blocks(self):
         self.previous.pop("other")
         with self.assertRaisesRegex(ValueError, "snapshot is incompatible"):
             self.select()
         self.previous["other"] = self.other
-        self.retired[bridge.NEW_ID]["endpoints"][0]["own_operator_source"] = "https://example.test"
+        self.retired[bridge.NEW_ID]["endpoints"][2]["own_operator_source"] = "https://example.test"
         with self.assertRaisesRegex(ValueError, "unreviewed transfer assignment"):
             self.select()
-        self.retired[bridge.NEW_ID]["endpoints"][0].pop("own_operator_source")
+        self.retired[bridge.NEW_ID]["endpoints"][2].pop("own_operator_source")
         self.retired["other"] = {"endpoints": [{"host": "bank.smile.co.uk"}]}
         with self.assertRaisesRegex(ValueError, "duplicated transferred endpoint"):
             self.select()

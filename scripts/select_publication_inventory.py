@@ -43,14 +43,23 @@ def transfer_matches(repo, revision, prior):
     require(old[OLD_ID]["register"]["identifier"] == OLD[1] and
             new[NEW_ID]["register"]["identifier"] == NEW[1], "unexpected transfer identifier")
     prior_hosts = {e["host"]: e for e in old[OLD_ID]["endpoints"]}
-    expected = {"bank.co-operativebank.co.uk", "bank.smile.co.uk"}
+    login_sources = {
+        "bank.co-operativebank.co.uk": "https://www.co-operativebank.co.uk/help-and-support/ways-to-bank/online-banking/",
+        "bank.smile.co.uk": "https://www.smile.co.uk/",
+    }
+    expected = set(login_sources)
     require(set(prior_hosts) == expected | {"www.co-operativebank.co.uk"} and
             all(prior_hosts[h]["role"] == "login" for h in expected),
             "unexpected pre-transfer service inventory")
     current_hosts = {e["host"]: e for e in new[NEW_ID]["endpoints"]}
-    for host in expected:
+    original = {e["host"]: e for e in old[NEW_ID]["endpoints"]}
+    require(set(original) == {"www.coventrybuildingsociety.co.uk", "secure.coventrybuildingsociety.co.uk"}
+            and set(current_hosts) == set(original) | expected and
+            all(current_hosts[h] == original[h] for h in original),
+            "unexpected change to Coventry's existing endpoints")
+    for host, source in login_sources.items():
         e = current_hosts.get(host, {})
-        require(e.get("role") == "login" and SOURCE in e.get("note", "") and
+        require(e.get("role") == "login" and e.get("source") == source and SOURCE in e.get("note", "") and
                 all(not e.get(field) for field in ("shared", "operator", "operator_source", "own_operator_source")),
                 f"unreviewed transfer assignment: {host}")
     require("https://www.co-operativebank.co.uk/" in new[NEW_ID].get("notes", "") and
@@ -72,6 +81,11 @@ def select(repo, release, current, prior=BEFORE_TRANSFER):
     require(ancestry(repo, prior, current), "pre-transfer revision is outside current history")
     previous = register(repo, prior)
     require(released.items() <= previous.items(), "pre-transfer snapshot is incompatible with this release")
+    # Compare against the entire prior inventory, not just an older release's
+    # subset: an unrelated removal, re-identification or addition must not
+    # be hidden by this narrowly approved fallback.
+    require(previous.get(OLD_ID) == OLD and selected == {k: v for k, v in previous.items() if k != OLD_ID},
+            "unexpected unrelated identity change since pre-transfer snapshot")
     transfer_matches(repo, current, prior)
     return prior
 
