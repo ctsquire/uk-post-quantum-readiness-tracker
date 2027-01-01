@@ -52,7 +52,27 @@ Use only the 20 entries headed Supply Licences on the [Utility Regulator page](h
 
 Run `python3 -B -m unittest scripts.test_regulated` from the repository root. The tests check the dated membership, the four directory links, exclusions, overlaps and council decisions without contacting any website.
 
-For a new snapshot, record the dates and compare each source section with the prior identifiers and names. Reconcile exceptions and changes with the underlying licences or company register before updating the tests. Keep the prior snapshot in version control. The SHA-256 digests of the original downloads for this review are below. The two electricity sources may change at the same URLs.
+For a new snapshot, record the dates and compare each source section with the prior identifiers and names. Reconcile exceptions and changes with the underlying licences or company register before updating the tests. Keep the prior snapshot in version control.
+
+### 1 January 2027 source recheck
+
+The Ofgem publication page still lists the same sole electricity PDF and an
+8 October 2026 page update. A direct download on 1 January was 435,495 bytes
+and its SHA-256 matched the original digest below exactly. The PDF still
+states 30 September 2026 on its pages. This verifies the existing source,
+not a new snapshot: keep its 106 named supplier rows, one gap and effective
+date. The source was 93 days old; the monthly review correctly flags it as
+stale. Do not reset `as_of` to the retrieval or review date. Check for a
+new dated list or a separately reviewed, equivalent official release.
+
+The PDF points to `licensing@ofgem.gov.uk` for queries. Ofgem's electronic
+public register is a searchable collection of licence documents, not a
+verified current holder list. Its [user guide, page 3](https://epr.ofgem.gov.uk/Content/ePR%20User%20Guide.pdf#page=3)
+warns that documents covering multiple licence types may associate a company
+with a type it does not actually hold. Do not count search labels as current
+supply eligibility. No replacement dated list was identified on this check.
+
+The SHA-256 digests of the original downloads for this review are below. The two electricity sources may change at the same URLs.
 
 | File | SHA-256 |
 | --- | --- |

@@ -157,6 +157,19 @@ class Registers(unittest.TestCase):
         self.assertEqual(rows["Insurers"]["added"], ["insurers-2701"])
         self.assertEqual(rows["Banks and building societies"]["status"], "matched")
 
+    def test_unchanged_ofgem_listing_cannot_renew_effective_date(self):
+        source = cohort("GB electricity", as_of="2026-09-30")
+        link = cr.SOURCES["GB electricity"].removeprefix("https://www.ofgem.gov.uk")
+        page = f'<time datetime="{cr.OFGEM_UPDATE}T00:00:00Z"></time><a href="{link}">PDF</a>'
+        fetch = Mock(return_value=page)
+        report = cr.review([source], date(2027, 1, 1), fetch)
+        row = report["rows"]["GB electricity"]
+        self.assertEqual((row["status"], row["stale"], row["dates"]),
+                         ("matched", True, ["2026-09-30"]))
+        fetch.assert_called_once_with(cr.OFGEM)
+        self.assertTrue(any("GB electricity" in line and "over 90 days old" in line
+                            for line in cr.summary(report)))
+
     def test_licence_class_and_separate_sample(self):
         source = cohort("Airlines")
         source["members"][0].update(reason="Type A.", name="Example Air")

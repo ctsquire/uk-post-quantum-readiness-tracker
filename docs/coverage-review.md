@@ -53,6 +53,33 @@ or an equivalent official open data release; do not simply replace it with a
 list of different scope. Keep the local result and the hosted availability
 finding separate.
 
+The [fresh hosted run on 1 January 2027](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/runs/53152134427)
+confirmed both Scottish requests returned HTTP 202, zero bytes and a browser
+check at 14:31 UTC ([compare job](https://github.com/ctsquire/uk-post-quantum-readiness-tracker/actions/runs/53152134427/job/164593552021)).
+The supplementary direct local comparison at 14:28:54 UTC on that date
+matched all 32 and 22 names respectively, with zero additions or removals
+and the same normalised digests as December:
+
+| Source | Names | SHA-256 of normalised names |
+| --- | ---: | --- |
+| Scottish councils | 32 | `bcca4ba149dd848f1fadf54035b1b1b75d6421eb77ca5ce233399954a522526c` |
+| Scottish health | 22 | `90c5fd82f815362b492dfbceb4c924977aa4c85aa71b2c04bf40f887a486bed4` |
+
+These are not hosted results and the snapshot dates remain 12 December 2026.
+The official
+[data.gov.scot catalogue API](https://data.gov.scot/help/technical-support/how-to-access-data-using-the-api)
+is intended for programmatic access. Its catalogue searches for the public
+bodies directory and health bodies returned no equivalent directory; NHS
+workforce or geographic datasets have different membership scopes. For an
+approved machine-readable release or automated access, the published contact
+routes are the [mygov.scot and gov.scot publishing teams](https://servicemanual.gov.scot/enquiries),
+the National Public Bodies Directory's contact, and the Open Data team via the
+API help page. No access exception is established merely by contacting them.
+
+The same hosted run flagged Ofgem's GB electricity snapshot as matched but
+stale. The official PDF was rechecked and byte-identical; see the
+[1 January source review](coverage-regulated.md#1-january-2027-source-recheck).
+Its effective date remains 30 September 2026 and the stale finding stays open.
 
 | Source | What changes the report |
 | --- | --- |
